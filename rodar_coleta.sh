@@ -42,6 +42,10 @@ export PYTHONIOENCODING=utf-8 PYTHONUNBUFFERED=1
 # A verificação usa os testes instáveis medidos nesta máquina.
 export LINHA_DE_BASE=logs/linha_de_base_linux
 cpus="$(nproc)"
+# Em contêineres o nproc mostra as CPUs do servidor físico; vale a cota do cgroup.
+if [[ -r /sys/fs/cgroup/cpu.max ]] && read -r cota periodo < /sys/fs/cgroup/cpu.max && [[ "$cota" != max ]]; then
+  cpus=$(( cota / periodo > 0 ? cota / periodo : 1 ))
+fi
 TRABALHADORES="${TRABALHADORES:-$(( cpus / 4 < 2 ? 2 : (cpus / 4 > 8 ? 8 : cpus / 4) ))}"
 MODELOS=(qwen3-8b llama3.1-8b)
 

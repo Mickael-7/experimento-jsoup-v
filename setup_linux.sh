@@ -35,6 +35,17 @@ etapa() { echo; echo "== $*"; }
 aviso() { echo "AVISO: $*" >&2; }
 falha() { echo "ERRO: $*" >&2; exit 1; }
 
+# Em contêineres (RunPod e similares) o nproc mostra as CPUs do servidor físico; a cota do cgroup
+# é o que o contêiner pode usar de fato.
+CPUS="$(nproc)"
+if [[ -r /sys/fs/cgroup/cpu.max ]] && read -r cota periodo < /sys/fs/cgroup/cpu.max && [[ "$cota" != max ]]; then
+  CPUS=$(( cota / periodo > 0 ? cota / periodo : 1 ))
+fi
+MEM_LIMITE=""
+if [[ -r /sys/fs/cgroup/memory.max ]] && [[ "$(cat /sys/fs/cgroup/memory.max)" != max ]]; then
+  MEM_LIMITE="$(( $(cat /sys/fs/cgroup/memory.max) / 1073741824 )) GiB"
+fi
+
 SUDO=""
 [[ $EUID -ne 0 ]] && SUDO=sudo
 command -v apt-get > /dev/null || falha "este script supõe Ubuntu ou Debian (apt-get)"
@@ -69,7 +80,7 @@ if [[ ! -x "$PMD" ]]; then
   unzip -q -o "$TMPD/pmd.zip" -d "$FERR"
   sha256sum "$TMPD/pmd.zip" | cut -d' ' -f1 > "$FERR/pmd-bin-$PMD_VER/.sha256_zip"
 fi
-"$PMD" --version | sed -n 1p
+"$PMD" --version 2>&1 | grep -m1 -E "^PMD [0-9]" || true
 
 # ---------------------------------------------------------------------------------------------
 etapa "3. llama.cpp $LLAMA_TAG com CUDA"
@@ -94,7 +105,7 @@ if [[ ! -x "$SERVIDOR" ]]; then
   echo "cmake ${OPCOES_CMAKE[*]}" | tee "$LOGS/llama_cmake_opcoes.txt"
   cmake -S "$LL" -B "$LL/build" "${OPCOES_CMAKE[@]}" > "$LOGS/llama_cmake.log" 2>&1 \
     || falha "cmake do llama.cpp falhou; ver $LOGS/llama_cmake.log"
-  cmake --build "$LL/build" --config Release -j "$(nproc)" --target llama-server > "$LOGS/llama_build.log" 2>&1 \
+  cmake --build "$LL/build" --config Release -j "$CPUS" --target llama-server > "$LOGS/llama_build.log" 2>&1 \
     || falha "compilação do llama.cpp falhou; ver $LOGS/llama_build.log"
 fi
 "$SERVIDOR" --version 2>&1 | tail -2
@@ -185,15 +196,15 @@ V="$EXP/config/versoes_linux.md"
   echo
   echo "## Sistema"
   echo "- $(. /etc/os-release && echo "$PRETTY_NAME"); kernel $(uname -r)"
-  echo "- CPU: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ //'); $(nproc) CPUs lógicas"
-  echo "- Memória: $(free -g | awk '/Mem:/ {print $2}') GB"
+  echo "- CPU: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ //'); $(nproc) CPUs lógicas no servidor, $CPUS disponíveis para o contêiner (cgroup)"
+  echo "- Memória: $(free -g | awk '/Mem:/ {print $2}') GB no servidor${MEM_LIMITE:+, limite do contêiner $MEM_LIMITE (cgroup)}"
   echo "- GPU: $(nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader | paste -sd ';')"
   echo "- CUDA (nvcc): $("$NVCC" --version | grep -o 'release [0-9.]*' | sed -n 1p)"
   echo
   echo "## Ferramentas"
   echo "- Java: $(java -version 2>&1 | sed -n 1p)"
   echo "- Maven: $("$MVN" -v | sed -n 1p)"
-  echo "- PMD: $("$PMD" --version 2>&1 | sed -n 1p); SHA-256 do zip: $(cat "$FERR/pmd-bin-$PMD_VER/.sha256_zip" 2>/dev/null || echo 'não registrado')"
+  echo "- PMD: $("$PMD" --version 2>&1 | grep -m1 -E '^PMD [0-9]' || true); SHA-256 do zip: $(cat "$FERR/pmd-bin-$PMD_VER/.sha256_zip" 2>/dev/null || echo 'não registrado')"
   echo "- Python: $("$PY" --version 2>&1)"
   echo "- jsoup: $(git -C "$J" rev-parse HEAD)"
   echo "- llama.cpp: $("$SERVIDOR" --version 2>&1 | grep -i version | sed -n 1p); commit $(git -C "$LL" rev-parse HEAD 2>/dev/null || echo '?'); backend CUDA"
