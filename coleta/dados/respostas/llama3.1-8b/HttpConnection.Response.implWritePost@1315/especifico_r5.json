@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.implWritePost@1315|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.implWritePost@1315",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1044502930,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1044502930,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:44:34",
+ "duracao_s": 8.2,
+ "tokens_prompt_contados": 10584,
+ "tokens_metodo": 462,
+ "n_predict": 2048,
+ "tokens_prompt": 10585,
+ "tokens_resposta": 836,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10584,
+  "prompt_n": 1,
+  "prompt_ms": 14.279,
+  "prompt_per_token_ms": 14.279,
+  "prompt_per_second": 70.03291547027102,
+  "predicted_n": 836,
+  "predicted_ms": 8167.447,
+  "predicted_per_token_ms": 9.781373652694612,
+  "predicted_per_second": 102.23512928825862
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `implWritePost` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static void writePost(final HttpConnection.Request req, final OutputStream outputStream) throws IOException {\n    writePostImpl(req, outputStream);\n}\n\nprivate static void writePostImpl(final HttpConnection.Request req, final OutputStream outputStream) throws IOException {\n    final Collection<Connection.KeyVal> data = req.data();\n    final String boundary = req.mimeBoundary;\n\n    if (boundary != null) {\n        writeMultipartPost(req, outputStream, boundary);\n    } else if (req.body != null) {\n        writeSingleBodyPost(req, outputStream);\n    } else {\n        writeFormUrlEncodedPost(req, outputStream);\n    }\n}\n\nprivate static void writeMultipartPost(final HttpConnection.Request req, final OutputStream outputStream, final String boundary) throws IOException {\n    for (Connection.KeyVal keyVal : data) {\n        writeMultipartPart(keyVal, outputStream, boundary);\n    }\n    writeBoundaryFooter(outputStream, boundary);\n}\n\nprivate static void writeMultipartPart(final Connection.KeyVal keyVal, final OutputStream outputStream, final String boundary) throws IOException {\n    writeBoundary(outputStream, boundary);\n    writeContentDisposition(keyVal, outputStream);\n    writeContentType(keyVal, outputStream);\n    writeContent(outputStream, keyVal);\n}\n\nprivate static void writeBoundaryFooter(final OutputStream outputStream, final String boundary) throws IOException {\n    writeBoundary(outputStream, boundary);\n    writeBoundary(outputStream, boundary);\n}\n\nprivate static void writeBoundary(final OutputStream outputStream, final String boundary) throws IOException {\n    writeLine(outputStream, \"--\");\n    writeLine(outputStream, boundary);\n}\n\nprivate static void writeContentDisposition(final Connection.KeyVal keyVal, final OutputStream outputStream) throws IOException {\n    writeLine(outputStream, \"Content-Disposition: form-data; name=\\\"\");\n    writeLine(outputStream, encodeMimeName(keyVal.key()));\n    writeLine(outputStream, \"\\\"\");\n}\n\nprivate static void writeContentType(final Connection.KeyVal keyVal, final OutputStream outputStream) throws IOException {\n    String contentType = keyVal.contentType();\n    if (contentType != null) {\n        validateMimeContentType(contentType);\n        writeLine(outputStream, \"Content-Type: \");\n        writeLine(outputStream, contentType);\n    } else {\n        writeLine(outputStream, \"Content-Type: \");\n        writeLine(outputStream, DefaultUploadType);\n    }\n}\n\nprivate static void writeContent(final OutputStream outputStream, final Connection.KeyVal keyVal) throws IOException {\n    if (keyVal.inputStream() != null) {\n        DataUtil.crossStreams(keyVal.inputStream(), outputStream);\n        outputStream.flush();\n    } else {\n        writeLine(outputStream, keyVal.value());\n    }\n}\n\nprivate static void writeSingleBodyPost(final HttpConnection.Request req, final OutputStream outputStream) throws IOException {\n    if (req.body instanceof String) {\n        writeLine(outputStream, (String) req.body);\n    } else if (req.body instanceof InputStream) {\n        DataUtil.crossStreams((InputStream) req.body, outputStream);\n        outputStream.flush();\n    }\n}\n\nprivate static void writeFormUrlEncodedPost(final HttpConnection.Request req, final OutputStream outputStream) throws IOException {\n    for (Connection.KeyVal keyVal : data) {\n        writeLine(outputStream, URLEncoder.encode(keyVal.key(), req.postDataCharset()));\n        writeLine(outputStream, \"=\");\n        writeLine(outputStream, URLEncoder.encode(keyVal.value(), req.postDataCharset()));\n    }\n}\n\nprivate static void writeLine(final OutputStream outputStream, final String line) throws IOException {\n    outputStream.write(line.getBytes());\n    outputStream.write(\"\\r\\n\".getBytes());\n}\n```\n\nEssa refatoração separou as responsabilidades do método original em vários métodos menores e mais focados, cada um com uma responsabilidade específica. Além disso, foi aplicada a estratégia de Substituir Condicional Aninhada por Cláusulas de Guarda para simplificar a lógica condicional do método."
+}

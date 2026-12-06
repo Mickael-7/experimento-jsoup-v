@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.reconstructFormattingElements@1208|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.reconstructFormattingElements@1208",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 446554983,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 446554983,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:32:23",
+ "duracao_s": 2.22,
+ "tokens_prompt_contados": 10819,
+ "tokens_metodo": 333,
+ "n_predict": 2048,
+ "tokens_prompt": 10819,
+ "tokens_resposta": 262,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10818,
+  "prompt_n": 1,
+  "prompt_ms": 14.576,
+  "prompt_per_token_ms": 14.576,
+  "prompt_per_second": 68.6059275521405,
+  "predicted_n": 262,
+  "predicted_ms": 2167.074,
+  "predicted_per_token_ms": 8.302965517241379,
+  "predicted_per_second": 120.43889594910003
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    void reconstructFormattingElements() {\n        Element last = lastFormattingElement();\n        if (last == null || onStack(last)) {\n            return;\n        }\n\n        int size = formattingElements.size();\n        int ceil = size - MaxUsedFormattingElements;\n        if (ceil < 0) {\n            ceil = 0;\n        }\n\n        int pos = size - 1;\n        boolean skip = false;\n\n        while (true) {\n            if (pos == ceil) {\n                skip = true;\n                break;\n            }\n            Element entry = formattingElements.get(--pos);\n            if (entry == null || onStack(entry)) {\n                break;\n            }\n        }\n\n        while (true) {\n            if (!skip) {\n                entry = formattingElements.get(++pos);\n            }\n            entry = Validate.expectNotNull(entry);\n\n            Element newEl = recreateElement(entry);\n            doInsertElement(newEl);\n\n            formattingElements.set(pos, newEl);\n\n            if (pos == size - 1) {\n                break;\n            }\n        }\n    }\n\n    private Element recreateElement(Element source) {\n        Element element = new Element(source.tag(), null, source.attributes().clone());\n        NodeInternals.clearEndSourceRange(element);\n        return element;\n    }\n```"
+}

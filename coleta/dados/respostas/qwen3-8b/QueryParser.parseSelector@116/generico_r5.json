@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.parseSelector@116|generico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.parseSelector@116",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1382875249,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1382875249,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:28:53",
+ "duracao_s": 4.41,
+ "tokens_prompt_contados": 6770,
+ "tokens_metodo": 205,
+ "n_predict": 2048,
+ "tokens_prompt": 6770,
+ "tokens_resposta": 457,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6769,
+  "prompt_n": 1,
+  "prompt_ms": 13.135,
+  "prompt_per_token_ms": 13.135,
+  "prompt_per_second": 76.13247049866769,
+  "predicted_n": 457,
+  "predicted_ms": 4366.497,
+  "predicted_per_token_ms": 9.575651315789475,
+  "predicted_per_second": 104.43153859947688
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    private Evaluator parseSelector() {\n        tq.consumeWhitespace();\n        char leading = tq.matchesAny(Combinators) ? tq.consume() : 0;\n        if (leading != 0) {\n            consumeStructuralStep();\n            return parseSelectorWithCombinator(leading);\n        }\n        return parseSimpleSequence();\n    }\n\n    private Evaluator parseSelectorWithCombinator(char leading) {\n        List<Evaluator> compounds = new ArrayList<>();\n        List<Character> combinators = new ArrayList<>();\n        compounds.add(parseSimpleSequence());\n\n        while (true) {\n            char combinator = tq.consumeWhitespace() ? ' ' : 0;\n            if (tq.matchesAny(Combinators)) {\n                combinator = tq.consume();\n            } else if (tq.matchesAny(SequenceEnders) || tq.isEmpty()) {\n                break;\n            }\n            if (combinator == 0) {\n                break;\n            }\n            consumeStructuralStep();\n            combinators.add(combinator);\n            compounds.add(parseSimpleSequence());\n        }\n\n        return new ComplexSelector(compounds, combinators, leading).evaluator();\n    }\n\n    private Evaluator parseSimpleSequence() {\n        Evaluator first = null;\n        tq.consumeWhitespace();\n\n        if (tq.matchesWord() || tq.matches(\"*|\")) {\n            first = byTag();\n        } else if (tq.matchChomp('*')) {\n            first = new Evaluator.AllElements();\n        } else {\n            first = parseSubclass();\n        }\n\n        if (first == null) {\n            throw new Selector.SelectorParseException(\"Could not parse query '%s': unexpected token at '%s'\", query, tq.remainder());\n        }\n\n        return parseRemainingSubclasses(first);\n    }\n\n    private Evaluator parseRemainingSubclasses(Evaluator first) {\n        Evaluator next = parseSubclass();\n        if (next == null) {\n            return first;\n        }\n\n        ArrayList<Evaluator> evaluators = new ArrayList<>(4);\n        evaluators.add(first);\n        do {\n            evaluators.add(next);\n        } while ((next = parseSubclass()) != null);\n\n        return new CombiningEvaluator.And(evaluators);\n    }\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|StructuralEvaluator.ImmediateParentRun.evaluateMatch@205|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "StructuralEvaluator.ImmediateParentRun.evaluateMatch@205",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1672452730,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1672452730,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:23:50",
+ "duracao_s": 5.8,
+ "tokens_prompt_contados": 2051,
+ "tokens_metodo": 175,
+ "n_predict": 2048,
+ "tokens_prompt": 2052,
+ "tokens_resposta": 675,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2051,
+  "prompt_n": 1,
+  "prompt_ms": 11.717,
+  "prompt_per_token_ms": 11.717,
+  "prompt_per_second": 85.34607834769992,
+  "predicted_n": 675,
+  "predicted_ms": 5784.506,
+  "predicted_per_token_ms": 8.582353115727003,
+  "predicted_per_second": 116.5181607556462
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `evaluateMatch` refatorado, seguindo as recomendações do PMD e mantendo a assinatura pública. Novos métodos foram criados e são privados e pertencem à mesma classe.\n\n```java\nprivate boolean evaluateParentMatch(Element root, Node node, @Nullable Element anchor) {\n    return memoMatches(root, node, anchor);\n}\n\nprivate boolean evaluateSiblingMatch(Element root, Node node, @Nullable Element anchor) {\n    if (node == null) return false;\n    Evaluator eval = evaluators.get(0);\n    boolean matches = anchor != null && node instanceof LeafNode ?\n            eval.matchesRelative(root, node, anchor) : eval.matches(root, node, anchor);\n    if (!matches) return false;\n    node = node.parent();\n    return evaluateParentMatch(root, node, anchor);\n}\n\nprivate boolean evaluateImmediateSiblingMatch(Element root, Node node, @Nullable Element anchor) {\n    if (!web && root == node) return false;\n    Node prev = wantsNodes ? node.previousSibling() : node.previousElementSibling();\n    return prev != null && evaluateParentMatch(root, prev, anchor);\n}\n\nprivate boolean evaluatePreviousSiblingMatch(Element root, Node node, @Nullable Element anchor) {\n    if (!web && root == node) return false;\n    Node sib = node.firstSibling();\n    while (sib != null) {\n        if (sib == node) break;\n        if (evaluateParentMatch(root, sib, anchor)) return true;\n        sib = sib.nextSibling();\n    }\n    return false;\n}\n\n@Override\nboolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {\n    if (node == null) return false;\n    if (!web && root == node) return false;\n\n    for (int i = evaluators.size() - 1; i >= 0; --i) {\n        Evaluator eval = evaluators.get(i);\n        boolean matches = evaluateImmediateSiblingMatch(root, node, anchor);\n        if (matches) return true;\n        if (i > 0) {\n            node = node.parent();\n            matches = anchor != null && node instanceof LeafNode ?\n                    eval.matchesRelative(root, node, anchor) : eval.matches(root, node, anchor);\n            if (!matches) return false;\n        }\n    }\n    return true;\n}\n```\n\nO método original foi dividido em cinco métodos menores, cada um com uma responsabilidade específica:\n\n*   `evaluateParentMatch`: Verifica se o nó pai atende ao critério de seleção.\n*   `evaluateSiblingMatch`: Verifica se o nó irmão atende ao critério de seleção e move para o pai.\n*   `evaluateImmediateSiblingMatch`: Verifica se o nó irmão imediato atende ao critério de seleção.\n*   `evaluatePreviousSiblingMatch`: Verifica se o nó irmão anterior atende ao critério de seleção.\n*   `evaluateMatch`: A combinação dos métodos acima para verificar se o nó atende ao critério de seleção.\n\nEssa refatoração melhora a legibilidade e a manutenibilidade do código, tornando-o mais fácil de entender e modificar."
+}

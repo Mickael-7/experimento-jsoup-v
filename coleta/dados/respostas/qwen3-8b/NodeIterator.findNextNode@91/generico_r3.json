@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|NodeIterator.findNextNode@91|generico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "NodeIterator.findNextNode@91",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1156118161,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1156118161,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:19:52",
+ "duracao_s": 1.44,
+ "tokens_prompt_contados": 977,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 977,
+ "tokens_resposta": 175,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 976,
+  "prompt_n": 1,
+  "prompt_ms": 11.487,
+  "prompt_per_token_ms": 11.487,
+  "prompt_per_second": 87.05493166187864,
+  "predicted_n": 175,
+  "predicted_ms": 1421.827,
+  "predicted_per_token_ms": 8.171419540229886,
+  "predicted_per_second": 122.37775763155433
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate @Nullable T findNextNode() {\n    Node node = current;\n    while (true) {\n        if (node == null) {\n            return null;\n        }\n\n        if (type.isInstance(node)) {\n            return type.cast(node);\n        }\n\n        Node nextSibling = node.nextSibling();\n        if (nextSibling != null) {\n            node = nextSibling;\n            continue;\n        }\n\n        Node firstChild = node.childNode(0);\n        if (firstChild != null) {\n            node = firstChild;\n            continue;\n        }\n\n        while (true) {\n            Node parent = node.parent();\n            if (parent == null || root.equals(parent)) {\n                return null;\n            }\n\n            node = parent.nextSibling();\n            if (node != null) {\n                break;\n            }\n        }\n    }\n}\n```"
+}

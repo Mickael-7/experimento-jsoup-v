@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.insertAdopted@542|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@542",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1348870780,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1348870780,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:17:05",
+ "duracao_s": 12.83,
+ "tokens_prompt_contados": 10837,
+ "tokens_metodo": 188,
+ "n_predict": 2048,
+ "tokens_prompt": 10838,
+ "tokens_resposta": 1356,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10837,
+  "prompt_n": 1,
+  "prompt_ms": 14.275,
+  "prompt_per_token_ms": 14.275,
+  "prompt_per_second": 70.05253940455341,
+  "predicted_n": 1356,
+  "predicted_ms": 12776.618,
+  "predicted_per_token_ms": 9.429238376383765,
+  "predicted_per_second": 106.05310419392674
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void doInsertElement(Element el) {\n    enforceStackDepthLimit();\n\n    if (formElement != null && isHtmlEl(el, TagFormListed))\n        formElement.addElement(el); // connect form controls to their form element\n\n    // in HTML, the xmlns attribute if set must match what the parser set the tag's namespace to\n    if (parser.getErrors().canAddError() && el.hasAttr(\"xmlns\") && !el.attr(\"xmlns\").equals(el.tag().namespace()))\n        error(\"Invalid xmlns attribute [%s] on tag [%s]\", el.attr(\"xmlns\"), el.tagName());\n\n    insertNode(el, currentElOrDoc());\n    push(el);\n}\n\n/**\n * Inserts a node into the target, applying foster parenting when required.\n * However, if the node is to be adopted, foster parenting will be applied in the insertAdopted method.\n *\n * @param node the node to insert\n * @param target the target where the node will be inserted\n */\nprivate void insertNode(Node node, Element target) {\n    insertAdopted(node, target);\n}\n```\n\n```java\n/**\n * Inserts a node into the target, applying foster parenting when required.\n * However, if the node is to be adopted, foster parenting will be applied in the insertAdopted method.\n *\n * @param node the node to insert\n * @param target the target where the node will be inserted\n */\nprivate void insertAdopted(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            Element el = stack.get(pos);\n            if (isHtmlEl(el, \"template\")) {\n                insertAdopted(node, el, null); // template contents are stored on the element\n                return;\n            }\n            if (isHtmlEl(el, \"table\")) {\n                Element parent = el.parent();\n                if (parent != null)\n                    insertAdopted(node, parent, el);\n                else\n                    insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);\n                return;\n            }\n        }\n        target = stack.get(0);\n    }\n    insertAdopted(node, insertionTarget(target), null);\n}\n\n/**\n * Moves a node to a resolved parent and position, subject to the DOM insertion validity rules.\n *\n * @param node the node to remove and reinsert\n * @param parent the element to insert the node into\n * @param before a child of {@code parent} to insert the node before, or {@code null} to append the node\n */\nstatic void insertAdopted(Node node, Element parent, @Nullable Node before) {\n    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm\n    // 4.15: If lastNode's parent is non-null, then remove lastNode.\n    if (node.parent() != null) node.remove();\n    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.\n    if (node.parent() != null || (before != null && before.parent() != parent)) return;\n    if (parent instanceof Document && parent.childrenSize() != 0) return;\n    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) return;\n    }\n    if (before == null)\n        parent.appendChild(node);\n    else\n        before.before(node);\n}\n```\n\n```java\n/**\n * Inserts a node into the target, applying foster parenting when required.\n * However, if the node is to be adopted, foster parenting will be applied in the insertAdopted method.\n *\n * @param node the node to insert\n * @param target the target where the node will be inserted\n */\nvoid insertNode(Node node, Element target) {\n    // if the node is to be adopted, use the insertAdopted method\n    insertAdopted(node, target);\n}\n\n/**\n * Inserts a node into the target, applying foster parenting when required.\n *\n * @param node the node to insert\n * @param target the target where the node will be inserted\n */\nprivate void insertNode(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        // apply foster parenting\n        // ...\n    } else {\n        // do not apply foster parenting\n        // ...\n    }\n}\n```\n\n```java\n/**\n * Inserts a node into the target, applying foster parenting when required.\n * However, if the node is to be adopted, foster parenting will be applied in the insertAdopted method.\n *\n * @param node the node to insert\n * @param target the target where the node will be inserted\n */\nprivate void insertNode(Node node, Element target) {\n    if (isHtmlEl(target, InTableFoster)) {\n        // apply foster parenting\n        // ...\n    } else {\n        // do not apply foster parenting\n        // ...\n    }\n}\n```\n\n```java\n/**\n * Inserts a node into the target, applying foster parenting when required.\n * However, if the node is to be adopted, foster parenting will be applied in the insertAdopted method.\n *\n * @param node the node to insert\n * @param target the target where the node will be inserted\n */\nprivate void insertNode(Node node, Element target) {\n    if (fosterInserts) {\n        // apply foster parenting\n        // ...\n    } else {\n        // do not apply foster parenting\n        // ...\n    }\n}\n```\n\n```java\n/**\n * Inserts a node into the target, applying foster parenting when required.\n * However, if the node is to be adopted, foster parenting will be applied in the insertAdopted method.\n *\n * @param node the node to insert\n * @param target the target where the node will be inserted\n */\nprivate void insertNode(Node node, Element target) {\n    // apply foster parenting\n    // ...\n}\n```\n\n```java\n/**\n * Inserts a node into the target, applying foster parenting when required.\n * However, if the node is to be adopted, foster parenting will be applied in the insertAdopted method.\n *\n * @param node the node to insert\n * @param target the target where the node will be inserted\n */\nprivate void insertNode(Node node, Element target) {\n    // do not apply foster parenting\n    // ...\n}\n```"
+}

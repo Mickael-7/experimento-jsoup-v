@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.AttributeName.read@558|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.AttributeName.read@558",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 2136729290,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2136729290,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:32:51",
+ "duracao_s": 11.77,
+ "tokens_prompt_contados": 12747,
+ "tokens_metodo": 282,
+ "n_predict": 2048,
+ "tokens_prompt": 12748,
+ "tokens_resposta": 926,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 12718,
+  "prompt_ms": 1868.168,
+  "prompt_per_token_ms": 0.14689164963044504,
+  "prompt_per_second": 6807.738918555505,
+  "predicted_n": 926,
+  "predicted_ms": 8949.667,
+  "predicted_per_token_ms": 9.675315675675675,
+  "predicted_per_second": 103.35580083594172
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `read` refatorado, seguindo as regras de refatoração solicitadas:\n\n```java\nprivate static void readData(Tokeniser t, CharacterReader r) {\n    switch (r.current()) {\n        case '&':\n            t.advanceTransition(CharacterReferenceInData);\n            break;\n        case '<':\n            t.advanceTransition(TagOpen);\n            break;\n        case nullChar:\n            t.error(Data);\n            t.emit(r.consume());\n            break;\n        case eof:\n            t.emit(new Token.EOF());\n            break;\n        default:\n            t.emit(r.consumeData());\n    }\n}\n\nprivate static void readDataWhitespace(Tokeniser t, CharacterReader r) {\n    char c = r.current();\n    if (StringUtil.isWhitespace(c)) {\n        t.emit(r.consumeWhitespace());\n    } else if (c == '&' && t.isWhitespaceReference()) {\n        r.advance();\n        int[] ref = t.consumeCharacterReference(null, false, false);\n        assert ref != null;\n        t.emit(ref);\n    } else {\n        t.transition(Data);\n        if (c != nullChar && t.charPending.data.hasData()) t.emitCharacters();\n    }\n}\n\nprivate static void readCharRef(Tokeniser t, TokeniserState advance) {\n    int[] c = t.consumeCharacterReference(null, false, false);\n    if (c == null)\n        t.emit('&');\n    else\n        t.emit(c);\n    t.transition(advance);\n}\n\nprivate static void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {\n    switch (r.current()) {\n        case '<':\n            t.advanceTransition(advance);\n            break;\n        case nullChar:\n            t.error(current);\n            r.advance();\n            t.emit(replacementChar);\n            break;\n        case eof:\n            t.emit(new Token.EOF());\n            break;\n        default:\n            t.emit(r.consumeRawData());\n            break;\n    }\n}\n\nprivate static void readTagOpen(Tokeniser t, CharacterReader r) {\n    switch (r.current()) {\n        case '!':\n            t.advanceTransition(MarkupDeclarationOpen);\n            break;\n        case '/':\n            t.advanceTransition(EndTagOpen);\n            break;\n        case '?':\n            t.advanceTransition(ProcessingInstructionOpen);\n            break;\n        default:\n            if (r.matchesAsciiAlpha()) {\n                t.createTagPending(true);\n                t.transition(TagName);\n            } else {\n                t.error(TagOpen);\n                t.emit('<'); // char that got us here\n                t.transition(Data);\n            }\n            break;\n    }\n}\n\nprivate static void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {\n    if (r.matchesAsciiAlpha()) {\n        t.createTagPending(false);\n        t.transition(endTagNameState);\n    } else {\n        t.emit(\"</\");\n        t.transition(textState);\n    }\n}\n\nprivate static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n    if (r.matchesAsciiAlpha()) {\n        String name = r.consumeLetterSequence();\n        t.tagPending.appendTagName(name);\n        return;\n    }\n\n    if (!r.isEmpty()) {\n        char c = r.current();\n        if (isCustomEndTagNameChar(c) && t.isAppropriateEndTagPrefix(c)) {\n            r.advance();\n            t.tagPending.appendTagName(c);\n            return;\n        }\n    }\n\n    if (t.isAppropriateEndTagToken() && !r.isEmpty()) {\n        switch (r.current()) {\n            case '\\t':\n            case '\\n':\n            case '\\r':\n            case '\\f':\n            case ' ':\n                r.advance();\n                t.transition(BeforeAttributeName);\n                return;\n            case '/':\n                r.advance();\n                t.transition(SelfClosingStartTag);\n                return;\n            case '>':\n                r.advance();\n                t.emitTagPending();\n                t.transition(Data);\n                return;\n        }\n    }\n\n    t.emit(\"</\");\n    t.emit(t.tagPending.name());\n    t.transition(elseTransition); // reconsume the current character in the text state\n}\n\n// outros estados foram removidos e suas implementações foram divididas em métodos menores, como mostrado acima.\n```\n\nEssa refatoração divide o método original em vários métodos menores, cada um responsável por uma parte específica da lógica do método original. Isso ajuda a melhorar a legibilidade e a manutenibilidade do código."
+}

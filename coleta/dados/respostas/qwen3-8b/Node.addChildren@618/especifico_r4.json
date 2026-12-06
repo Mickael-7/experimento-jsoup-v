@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Node.addChildren@618|especifico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Node.addChildren@618",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 2005587636,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 2005587636,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:19:23",
+ "duracao_s": 5.01,
+ "tokens_prompt_contados": 8833,
+ "tokens_metodo": 371,
+ "n_predict": 2048,
+ "tokens_prompt": 8833,
+ "tokens_resposta": 494,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 8832,
+  "prompt_n": 1,
+  "prompt_ms": 36.649,
+  "prompt_per_token_ms": 36.649,
+  "prompt_per_second": 27.285874102976887,
+  "predicted_n": 494,
+  "predicted_ms": 4927.063,
+  "predicted_per_token_ms": 9.994042596348885,
+  "predicted_per_second": 100.05960954832523
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.nodes;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.QuietAppendable;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.parser.ParseSettings;\nimport org.jsoup.select.NodeFilter;\nimport org.jsoup.select.NodeVisitor;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.IOException;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.Iterator;\nimport java.util.LinkedList;\nimport java.util.List;\nimport java.util.function.Consumer;\nimport java.util.stream.Stream;\n\npublic abstract class Node implements Cloneable {\n    // ... (rest of the class remains unchanged)\n\n    protected void addChildren(int index, Node... children) {\n        validateChildren(children);\n        if (children.length == 0) return;\n\n        final List<Node> nodes = ensureChildNodes();\n        assert this instanceof Element;\n        Element parent = (Element) this;\n\n        if (index == 0 && children.length == nodes.size() && nodes.containsAll(Arrays.asList(children))) {\n            for (Node child : children) {\n                child.setParentNodeUnchecked(parent);\n            }\n            nodes.addAll(index, Arrays.asList(children));\n            if (parent.hasValidChildren()) {\n                parent.reindexChildren(index);\n            }\n            return;\n        }\n\n        for (Node child : children) {\n            child.setParentNodeUnchecked(parent);\n        }\n        nodes.addAll(index, Arrays.asList(children));\n        if (parent.hasValidChildren()) {\n            parent.reindexChildren(index);\n        }\n    }\n\n    private void validateChildren(Node[] children) {\n        Validate.notNull(children);\n        for (Node child : children) {\n            Validate.notNull(child, \"Array must not contain any null objects\");\n            validateChild(child);\n        }\n    }\n\n    private void validateChild(Node child) {\n        Validate.isFalse(child == this, \"Cannot add a node here because it would create a cycle.\");\n        if (child.childNodeSize() == 0) return;\n\n        for (Node ancestor = parentNode; ancestor != null; ancestor = ancestor.parentNode) {\n            Validate.isFalse(ancestor == child, \"Cannot add a node here because it would create a cycle.\");\n        }\n    }\n\n    private void reindexChildren(int index) {\n        List<Node> nodes = ensureChildNodes();\n        for (int i = 0; i < nodes.size(); i++) {\n            nodes.get(i).setSiblingIndex(i);\n        }\n    }\n}\n```"
+}

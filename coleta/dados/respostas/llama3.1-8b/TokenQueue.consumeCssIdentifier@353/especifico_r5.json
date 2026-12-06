@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.consumeCssIdentifier@353|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssIdentifier@353",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1590532098,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1590532098,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:00:59",
+ "duracao_s": 4.35,
+ "tokens_prompt_contados": 4846,
+ "tokens_metodo": 325,
+ "n_predict": 2048,
+ "tokens_prompt": 4847,
+ "tokens_resposta": 485,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4846,
+  "prompt_n": 1,
+  "prompt_ms": 12.65,
+  "prompt_per_token_ms": 12.65,
+  "prompt_per_second": 79.05138339920948,
+  "predicted_n": 485,
+  "predicted_ms": 4319.483,
+  "predicted_per_token_ms": 8.924551652892562,
+  "predicted_per_second": 112.05044677800561
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate String consumeCssIdentifier() {\n    if (isEmpty()) throw new IllegalArgumentException(\"CSS identifier expected, but end of input found\");\n\n    // Fast path for CSS identifiers that don't contain escape sequences.\n    String identifier = reader.consumeMatching(TokenQueue::isIdent);\n    char c = current();\n    if (c != Esc && c != Unicode_Null) {\n        // If we didn't end on an Esc or a Null, we consumed the whole identifier\n        return identifier;\n    }\n\n    // An escape sequence was found. Use a StringBuilder to store the decoded CSS identifier.\n    StringBuilder out = StringUtil.borrowBuilder();\n    if (!identifier.isEmpty()) {\n        // Copy the CSS identifier up to the first escape sequence.\n        out.append(identifier);\n    }\n\n    while (!isEmpty()) {\n        c = current();\n        if (isIdent(c)) {\n            out.append(consume());\n        } else if (c == Unicode_Null) {\n            // https://www.w3.org/TR/css-syntax-3/#input-preprocessing\n            advance();\n            out.append(Replacement);\n        } else if (c == Esc) {\n            reader.mark(); // keep the backslash available if newline lookahead reaches a buffer boundary\n            advance();\n            if (!isEmpty() && isNewline(current())) {\n                // Not a valid escape sequence. This is treated as the end of the CSS identifier.\n                reader.rewindToMark();\n                break;\n            } else {\n                reader.unmark();\n                consumeEscapedCssIdentifier(out);\n            }\n        } else {\n            break;\n        }\n    }\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate void consumeEscapedCssIdentifier(StringBuilder out) {\n    while (!isEmpty()) {\n        char c = current();\n        if (c == Esc) {\n            advance();\n            if (!isEmpty()) {\n                out.append(consume());\n            }\n        } else if (isCssIdentifierChar(c)) {\n            out.append(c);\n            advance();\n        } else {\n            break;\n        }\n    }\n}\n\nprivate boolean isCssIdentifierChar(char c) {\n    return isIdent(c) || reader.matchesAny(CssIdentifierChars);\n}\n\nprivate static final char[] CssIdentifierChars = {'-', '_'};\n```\n\nEssa refatoração utilizou Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda."
+}

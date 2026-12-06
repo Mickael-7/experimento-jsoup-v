@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|StructuralEvaluator.ImmediateParentRun.evaluateMatch@205|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "StructuralEvaluator.ImmediateParentRun.evaluateMatch@205",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 548453190,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 548453190,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:36:43",
+ "duracao_s": 1.4,
+ "tokens_prompt_contados": 1831,
+ "tokens_metodo": 175,
+ "n_predict": 2048,
+ "tokens_prompt": 1831,
+ "tokens_resposta": 198,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1830,
+  "prompt_n": 1,
+  "prompt_ms": 7.547,
+  "prompt_per_token_ms": 7.547,
+  "prompt_per_second": 132.50298131707964,
+  "predicted_n": 198,
+  "predicted_ms": 1385.196,
+  "predicted_per_token_ms": 7.031451776649746,
+  "predicted_per_second": 142.21814097066408
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\nboolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {\n    if (!web && node == root) {\n        return false; // cannot match as the second eval (first parent test) would be above the root\n    }\n\n    for (int i = evaluators.size() - 1; i >= 0; --i) {\n        if (node == null) {\n            return false;\n        }\n        Evaluator eval = evaluators.get(i);\n        boolean matches = anchor != null && node instanceof LeafNode\n                ? eval.matchesRelative(root, node, anchor)\n                : eval.matches(root, node, anchor);\n        if (!matches) {\n            return false;\n        }\n        if (i > 0) {\n            if (anchor != null && !web && node == root) {\n                return false;\n            }\n            node = node.parent();\n        }\n    }\n    return true;\n}\n```"
+}

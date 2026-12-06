@@ -12,11 +12,40 @@ rodar_coleta.sh         executa a coleta completa, retomável
 experimento/config/     regras do PMD, versões, hashes dos modelos, dependências Python
 experimento/dados/      alvos/ e prompts/ (insumos); as demais pastas são geradas pela coleta
 experimento/scripts/    seleção (01, 02), prompts (03), geração (04), verificação (05),
-                        inspeção manual (06), análise (07) e o refatool (JavaParser)
+                        inspeção manual (06), análise (07), auditoria da integração (08)
+                        e o refatool (JavaParser)
+coleta_20261206_082639.tar.gz         pacote gravado no fim da coleta, copiado da máquina de execução
+coleta_20261206_082639.tar.gz.sha256  SHA-256 calculado na máquina de execução
+coleta/                 o mesmo pacote extraído, para consulta direta
 ```
 
-Os modelos, as ferramentas e os dados gerados não ficam no repositório. As ferramentas e os modelos
-são instalados pelo `setup_linux.sh` em `ferramentas/`, e os dados gerados são empacotados ao fim da coleta.
+Os modelos e as ferramentas não ficam no repositório; são instalados pelo `setup_linux.sh` em
+`ferramentas/`.
+
+## Dados da coleta
+
+A coleta registrada em `coleta/` foi executada em 6 de dezembro de 2026 numa máquina com GPU NVIDIA
+RTX 4090 (configuração completa em `coleta/config/versoes_linux.md`). O conteúdo de `coleta/dados/` é:
+
+```
+alvos/                  métodos selecionados, métricas iniciais e cobertura
+prompts/                prompt genérico e específico de cada alvo, com a classe enviada
+respostas/              resposta bruta de cada execução, com modelo, semente, parâmetros, contagem de
+                        tokens, finish_reason e data e hora
+logs/coleta/            andamento da coleta, geração, verificação e resumo da classificação
+logs/linha_de_base_linux/  dez execuções da suíte do jsoup e testes instáveis
+logs/integracao/        código extraído, classe integrada e relatório da integração de cada resposta
+logs/solucoes/          saída do Maven (compilação e testes) de cada solução, comprimida
+logs/servidor/          logs do llama-server
+logs/setup/             saída do setup_linux.sh na máquina de execução
+metricas/               métricas antes e depois, por método e por classe
+classificacao/automatica/          classificação de cada resposta
+classificacao/auditoria_integracao/ conferência independente das falhas de integração
+teste_maquina/          respostas do teste de validação da máquina
+```
+
+O pacote pode ser conferido com `sha256sum coleta_20261206_082639.tar.gz`, comparando o resultado com o
+valor do arquivo `.sha256` (que traz o caminho da máquina de execução).
 
 ## Reprodução em Linux
 
@@ -50,10 +79,12 @@ rsync -avP usuario@maquina:experimento-jsoup/coleta_*.tar.gz* .
 
 ## Análise
 
-Com o pacote extraído em `experimento/`:
+Os scripts 06 e 07 leem `experimento/dados`; para analisar a coleta registrada, extraia o pacote ali com
+`tar xzf coleta_20261206_082639.tar.gz -C experimento`. Depois:
 
 ```bash
 python scripts/06_inspecao.py sortear   # amostras da inspeção manual e da validação da integração
 python scripts/06_inspecao.py kappa     # depois de preenchidas as planilhas dos dois avaliadores
 python scripts/07_analise.py
+python scripts/08_auditoria_integracao.py   # aceita outra pasta de dados como argumento
 ```

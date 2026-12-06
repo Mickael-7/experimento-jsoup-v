@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HttpConnection.Response.looksLikeUtf8@1241|especifico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.looksLikeUtf8@1241",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 896924541,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 896924541,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:57:17",
+ "duracao_s": 5.76,
+ "tokens_prompt_contados": 10635,
+ "tokens_metodo": 322,
+ "n_predict": 2048,
+ "tokens_prompt": 10635,
+ "tokens_resposta": 703,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10634,
+  "prompt_n": 1,
+  "prompt_ms": 13.445,
+  "prompt_per_token_ms": 13.445,
+  "prompt_per_second": 74.37709185570844,
+  "predicted_n": 703,
+  "predicted_ms": 5703.01,
+  "predicted_per_token_ms": 8.123945868945869,
+  "predicted_per_second": 123.09289305121331
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.helper;\n\nimport org.jsoup.Connection;\nimport org.jsoup.HttpStatusException;\nimport org.jsoup.Progress;\nimport org.jsoup.UnsupportedMimeTypeException;\nimport org.jsoup.internal.ControllableInputStream;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.parser.Parser;\nimport org.jsoup.parser.StreamParser;\nimport org.jspecify.annotations.Nullable;\n\nimport javax.net.ssl.SSLContext;\nimport javax.net.ssl.SSLSocketFactory;\nimport java.io.BufferedInputStream;\nimport java.io.BufferedReader;\nimport java.io.BufferedWriter;\nimport java.io.ByteArrayInputStream;\nimport java.io.IOException;\nimport java.io.InputStream;\nimport java.io.InputStreamReader;\nimport java.io.OutputStream;\nimport java.io.OutputStreamWriter;\nimport java.io.UncheckedIOException;\nimport java.net.CookieManager;\nimport java.net.CookieStore;\nimport java.net.InetSocketAddress;\nimport java.net.URL;\nimport java.net.URLEncoder;\nimport java.nio.Buffer;\nimport java.nio.ByteBuffer;\nimport java.nio.charset.Charset;\nimport java.nio.charset.IllegalCharsetNameException;\nimport java.nio.charset.StandardCharsets;\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.Collections;\nimport java.util.LinkedHashMap;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.concurrent.locks.ReentrantLock;\nimport java.util.regex.Pattern;\nimport java.util.zip.GZIPInputStream;\nimport java.util.zip.Inflater;\nimport java.util.zip.InflaterInputStream;\n\nimport static org.jsoup.Connection.Method.HEAD;\nimport static org.jsoup.helper.DataUtil.UTF_8;\nimport static org.jsoup.internal.Normalizer.lowerCase;\nimport static org.jsoup.internal.SharedConstants.DefaultBufferSize;\n\npublic class HttpConnection implements Connection {\n    // ... (rest of the class remains unchanged except for the refactored method)\n\n    private static boolean looksLikeUtf8(byte[] input) {\n        return detectUtf8Bom(input) || detectUtf8ContinuationBytes(input);\n    }\n\n    private static boolean detectUtf8Bom(byte[] input) {\n        if (input.length >= 3) {\n            return (input[0] & 0xFF) == 0xEF && (input[1] & 0xFF) == 0xBB && (input[2] & 0xFF) == 0xBF;\n        }\n        return false;\n    }\n\n    private static boolean detectUtf8ContinuationBytes(byte[] input) {\n        int i = 0;\n        boolean foundNonAscii = false;\n        int end;\n\n        while (i < input.length) {\n            int o = input[i];\n            if ((o & 0x80) == 0) {\n                i++;\n                continue;\n            }\n            foundNonAscii = true;\n\n            if ((o & 0xE0) == 0xC0) {\n                end = i + 1;\n            } else if ((o & 0xF0) == 0xE0) {\n                end = i + 2;\n            } else if ((o & 0xF8) == 0xF0) {\n                end = i + 3;\n            } else {\n                return false;\n            }\n\n            if (end >= input.length) {\n                return false;\n            }\n\n            while (i < end) {\n                i++;\n                o = input[i];\n                if ((o & 0xC0) != 0x80) {\n                    return false;\n                }\n            }\n        }\n        return foundNonAscii;\n    }\n}\n```"
+}

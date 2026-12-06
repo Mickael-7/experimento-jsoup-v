@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokenQueue.chompBalanced@184|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokenQueue.chompBalanced@184",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1128471144,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1128471144,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:12:51",
+ "duracao_s": 2.42,
+ "tokens_prompt_contados": 4686,
+ "tokens_metodo": 367,
+ "n_predict": 2048,
+ "tokens_prompt": 4686,
+ "tokens_resposta": 321,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4685,
+  "prompt_n": 1,
+  "prompt_ms": 11.939,
+  "prompt_per_token_ms": 11.939,
+  "prompt_per_second": 83.75910880308234,
+  "predicted_n": 321,
+  "predicted_ms": 2385.667,
+  "predicted_per_token_ms": 7.455209375,
+  "predicted_per_second": 134.13439511884937
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate String chompBalanced(char open, char close, int depth) {\n    StringBuilder accum = StringUtil.borrowBuilder();\n    char prev = 0;\n    boolean inSingle = false;\n    boolean inDouble = false;\n    boolean inRegexQE = false;\n\n    reader.mark();\n\n    while (!isEmpty()) {\n        char c = consume();\n        if (prev == Esc) {\n            if (c == 'Q') inRegexQE = true;\n            else if (c == 'E') inRegexQE = false;\n            accum.append(c);\n        } else {\n            if (c == '\\'' && c != open && !inDouble) {\n                inSingle = !inSingle;\n            } else if (c == '\"' && c != open && !inSingle) {\n                inDouble = !inDouble;\n            }\n\n            if (inSingle || inDouble || inRegexQE) {\n                accum.append(c);\n            } else if (c == open) {\n                depth++;\n                if (depth > 1) {\n                    accum.append(c);\n                }\n            } else if (c == close) {\n                depth--;\n                if (depth > 0) {\n                    accum.append(c);\n                }\n            } else {\n                accum.append(c);\n            }\n        }\n        prev = c;\n    }\n\n    String result = StringUtil.releaseBuilder(accum);\n    if (depth > 0) {\n        reader.rewindToMark();\n        Validate.fail(\"Did not find balanced marker at '\" + result + \"'\");\n    }\n    return result;\n}\n```"
+}

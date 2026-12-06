@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|DataUtil.detectCharsetFromBom@406|generico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "DataUtil.detectCharsetFromBom@406",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1008247530,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1008247530,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:53:14",
+ "duracao_s": 2.82,
+ "tokens_prompt_contados": 4406,
+ "tokens_metodo": 374,
+ "n_predict": 2048,
+ "tokens_prompt": 4406,
+ "tokens_resposta": 371,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4405,
+  "prompt_n": 1,
+  "prompt_ms": 11.693,
+  "prompt_per_token_ms": 11.693,
+  "prompt_per_second": 85.52125203112973,
+  "predicted_n": 371,
+  "predicted_ms": 2777.474,
+  "predicted_per_token_ms": 7.506686486486487,
+  "predicted_per_second": 133.2145683451942
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static @Nullable String detectCharsetFromBom(ControllableInputStream input) throws IOException {\n    byte[] bom = new byte[4];\n    input.mark(bom.length);\n    input.read(bom, 0, 4);\n    input.reset();\n\n    if (isUtf32Bom(bom)) {\n        return \"UTF-32\";\n    } else if (isUtf16Bom(bom)) {\n        return \"UTF-16\";\n    } else if (isUtf8Bom(bom)) {\n        return \"UTF-8\";\n    }\n    return null;\n}\n\nprivate static boolean isUtf32Bom(byte[] bom) {\n    return (bom[0] == 0x00 && bom[1] == 0x00 && bom[2] == (byte) 0xFE && bom[3] == (byte) 0xFF) ||\n           (bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE && bom[2] == 0x00 && bom[3] == 0x00);\n}\n\nprivate static boolean isUtf16Bom(byte[] bom) {\n    return (bom[0] == (byte) 0xFE && bom[1] == (byte) 0xFF) ||\n           (bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE);\n}\n\nprivate static boolean isUtf8Bom(byte[] bom) {\n    return bom[0] == (byte) 0xEF && bom[1] == (byte) 0xBB && bom[2] == (byte) 0xBF;\n}\n```"
+}

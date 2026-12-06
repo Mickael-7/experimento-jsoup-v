@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Attributes.equals@605|especifico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Attributes.equals@605",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1654816767,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1654816767,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:11:28",
+ "duracao_s": 5.01,
+ "tokens_prompt_contados": 6088,
+ "tokens_metodo": 208,
+ "n_predict": 2048,
+ "tokens_prompt": 6088,
+ "tokens_resposta": 471,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6087,
+  "prompt_n": 1,
+  "prompt_ms": 15.049,
+  "prompt_per_token_ms": 15.049,
+  "prompt_per_second": 66.44959797993222,
+  "predicted_n": 471,
+  "predicted_ms": 4931.918,
+  "predicted_per_token_ms": 10.493442553191489,
+  "predicted_per_second": 95.29761038200554
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.nodes;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.QuietAppendable;\nimport org.jsoup.internal.SharedConstants;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Document.OutputSettings.Syntax;\nimport org.jsoup.parser.ParseSettings;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.AbstractMap;\nimport java.util.AbstractSet;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.ConcurrentModificationException;\nimport java.util.HashMap;\nimport java.util.HashSet;\nimport java.util.Iterator;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.NoSuchElementException;\nimport java.util.Objects;\nimport java.util.Set;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\nimport static org.jsoup.nodes.Range.AttributeRange.UntrackedAttr;\n\npublic class Attributes implements Iterable<Attribute>, Cloneable {\n\n    // ... (rest of the class remains unchanged except the equals method)\n\n    @Override\n    public boolean equals(@Nullable Object o) {\n        if (this == o) return true;\n        if (o == null || getClass() != o.getClass()) return false;\n\n        Attributes that = (Attributes) o;\n        if (size() != that.size()) return false;\n\n        return checkAttributesMatch(this, that);\n    }\n\n    private boolean checkAttributesMatch(Attributes a, Attributes b) {\n        for (int i = 0; i < a.size; i++) {\n            String key = a.keys[i];\n            if (a.isInternalKey(key)) continue;\n\n            int countA = 0;\n            int countB = 0;\n\n            for (int j = 0; j < a.size; j++) {\n                if (a.keys[j].equals(key) && Objects.equals(a.vals[j], a.vals[i])) {\n                    countA++;\n                }\n            }\n\n            for (int j = 0; j < b.size; j++) {\n                if (b.keys[j].equals(key) && Objects.equals(b.vals[j], b.vals[i])) {\n                    countB++;\n                }\n            }\n\n            if (countA != countB) return false;\n        }\n\n        return true;\n    }\n}\n```"
+}

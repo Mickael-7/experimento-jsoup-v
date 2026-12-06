@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1203832702,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1203832702,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:56:55",
+ "duracao_s": 4.44,
+ "tokens_prompt_contados": 1166,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 1167,
+ "tokens_resposta": 504,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1137,
+  "prompt_ms": 109.823,
+  "prompt_per_token_ms": 0.09659014951627089,
+  "prompt_per_second": 10353.022590896262,
+  "predicted_n": 504,
+  "predicted_ms": 4256.547,
+  "predicted_per_token_ms": 8.462320079522861,
+  "predicted_per_second": 118.17090237697364
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Append the outer HTML head of this doctype to the given appendable.\n *\n * @param accum the appendable to append to\n * @param out the output settings\n */\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    if (isHtml5(out)) {\n        accum.append(\"<!doctype\");\n    } else {\n        accum.append(\"<!DOCTYPE\");\n    }\n    appendName(accum, out);\n    appendPubSysKey(accum, out);\n    appendPublicId(accum, out);\n    appendSystemId(accum, out);\n    appendInternalSubset(accum, out);\n    accum.append('>');\n}\n\nprivate void appendName(QuietAppendable accum, Document.OutputSettings out) {\n    if (hasName()) {\n        accum.append(\" \").append(attr(NameKey));\n    }\n}\n\nprivate void appendPubSysKey(QuietAppendable accum, Document.OutputSettings out) {\n    if (hasPubSysKey()) {\n        accum.append(\" \").append(attr(PubSysKey));\n    }\n}\n\nprivate void appendPublicId(QuietAppendable accum, Document.OutputSettings out) {\n    if (hasPublicId()) {\n        accum.append(\" \\\"\").append(attr(PublicId)).append('\"');\n    }\n}\n\nprivate void appendSystemId(QuietAppendable accum, Document.OutputSettings out) {\n    if (hasSystemId()) {\n        String systemId = attr(SystemId);\n        char quote = systemId.indexOf('\"') >= 0 ? '\\'' : '\"';\n        accum.append(' ').append(quote).append(systemId).append(quote);\n    }\n}\n\nprivate void appendInternalSubset(QuietAppendable accum, Document.OutputSettings out) {\n    if (hasInternalSubset()) {\n        accum.append(\" [\").append(attr(InternalSubsetKey)).append(']');\n    }\n}\n\nprivate boolean isHtml5(Document.OutputSettings out) {\n    return out.syntax() == Syntax.html && !hasPublicId() && !hasSystemId();\n}\n\nprivate boolean hasName() {\n    return !StringUtil.isBlank(attr(NameKey));\n}\n\nprivate boolean hasPubSysKey() {\n    return !StringUtil.isBlank(attr(PubSysKey));\n}\n\nprivate boolean hasPublicId() {\n    return !StringUtil.isBlank(attr(PublicId));\n}\n\nprivate boolean hasSystemId() {\n    return !StringUtil.isBlank(attr(SystemId));\n}\n\nprivate boolean hasInternalSubset() {\n    return attributes().hasKey(InternalSubsetKey);\n}\n```"
+}

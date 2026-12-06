@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 544536459,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 544536459,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:57:10",
+ "duracao_s": 4.15,
+ "tokens_prompt_contados": 1166,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 1167,
+ "tokens_resposta": 488,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1166,
+  "prompt_n": 1,
+  "prompt_ms": 11.419,
+  "prompt_per_token_ms": 11.419,
+  "prompt_per_second": 87.57334267448988,
+  "predicted_n": 488,
+  "predicted_ms": 4127.839,
+  "predicted_per_token_ms": 8.47605544147844,
+  "predicted_per_second": 117.9794076270901
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    appendDoctypeStart(accum, out);\n    appendDoctypeName(accum, out);\n    appendDoctypePublicSystem(accum, out);\n    appendDoctypePublicId(accum, out);\n    appendDoctypeSystemId(accum, out);\n    appendDoctypeInternalSubset(accum, out);\n    appendDoctypeEnd(accum);\n}\n\nprivate void appendDoctypeStart(QuietAppendable accum, Document.OutputSettings out) {\n    if (out.syntax() == Syntax.html && !has(PublicId) && !has(SystemId)) {\n        // looks like a html5 doctype, go lowercase for aesthetics\n        accum.append(\"<!doctype\");\n    } else {\n        accum.append(\"<!DOCTYPE\");\n    }\n}\n\nprivate void appendDoctypeName(QuietAppendable accum, Document.OutputSettings out) {\n    if (has(NameKey))\n        accum.append(\" \").append(attr(NameKey));\n}\n\nprivate void appendDoctypePublicSystem(QuietAppendable accum, Document.OutputSettings out) {\n    if (has(PubSysKey))\n        accum.append(\" \").append(attr(PubSysKey));\n}\n\nprivate void appendDoctypePublicId(QuietAppendable accum, Document.OutputSettings out) {\n    if (has(PublicId))\n        accum.append(\" \\\"\").append(attr(PublicId)).append('\"');\n}\n\nprivate void appendDoctypeSystemId(QuietAppendable accum, Document.OutputSettings out) {\n    if (has(SystemId)) {\n        String systemId = attr(SystemId);\n        // system IDs can contain quotes; keep the value unchanged and use the other delimiter\n        // https://www.w3.org/TR/xml/#sec-external-ent\n        char quote = systemId.indexOf('\"') >= 0 ? '\\'' : '\"';\n        accum.append(' ').append(quote).append(systemId).append(quote);\n    }\n}\n\nprivate void appendDoctypeInternalSubset(QuietAppendable accum, Document.OutputSettings out) {\n    if (attributes().hasKey(InternalSubsetKey)) // only if via the xml parser; html parser will drop\n        accum.append(\" [\").append(attr(InternalSubsetKey)).append(']');\n}\n\nprivate void appendDoctypeEnd(QuietAppendable accum) {\n    accum.append('>');\n}\n```"
+}

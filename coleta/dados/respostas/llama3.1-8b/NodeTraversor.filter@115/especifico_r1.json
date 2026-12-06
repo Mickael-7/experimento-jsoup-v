@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.filter@115|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.filter@115",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1495870244,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1495870244,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:11:16",
+ "duracao_s": 3.1,
+ "tokens_prompt_contados": 1731,
+ "tokens_metodo": 395,
+ "n_predict": 2048,
+ "tokens_prompt": 1732,
+ "tokens_resposta": 336,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1702,
+  "prompt_ms": 163.256,
+  "prompt_per_token_ms": 0.09592009400705052,
+  "prompt_per_second": 10425.344244621943,
+  "predicted_n": 336,
+  "predicted_ms": 2823.23,
+  "predicted_per_token_ms": 8.427552238805971,
+  "predicted_per_second": 118.65841606953737
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "### Refatoração do método `filter(NodeFilter, Node)`\n\n```java\npublic static FilterResult filter(NodeFilter filter, Node root) {\n    Node node = root;\n    int depth = 0;\n    FilterResult result = filter.head(node, depth);\n    if (result == FilterResult.STOP)\n        return result;\n\n    if (node.childNodeSize() > 0) {\n        descendIntoChildren(filter, node, depth);\n        if (result == FilterResult.STOP)\n            return result;\n    }\n\n    while (node != null) {\n        if (result == FilterResult.REMOVE) {\n            Node prev = node;\n            node = node.parentNode();\n            depth--;\n            prev.remove();\n        } else {\n            node = node.nextSibling();\n        }\n        if (node == null || node == root)\n            break;\n\n        result = filter.tail(node, depth);\n        if (result == FilterResult.STOP)\n            return result;\n    }\n\n    return FilterResult.CONTINUE;\n}\n\nprivate static void descendIntoChildren(NodeFilter filter, Node node, int depth) {\n    Node child = node.childNode(0);\n    depth++;\n    while (child != null) {\n        FilterResult result = filter.head(child, depth);\n        if (result == FilterResult.STOP)\n            return;\n        if (result == FilterResult.CONTINUE) {\n            child = child.childNode(0);\n            depth++;\n        } else {\n            while (child != null) {\n                filter.tail(child, depth);\n                child = child.nextSibling();\n                if (child == null)\n                    break;\n            }\n            return;\n        }\n    }\n}\n```"
+}

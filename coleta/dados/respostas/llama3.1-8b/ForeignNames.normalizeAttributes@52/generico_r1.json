@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ForeignNames.normalizeAttributes@52|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ForeignNames.normalizeAttributes@52",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1909504635,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1909504635,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:08:47",
+ "duracao_s": 8.95,
+ "tokens_prompt_contados": 927,
+ "tokens_metodo": 140,
+ "n_predict": 2048,
+ "tokens_prompt": 928,
+ "tokens_resposta": 779,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 898,
+  "prompt_ms": 166.995,
+  "prompt_per_token_ms": 0.18596325167037864,
+  "prompt_per_second": 5377.406509176922,
+  "predicted_n": 779,
+  "predicted_ms": 8312.922,
+  "predicted_per_token_ms": 10.684989717223651,
+  "predicted_per_second": 93.58923372551793
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Attributes;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.parser.Parser.NamespaceMathml;\nimport static org.jsoup.parser.Parser.NamespaceSvg;\n\n/** Applies the SVG and MathML name casing rules used when parsing HTML. */\nfinal class ForeignNames {\n\n    private static final String[] SvgTags = {\n        \"altGlyph\", \"altGlyphDef\", \"altGlyphItem\", \"animateColor\", \"animateMotion\",\n        \"animateTransform\", \"clipPath\", \"feBlend\", \"feColorMatrix\", \"feComponentTransfer\",\n        \"feComposite\", \"feConvolveMatrix\", \"feDiffuseLighting\", \"feDisplacementMap\", \"feDistantLight\",\n        \"feDropShadow\", \"feFlood\", \"feFuncA\", \"feFuncB\", \"feFuncG\", \"feFuncR\",\n        \"feGaussianBlur\", \"feImage\", \"feMerge\", \"feMergeNode\", \"feMorphology\",\n        \"feOffset\", \"fePointLight\", \"feSpecularLighting\", \"feSpotLight\", \"feTile\",\n        \"feTurbulence\", \"foreignObject\", \"glyphRef\", \"linearGradient\", \"radialGradient\", \"textPath\"\n    };\n\n    private static final String[] SvgAttributes = {\n        \"attributeName\", \"attributeType\", \"baseFrequency\", \"baseProfile\", \"calcMode\",\n        \"clipPathUnits\", \"diffuseConstant\", \"edgeMode\", \"filterUnits\", \"glyphRef\",\n        \"gradientTransform\", \"gradientUnits\", \"kernelMatrix\", \"kernelUnitLength\", \"keyPoints\",\n        \"keySplines\", \"keyTimes\", \"lengthAdjust\", \"limitingConeAngle\", \"markerHeight\",\n        \"markerUnits\", \"markerWidth\", \"maskContentUnits\", \"maskUnits\", \"numOctaves\",\n        \"pathLength\", \"patternContentUnits\", \"patternTransform\", \"patternUnits\", \"pointsAtX\",\n        \"pointsAtY\", \"pointsAtZ\", \"preserveAlpha\", \"preserveAspectRatio\", \"primitiveUnits\",\n        \"refX\", \"refY\", \"repeatCount\", \"repeatDur\", \"requiredExtensions\",\n        \"requiredFeatures\", \"specularConstant\", \"specularExponent\", \"spreadMethod\", \"startOffset\",\n        \"stdDeviation\", \"stitchTiles\", \"surfaceScale\", \"systemLanguage\", \"tableValues\",\n        \"targetX\", \"targetY\", \"textLength\", \"viewBox\", \"viewTarget\",\n        \"xChannelSelector\", \"yChannelSelector\", \"zoomAndPan\"\n    };\n\n    private ForeignNames() {}\n\n    private static String getAdjustedTagName(String name, String namespace) {\n        if (NamespaceSvg.equals(namespace)) {\n            for (String svgName : SvgTags) {\n                if (equalsIgnoreAsciiCase(svgName, name)) return svgName;\n            }\n        }\n        return asciiLowerCase(name);\n    }\n\n    private static String getAdjustedAttributeName(String orig, String namespace) {\n        if (NamespaceSvg.equals(namespace)) {\n            for (String name : SvgAttributes) {\n                if (equalsIgnoreAsciiCase(name, orig)) {\n                    return name;\n                }\n            }\n        } else if (NamespaceMathml.equals(namespace) && equalsIgnoreAsciiCase(orig, \"definitionURL\")) {\n            return \"definitionURL\";\n        }\n        return asciiLowerCase(orig);\n    }\n\n    public static void normalizeAttributes(Attributes attributes, String namespace) {\n        for (Attribute attribute : attributes) {\n            String orig = attribute.getKey();\n            String adjusted = getAdjustedAttributeName(orig, namespace);\n            if (!adjusted.equals(orig)) attribute.setKey(adjusted);\n        }\n    }\n}\n```"
+}

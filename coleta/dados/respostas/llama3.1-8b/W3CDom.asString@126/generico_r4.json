@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|W3CDom.asString@126|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "W3CDom.asString@126",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1655458641,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1655458641,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:45:42",
+ "duracao_s": 13.06,
+ "tokens_prompt_contados": 5458,
+ "tokens_metodo": 253,
+ "n_predict": 2048,
+ "tokens_prompt": 5459,
+ "tokens_resposta": 1393,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5458,
+  "prompt_n": 1,
+  "prompt_ms": 16.628,
+  "prompt_per_token_ms": 16.628,
+  "prompt_per_second": 60.13952369497233,
+  "predicted_n": 1393,
+  "predicted_ms": 13022.589,
+  "predicted_per_token_ms": 9.355308189655172,
+  "predicted_per_second": 106.89118730538145
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic String asString(Document doc, @Nullable Map<String, String> properties) {\n    try {\n        DOMSource domSource = new DOMSource(doc);\n        StringWriter writer = new StringWriter();\n        StreamResult result = new StreamResult(writer);\n\n        // Get the transformer factory and create a new transformer\n        TransformerFactory tf = TransformerFactory.newInstance();\n        Transformer transformer = tf.newTransformer();\n\n        // If properties are provided, set them on the transformer\n        if (properties != null) {\n            transformer.setOutputProperties(propertiesFromMap(properties));\n        }\n\n        // Set the output properties for the document type\n        if (doc.getDoctype() != null) {\n            DocumentType doctype = doc.getDoctype();\n            if (!StringUtil.isBlank(doctype.getPublicId())) {\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_PUBLIC, doctype.getPublicId());\n            }\n            if (!StringUtil.isBlank(doctype.getSystemId())) {\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, doctype.getSystemId());\n            }\n            // Handle <!doctype html> for legacy dom\n            else if (doctype.getName().equalsIgnoreCase(\"html\")\n                    && StringUtil.isBlank(doctype.getPublicId())\n                    && StringUtil.isBlank(doctype.getSystemId())) {\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, \"about:legacy-compat\");\n            }\n        }\n\n        // Transform the source to the result\n        transformer.transform(domSource, result);\n\n        // Return the result as a string\n        return writer.toString();\n    } catch (TransformerException e) {\n        throw new IllegalStateException(e);\n    }\n}\n```\n\n```java\n// New method to convert a map to properties\nstatic Properties propertiesFromMap(Map<String, String> map) {\n    Properties props = new Properties();\n    props.putAll(map);\n    return props;\n}\n\n// New method to create a map for output settings\npublic static Map<String, String> outputSettings(Syntax syntax) {\n    Map<String, String> map = new HashMap<>();\n    map.put(METHOD, syntax == Syntax.html ? \"html\" : \"xml\");\n    return map;\n}\n\n// New method to create a map for HTML output\npublic static Map<String, String> outputHtml() {\n    return outputSettings(Syntax.html);\n}\n\n// New method to create a map for XML output\npublic static Map<String, String> outputXml() {\n    return outputSettings(Syntax.xml);\n}\n```\n\n```java\n// Updated the asString method to use the new outputSettings method\npublic String asString(Document doc, @Nullable Map<String, String> properties) {\n    try {\n        DOMSource domSource = new DOMSource(doc);\n        StringWriter writer = new StringWriter();\n        StreamResult result = new StreamResult(writer);\n\n        // Get the transformer factory and create a new transformer\n        TransformerFactory tf = TransformerFactory.newInstance();\n        Transformer transformer = tf.newTransformer();\n\n        // If properties are provided, set them on the transformer\n        if (properties != null) {\n            transformer.setOutputProperties(propertiesFromMap(properties));\n        }\n\n        // Set the output properties for the document type\n        if (doc.getDoctype() != null) {\n            DocumentType doctype = doc.getDoctype();\n            if (!StringUtil.isBlank(doctype.getPublicId())) {\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_PUBLIC, doctype.getPublicId());\n            }\n            if (!StringUtil.isBlank(doctype.getSystemId())) {\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, doctype.getSystemId());\n            }\n            // Handle <!doctype html> for legacy dom\n            else if (doctype.getName().equalsIgnoreCase(\"html\")\n                    && StringUtil.isBlank(doctype.getPublicId())\n                    && StringUtil.isBlank(doctype.getSystemId())) {\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, \"about:legacy-compat\");\n            }\n        }\n\n        // Transform the source to the result\n        transformer.transform(domSource, result);\n\n        // Return the result as a string\n        return writer.toString();\n    } catch (TransformerException e) {\n        throw new IllegalStateException(e);\n    }\n}\n```\n\n```java\n// New method to get the output settings\npublic static Map<String, String> getOutputSettings(Syntax syntax) {\n    return outputSettings(syntax);\n}\n```\n\n```java\n// Updated the asString method to use the new getOutputSettings method\npublic String asString(Document doc, @Nullable Map<String, String> properties) {\n    try {\n        DOMSource domSource = new DOMSource(doc);\n        StringWriter writer = new StringWriter();\n        StreamResult result = new StreamResult(writer);\n\n        // Get the transformer factory and create a new transformer\n        TransformerFactory tf = TransformerFactory.newInstance();\n        Transformer transformer = tf.newTransformer();\n\n        // If properties are provided, set them on the transformer\n        if (properties != null) {\n            transformer.setOutputProperties(propertiesFromMap(properties));\n        }\n\n        // Set the output properties for the document type\n        if (doc.getDoctype() != null) {\n            DocumentType doctype = doc.getDoctype();\n            if (!StringUtil.isBlank(doctype.getPublicId())) {\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_PUBLIC, doctype.getPublicId());\n            }\n            if (!StringUtil.isBlank(doctype.getSystemId())) {\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, doctype.getSystemId());\n            }\n            // Handle <!doctype html> for legacy dom\n            else if (doctype.getName().equalsIgnoreCase(\"html\")\n                    && StringUtil.isBlank(doctype.getPublicId())\n                    && StringUtil.isBlank(doctype.getSystemId())) {\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, \"about:legacy-compat\");\n            }\n        }\n\n        // Set the output settings\n        Syntax syntax = getOutputSyntax(doc);\n        if (syntax != null) {\n            Map<String, String> outputSettings = getOutputSettings(syntax);\n            if (outputSettings != null) {\n                transformer.setOutputProperties(outputSettings);\n            }\n        }\n\n        // Transform the source to the result\n        transformer.transform(domSource, result);\n\n        // Return the result as a string\n        return writer.toString();\n    } catch (TransformerException e) {\n        throw new IllegalStateException(e);\n    }\n}\n```\n\n```java\n// New method to get the output syntax\npublic static Syntax getOutputSyntax(Document doc) {\n    // Check if the document has a doctype\n    if (doc.getDoctype() != null) {\n        // If the doctype is HTML, return HTML syntax\n        if (doc.getDoctype().getName().equalsIgnoreCase(\"html\")) {\n            return Syntax.html;\n        }\n        // If the doctype is XML, return XML syntax\n        else if (doc.getDoctype().getName().equalsIgnoreCase(\"xml\")) {\n            return Syntax.xml;\n        }\n    }\n    // If the document does not have a doctype, return HTML syntax\n    return Syntax.html;\n}\n```"
+}

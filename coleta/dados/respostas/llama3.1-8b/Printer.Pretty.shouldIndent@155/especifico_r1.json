@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.shouldIndent@155|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.shouldIndent@155",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1660040902,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1660040902,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:06:42",
+ "duracao_s": 10.28,
+ "tokens_prompt_contados": 2232,
+ "tokens_metodo": 143,
+ "n_predict": 2048,
+ "tokens_prompt": 2233,
+ "tokens_resposta": 907,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2203,
+  "prompt_ms": 378.507,
+  "prompt_per_token_ms": 0.17181434407625965,
+  "prompt_per_second": 5820.235821266186,
+  "predicted_n": 907,
+  "predicted_ms": 9714.703,
+  "predicted_per_token_ms": 10.722630242825607,
+  "predicted_per_second": 93.26069978670475
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nclass Pretty extends Printer {\n    // ...\n\n    private boolean shouldIndentElement(Element el) {\n        return tagIs(Tag.PreserveWhitespace, el);\n    }\n\n    private boolean shouldIndentLeafNode(LeafNode node) {\n        return shouldIndent(node);\n    }\n\n    private boolean shouldIndentTextNode(TextNode textNode) {\n        return !preserveWhitespace && shouldIndent(textNode);\n    }\n\n    private void addTextWithIndent(TextNode node, int textOptions, int depth) {\n        if (shouldIndentTextNode(node)) {\n            indent(depth);\n        }\n        super.addText(node, textOptions, depth);\n    }\n\n    private void addHeadWithIndent(Element el, int depth) {\n        if (shouldIndentElement(el)) {\n            indent(depth);\n        }\n        super.addHead(el, depth);\n    }\n\n    private void addNodeWithIndent(LeafNode node, int depth) {\n        if (shouldIndentLeafNode(node)) {\n            indent(depth);\n        }\n        super.addNode(node, depth);\n    }\n\n    @Override\n    void addHead(Element el, int depth) {\n        addHeadWithIndent(el, depth);\n        if (shouldIndentElement(el)) {\n            preserveWhitespace = true;\n        }\n    }\n\n    @Override\n    void addTail(Element el, int depth) {\n        addTailWithIndent(el, depth);\n\n        // clear the preserveWhitespace if this element is not, and there are none on the stack above\n        if (preserveWhitespace && shouldIndentElement(el)) {\n            for (Element parent = el.parent(); parent != null; parent = parent.parent()) {\n                if (parent.tag().preserveWhitespace()) return; // keep\n            }\n            preserveWhitespace = false;\n        }\n    }\n\n    private void addTailWithIndent(Element el, int depth) {\n        if (shouldIndent(nextNonBlank(el.firstChild()))) {\n            indent(depth);\n        }\n        super.addTail(el, depth);\n    }\n\n    @Override\n    void addNode(LeafNode node, int depth) {\n        addNodeWithIndent(node, depth);\n    }\n\n    @Override\n    void addText(TextNode textNode, int textOptions, int depth) {\n        addTextWithIndent(textNode, textOptions, depth);\n    }\n\n    private void addNodeWithIndentAndPreserveWhitespace(LeafNode node, int depth) {\n        if (shouldIndentLeafNode(node)) {\n            indent(depth);\n        }\n        super.addNode(node, depth);\n    }\n\n    private void addHeadWithIndentAndPreserveWhitespace(Element el, int depth) {\n        if (shouldIndentElement(el)) {\n            indent(depth);\n        }\n        super.addHead(el, depth);\n    }\n\n    @Override\n    void addHead(Element el, int depth) {\n        addHeadWithIndentAndPreserveWhitespace(el, depth);\n        if (shouldIndentElement(el)) {\n            preserveWhitespace = true;\n        }\n    }\n\n    @Override\n    void addNode(LeafNode node, int depth) {\n        addNodeWithIndentAndPreserveWhitespace(node, depth);\n    }\n\n    private void addTextWithoutIndent(TextNode node, int textOptions, int depth) {\n        super.addText(node, textOptions, depth);\n    }\n\n    private void addTextWithTrim(TextNode node, int textOptions, int depth) {\n        int options = textTrim(node, textOptions);\n\n        if (!node.isBlank() && isBlockEl(node.parentNode) && shouldIndent(node))\n            indent(depth);\n\n        super.addText(node, options, depth);\n    }\n\n    @Override\n    void addText(TextNode node, int textOptions, int depth) {\n        if (!preserveWhitespace) {\n            addTextWithTrim(node, textOptions, depth);\n        } else {\n            addTextWithoutIndent(node, textOptions, depth);\n        }\n    }\n}\n```\n\nO código acima refatorou o método `shouldIndent(Node)` da classe `Pretty` em várias funções menores, como `shouldIndentElement`, `shouldIndentLeafNode`, `shouldIndentTextNode`, `addTextWithIndent`, `addHeadWithIndent`, `addNodeWithIndent`, `addTextWithoutIndent` e `addTextWithTrim`. Cada função tem uma responsabilidade específica e é mais fácil de entender e manter. Além disso, o código foi organizado de forma que as funções sejam mais independentes e fáceis de testar."
+}

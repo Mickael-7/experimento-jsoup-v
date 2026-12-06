@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DataUtil.detectCharset@251|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DataUtil.detectCharset@251",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1652572540,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1652572540,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:37:49",
+ "duracao_s": 5.86,
+ "tokens_prompt_contados": 4405,
+ "tokens_metodo": 780,
+ "n_predict": 2048,
+ "tokens_prompt": 4406,
+ "tokens_resposta": 667,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4405,
+  "prompt_n": 1,
+  "prompt_ms": 15.071,
+  "prompt_per_token_ms": 15.071,
+  "prompt_per_second": 66.35259770420012,
+  "predicted_n": 667,
+  "predicted_ms": 5836.82,
+  "predicted_per_token_ms": 8.763993993993994,
+  "predicted_per_second": 114.10322744234017
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static CharsetDoc detectCharset(ControllableInputStream input, @Nullable String charsetName, String baseUri, Parser parser, boolean reuseDocIfFullyRead) throws IOException {\n    if (charsetName != null) {\n        return new CharsetDoc(Charset.forName(charsetName), null, input);\n    }\n\n    Document doc = null;\n    String bomCharset = detectCharsetFromBom(input);\n    if (bomCharset != null) {\n        charsetName = bomCharset;\n    }\n\n    if (charsetName == null) {\n        int origMax = input.max();\n        input.max(firstReadBufferSize);\n        input.resetFullyRead(); // clear any pre-read (e.g., BOM) state before capped sniff\n        input.mark(firstReadBufferSize);\n        input.allowClose(false); // ignores closes during parse, in case we need to rewind\n\n        try (Reader reader = new SimpleStreamReader(input, UTF_8)) {\n            doc = parser.parseInput(reader, baseUri);\n            input.reset();\n            input.max(origMax); // reset for a full read if required\n        } catch (UncheckedIOException e) {\n            throw e.getCause();\n        } finally {\n            input.allowClose(true);\n        }\n\n        if (doc != null && reuseDocIfFullyRead && input.baseReadFully()) {\n            input.close(); // the parser tried to close it\n            return new CharsetDoc(UTF_8, doc, input);\n        }\n    }\n\n    Elements metaElements = metaCharset.select(doc);\n    String foundCharset = null;\n    for (Element meta : metaElements) {\n        if (meta.hasAttr(\"http-equiv\"))\n            foundCharset = getCharsetFromContentType(meta.attr(\"content\"));\n        if (foundCharset == null && meta.hasAttr(\"charset\"))\n            foundCharset = meta.attr(\"charset\");\n        if (foundCharset != null)\n            break;\n    }\n\n    if (foundCharset == null && doc.childNodeSize() > 0) {\n        Node first = doc.childNode(0);\n        XmlDeclaration decl = null;\n        if (first instanceof XmlDeclaration)\n            decl = (XmlDeclaration) first;\n        else if (first instanceof Comment) {\n            Comment comment = (Comment) first;\n            if (comment.isXmlDeclaration())\n                decl = comment.asXmlDeclaration();\n        }\n        if (decl != null && decl.name().equalsIgnoreCase(\"xml\")) {\n            foundCharset = decl.attr(\"encoding\");\n        }\n    }\n    foundCharset = validateCharset(foundCharset);\n    if (foundCharset != null && !foundCharset.equalsIgnoreCase(defaultCharsetName)) { // need to re-decode. (case-insensitive check here to match how validate works)\n        foundCharset = foundCharset.trim().replaceAll(\"[\\\"']\", \"\");\n        charsetName = foundCharset;\n        doc = null;\n    } else if (reuseDocIfFullyRead && input.baseReadFully()) { // keep the current parse if the caller can use a fully read doc\n        input.close(); // the parser tried to close it\n    } else {\n        doc = null;\n    }\n\n    if (doc == null) {\n        return new CharsetDoc(Charset.forName(defaultCharsetName), null, input);\n    }\n\n    return new CharsetDoc(Charset.forName(charsetName), doc, input);\n}\n```"
+}

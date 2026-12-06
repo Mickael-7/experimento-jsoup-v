@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|FormElement.formData@118|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "FormElement.formData@118",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1412139677,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1412139677,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:00:56",
+ "duracao_s": 4.69,
+ "tokens_prompt_contados": 1602,
+ "tokens_metodo": 349,
+ "n_predict": 2048,
+ "tokens_prompt": 1603,
+ "tokens_resposta": 555,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1602,
+  "prompt_n": 1,
+  "prompt_ms": 11.753,
+  "prompt_per_token_ms": 11.753,
+  "prompt_per_second": 85.08465923593975,
+  "predicted_n": 555,
+  "predicted_ms": 4674.218,
+  "predicted_per_token_ms": 8.437216606498195,
+  "predicted_per_second": 118.52249937850567
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `formData()` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate List<Connection.KeyVal> getCheckboxRadioValues(Element el) {\n    if (\"checkbox\".equalsIgnoreCase(el.attr(\"type\")) || \"radio\".equalsIgnoreCase(el.attr(\"type\"))) {\n        if (el.hasAttr(\"checked\")) {\n            final String val = el.val().length() > 0 ? el.val() : \"on\";\n            return Collections.singletonList(HttpConnection.KeyVal.create(el.attr(\"name\"), val));\n        }\n    }\n    return Collections.emptyList();\n}\n\nprivate List<Connection.KeyVal> getSelectValues(Element el) {\n    Elements options = el.select(\"option[selected]\");\n    if (options.isEmpty()) {\n        Element option = el.selectFirst(\"option\");\n        if (option != null) {\n            return Collections.singletonList(HttpConnection.KeyVal.create(el.attr(\"name\"), option.val()));\n        }\n    } else {\n        List<Connection.KeyVal> data = new ArrayList<>();\n        for (Element option : options) {\n            data.add(HttpConnection.KeyVal.create(el.attr(\"name\"), option.val()));\n        }\n        return data;\n    }\n    return Collections.emptyList();\n}\n\nprivate List<Connection.KeyVal> getFormValues(Element el) {\n    String name = el.attr(\"name\");\n    if (name.length() == 0) return Collections.emptyList();\n\n    String type = el.attr(\"type\");\n\n    if (type.equalsIgnoreCase(\"button\") || type.equalsIgnoreCase(\"image\")) return Collections.emptyList();\n\n    if (el.nameIs(\"select\")) {\n        return getSelectValues(el);\n    } else if (type.equalsIgnoreCase(\"checkbox\") || type.equalsIgnoreCase(\"radio\")) {\n        return getCheckboxRadioValues(el);\n    } else {\n        return Collections.singletonList(HttpConnection.KeyVal.create(name, el.val()));\n    }\n}\n\npublic List<Connection.KeyVal> formData() {\n    ArrayList<Connection.KeyVal> data = new ArrayList<>();\n\n    Elements formEls = elements();\n    for (Element el : formEls) {\n        if (!el.tag().isFormSubmittable()) continue; // contents are form listable, superset of submitable\n        if (el.hasAttr(\"disabled\")) continue; // skip disabled form inputs\n\n        data.addAll(getFormValues(el));\n    }\n\n    return data;\n}\n```\n\nFoi criado um método privado `getFormValues()` para lidar com a validação e obtenção dos valores de cada elemento do formulário. Além disso, foram criados dois métodos privados adicionais para lidar com os valores de elementos de checkbox, radio e select."
+}

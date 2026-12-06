@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|CharacterReader.nextIndexOf@319|especifico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "CharacterReader.nextIndexOf@319",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 2072177207,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 2072177207,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:24:17",
+ "duracao_s": 1.54,
+ "tokens_prompt_contados": 5634,
+ "tokens_metodo": 185,
+ "n_predict": 2048,
+ "tokens_prompt": 5634,
+ "tokens_resposta": 198,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5633,
+  "prompt_n": 1,
+  "prompt_ms": 8.967,
+  "prompt_per_token_ms": 8.967,
+  "prompt_per_second": 111.52001784320285,
+  "predicted_n": 198,
+  "predicted_ms": 1493.642,
+  "predicted_per_token_ms": 7.581939086294416,
+  "predicted_per_second": 131.89238117299863
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    int nextIndexOf(CharSequence seq) {\n        bufferUp();\n        int offset = findNextIndex(seq);\n        return offset != -1 ? offset - bufPos : -1;\n    }\n\n    private int findNextIndex(CharSequence seq) {\n        if (seq == null || seq.length() == 0) {\n            return -1;\n        }\n\n        char firstChar = seq.charAt(0);\n        int seqLength = seq.length();\n\n        for (int i = bufPos; i < bufLength; i++) {\n            if (firstChar == charBuf[i]) {\n                int j = 1;\n                int k = i + 1;\n                while (j < seqLength && k < bufLength && seq.charAt(j) == charBuf[k]) {\n                    j++;\n                    k++;\n                }\n                if (j == seqLength) {\n                    return i;\n                }\n            }\n        }\n\n        return -1;\n    }\n```"
+}

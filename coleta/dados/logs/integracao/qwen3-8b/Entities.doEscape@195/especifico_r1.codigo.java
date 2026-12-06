@@ -1,0 +1,231 @@
+package org.jsoup.nodes;
+
+import org.jsoup.helper.DataUtil;
+import org.jsoup.internal.QuietAppendable;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.Document.OutputSettings;
+import org.jsoup.parser.CharacterReader;
+import org.jsoup.parser.Parser;
+
+import java.nio.CharBuffer;
+import java.nio.charset.Charset;
+import java.nio.charset.CharsetEncoder;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+
+import static org.jsoup.nodes.Entities.EscapeMode.base;
+import static org.jsoup.nodes.Entities.EscapeMode.extended;
+
+public class Entities {
+    // constants for escape options:
+    static final int ForText = 0x1;
+    static final int ForAttribute = 0x2;
+    static final int Normalise = 0x4;
+    static final int TrimLeading = 0x8;
+    static final int TrimTrailing = 0x10;
+
+    private static final int empty = -1;
+    private static final String emptyName = "";
+    static final int codepointRadix = 36;
+    private static final char[] codeDelims = {',', ';'};
+    private static final HashMap<String, String> multipoints = new HashMap<>(); // name -> multiple character references
+
+    private static final int BaseCount = 106;
+    private static final ArrayList<String> baseSorted = new ArrayList<>(BaseCount); // names sorted longest first, for prefix matching
+
+    public enum EscapeMode {
+        /**
+         * Restricted entities suitable for XHTML output: lt, gt, amp, and quot only.
+         */
+        xhtml(EntitiesData.xmlPoints, 4),
+        /**
+         * Default HTML output entities.
+         */
+        base(EntitiesData.basePoints, 106),
+        /**
+         * Complete HTML entities.
+         */
+        extended(EntitiesData.fullPoints, 2125);
+
+        static {
+            // sort the base names by length, for prefix matching
+            Collections.addAll(baseSorted, base.nameKeys);
+            baseSorted.sort((a, b) -> b.length() - a.length());
+        }
+
+        // table of named references to their codepoints. sorted so we can binary search. built by BuildEntities.
+        private String[] nameKeys;
+        private int[] codeVals; // limitation is the few references with multiple characters; those go into multipoints.
+
+        // table of codepoints to named entities.
+        private int[] codeKeys; // we don't support multicodepoints to single named value currently
+        private String[] nameVals;
+
+        EscapeMode(String file, int size) {
+            load(this, file, size);
+        }
+
+        int codepointForName(final String name) {
+            int index = Arrays.binarySearch(nameKeys, name);
+            return index >= 0 ? codeVals[index] : empty;
+        }
+
+        String nameForCodepoint(final int codepoint) {
+            final int index = Arrays.binarySearch(codeKeys, codepoint);
+            if (index >= 0) {
+                // the results are ordered so lower case versions of same codepoint come after uppercase, and we prefer to emit lower
+                // (and binary search for same item with multi results is undefined
+                return (index < nameVals.length - 1 && codeKeys[index + 1] == codepoint) ?
+                    nameVals[index + 1] : nameVals[index];
+            }
+            return emptyName;
+        }
+    }
+
+    private Entities() {
+    }
+
+    /**
+     * Check if the input is a known named entity
+     *
+     * @param name the possible entity name (e.g. "lt" or "amp")
+     * @return true if a known named entity
+     */
+    public static boolean isNamedEntity(final String name) {
+        return extended.codepointForName(name) != empty;
+    }
+
+    /**
+     * Check if the input is a known named entity in the base entity set.
+     *
+     * @param name the possible entity name (e.g. "lt" or "amp")
+     * @return true if a known named entity in the base set
+     * @see #isNamedEntity(String)
+     */
+    public static boolean isBaseNamedEntity(final String name) {
+        return base.codepointForName(name) != empty;
+    }
+
+    /**
+     * Get the character(s) represented by the named entity
+     *
+     * @param name entity (e.g. "lt" or "amp")
+     * @return the string value of the character(s) represented by this entity, or "" if not defined
+     */
+    public static String getByName(String name) {
+        String val = multipoints.get(name);
+        if (val != null)
+            return val;
+        int codepoint = extended.codepointForName(name);
+        if (codepoint != empty)
+            return new String(new int[]{codepoint}, 0, 1);
+        return emptyName;
+    }
+
+    public static int codepointsForName(final String name, final int[] codepoints) {
+        String val = multipoints.get(name);
+        if (val != null) {
+            codepoints[0] = val.codePointAt(0);
+            codepoints[1] = val.codePointAt(1);
+            return 2;
+        }
+        int codepoint = extended.codepointForName(name);
+        if (codepoint != empty) {
+            codepoints[0] = codepoint;
+            return 1;
+        }
+        return 0;
+    }
+
+    /**
+     * Finds the longest base named entity that is a prefix of the input. That is, input "notit" would return "not".
+     *
+     * @return longest entity name that is a prefix of the input, or "" if no entity matches
+     */
+    public static String findPrefix(String input) {
+        for (String name : baseSorted) {
+            if (input.startsWith(name)) return name;
+        }
+        return emptyName;
+        // if perf critical, could look at using a Trie vs a scan
+    }
+
+    /**
+     * HTML escape an input string. That is, {@code <} is returned as {@code &lt;}. The escaped string is suitable for use
+     * both in attributes and in text data.
+     * @param data the un-escaped string to escape
+     * @param out the output settings to use. This configures the character set escaped against (that is, if a
+     * character is supported in the output character set, it doesn't have to be escaped), and also HTML or XML
+     * settings.
+     * @return the escaped string
+     */
+    public static String escape(String data, OutputSettings out) {
+        return escapeString(data, out.escapeMode(), out.charset());
+    }
+
+    /**
+     * HTML escape an input string, using the default settings (UTF-8, base entities). That is, {@code <} is
+     * returned as {@code &lt;}. The escaped string is suitable for use both in attributes and in text data.
+     * @param data the un-escaped string to escape
+     * @return the escaped string
+     * @see #escape(String, OutputSettings)
+     */
+    public static String escape(String data) {
+        return escapeString(data, base, DataUtil.UTF_8);
+    }
+
+    private static String escapeString(String data, EscapeMode escapeMode, Charset charset) {
+        if (data == null) return "";
+        StringBuilder sb = StringUtil.borrowBuilder();
+        doEscape(data, QuietAppendable.wrap(sb), escapeMode, charset, ForText | ForAttribute);
+        return StringUtil.releaseBuilder(sb);
+    }
+
+    static void escape(QuietAppendable accum, String data, OutputSettings out, int options) {
+        doEscape(data, accum, out.escapeMode(), out.charset(), options);
+    }
+
+    private static void doEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int options) {
+        processEscape(data, accum, mode, charset, options);
+    }
+
+    private static void processEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int options) {
+        final CoreCharset coreCharset = CoreCharset.byName(charset.name());
+        final CharsetEncoder fallback = encoderFor(charset);
+        final int length = data.length();
+
+        boolean lastWasWhite = false;
+        boolean reachedNonWhite = false;
+        boolean skipped = false;
+
+        for (int offset = 0; offset < length; offset += Character.charCount(codePoint)) {
+            codePoint = data.codePointAt(offset);
+            processNormalization(codePoint, accum, options, reachedNonWhite, lastWasWhite, skipped, coreCharset, fallback, &reachedNonWhite, &lastWasWhite, &skipped);
+            appendEscaped(codePoint, accum, options, mode, coreCharset, fallback);
+        }
+    }
+
+    private static void processNormalization(int codePoint, QuietAppendable accum, int options, boolean reachedNonWhite, boolean lastWasWhite, boolean skipped, CoreCharset coreCharset, CharsetEncoder fallback, boolean[] reachedNonWhiteRef, boolean[] lastWasWhiteRef, boolean[] skippedRef) {
+        if ((options & Normalise) != 0) {
+            if (StringUtil.isWhitespace(codePoint)) {
+                if ((options & TrimLeading) != 0 && !reachedNonWhite) {
+                    skippedRef[0] = false;
+                    return;
+                }
+                if (lastWasWhite) {
+                    skippedRef[0] = false;
+                    return;
+                }
+                if ((options & TrimTrailing) != 0) {
+                    skippedRef[0] = true;
+                    return;
+                }
+                accum.append(' ');
+                lastWasWhiteRef[0] = true;
+                skippedRef[0] = false;
+                return;
+            } else {
+                lastWasWhiteRef[0] = false;
+                reachedNonWhiteRef[0]

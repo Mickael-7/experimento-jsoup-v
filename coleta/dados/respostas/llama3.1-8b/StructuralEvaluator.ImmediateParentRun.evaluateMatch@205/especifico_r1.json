@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|StructuralEvaluator.ImmediateParentRun.evaluateMatch@205|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "StructuralEvaluator.ImmediateParentRun.evaluateMatch@205",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1449978094,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1449978094,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:23:43",
+ "duracao_s": 7.15,
+ "tokens_prompt_contados": 2051,
+ "tokens_metodo": 175,
+ "n_predict": 2048,
+ "tokens_prompt": 2052,
+ "tokens_resposta": 794,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2022,
+  "prompt_ms": 208.923,
+  "prompt_per_token_ms": 0.10332492581602375,
+  "prompt_per_second": 9678.206803463476,
+  "predicted_n": 794,
+  "predicted_ms": 6797.135,
+  "predicted_per_token_ms": 8.57141866330391,
+  "predicted_per_second": 116.66680152740823
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `evaluateMatch(Element, Node, Element)` da classe `ImmediateParentRun`:\n\n```java\nprivate boolean evaluateNextEvaluator(Element root, Node node, @Nullable Element anchor, Evaluator evaluator) {\n    if (node == null) return false;\n    return anchor != null && node instanceof LeafNode ?\n        evaluator.matchesRelative(root, node, anchor) : evaluator.matches(root, node, anchor);\n}\n\nprivate boolean evaluatePreviousNode(Element root, Node node, @Nullable Element anchor) {\n    if (!web && root == node) return false;\n\n    Node prev = wantsNodes ? node.previousSibling() : node.previousElementSibling();\n    return prev != null && memoMatches(root, prev, anchor);\n}\n\nprivate boolean evaluateParentNode(Element root, Node node, @Nullable Element anchor) {\n    if (!web && root == node) return false;\n\n    Node parent = node.parent();\n    return parent != null && memoMatches(root, parent, anchor);\n}\n\nprivate boolean evaluatePreviousSibling(Element root, Node node, @Nullable Element anchor) {\n    if (!web && root == node) return false;\n\n    for (Node sib = node.firstSibling(); sib != null; sib = sib.nextSibling()) {\n        if (sib == node) break;\n        if (memoMatches(root, sib, anchor)) return true;\n    }\n\n    return false;\n}\n\nprivate boolean evaluateImmediateParent(Element root, Node node, @Nullable Element anchor, Evaluator evaluator) {\n    if (node == null) return false;\n    return anchor != null && node instanceof LeafNode ?\n        evaluator.matchesRelative(root, node, anchor) : evaluator.matches(root, node, anchor);\n}\n\n@Override\nboolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {\n    if (!web && node == root) return false; // cannot match as the second eval (first parent test) would be above the root\n\n    for (int i = evaluators.size() -1; i >= 0; --i) {\n        Evaluator eval = evaluators.get(i);\n        if (i == evaluators.size() - 1) {\n            boolean matches = evaluateImmediateParent(root, node, anchor, eval);\n            if (!matches) return false;\n            if (i > 0) {\n                if (anchor != null && !web && node == root) return false;\n                node = node.parent();\n            }\n        } else {\n            boolean matches = evaluateNextEvaluator(root, node, anchor, eval);\n            if (!matches) return false;\n            if (i > 0) {\n                node = node.parent();\n                if (anchor != null && !web && node == root) return false;\n            }\n        }\n    }\n    return true;\n}\n```\n\nEssa refatoração foi feita aplicando as seguintes técnicas:\n\n*   **Extrair Função**: Extraímos funções para avaliar se um nó é um filho anterior do nó atual (`evaluatePreviousNode`), se um nó é um pai do nó atual (`evaluateParentNode`), se um nó é um irmão anterior do nó atual (`evaluatePreviousSibling`), e se o próximo avaliador é atendido (`evaluateNextEvaluator`) ou se o pai imediato do nó atual atende ao avaliador (`evaluateImmediateParent`).\n*   **Decompor Condicional**: Decomposemos a lógica condicional do método `evaluateMatch` em várias condições, cada uma delas avaliada por uma das funções extraídas acima.\n*   **Substituir Condicional Aninhada por Cláusulas de Guarda**: Em vez de ter condições aninhadas, usamos cláusulas de guarda para verificar as condições antes de executar o código correspondente."
+}

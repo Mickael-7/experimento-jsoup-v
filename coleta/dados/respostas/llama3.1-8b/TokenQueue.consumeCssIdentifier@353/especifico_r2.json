@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.consumeCssIdentifier@353|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssIdentifier@353",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1320501534,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1320501534,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:00:33",
+ "duracao_s": 7.81,
+ "tokens_prompt_contados": 4846,
+ "tokens_metodo": 325,
+ "n_predict": 2048,
+ "tokens_prompt": 4847,
+ "tokens_resposta": 878,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4846,
+  "prompt_n": 1,
+  "prompt_ms": 15.523,
+  "prompt_per_token_ms": 15.523,
+  "prompt_per_second": 64.4205372672808,
+  "predicted_n": 878,
+  "predicted_ms": 7782.785,
+  "predicted_per_token_ms": 8.874327251995439,
+  "predicted_per_second": 112.68459812265147
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "O método `consumeCssIdentifier()` foi refatorado de acordo com as restrições fornecidas. O método foi quebrado em várias partes, cada uma responsável por uma etapa específica do processamento do identificador CSS. Isso foi feito para melhorar a legibilidade e manutenibilidade do código.\n\n```java\nprivate String consumeCssIdentifierMatching(String identifier) {\n    char c = current();\n    if (c != Esc && c != Unicode_Null) {\n        return identifier;\n    }\n    return identifier + consumeCssIdentifierAfterEscape();\n}\n\nprivate boolean isCssIdentifierAfterEscapeChar() {\n    return isEmpty() || !matchesAny(CssIdentifierChars);\n}\n\nprivate String consumeCssIdentifierAfterEscape() {\n    StringBuilder out = StringUtil.borrowBuilder();\n    if (!isCssIdentifierAfterEscapeChar()) {\n        out.append(consume());\n    }\n    while (!isEmpty() && !isCssIdentifierAfterEscapeChar()) {\n        char c = current();\n        if (c == Unicode_Null) {\n            advance();\n            out.append(Replacement);\n        } else if (c == Esc) {\n            reader.mark(); // keep the backslash available if newline lookahead reaches a buffer boundary\n            advance();\n            if (!isEmpty() && isNewline(current())) {\n                // Not a valid escape sequence. This is treated as the end of the CSS identifier.\n                reader.rewindToMark();\n                break;\n            } else {\n                reader.unmark();\n                consumeCssEscapeSequenceInto(out);\n            }\n        } else {\n            out.append(consume());\n        }\n    }\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate void consumeCssEscapeSequenceInto(StringBuilder out) {\n    if (isEmpty()) {\n        out.append(Replacement);\n        return;\n    }\n\n    char firstEscaped = consume();\n    if (!StringUtil.isHexDigit(firstEscaped)) {\n        out.append(firstEscaped);\n    } else {\n        reader.unconsume(); // put back the first hex digit\n        String hexString = reader.consumeMatching(StringUtil::isHexDigit, 6); // consume up to 6 hex digits\n        int codePoint;\n        try {\n            codePoint = Integer.parseInt(hexString, 16);\n        } catch (NumberFormatException e) {\n            throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexString, e);\n        }\n        if (isValidCodePoint(codePoint)) {\n            out.appendCodePoint(codePoint);\n        } else {\n            out.append(Replacement);\n        }\n\n        if (!isEmpty()) {\n            char c = current();\n            if (c == '\\r') {\n                // Since there's currently no input preprocessing, check for CRLF here.\n                // https://www.w3.org/TR/css-syntax-3/#input-preprocessing\n                advance();\n                if (!isEmpty() && current() == '\\n') advance();\n            } else if (c == ' ' || c == '\\t' || isNewline(c)) {\n                advance();\n            }\n        }\n    }\n}\n\nprivate String consumeCssIdentifier() {\n    if (isEmpty()) throw new IllegalArgumentException(\"CSS identifier expected, but end of input found\");\n    return consumeCssIdentifierMatching(reader.consumeMatching(TokenQueue::isIdent));\n}\n```\n\nO método `consumeCssIdentifier()` agora chama `consumeCssIdentifierMatching()`, que é responsável por verificar se o caractere atual é um caractere de escape ou NULL. Se não for, o método `consumeCssIdentifierMatching()` retorna o identificador CSS até o caractere de escape ou NULL. Se for, o método `consumeCssIdentifierMatching()` chama `consumeCssIdentifierAfterEscape()` para processar o caractere de escape.\n\nO método `consumeCssIdentifierAfterEscape()` é responsável por processar o caractere de escape e qualquer caractere subsequente que não seja um caractere de escape ou NULL. Se o caractere subsequente for um caractere de escape, o método `consumeCssIdentifierAfterEscape()` chama `consumeCssEscapeSequenceInto()` para processar o caractere de escape e qualquer caractere subsequente que não seja um caractere de escape ou NULL. Se o caractere subsequente for um caractere que não seja um caractere de escape ou NULL, o método `consumeCssIdentifierAfterEscape()` simplesmente adiciona o caractere ao StringBuilder."
+}

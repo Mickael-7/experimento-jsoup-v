@@ -1,0 +1,109 @@
+{
+ "id": "qwen3-8b|DocumentType.outerHtmlHead@89|especifico|r1",
+ "modelo": "qwen3-8b",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1694414779,
+ "stop_type": "eos",
+ "tokens_prompt": 1148,
+ "tokens_resposta": 788,
+ "marcas": [
+  "piora_classe"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 6,
+  "novos": [
+   "appendDoctypeStart(QuietAppendable,Document.OutputSettings)",
+   "appendDoctypeName(QuietAppendable)",
+   "appendPubSysKey(QuietAppendable)",
+   "appendPublicId(QuietAppendable)",
+   "appendSystemId(QuietAppendable)",
+   "appendInternalSubset(QuietAppendable)"
+  ],
+  "membros_existentes_ignorados": 9,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/DocumentType.outerHtmlHead_89/especifico_r1",
+ "commit": "2c7c96b3b73dce2e8096377fd66df8655b0a67a5",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 10,
+   "cog": 10,
+   "ncss": 18
+  },
+  "metodo_depois": {
+   "cc": 1,
+   "cog": 0,
+   "ncss": 8
+  },
+  "criados": [
+   {
+    "assinatura": "appendDoctypeStart(QuietAppendable,Document.OutputSettings)",
+    "cc": 4,
+    "cog": 3,
+    "ncss": 5,
+    "alertas": []
+   },
+   {
+    "assinatura": "appendDoctypeName(QuietAppendable)",
+    "cc": 2,
+    "cog": 1,
+    "ncss": 3,
+    "alertas": []
+   },
+   {
+    "assinatura": "appendPubSysKey(QuietAppendable)",
+    "cc": 2,
+    "cog": 1,
+    "ncss": 3,
+    "alertas": []
+   },
+   {
+    "assinatura": "appendPublicId(QuietAppendable)",
+    "cc": 2,
+    "cog": 1,
+    "ncss": 3,
+    "alertas": []
+   },
+   {
+    "assinatura": "appendSystemId(QuietAppendable)",
+    "cc": 3,
+    "cog": 3,
+    "ncss": 5,
+    "alertas": []
+   },
+   {
+    "assinatura": "appendInternalSubset(QuietAppendable)",
+    "cc": 2,
+    "cog": 1,
+    "ncss": 3,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 22,
+   "soma_cog": 13,
+   "soma_ncss": 45,
+   "n_metodos": 10,
+   "alertas_projeto": 1,
+   "alertas_por_regra": {
+    "CyclomaticComplexity": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 28,
+   "soma_cog": 13,
+   "soma_ncss": 57,
+   "n_metodos": 16,
+   "alertas_projeto": 0,
+   "alertas_por_regra": {}
+  }
+ },
+ "classe": "bem_sucedida",
+ "motivo": "",
+ "reduz": [
+  "cc"
+ ]
+}

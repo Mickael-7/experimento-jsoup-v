@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TreeBuilder.trackNodePosition@365|especifico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TreeBuilder.trackNodePosition@365",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 2052558631,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 2052558631,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:22:02",
+ "duracao_s": 3.51,
+ "tokens_prompt_contados": 3153,
+ "tokens_metodo": 318,
+ "n_predict": 2048,
+ "tokens_prompt": 3153,
+ "tokens_resposta": 475,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3152,
+  "prompt_n": 1,
+  "prompt_ms": 14.793,
+  "prompt_per_token_ms": 14.793,
+  "prompt_per_second": 67.59954032312581,
+  "predicted_n": 475,
+  "predicted_ms": 3480.616,
+  "predicted_per_token_ms": 7.343071729957805,
+  "predicted_per_second": 136.18279063246277
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.LineMap;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.select.NodeVisitor;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.Reader;\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.List;\n\nimport static org.jsoup.parser.Parser.NamespaceHtml;\n\nabstract class TreeBuilder {\n    // ... (other methods and fields remain unchanged)\n\n    void trackNodePosition(Node node, boolean isStart) {\n        if (!trackSourceRange) return;\n\n        if (isStart && node.sourceRange().isTracked()) return;\n        if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked()) return;\n\n        final Token token = currentToken;\n        int startPos = token.startPos();\n        int endPos = token.endPos();\n\n        if (node instanceof Element) {\n            Element el = (Element) node;\n            if (token.isEOF()) {\n                startPos = endPos = reader.pos();\n            } else if (isStart) {\n                if (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {\n                    endPos = startPos;\n                }\n            } else {\n                if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n                    if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {\n                        endPos = startPos;\n                    }\n                }\n            }\n        }\n\n        if (isStart) {\n            setStartSourceRange(node, startPos, endPos);\n        } else if (node instanceof Element) {\n            setEndSourceRange((Element) node, startPos, endPos);\n        }\n    }\n\n    private void setStartSourceRange(Node node, int startPos, int endPos) {\n        NodeInternals.sourceRange(node, lineMap(), startPos, endPos);\n    }\n\n    private void setEndSourceRange(Element node, int startPos, int endPos) {\n        NodeInternals.endSourceRange(node, lineMap(), startPos, endPos);\n    }\n\n    // ... (rest of the class remains unchanged)\n}\n```"
+}

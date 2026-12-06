@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InColumnGroup.process@1137|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InColumnGroup.process@1137",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 2097468167,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2097468167,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:52:43",
+ "duracao_s": 12.32,
+ "tokens_prompt_contados": 15217,
+ "tokens_metodo": 316,
+ "n_predict": 2048,
+ "tokens_prompt": 15218,
+ "tokens_resposta": 1208,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15217,
+  "prompt_n": 1,
+  "prompt_ms": 19.174,
+  "prompt_per_token_ms": 19.174,
+  "prompt_per_second": 52.153958485449046,
+  "predicted_n": 1208,
+  "predicted_ms": 12260.422,
+  "predicted_per_token_ms": 10.157764705882354,
+  "predicted_per_second": 98.44685607069641
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.nodes.Range;\nimport org.jsoup.nodes.Attributes;\n\nimport java.util.ArrayList;\n\npublic class HtmlTreeBuilderState {\n    // ...\n\n    // Refactored process method\n    public boolean process(Token t, HtmlTreeBuilder tb) {\n        HtmlTreeBuilderState state = this;\n        return process(t, tb, state);\n    }\n\n    private boolean process(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        switch (t.type) {\n            case Character:\n                return processCharacter(t, tb, state);\n            case Comment:\n                return processComment(t, tb, state);\n            case Doctype:\n                return processDoctype(t, tb, state);\n            case StartTag:\n                return processStartTag(t, tb, state);\n            case EndTag:\n                return processEndTag(t, tb, state);\n            case EOF:\n                return processEof(t, tb, state);\n            default:\n                return false;\n        }\n    }\n\n    // Refactored methods\n    private boolean processCharacter(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        if (isWhitespace(t)) {\n            tb.insertCharacterNode(t.asCharacter());\n            return true;\n        }\n        tb.error(state);\n        String whitespace = t.asCharacter().getData().replaceAll(\"[^\\\\t\\\\n\\\\f\\\\r ]\", \"\");\n        if (!whitespace.isEmpty()) {\n            t.asCharacter().data(whitespace);\n            tb.insertCharacterNode(t.asCharacter());\n        }\n        return true;\n    }\n\n    private boolean processComment(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.insertCommentNode(t.asComment());\n        return true;\n    }\n\n    private boolean processDoctype(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.error(state);\n        return false;\n    }\n\n    private boolean processStartTag(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        String name = t.asStartTag().normalName();\n        switch (name) {\n            case \"html\":\n                return processHtml(t, tb, state);\n            case \"body\":\n                return processBody(t, tb, state);\n            case \"frameset\":\n                return processFrameset(t, tb, state);\n            case \"template\":\n                return processTemplate(t, tb, state);\n            case \"col\":\n                return processCol(t, tb, state);\n            case \"tr\":\n                return processTr(t, tb, state);\n            case \"td\":\n            case \"th\":\n                return processTd(t, tb, state);\n            default:\n                return anythingElse(t, tb, state);\n        }\n    }\n\n    private boolean processEndTag(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        String name = t.asEndTag().normalName();\n        switch (name) {\n            case \"table\":\n                return processTable(t, tb, state);\n            case \"template\":\n                return processTemplate(t, tb, state);\n            case \"colgroup\":\n                return processColgroup(t, tb, state);\n            case \"col\":\n                return processCol(t, tb, state);\n            case \"tr\":\n                return processTr(t, tb, state);\n            case \"td\":\n            case \"th\":\n                return processTd(t, tb, state);\n            default:\n                return anythingElse(t, tb, state);\n        }\n    }\n\n    private boolean processEof(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        if (tb.onStack(\"template\")) {\n            while (tb.onStack(\"template\")) {\n                tb.error(state);\n                tb.popStackToClose(\"template\");\n                tb.clearFormattingElementsToLastMarker();\n                tb.popTemplateMode();\n                tb.resetInsertionMode();\n            }\n        }\n        return true;\n    }\n\n    // Refactored methods\n    private boolean processHtml(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.insertElementFor(t.asStartTag());\n        tb.transition(InBody);\n        return true;\n    }\n\n    private boolean processBody(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.insertElementFor(t.asStartTag());\n        tb.framesetOk(false);\n        tb.transition(InBody);\n        return true;\n    }\n\n    private boolean processFrameset(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.insertElementFor(t.asStartTag());\n        return true;\n    }\n\n    private boolean processTemplate(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        if (t.asStartTag().normalName().equals(\"template\")) {\n            tb.popTemplateMode();\n            tb.pushTemplateMode(InBody);\n            tb.transition(InBody);\n        }\n        return true;\n    }\n\n    private boolean processCol(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.clearStackToTableContext();\n        tb.insertElementFor(t.asStartTag());\n        tb.transition(InColumnGroup);\n        return true;\n    }\n\n    private boolean processTr(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.clearStackToTableRowContext();\n        tb.insertElementFor(t.asStartTag());\n        tb.transition(InRow);\n        return true;\n    }\n\n    private boolean processTd(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.clearStackToTableRowContext();\n        tb.insertElementFor(t.asStartTag());\n        tb.transition(InCell);\n        tb.insertMarkerToFormattingElements();\n        return true;\n    }\n\n    private boolean anythingElse(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.error(state);\n        return false;\n    }\n\n    // ...\n}\n```"
+}

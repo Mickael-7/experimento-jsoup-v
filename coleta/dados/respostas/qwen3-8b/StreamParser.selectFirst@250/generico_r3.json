@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|StreamParser.selectFirst@250|generico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "StreamParser.selectFirst@250",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 678315850,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 678315850,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T04:32:21",
+ "duracao_s": 1.28,
+ "tokens_prompt_contados": 4138,
+ "tokens_metodo": 197,
+ "n_predict": 2048,
+ "tokens_prompt": 4138,
+ "tokens_resposta": 168,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4137,
+  "prompt_n": 1,
+  "prompt_ms": 8.484,
+  "prompt_per_token_ms": 8.484,
+  "prompt_per_second": 117.86892975011787,
+  "predicted_n": 168,
+  "predicted_ms": 1253.936,
+  "predicted_per_token_ms": 7.508598802395209,
+  "predicted_per_second": 133.18064079825447
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npublic @Nullable Element selectFirst(Evaluator eval) throws IOException {\n    final Document doc = document();\n\n    Element first = doc.selectFirst(eval);\n    if (first != null && it.isPending(first)) {\n        if (!it.awaitReady(first)) return null;\n        first = doc.selectFirst(eval);\n    }\n    if (first != null && !it.isPending(first)) return first;\n\n    Element emitted = selectNext(eval);\n    if (emitted == null) {\n        if (!treeBuilder.isComplete()) return null;\n        return doc.selectFirst(eval);\n    }\n\n    while ((first = doc.selectFirst(eval)) != null && it.isPending(first)) {\n        if (!it.awaitReady(first)) return null;\n    }\n    return first != null ? first : emitted;\n}\n```"
+}

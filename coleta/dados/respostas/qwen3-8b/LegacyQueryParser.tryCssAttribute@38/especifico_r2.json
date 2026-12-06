@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|LegacyQueryParser.tryCssAttribute@38|especifico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "LegacyQueryParser.tryCssAttribute@38",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 106290884,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 106290884,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:24:47",
+ "duracao_s": 8.78,
+ "tokens_prompt_contados": 1196,
+ "tokens_metodo": 261,
+ "n_predict": 2048,
+ "tokens_prompt": 1196,
+ "tokens_resposta": 981,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1195,
+  "prompt_n": 1,
+  "prompt_ms": 10.816,
+  "prompt_per_token_ms": 10.816,
+  "prompt_per_second": 92.45562130177514,
+  "predicted_n": 981,
+  "predicted_ms": 8762.294,
+  "predicted_per_token_ms": 8.941116326530612,
+  "predicted_per_second": 111.84285758957643
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.select;\n\nimport org.jsoup.helper.Regex;\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.CssMatching.AttributeOperator;\nimport org.jsoup.internal.CssMatching.CaseSensitivity;\nimport org.jsoup.internal.LegacyMatching;\nimport org.jsoup.parser.TokenQueue;\nimport org.jspecify.annotations.Nullable;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.StringUtil.trimAsciiWhitespace;\n\nfinal class LegacyQueryParser {\n    private static final String[] AttributeOperators;\n    static {\n        AttributeOperator[] operators = AttributeOperator.values();\n        AttributeOperators = new String[operators.length];\n        for (int i = 0; i < operators.length; i++) AttributeOperators[i] = operators[i].symbol;\n    }\n\n    private LegacyQueryParser() {}\n\n    /** Parses legacy attribute selectors, also accepting CSS case flags and {@code |=}. */\n    static Evaluator attribute(TokenQueue tq, String query) {\n        Evaluator css = tryCssAttribute(tq, query);\n        if (css != null) return css;\n        try (TokenQueue cq = new TokenQueue(tq.chompBalanced('[', ']'))) {\n            return rawAttribute(cq, query);\n        }\n    }\n\n    /** Tries CSS case flags or {@code |=}, leaving the query untouched if legacy parsing is needed. */\n    private static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {\n        String attribute = parseAttributeFromQuery(query, tq);\n        if (attribute == null) return null;\n\n        TokenQueue probe = new TokenQueue(attribute);\n        boolean dashPrefix = probe.matches(\"|=\");\n        if (probe.matches(\"~=\") || !(dashPrefix || LegacyMatching.hasAttributeFlag(attribute))) {\n            return null;\n        }\n\n        try (TokenQueue css = new TokenQueue(attribute)) {\n            Evaluator eval = QueryParser.cssAttribute(css, false);\n            if (dashPrefix || eval instanceof Evaluator.AttributeKeyPair &&\n                ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {\n                QueryParser.consumeAttribute(tq, attribute);\n                return eval;\n            }\n            // [attr= i] has no flag; preserve the leading space in its legacy value\n        } catch (IllegalArgumentException e) {\n            if (dashPrefix) throw e;\n            // a trailing i or s may be part of an unquoted legacy value\n        }\n        return null;\n    }\n\n    private static String parseAttributeFromQuery(String query, TokenQueue tq) {\n        try {\n            return QueryParser.peekCssAttribute(query, tq.pos(), false);\n        } catch (Selector.SelectorParseException e) {\n            return null;\n        }\n    }\n\n    /** Parses legacy attribute names and values without decoding CSS escapes. */\n    private static Evaluator rawAttribute(TokenQueue cq, String query) {\n        String key = parseAttributeName(cq);\n        key = trimAsciiWhitespace(key);\n        Validate.notEmpty(key);\n        Validate.isFalse(asciiLowerCase(key).equals(\"abs:\"), \"Absolute attribute key must have a name\");\n        cq.consumeWhitespace();\n\n        Evaluator eval;\n        if (cq.isEmpty()) {\n            eval = parseAttributeWithoutValue(key);\n        } else {\n            eval = parseAttributeValue(key, cq);\n        }\n        return eval;\n    }\n\n    private static String parseAttributeName(TokenQueue cq) {\n        return cq.consumeToAny(AttributeOperators);\n    }\n\n    private static Evaluator parseAttributeWithoutValue(String key) {\n        if (key.startsWith(\"^\")) {\n            return new Evaluator.AttributeStarting(key.substring(1));\n        } else if (key.equals(\"*\")) {\n            return new Evaluator.AttributeStarting(\"\");\n        } else {\n            return new Evaluator.Attribute(key);\n        }\n    }\n\n    private static Evaluator parseAttributeValue(String key, TokenQueue cq) {\n        if (cq.matchChomp(\"=\")) {\n            return new Evaluator.AttributeWithValue(key, cq.remainder());\n        } else if (cq.matchChomp(\"!=\")) {\n            return new Evaluator.AttributeWithValueNot(key, cq.remainder());\n        } else if (cq.matchChomp(\"^=\")) {\n            return new Evaluator.AttributeWithValueStarting(key, cq.remainder());\n        } else if (cq.matchChomp(\"$=\")) {\n            return new Evaluator.AttributeWithValueEnding(key, cq.remainder());\n        } else if (cq.matchChomp(\"*=\")) {\n            return new Evaluator.AttributeWithValueContaining(key, cq.remainder());\n        } else if (cq.matchChomp(\"~=\")) {\n            return new Evaluator.AttributeWithValueMatching(key, Regex.compile(cq.remainder()));\n        } else {\n            throw new Selector.SelectorParseException(\n                \"Could not parse attribute query '%s': unexpected token at '%s'\", query, cq.remainder());\n        }\n    }\n}\n```"
+}

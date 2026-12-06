@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 294070892,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 294070892,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:47:52",
+ "duracao_s": 7.49,
+ "tokens_prompt_contados": 2958,
+ "tokens_metodo": 372,
+ "n_predict": 2048,
+ "tokens_prompt": 2959,
+ "tokens_resposta": 802,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2929,
+  "prompt_ms": 375.957,
+  "prompt_per_token_ms": 0.12835677705701604,
+  "prompt_per_second": 7790.78458440726,
+  "predicted_n": 802,
+  "predicted_ms": 6913.794,
+  "predicted_per_token_ms": 8.631453183520598,
+  "predicted_per_second": 115.85534657237402
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate int readSingleByte() throws IOException {\n    return read(singleByte, 0, 1);\n}\n\nprivate int readBytes(byte[] b, int off, int len) throws IOException {\n    if (readPos == 0) emitProgress(); // emits a progress\n\n    boolean capped = maxSize != 0;\n    if (interrupted)\n        return -1;\n    if (Thread.currentThread().isInterrupted()) {\n        // interrupted latches, because parse() may call twice\n        interrupted = true;\n        return -1;\n    }\n    if (capped && remaining <= 0) {\n        if (checkTruncated()) return -1;\n        contentLength = readPos;\n        emitProgress();\n        return -1;\n    }\n\n    if (capped && len > remaining)\n        len = remaining; // don't read more than desired, even if available\n    if (capped) buff.capRemaining(remaining);\n    else buff.uncap();\n\n    while (true) { // loop trying to read until we get some data or hit the overall timeout, if we have one\n        if (expired())\n            throw new SocketTimeoutException(\"Read timeout\");\n\n        try {\n            final int read = super.read(b, off, len);\n            if (read == -1) { // completed\n                contentLength = readPos;\n            } else {\n                if (capped && read > 0) {\n                    remaining -= read; // track bytes returned to the caller\n                }\n                // todo: use long progress values in the public API; saturate until that is available\n                readPos = read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read;\n            }\n            emitProgress();\n            return read;\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0)\n                throw e;\n        }\n    }\n}\n\n@Override\npublic int read(byte[] b, int off, int len) throws IOException {\n    if (len == 1) {\n        return readSingleByte();\n    } else {\n        return readBytes(b, off, len);\n    }\n}\n```\n\n```java\nprivate void capRemaining() {\n    if (maxSize != 0) {\n        remaining = maxSize - readPos;\n        buff.capRemaining(remaining);\n    } else {\n        remaining = 0;\n        buff.uncap();\n    }\n}\n\n@Override\npublic void reset() throws IOException {\n    if (markPos < 0) throw new IOException(\"Resetting to invalid mark\");\n    buff.rewindToMark();\n    buff.clearMark();\n    truncated = false;\n    capRemaining();\n    readPos = markPos; // readPos is used for progress emits\n    markPos = -1;\n}\n```\n\n```java\nprivate void checkTruncated() throws IOException {\n    while (!truncated && maxSize != 0 && remaining <= 0) {\n        if (expired()) throw new SocketTimeoutException(\"Read timeout\");\n        try {\n            truncated = buff.hasMore();\n            break;\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0) throw e;\n        }\n    }\n}\n\n@Override\npublic boolean checkTruncated() throws IOException {\n    checkTruncated();\n    return truncated;\n}\n```\n\n```java\nprivate void capAndTruncate() {\n    if (maxSize != 0 && remaining > 0) {\n        remaining = 0;\n        buff.uncap();\n        truncated = true;\n    }\n}\n\n@Override\npublic void max(int newMax) {\n    remaining += newMax - maxSize; // update remaining to reflect the difference in the new maxsize\n    if (remaining < 0) remaining = 0;\n    if (newMax == 0 || newMax > maxSize) truncated = false;\n    maxSize = newMax;\n    capAndTruncate();\n}\n```"
+}

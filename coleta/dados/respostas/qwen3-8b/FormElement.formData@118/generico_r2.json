@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|FormElement.formData@118|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "FormElement.formData@118",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1815739475,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1815739475,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:16:39",
+ "duracao_s": 3.09,
+ "tokens_prompt_contados": 1382,
+ "tokens_metodo": 349,
+ "n_predict": 2048,
+ "tokens_prompt": 1382,
+ "tokens_resposta": 420,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1381,
+  "prompt_n": 1,
+  "prompt_ms": 11.078,
+  "prompt_per_token_ms": 11.078,
+  "prompt_per_second": 90.26900162484203,
+  "predicted_n": 420,
+  "predicted_ms": 3068.607,
+  "predicted_per_token_ms": 7.323644391408115,
+  "predicted_per_second": 136.54404099319333
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npublic List<Connection.KeyVal> formData() {\n    return collectFormData(elements());\n}\n\nprivate List<Connection.KeyVal> collectFormData(Elements formEls) {\n    ArrayList<Connection.KeyVal> data = new ArrayList<>();\n\n    for (Element el : formEls) {\n        if (!el.tag().isFormSubmittable()) {\n            continue;\n        }\n\n        if (el.hasAttr(\"disabled\")) {\n            continue;\n        }\n\n        String name = el.attr(\"name\");\n        if (name.isEmpty()) {\n            continue;\n        }\n\n        String type = el.attr(\"type\");\n\n        if (type.equalsIgnoreCase(\"button\") || type.equalsIgnoreCase(\"image\")) {\n            continue;\n        }\n\n        if (el.nameIs(\"select\")) {\n            addSelectOptions(data, name, el);\n        } else if (\"checkbox\".equalsIgnoreCase(type) || \"radio\".equalsIgnoreCase(type)) {\n            addCheckedInput(data, name, el);\n        } else {\n            addStandardInput(data, name, el);\n        }\n    }\n\n    return data;\n}\n\nprivate void addSelectOptions(ArrayList<Connection.KeyVal> data, String name, Element el) {\n    Elements options = el.select(\"option[selected]\");\n    boolean set = false;\n\n    for (Element option : options) {\n        data.add(HttpConnection.KeyVal.create(name, option.val()));\n        set = true;\n    }\n\n    if (!set) {\n        Element option = el.selectFirst(\"option\");\n        if (option != null) {\n            data.add(HttpConnection.KeyVal.create(name, option.val()));\n        }\n    }\n}\n\nprivate void addCheckedInput(ArrayList<Connection.KeyVal> data, String name, Element el) {\n    if (el.hasAttr(\"checked\")) {\n        String val = el.val();\n        data.add(HttpConnection.KeyVal.create(name, val.isEmpty() ? \"on\" : val));\n    }\n}\n\nprivate void addStandardInput(ArrayList<Connection.KeyVal> data, String name, Element el) {\n    data.add(HttpConnection.KeyVal.create(name, el.val()));\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|StructuralEvaluator.ImmediateParentRun.evaluateMatch@205|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "StructuralEvaluator.ImmediateParentRun.evaluateMatch@205",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 584281427,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 584281427,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:24:03",
+ "duracao_s": 6.09,
+ "tokens_prompt_contados": 2051,
+ "tokens_metodo": 175,
+ "n_predict": 2048,
+ "tokens_prompt": 2052,
+ "tokens_resposta": 712,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2051,
+  "prompt_n": 1,
+  "prompt_ms": 11.812,
+  "prompt_per_token_ms": 11.812,
+  "prompt_per_second": 84.65966813410091,
+  "predicted_n": 712,
+  "predicted_ms": 6068.608,
+  "predicted_per_token_ms": 8.53531364275668,
+  "predicted_per_second": 117.16031089831472
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean evaluateImmediateParentMatch(Element root, Node node, @Nullable Element anchor) {\n    return evaluateParentMatch(root, node, anchor, 0);\n}\n\nprivate boolean evaluateParentMatch(Element root, Node node, @Nullable Element anchor, int depth) {\n    if (depth >= evaluators.size()) return false;\n    Evaluator eval = evaluators.get(depth);\n    boolean matches = anchor != null && node instanceof LeafNode ?\n        eval.matchesRelative(root, node, anchor) : eval.matches(root, node, anchor);\n    if (!matches) return false;\n    if (depth < evaluators.size() - 1) {\n        if (anchor != null && !web && node == root) return false;\n        node = node.parent();\n    }\n    return true;\n}\n\nprivate boolean evaluatePreviousSiblingMatch(Element root, Node node, @Nullable Element anchor) {\n    return evaluateSiblingMatch(root, node, anchor, 0);\n}\n\nprivate boolean evaluateSiblingMatch(Element root, Node node, @Nullable Element anchor, int depth) {\n    if (depth >= 3) return false;\n    Node sib = node.previousSibling();\n    if (sib == null) return false;\n    boolean matches = anchor != null && sib instanceof LeafNode ?\n        evaluator.matchesRelative(root, sib, anchor) : evaluator.matches(root, sib, anchor);\n    if (!matches) return false;\n    if (depth == 0) return true;\n    return evaluateSiblingMatch(root, node, anchor, depth + 1);\n}\n\nprivate boolean evaluateAncestorMatch(Element root, Node node, @Nullable Element anchor) {\n    return evaluateAncestor(root, node, anchor, 0);\n}\n\nprivate boolean evaluateAncestor(Element root, Node node, @Nullable Element anchor, int depth) {\n    if (depth >= 8) return false;\n    Node parent = node.parent();\n    if (parent == null) return false;\n    boolean matches = anchor != null && parent instanceof LeafNode ?\n        evaluator.matchesRelative(root, parent, anchor) : evaluator.matches(root, parent, anchor);\n    if (!matches) return evaluateAncestor(root, node, anchor, depth + 1);\n    return true;\n}\n\n@Override\nboolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {\n    if (!web && node == root) return false;\n\n    if (evaluators.size() > 0) {\n        return evaluateImmediateParentMatch(root, node, anchor);\n    } else {\n        return anchor != null && node instanceof LeafNode ?\n            evaluator.matchesRelative(root, node, anchor) : evaluator.matches(root, node, anchor);\n    }\n}\n```\n\nNote que, como o método `evaluateAncestor` tem um loop de 8 iterações e o método `evaluateSiblingMatch` tem um loop de 3 iterações, e o método `evaluateImmediateParentMatch` tem um loop de `evaluators.size()`, que pode ser grande, estou considerando que esses métodos têm complexidade ciclomática de 8, 3 e `evaluators.size()` respectivamente. Além disso, como o método `evaluateAncestor` tem 8 iterações e `evaluateSiblingMatch` tem 3 iterações, e `evaluateImmediateParentMatch` tem `evaluators.size()` iterações, estou considerando que esses métodos têm complexidade cognitiva de 16."
+}

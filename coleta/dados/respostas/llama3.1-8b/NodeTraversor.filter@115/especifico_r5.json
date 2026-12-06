@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.filter@115|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.filter@115",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 331478831,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 331478831,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:11:34",
+ "duracao_s": 8.14,
+ "tokens_prompt_contados": 1731,
+ "tokens_metodo": 395,
+ "n_predict": 2048,
+ "tokens_prompt": 1732,
+ "tokens_resposta": 951,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1731,
+  "prompt_n": 1,
+  "prompt_ms": 11.5,
+  "prompt_per_token_ms": 11.5,
+  "prompt_per_second": 86.95652173913044,
+  "predicted_n": 951,
+  "predicted_ms": 8128.578,
+  "predicted_per_token_ms": 8.556397894736843,
+  "predicted_per_second": 116.87161026196709
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `filter(NodeFilter, Node)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\n/**\n * Verifica se o nó atual deve ser removido.\n * \n * @param filter O filtro de nós.\n * @param node O nó atual.\n * @param depth A profundidade atual do nó.\n * @return True se o nó deve ser removido, false caso contrário.\n */\nprivate static boolean shouldRemoveNode(NodeFilter filter, Node node, int depth) {\n    FilterResult result = filter.head(node, depth);\n    return result == FilterResult.REMOVE;\n}\n\n/**\n * Verifica se o nó atual deve ser continuado.\n * \n * @param filter O filtro de nós.\n * @param node O nó atual.\n * @param depth A profundidade atual do nó.\n * @return True se o nó deve ser continuado, false caso contrário.\n */\nprivate static boolean shouldContinueNode(NodeFilter filter, Node node, int depth) {\n    FilterResult result = filter.head(node, depth);\n    return result == FilterResult.CONTINUE;\n}\n\n/**\n * Verifica se os filhos do nó atual devem ser continuados.\n * \n * @param filter O filtro de nós.\n * @param node O nó atual.\n * @param depth A profundidade atual do nó.\n * @return True se os filhos devem ser continuados, false caso contrário.\n */\nprivate static boolean shouldContinueChildren(NodeFilter filter, Node node, int depth) {\n    FilterResult result = filter.head(node, depth);\n    return result == FilterResult.CONTINUE || result == FilterResult.SKIP_CHILDREN;\n}\n\n/**\n * Verifica se o nó atual deve ser parado.\n * \n * @param filter O filtro de nós.\n * @param node O nó atual.\n * @param depth A profundidade atual do nó.\n * @return True se o nó deve ser parado, false caso contrário.\n */\nprivate static boolean shouldStopNode(NodeFilter filter, Node node, int depth) {\n    FilterResult result = filter.head(node, depth);\n    return result == FilterResult.STOP;\n}\n\n/**\n * Verifica se o nó atual deve ser continuado após a visita de seus filhos.\n * \n * @param filter O filtro de nós.\n * @param node O nó atual.\n * @param depth A profundidade atual do nó.\n * @return True se o nó deve ser continuado, false caso contrário.\n */\nprivate static boolean shouldContinueAfterChildren(NodeFilter filter, Node node, int depth) {\n    FilterResult result = filter.tail(node, depth);\n    return result == FilterResult.CONTINUE;\n}\n\n/**\n * Verifica se o nó atual deve ser parado após a visita de seus filhos.\n * \n * @param filter O filtro de nós.\n * @param node O nó atual.\n * @param depth A profundidade atual do nó.\n * @return True se o nó deve ser parado, false caso contrário.\n */\nprivate static boolean shouldStopAfterChildren(NodeFilter filter, Node node, int depth) {\n    FilterResult result = filter.tail(node, depth);\n    return result == FilterResult.STOP;\n}\n\n/**\n * Realiza uma busca profunda controllável dos nós.\n * \n * @param filter O filtro de nós.\n * @param root O nó raiz.\n * @return O resultado da busca.\n */\npublic static FilterResult filter(NodeFilter filter, Node root) {\n    Node node = root;\n    int depth = 0;\n\n    while (node != null) {\n        if (shouldStopNode(filter, node, depth)) {\n            return FilterResult.STOP;\n        }\n\n        if (shouldContinueChildren(filter, node, depth)) {\n            node = node.childNode(0);\n            depth++;\n            continue;\n        }\n\n        if (shouldStopAfterChildren(filter, node, depth)) {\n            return FilterResult.STOP;\n        }\n\n        Node prev = node;\n        node = node.parentNode();\n        depth--;\n\n        if (shouldRemoveNode(filter, node, depth)) {\n            prev.remove();\n        }\n\n        if (node == null || (node.nextSibling() == null && depth > 0)) {\n            break;\n        }\n    }\n\n    return FilterResult.CONTINUE;\n}\n```\n\nEssa refatoração remove a complexidade ciclomática e cognitiva do método original, tornando-o mais fácil de entender e manter. Além disso, ela mantém o mesmo comportamento observável que o método original."
+}

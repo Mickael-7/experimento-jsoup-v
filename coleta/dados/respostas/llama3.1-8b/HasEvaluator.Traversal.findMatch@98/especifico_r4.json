@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HasEvaluator.Traversal.findMatch@98|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HasEvaluator.Traversal.findMatch@98",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 826183713,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 826183713,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:06:18",
+ "duracao_s": 6.96,
+ "tokens_prompt_contados": 1254,
+ "tokens_metodo": 122,
+ "n_predict": 2048,
+ "tokens_prompt": 1255,
+ "tokens_resposta": 671,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1254,
+  "prompt_n": 1,
+  "prompt_ms": 12.206,
+  "prompt_per_token_ms": 12.206,
+  "prompt_per_second": 81.92692118630183,
+  "predicted_n": 671,
+  "predicted_ms": 6946.226,
+  "predicted_per_token_ms": 10.367501492537313,
+  "predicted_per_second": 96.45525498306563
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "### Refatoração do método findMatch\n\n```java\nprivate boolean findMatch(Element context, Element subject, Node start, @Nullable NodeIterator<Node> nodes) {\n    return findMatch(start, nodes);\n}\n\nprivate boolean findMatch(Node node, @Nullable NodeIterator<Node> nodes) {\n    return findMatch(node, nodes, false);\n}\n\nprivate boolean findMatch(Node node, @Nullable NodeIterator<Node> nodes, boolean reset) {\n    for (; node != null; node = next(node)) {\n        if (nodes != null) {\n            nodes.restart(node);\n            if (!startsAtSibling) nodes.next(); // search the whole tree, excluding the subject\n        }\n        do {\n            Node candidate = nodes != null ? nodes.next() : node;\n            if (evaluator.matches(context, candidate, subject)) return true;\n        } while (nodes != null && nodes.hasNext());\n    }\n    return false;\n}\n\nprivate boolean findMatchAny(Element context, Element subject) {\n    Node start = first(subject);\n    if (start == null) return false;\n    @Nullable NodeIterator<Node> nodes = descend ? NodeIterPool.borrow() : null;\n    try {\n        return findMatch(start, nodes);\n    } finally {\n        if (nodes != null) NodeIterPool.release(nodes);\n        // cached matches are only valid for this starting element\n        evaluator.reset();\n    }\n}\n\nprivate boolean findMatchAny(Element context, Element subject, boolean reset) {\n    Node start = first(subject);\n    if (start == null) return false;\n    @Nullable NodeIterator<Node> nodes = descend ? NodeIterPool.borrow() : null;\n    try {\n        return findMatch(start, nodes, reset);\n    } finally {\n        if (nodes != null) NodeIterPool.release(nodes);\n        // cached matches are only valid for this starting element\n        evaluator.reset();\n    }\n}\n```\n\n### Adição de métodos para extrair lógica\n\n```java\nprivate Node first(Element subject) {\n    if (!startsAtSibling) {\n        Node child = subject.firstChild();\n        return descend && child != null ? subject : child;\n    }\n    return nextSiblingOnly || !descend && !wantsNodes ? subject.nextElementSibling() : subject.nextSibling();\n}\n\nprivate Node next(Node start) {\n    if (nextSiblingOnly || descend && !startsAtSibling) return null;\n    return startsAtSibling && !descend && !wantsNodes ? start.nextElementSibling() : start.nextSibling();\n}\n```\n\n### Adição de métodos para descompor condicional\n\n```java\nprivate boolean shouldReset() {\n    return false;\n}\n\nprivate boolean shouldResetOnMatch() {\n    return false;\n}\n```\n\n### Refatoração do método matchesAny\n\n```java\n@Override\nboolean matchesAny(Element context, Element subject) {\n    if (web) {\n        subject = documentElementOrSelf(subject); // use the document element when testing :has() on a Document\n        if (subject == null) return false;\n    }\n    if (!web) context = subject;\n    for (int i = 0; i < traversals.size(); i++) {\n        if (traversals.get(i).matchesAny(context, subject)) return true;\n    }\n    return false;\n}\n```"
+}

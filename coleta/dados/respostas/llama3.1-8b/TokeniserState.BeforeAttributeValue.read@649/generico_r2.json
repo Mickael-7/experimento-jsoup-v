@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.BeforeAttributeValue.read@649|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.BeforeAttributeValue.read@649",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 2111378174,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2111378174,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:37:28",
+ "duracao_s": 9.73,
+ "tokens_prompt_contados": 12553,
+ "tokens_metodo": 208,
+ "n_predict": 2048,
+ "tokens_prompt": 12554,
+ "tokens_resposta": 1010,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12553,
+  "prompt_n": 1,
+  "prompt_ms": 18.195,
+  "prompt_per_token_ms": 18.195,
+  "prompt_per_second": 54.96015388843089,
+  "predicted_n": 1010,
+  "predicted_ms": 9672.609,
+  "predicted_per_token_ms": 9.586332011892964,
+  "predicted_per_second": 104.31518528248169
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.DocumentType;\n\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\n\n/**\n * States and transition activations for the Tokeniser.\n */\nenum TokeniserState {\n    // ... (other states remain the same)\n\n    BeforeAttributeValue {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            CharacterReader currentReader = r;\n            while (true) {\n                char c = currentReader.current();\n                switch (c) {\n                    case '\\t':\n                    case '\\n':\n                    case '\\r':\n                    case '\\f':\n                    case ' ':\n                        currentReader.advance();\n                        break;\n                    case '\"':\n                        t.transition(AttributeValue_doubleQuoted);\n                        return;\n                    case '\\'':\n                        t.transition(AttributeValue_singleQuoted);\n                        return;\n                    case eof:\n                        t.eofError(this);\n                        if (t.syntax == xml && !t.attributeFragment)\n                            t.emitTagPending();\n                        else\n                            t.emit(new Token.EOF());\n                        t.transition(Data);\n                        return;\n                    case '>':\n                        t.error(this);\n                        currentReader.advance();\n                        t.emitTagPending();\n                        t.transition(Data);\n                        return;\n                    default:\n                        t.transition(AttributeValue_unquoted);\n                        return;\n                }\n            }\n        }\n    },\n\n    AttributeValue_doubleQuoted {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            CharacterReader currentReader = r;\n            while (true) {\n                char c = currentReader.current();\n                switch (c) {\n                    case '\"':\n                        t.transition(AfterAttributeValue_quoted);\n                        return;\n                    case '&':\n                        int[] ref = t.consumeCharacterReference('\"', true, false);\n                        if (ref != null)\n                            t.tagPending.appendAttributeValue(ref, currentReader.pos(), currentReader.pos());\n                        else\n                            t.tagPending.appendAttributeValue('&', currentReader.pos(), currentReader.pos());\n                        break;\n                    case nullChar:\n                        t.error(this);\n                        t.tagPending.appendAttributeValue(Tokeniser.replacementChar, currentReader.pos(), currentReader.pos());\n                        break;\n                    case eof:\n                        t.eofError(this);\n                        t.transition(Data);\n                        return;\n                    default:\n                        t.tagPending.appendAttributeValue(c, currentReader.pos(), currentReader.pos());\n                }\n            }\n        }\n    },\n\n    AttributeValue_singleQuoted {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            CharacterReader currentReader = r;\n            while (true) {\n                char c = currentReader.current();\n                switch (c) {\n                    case '\\'':\n                        t.transition(AfterAttributeValue_quoted);\n                        return;\n                    case '&':\n                        int[] ref = t.consumeCharacterReference('\\'', true, false);\n                        if (ref != null)\n                            t.tagPending.appendAttributeValue(ref, currentReader.pos(), currentReader.pos());\n                        else\n                            t.tagPending.appendAttributeValue('&', currentReader.pos(), currentReader.pos());\n                        break;\n                    case nullChar:\n                        t.error(this);\n                        t.tagPending.appendAttributeValue(Tokeniser.replacementChar, currentReader.pos(), currentReader.pos());\n                        break;\n                    case eof:\n                        t.eofError(this);\n                        t.transition(Data);\n                        return;\n                    default:\n                        t.tagPending.appendAttributeValue(c, currentReader.pos(), currentReader.pos());\n                }\n            }\n        }\n    },\n\n    AttributeValue_unquoted {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            CharacterReader currentReader = r;\n            while (true) {\n                char c = currentReader.current();\n                switch (c) {\n                    case '\\t':\n                    case '\\n':\n                    case '\\r':\n                    case '\\f':\n                    case ' ':\n                        t.transition(BeforeAttributeName);\n                        return;\n                    case '&':\n                        int[] ref = t.consumeCharacterReference('>', true, false);\n                        if (ref != null)\n                            t.tagPending.appendAttributeValue(ref, currentReader.pos(), currentReader.pos());\n                        else\n                            t.tagPending.appendAttributeValue('&', currentReader.pos(), currentReader.pos());\n                        break;\n                    case '>':\n                        t.emitTagPending();\n                        t.transition(Data);\n                        return;\n                    case nullChar:\n                        t.error(this);\n                        t.tagPending.appendAttributeValue(Tokeniser.replacementChar, currentReader.pos(), currentReader.pos());\n                        break;\n                    case eof:\n                        t.eofError(this);\n                        t.transition(Data);\n                        return;\n                    case '\"':\n                    case '\\'':\n                    case '<':\n                    case '=':\n                    case '`':\n                        t.error(this);\n                        t.tagPending.appendAttributeValue(c, currentReader.pos(), currentReader.pos());\n                        break;\n                    default:\n                        t.tagPending.appendAttributeValue(c, currentReader.pos(), currentReader.pos());\n                }\n            }\n        }\n    };\n\n    // ... (other states remain the same)\n}\n```"
+}

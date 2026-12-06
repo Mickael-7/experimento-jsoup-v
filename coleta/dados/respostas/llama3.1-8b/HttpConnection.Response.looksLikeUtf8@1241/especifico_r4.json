@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.looksLikeUtf8@1241|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.looksLikeUtf8@1241",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 159841793,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 159841793,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:43:12",
+ "duracao_s": 11.96,
+ "tokens_prompt_contados": 10579,
+ "tokens_metodo": 320,
+ "n_predict": 2048,
+ "tokens_prompt": 10580,
+ "tokens_resposta": 1262,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10579,
+  "prompt_n": 1,
+  "prompt_ms": 14.182,
+  "prompt_per_token_ms": 14.182,
+  "prompt_per_second": 70.51191651389084,
+  "predicted_n": 1262,
+  "predicted_ms": 11908.029,
+  "predicted_per_token_ms": 9.443321966693102,
+  "predicted_per_second": 105.89493861662581
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Determines if a byte array looks like UTF-8.\n * <p>See <a href=\"https://www.ietf.org/rfc/rfc3629.txt\">RFC 3629</a> for more information.</p>\n * @param input the byte array to test\n * @return true if the byte array looks like UTF-8, false otherwise\n */\nprivate static boolean looksLikeUtf8(byte[] input) {\n    // BOM:\n    if (input.length >= 3\n        && (input[0] & 0xFF) == 0xEF\n        && (input[1] & 0xFF) == 0xBB\n        && (input[2] & 0xFF) == 0xBF) {\n        return true;\n    }\n\n    int i = 0;\n    int end;\n    boolean foundNonAscii = false;\n    for (int j = input.length; i < j; ++i) {\n        int o = input[i];\n        if ((o & 0x80) == 0) {\n            continue; // ASCII\n        }\n        foundNonAscii = true;\n\n        // UTF-8 leading:\n        if ((o & 0xE0) == 0xC0) {\n            end = i + 1;\n        } else if ((o & 0xF0) == 0xE0) {\n            end = i + 2;\n        } else if ((o & 0xF8) == 0xF0) {\n            end = i + 3;\n        } else {\n            return false;\n        }\n\n        if (end >= input.length)\n            return false;\n\n        while (i < end) {\n            i++;\n            o = input[i];\n            if ((o & 0xC0) != 0x80) {\n                return false;\n            }\n        }\n    }\n    return foundNonAscii;\n}\n\n/**\n * Determines if a byte array looks like UTF-8.\n * <p>See <a href=\"https://www.ietf.org/rfc/rfc3629.txt\">RFC 3629</a> for more information.</p>\n * @param input the byte array to test\n * @return true if the byte array looks like UTF-8, false otherwise\n */\npublic static boolean looksLikeUtf8(byte[] input) {\n    return looksLikeUtf8(input);\n}\n```\n\nNote: The above code snippet has been taken from the provided class and has been slightly modified to create two separate methods for the `looksLikeUtf8` method: one private and one public. This is to avoid potential issues with method overriding in the provided class. \n\nHowever, to further refactor the `looksLikeUtf8` method, we can break it down into smaller, more manageable methods to improve readability and maintainability. Here's a revised version:\n\n```java\n/**\n * Determines if a byte array starts with a UTF-8 BOM.\n * @param input the byte array to test\n * @return true if the byte array starts with a UTF-8 BOM, false otherwise\n */\nprivate static boolean isUtf8Bom(byte[] input) {\n    return input.length >= 3\n        && (input[0] & 0xFF) == 0xEF\n        && (input[1] & 0xFF) == 0xBB\n        && (input[2] & 0xFF) == 0xBF;\n}\n\n/**\n * Determines if a byte array contains any non-ASCII characters.\n * @param input the byte array to test\n * @return true if the byte array contains any non-ASCII characters, false otherwise\n */\nprivate static boolean containsNonAscii(byte[] input) {\n    for (byte b : input) {\n        if ((b & 0x80) != 0) {\n            return true;\n        }\n    }\n    return false;\n}\n\n/**\n * Determines if a byte array looks like UTF-8.\n * <p>See <a href=\"https://www.ietf.org/rfc/rfc3629.txt\">RFC 3629</a> for more information.</p>\n * @param input the byte array to test\n * @return true if the byte array looks like UTF-8, false otherwise\n */\nprivate static boolean looksLikeUtf8(byte[] input) {\n    if (isUtf8Bom(input)) {\n        return true;\n    }\n\n    int i = 0;\n    int end;\n    boolean foundNonAscii = containsNonAscii(input);\n    for (int j = input.length; i < j; ++i) {\n        int o = input[i];\n        if ((o & 0x80) == 0) {\n            continue; // ASCII\n        }\n        foundNonAscii = true;\n\n        // UTF-8 leading:\n        if ((o & 0xE0) == 0xC0) {\n            end = i + 1;\n        } else if ((o & 0xF0) == 0xE0) {\n            end = i + 2;\n        } else if ((o & 0xF8) == 0xF0) {\n            end = i + 3;\n        } else {\n            return false;\n        }\n\n        if (end >= input.length)\n            return false;\n\n        while (i < end) {\n            i++;\n            o = input[i];\n            if ((o & 0xC0) != 0x80) {\n                return false;\n            }\n        }\n    }\n    return foundNonAscii;\n}\n\n/**\n * Determines if a byte array looks like UTF-8.\n * <p>See <a href=\"https://www.ietf.org/rfc/rfc3629.txt\">RFC 3629</a> for more information.</p>\n * @param input the byte array to test\n * @return true if the byte array looks like UTF-8, false otherwise\n */\npublic static boolean looksLikeUtf8(byte[] input) {\n    return looksLikeUtf8(input);\n}\n```\n\nThis revised version breaks down the `looksLikeUtf8` method into smaller, more manageable methods to improve readability and maintainability."
+}

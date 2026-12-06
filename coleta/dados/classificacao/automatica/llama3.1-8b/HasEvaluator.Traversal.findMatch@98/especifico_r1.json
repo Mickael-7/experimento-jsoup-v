@@ -1,0 +1,122 @@
+{
+ "id": "llama3.1-8b|HasEvaluator.Traversal.findMatch@98|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "alvo": "HasEvaluator.Traversal.findMatch@98",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 2092281400,
+ "stop_type": "eos",
+ "tokens_prompt": 1255,
+ "tokens_resposta": 935,
+ "marcas": [
+  "piora_classe",
+  "novo_alerta_em_metodo_criado"
+ ],
+ "extracao": "blocos_markdown:2",
+ "integracao": {
+  "metodos_novos": 6,
+  "novos": [
+   "findMatchHelper(Element,Element,Node,NodeIterator<Node>,boolean)",
+   "findMatchHelper(Element,Element,Node,NodeIterator<Node>,boolean,boolean)",
+   "findMatchHelper(Element,Element,Node,NodeIterator<Node>,boolean,boolean,boolean)",
+   "matchesAny(Element,Element,boolean)",
+   "matchesAny(Element,Element,boolean,boolean)",
+   "matchesAny(Element,Element,boolean,boolean,boolean)"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/HasEvaluator.Traversal.findMatch_98/especifico_r1",
+ "commit": "d5216f8d34470d761d9f5599144de311ae385bc7",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 8,
+   "cog": 15,
+   "ncss": 11
+  },
+  "metodo_depois": {
+   "cc": 1,
+   "cog": 0,
+   "ncss": 2
+  },
+  "criados": [
+   {
+    "assinatura": "findMatchHelper(Element,Element,Node,NodeIterator<Node>,boolean)",
+    "cc": 10,
+    "cog": 19,
+    "ncss": 13,
+    "alertas": [
+     "CognitiveComplexity",
+     "CyclomaticComplexity"
+    ]
+   },
+   {
+    "assinatura": "findMatchHelper(Element,Element,Node,NodeIterator<Node>,boolean,boolean)",
+    "cc": 12,
+    "cog": 23,
+    "ncss": 15,
+    "alertas": [
+     "CognitiveComplexity",
+     "CyclomaticComplexity"
+    ]
+   },
+   {
+    "assinatura": "findMatchHelper(Element,Element,Node,NodeIterator<Node>,boolean,boolean,boolean)",
+    "cc": 14,
+    "cog": 27,
+    "ncss": 17,
+    "alertas": [
+     "CognitiveComplexity",
+     "CyclomaticComplexity"
+    ]
+   },
+   {
+    "assinatura": "matchesAny(Element,Element,boolean)",
+    "cc": 4,
+    "cog": 3,
+    "ncss": 10,
+    "alertas": []
+   },
+   {
+    "assinatura": "matchesAny(Element,Element,boolean,boolean)",
+    "cc": 4,
+    "cog": 3,
+    "ncss": 10,
+    "alertas": []
+   },
+   {
+    "assinatura": "matchesAny(Element,Element,boolean,boolean,boolean)",
+    "cc": 4,
+    "cog": 3,
+    "ncss": 10,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 41,
+   "soma_cog": 40,
+   "soma_ncss": 66,
+   "n_metodos": 11,
+   "alertas_projeto": 1,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 82,
+   "soma_cog": 103,
+   "soma_ncss": 132,
+   "n_metodos": 17,
+   "alertas_projeto": 6,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 3,
+    "CyclomaticComplexity": 3
+   }
+  }
+ },
+ "classe": "sem_efeito",
+ "motivo": "",
+ "reduz": [
+  "cog"
+ ]
+}

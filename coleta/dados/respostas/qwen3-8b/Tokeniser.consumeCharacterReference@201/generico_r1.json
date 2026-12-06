@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Tokeniser.consumeCharacterReference@201|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Tokeniser.consumeCharacterReference@201",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 935788247,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 935788247,
+  "n_predict": 2330,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T04:33:33",
+ "duracao_s": 9.01,
+ "tokens_prompt_contados": 4120,
+ "tokens_metodo": 932,
+ "n_predict": 2330,
+ "tokens_prompt": 4120,
+ "tokens_resposta": 789,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 4117,
+  "prompt_ms": 801.782,
+  "prompt_per_token_ms": 0.19474908914257955,
+  "prompt_per_second": 5134.812205811554,
+  "predicted_n": 789,
+  "predicted_ms": 7563.31,
+  "predicted_per_token_ms": 9.598109137055838,
+  "predicted_per_second": 104.18718788466953
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nint[] consumeCharacterReference(@Nullable Character additionalAllowedCharacter, boolean inAttribute, boolean peek) {\n    if (reader.isEmpty()) {\n        return null;\n    }\n    if (additionalAllowedCharacter != null && additionalAllowedCharacter == reader.current()) {\n        return null;\n    }\n    if (reader.matchesAnySorted(notCharRefCharsSorted)) {\n        return null;\n    }\n\n    final int[] codeRef = codepointHolder;\n    if (!peek) {\n        reader.mark();\n    }\n\n    if (reader.matchConsume(\"#\")) { // numbered\n        boolean isHexMode = reader.matchConsumeIgnoreCase(\"X\");\n        String numRef = isHexMode ? reader.consumeHexSequence() : reader.consumeDigitSequence();\n\n        if (numRef.isEmpty()) {\n            characterReferenceError(!peek, \"numeric reference with no numerals\");\n            rewindReference(peek);\n            return null;\n        }\n\n        if (!peek) {\n            reader.unmark();\n        }\n\n        if (!reader.matchConsume(\";\")) {\n            characterReferenceError(!peek, \"missing semicolon on [&#%s]\", numRef);\n            rewindReference(peek);\n            return null;\n        }\n\n        int charval = -1;\n        try {\n            int base = isHexMode ? 16 : 10;\n            charval = Integer.valueOf(numRef, base);\n        } catch (NumberFormatException ignored) {\n            // skip\n        }\n\n        if (charval == -1 || charval > 0x10FFFF || (charval == 0 && syntax == Document.OutputSettings.Syntax.html)) {\n            characterReferenceError(!peek, \"character [%s] outside of valid range\", charval);\n            codeRef[0] = replacementChar;\n        } else {\n            if (charval >= win1252ExtensionsStart && charval < win1252ExtensionsStart + win1252Extensions.length) {\n                characterReferenceError(!peek, \"character [%s] is not a valid unicode code point\", charval);\n                charval = win1252Extensions[charval - win1252ExtensionsStart];\n            }\n\n            codeRef[0] = charval;\n        }\n\n        return codeRef;\n    } else { // named\n        String nameRef = reader.consumeLetterThenDigitSequence();\n        boolean looksLegit = reader.matches(';');\n        boolean found = (Entities.isBaseNamedEntity(nameRef) || (Entities.isNamedEntity(nameRef) && looksLegit));\n\n        if (!found) {\n            rewindReference(peek);\n            if (looksLegit) {\n                characterReferenceError(!peek, \"invalid named reference [%s]\", nameRef);\n            }\n            if (inAttribute) {\n                return null;\n            }\n\n            String prefix = Entities.findPrefix(nameRef);\n            if (prefix.isEmpty()) {\n                return null;\n            }\n\n            reader.matchConsume(prefix);\n            nameRef = prefix;\n        }\n\n        if (inAttribute && (reader.matchesAsciiAlpha() || reader.matchesDigit() || reader.matches('='))) {\n            rewindReference(peek);\n            return null;\n        }\n\n        if (!peek) {\n            reader.unmark();\n        }\n\n        if (!reader.matchConsume(\";\")) {\n            characterReferenceError(!peek, \"missing semicolon on [&%s]\", nameRef);\n            rewindReference(peek);\n            return null;\n        }\n\n        int numChars = Entities.codepointsForName(nameRef, multipointHolder);\n        if (numChars == 1) {\n            codeRef[0] = multipointHolder[0];\n            return codeRef;\n        } else if (numChars == 2) {\n            return multipointHolder;\n        } else {\n            Validate.fail(\"Unexpected characters returned for \" + nameRef);\n            return multipointHolder;\n        }\n    }\n}\n```"
+}

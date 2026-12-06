@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InTableBody.process@1207|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InTableBody.process@1207",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 489123141,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 489123141,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:56:48",
+ "duracao_s": 14.2,
+ "tokens_prompt_contados": 15415,
+ "tokens_metodo": 317,
+ "n_predict": 2048,
+ "tokens_prompt": 15416,
+ "tokens_resposta": 1388,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15415,
+  "prompt_n": 1,
+  "prompt_ms": 17.274,
+  "prompt_per_token_ms": 17.274,
+  "prompt_per_second": 57.8904712284358,
+  "predicted_n": 1388,
+  "predicted_ms": 14157.831,
+  "predicted_per_token_ms": 10.207520547945206,
+  "predicted_per_second": 97.96698378445116
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Para refatorar o método `process(Token, HtmlTreeBuilder)` da classe `HtmlTreeBuilderState`, iremos aplicar os princípios de Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda. Aqui está o código refatorado:\n\n```java\nprivate boolean processStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    String name = startTag.normalName();\n\n    if (name.equals(\"html\")) {\n        tb.error(this);\n        if (tb.onStack(\"template\")) return false; // ignore\n        // otherwise, merge attributes onto real html (if present)\n        tb.mergeAttributes(startTag, tb.getFromStack(\"html\"));\n    } else if (name.equals(\"body\")) {\n        tb.error(this);\n        if (tb.onStackNot(InBodyEndOtherErrors)) tb.error(this);\n        tb.framesetOk(false);\n        // will be on stack if this is a nested body. won't be if closed (which is a variance from spec, which leaves it on)\n        Element body = tb.getFromStack(\"body\");\n        if (body != null) tb.mergeAttributes(startTag, body);\n    } else if (name.equals(\"frameset\")) {\n        tb.error(this);\n        if (!tb.framesetOk()) {\n            return false; // ignore frameset\n        } else {\n            Element second = tb.getFromStack(\"body\");\n            if (second != null && second.parent() != null)\n                second.remove();\n            // pop up to html element\n            while (tb.getStack().size() > 1)\n                tb.getStack().remove(tb.getStack().size() - 1);\n            tb.insertElementFor(startTag);\n            tb.transition(InFrameset);\n        }\n    } else if (inSorted(name, InBodyStartToHead)) {\n        return tb.process(t, InHead);\n    } else if (name.equals(\"head\")) {\n        tb.error(this);\n        return false;\n    } else if (name.equals(\"template\")) {\n        tb.insertElementFor(startTag);\n        tb.insertMarkerToFormattingElements();\n        tb.framesetOk(false);\n        tb.transition(InTemplate);\n        tb.pushTemplateMode(InTemplate);\n    } else {\n        return anythingElse(startTag, tb);\n    }\n    return true;\n}\n\nprivate boolean processEndTag(String name, HtmlTreeBuilder tb) {\n    if (name.equals(\"template\")) {\n        tb.process(t, InHead);\n    } else if (inSorted(name, InBodyEndClosers)) {\n        if (!tb.inScope(name)) {\n            // nothing to close\n            tb.error(this);\n            return false;\n        } else {\n            tb.generateImpliedEndTags();\n            if (!tb.currentElementIs(name))\n                tb.error(this);\n            tb.popStackToClose(name);\n        }\n    } else if (inSorted(name, InCellNames)) { // td, th\n        if (!tb.inTableScope(name)) {\n            tb.error(this);\n            tb.transition(InRow); // might not be in scope if empty: <td /> and processing fake end tag\n            return false;\n        }\n        tb.generateImpliedEndTags();\n        if (!tb.currentElementIs(name))\n            tb.error(this);\n        tb.popStackToClose(name);\n        tb.clearFormattingElementsToLastMarker();\n        tb.transition(InRow);\n    } else if (inSorted(name, InCellTable)) {\n        if (!tb.inTableScope(name)) {\n            tb.error(this);\n            return false;\n        }\n        closeCell(tb);\n        return tb.process(t);\n    } else {\n        return anythingElse(name, tb);\n    }\n    return true;\n}\n\nprivate boolean anythingElse(Token t, HtmlTreeBuilder tb) {\n    tb.error(this);\n    tb.processWithFosterInserts(t);\n    return true;\n}\n\nprivate void closeCell(HtmlTreeBuilder tb) {\n    if (tb.inTableScope(\"td\"))\n        tb.processEndTag(\"td\");\n    else\n        tb.processEndTag(\"th\"); // only here if th or td in scope\n}\n\nprivate boolean anythingElse(String name, HtmlTreeBuilder tb) {\n    return tb.process(t, InBody);\n}\n\nprivate boolean process(Token t, HtmlTreeBuilder tb) {\n    Token.StartTag startTag;\n    Token.EndTag endTag;\n\n    switch (t.type) {\n        case Character:\n            Token.Character c = t.asCharacter();\n            c.normalizeNulls(false);\n            if (!c.getData().isEmpty()) tb.addPendingTableCharacters(c);\n            break;\n        case Comment:\n            tb.insertCommentNode(t.asComment());\n            break;\n        case Doctype:\n            tb.error(this);\n            break;\n        case StartTag:\n            startTag = t.asStartTag();\n            processStartTag(startTag, tb);\n            break;\n        case EndTag:\n            endTag = t.asEndTag();\n            processEndTag(endTag.normalName, tb);\n            break;\n        case EOF:\n            if (tb.templateModeSize() > 0)\n                return tb.process(t, InTemplate);\n            if (tb.onStackNot(InBodyEndOtherErrors))\n                tb.error(this);\n            // stop parsing\n            break;\n        default:\n            Validate.wtf(\"Unexpected state: \" + t.type); // XmlDecl only in XmlTreeBuilder\n    }\n    return true;\n}\n```\n\nAlém disso, iremos criar novos métodos privados para melhorar a estrutura e a legibilidade do código:\n\n```java\nprivate void mergeAttributes(Token.StartTag source, Element dest) {\n    if (!source.hasAttributes()) return;\n    Attributes destAttrs = dest.attributes();\n    source.finaliseAttributeRanges(source.treeBuilder.settings);\n    for (Attribute attr : source.attributes) { // only iterates public attributes\n        if (destAttrs.size() >= Token.Tag.MaxAttributes) break; // repeated html and body tags share the same limit as a single start tag\n        if (!destAttrs.hasKey(attr.getKey())) {\n            Range.AttributeRange range = attr.sourceRange(); // grab before its parent changes\n            destAttrs.put(attr);\n            NodeInternals.attributeRange(destAttrs, attr.getKey(), range);\n        }\n    }\n}\n\nprivate boolean processStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    // ...\n}\n\nprivate boolean processEndTag(String name, HtmlTreeBuilder tb) {\n    // ...\n}\n\nprivate boolean anythingElse(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\nprivate boolean anythingElse(String name, HtmlTreeBuilder tb) {\n    // ...\n}\n```\n\nEssas mudanças melhoram a estrutura e a legibilidade do código, tornando-o mais fácil de entender e manter."
+}

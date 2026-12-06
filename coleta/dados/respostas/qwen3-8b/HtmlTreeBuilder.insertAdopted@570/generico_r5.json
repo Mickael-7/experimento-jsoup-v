@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.insertAdopted@570|generico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@570",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 608379018,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 608379018,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:30:31",
+ "duracao_s": 2.98,
+ "tokens_prompt_contados": 10825,
+ "tokens_metodo": 188,
+ "n_predict": 2048,
+ "tokens_prompt": 10825,
+ "tokens_resposta": 342,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10824,
+  "prompt_n": 1,
+  "prompt_ms": 14.223,
+  "prompt_per_token_ms": 14.223,
+  "prompt_per_second": 70.30865499542993,
+  "predicted_n": 342,
+  "predicted_ms": 2932.785,
+  "predicted_per_token_ms": 8.600542521994134,
+  "predicted_per_second": 116.27173488680555
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nvoid insertAdopted(Node node, Element target) {\n    insertAdopted(node, target, null);\n}\n\nvoid insertAdopted(Node node, Element target, @Nullable Node before) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            Element el = stack.get(pos);\n            if (isHtmlEl(el, \"template\")) {\n                insertAdopted(node, el, null);\n                return;\n            }\n            if (isHtmlEl(el, \"table\")) {\n                Element parent = el.parent();\n                if (parent != null) {\n                    insertAdopted(node, parent, el);\n                } else {\n                    insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);\n                }\n                return;\n            }\n        }\n        target = stack.get(0);\n    }\n    insertAdopted(node, insertionTarget(target), before);\n}\n\nstatic void insertAdopted(Node node, Element parent, @Nullable Node before) {\n    if (node.parent() != null) node.remove();\n    if (node.parent() != null || (before != null && before.parent() != parent)) return;\n    if (parent instanceof Document && parent.childrenSize() != 0) return;\n    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) return;\n    }\n    if (before == null) {\n        parent.appendChild(node);\n    } else {\n        before.before(node);\n    }\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Entities.doEscape@195|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Entities.doEscape@195",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 757463021,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 757463021,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:58:04",
+ "duracao_s": 15.42,
+ "tokens_prompt_contados": 4145,
+ "tokens_metodo": 286,
+ "n_predict": 2048,
+ "tokens_prompt": 4146,
+ "tokens_resposta": 1662,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 4116,
+  "prompt_ms": 453.039,
+  "prompt_per_token_ms": 0.11006778425655976,
+  "prompt_per_second": 9085.310536179006,
+  "predicted_n": 1662,
+  "predicted_ms": 14685.88,
+  "predicted_per_token_ms": 8.84158940397351,
+  "predicted_per_second": 113.10183659406178
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "### Refatoração do método `doEscape`\n\n```java\nprivate static void doEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int options) {\n    final CoreCharset coreCharset = CoreCharset.byName(charset.name());\n    final CharsetEncoder fallback = encoderFor(charset);\n    final int length = data.length();\n\n    int codePoint;\n    boolean lastWasWhite = false;\n    boolean reachedNonWhite = false;\n    boolean skipped = false;\n    for (int offset = 0; offset < length; offset += Character.charCount(codePoint)) {\n        codePoint = data.codePointAt(offset);\n\n        if ((options & Normalise) != 0) {\n            if (StringUtil.isWhitespace(codePoint)) {\n                if ((options & TrimLeading) != 0 && !reachedNonWhite) continue;\n                if (lastWasWhite) continue;\n                if ((options & TrimTrailing) != 0) {\n                    skipped = true;\n                    continue;\n                }\n                accum.append(' ');\n                lastWasWhite = true;\n                continue;\n            } else {\n                lastWasWhite = false;\n                reachedNonWhite = true;\n                if (skipped) {\n                    accum.append(' '); // wasn't the end, so need to place a normalized space\n                    skipped = false;\n                }\n            }\n        }\n        appendEscaped(codePoint, accum, options, mode, coreCharset, fallback);\n    }\n}\n```\n\n### Novo método `handleWhitespace`\n\n```java\nprivate static void handleWhitespace(QuietAppendable accum, int options, boolean lastWasWhite, boolean reachedNonWhite, boolean skipped) {\n    if ((options & Normalise) != 0) {\n        if (StringUtil.isWhitespace(options)) {\n            if ((options & TrimLeading) != 0 && !reachedNonWhite) {\n                // skip leading whitespace\n                return;\n            }\n            if (lastWasWhite) {\n                // skip consecutive whitespace\n                return;\n            }\n            if ((options & TrimTrailing) != 0) {\n                // skip trailing whitespace\n                skipped = true;\n                return;\n            }\n            accum.append(' ');\n            lastWasWhite = true;\n        } else {\n            lastWasWhite = false;\n            reachedNonWhite = true;\n            if (skipped) {\n                accum.append(' '); // wasn't the end, so need to place a normalized space\n                skipped = false;\n            }\n        }\n    }\n}\n```\n\n### Refatoração do método `appendEscaped`\n\n```java\nprivate static void appendEscaped(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode, CoreCharset coreCharset, CharsetEncoder fallback) {\n    if (codePoint < Character.MIN_SUPPLEMENTARY_CODE_POINT) {\n        appendSimpleCharacter(codePoint, accum, options, escapeMode);\n    } else {\n        appendEncoded(codePoint, accum, options, escapeMode, coreCharset, fallback);\n    }\n}\n\nprivate static void appendSimpleCharacter(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode) {\n    switch (codePoint) {\n        case '&':\n            accum.append(\"&amp;\");\n            break;\n        case 0xA0:\n            appendNbsp(accum, escapeMode);\n            break;\n        case '<':\n            accum.append(\"&lt;\");\n            break;\n        case '>':\n            accum.append(\"&gt;\");\n            break;\n        case '\"':\n            if ((options & ForAttribute) != 0) accum.append(\"&quot;\");\n            else accum.append((char) codePoint);\n            break;\n        case '\\'':\n            appendApos(accum, options, escapeMode);\n            break;\n        case 0x9:\n        case 0xA:\n        case 0xD:\n            accum.append((char) codePoint);\n            break;\n        default:\n            if (codePoint < 0x20 || !canEncode(coreCharset, codePoint, fallback)) {\n                appendEncoded(codePoint, accum, options, escapeMode, coreCharset, fallback);\n            } else {\n                accum.append((char) codePoint);\n            }\n    }\n}\n\nprivate static void appendEncoded(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode, CoreCharset coreCharset, CharsetEncoder fallback) {\n    final String name = escapeMode.nameForCodepoint(codePoint);\n    if (!emptyName.equals(name)) // ok for identity check\n        accum.append('&').append(name).append(';');\n    else\n        accum.append(\"&#x\").append(Integer.toHexString(codePoint)).append(';');\n}\n```\n\n### Novo método `handleXmlEscape`\n\n```java\nprivate static boolean isValidXmlChar(int codePoint) {\n    return (codePoint == 0x9 || codePoint == 0xA || codePoint == 0xD || (codePoint >= 0x20 && codePoint <= 0xD7FF)\n        || (codePoint >= 0xE000 && codePoint <= 0xFFFD) || (codePoint >= 0x10000 && codePoint <= 0x10FFFF));\n}\n\nprivate static void handleXmlEscape(QuietAppendable accum, EscapeMode escapeMode, int codePoint) {\n    if (EscapeMode.xhtml == escapeMode && !isValidXmlChar(codePoint)) {\n        return;\n    }\n    appendEscaped(codePoint, accum, 0, escapeMode, CoreCharset.byName(\"US-ASCII\"), encoderFor(CoreCharset.fallback));\n}\n```\n\n### Refatoração do método `doEscape`\n\n```java\nprivate static void doEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int options) {\n    final CoreCharset coreCharset = CoreCharset.byName(charset.name());\n    final CharsetEncoder fallback = encoderFor(charset);\n    final int length = data.length();\n\n    int codePoint;\n    boolean lastWasWhite = false;\n    boolean reachedNonWhite = false;\n    boolean skipped = false;\n    for (int offset = 0; offset < length; offset += Character.charCount(codePoint)) {\n        codePoint = data.codePointAt(offset);\n\n        handleWhitespace(accum, options, lastWasWhite, reachedNonWhite, skipped);\n\n        handleXmlEscape(accum, mode, codePoint);\n\n        if (!skipped) {\n            if (canEncode(coreCharset, codePoint, fallback)) {\n                char[] chars = charBuf.get();\n                int len = Character.toChars(codePoint, chars, 0);\n                accum.append(chars, 0, len);\n            } else {\n                appendEncoded(codePoint, accum, options, mode, coreCharset, fallback);\n            }\n        }\n\n        lastWasWhite = false;\n        reachedNonWhite = true;\n        skipped = false;\n    }\n}\n```\n\n### Novo método `appendNbsp`\n\n```java\nprivate static void appendNbsp(QuietAppendable accum, EscapeMode escapeMode) {\n    if (escapeMode != EscapeMode.xhtml) {\n        accum.append(\"&nbsp;\");\n    } else {\n        accum.append(\"&#xa0;\");\n    }\n}\n```\n\n### Novo método `appendApos`\n\n```java\nprivate static void appendApos(QuietAppendable accum, int options, EscapeMode escapeMode) {\n    if ((options & ForAttribute) != 0 && (options & ForText) != 0) {\n        if (escapeMode == EscapeMode.xhtml) {\n            accum.append(\"&#x27;\");\n        } else {\n            accum.append(\"&apos;\");\n        }\n    } else {\n        accum.append('\\'');\n    }\n}\n```\n\n### Novo método `appendEncoded`\n\n```java\nprivate static void appendEncoded(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode, CoreCharset coreCharset, CharsetEncoder fallback) {\n    final String name = escapeMode.nameForCodepoint(codePoint);\n    if (!emptyName.equals(name)) // ok for identity check\n        accum.append('&').append(name).append(';');\n    else\n        accum.append(\"&#x\").append(Integer.toHexString(codePoint)).append(';');\n}\n```"
+}

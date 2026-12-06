@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1959656869,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1959656869,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:57:03",
+ "duracao_s": 3.23,
+ "tokens_prompt_contados": 1166,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 1167,
+ "tokens_resposta": 380,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1166,
+  "prompt_n": 1,
+  "prompt_ms": 11.274,
+  "prompt_per_token_ms": 11.274,
+  "prompt_per_second": 88.69966294128083,
+  "predicted_n": 380,
+  "predicted_ms": 3209.342,
+  "predicted_per_token_ms": 8.467920844327177,
+  "predicted_per_second": 118.09274299840901
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    accum.append(doctypeHead(out));\n}\n\nprivate String doctypeHead(Document.OutputSettings out) {\n    if (isHtml5(out)) {\n        return doctypeHtml5();\n    } else {\n        return doctypeNotHtml5();\n    }\n}\n\nprivate boolean isHtml5(Document.OutputSettings out) {\n    return out.syntax() == Syntax.html && !has(PublicId) && !has(SystemId);\n}\n\nprivate String doctypeHtml5() {\n    return \"<!doctype\" + (has(NameKey) ? \" \" + attr(NameKey) : \"\") + \">\";\n}\n\nprivate String doctypeNotHtml5() {\n    return \"<!DOCTYPE\" + (has(NameKey) ? \" \" + attr(NameKey) : \"\") + (has(PubSysKey) ? \" \" + attr(PubSysKey) : \"\") + (has(PublicId) ? \" \\\"\" + attr(PublicId) + '\"' : \"\") + (has(SystemId) ? \" \" + attr(SystemId) : \"\") + (has(InternalSubsetKey) ? \" [\" + attr(InternalSubsetKey) + \"]\" : \"\") + \">\";\n}\n\nprivate boolean has(final String attribute) {\n    return !StringUtil.isBlank(attr(attribute));\n}\n```\n\nEsse código foi refatorado para melhorar a complexidade ciclomática e cognitiva da função original. A função `outerHtmlHead` agora chama uma função auxiliar `doctypeHead`, que decide qual doctype gerar dependendo do tipo de sintaxe do documento. A função `doctypeHead` chama duas outras funções auxiliares: `doctypeHtml5` e `doctypeNotHtml5`, que geram o doctype para o caso de HTML5 e o caso geral, respectivamente."
+}

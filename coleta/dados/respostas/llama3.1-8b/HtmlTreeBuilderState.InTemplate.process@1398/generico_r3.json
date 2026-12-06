@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InTemplate.process@1398|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InTemplate.process@1398",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 581446439,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 581446439,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:03:59",
+ "duracao_s": 14.4,
+ "tokens_prompt_contados": 15216,
+ "tokens_metodo": 443,
+ "n_predict": 2048,
+ "tokens_prompt": 15217,
+ "tokens_resposta": 1408,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15216,
+  "prompt_n": 1,
+  "prompt_ms": 20.201,
+  "prompt_per_token_ms": 20.201,
+  "prompt_per_second": 49.502499876243746,
+  "predicted_n": 1408,
+  "predicted_ms": 14352.762,
+  "predicted_per_token_ms": 10.20096801705757,
+  "predicted_per_second": 98.02991229144605
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void process(Token t, HtmlTreeBuilder tb) {\n    if (t.isError()) {\n        tb.error(this);\n        return false;\n    }\n\n    switch (tb.state()) {\n        case Initial:\n            return initialProcess(t, tb);\n        case BeforeHtml:\n            return beforeHtmlProcess(t, tb);\n        case AfterHtml:\n            return afterHtmlProcess(t, tb);\n        case InHead:\n            return inHeadProcess(t, tb);\n        case BeforeHead:\n            return beforeHeadProcess(t, tb);\n        case InBody:\n            return inBodyProcess(t, tb);\n        case InFrameset:\n            return inFramesetProcess(t, tb);\n        case AfterFrameset:\n            return afterFramesetProcess(t, tb);\n        case AfterBody:\n            return afterBodyProcess(t, tb);\n        case AfterAfterBody:\n            return afterAfterBodyProcess(t, tb);\n        case AfterAfterFrameset:\n            return afterAfterFramesetProcess(t, tb);\n        case Text:\n            return textProcess(t, tb);\n        case InTable:\n            return inTableProcess(t, tb);\n        case InCaption:\n            return inCaptionProcess(t, tb);\n        case InColumnGroup:\n            return inColumnGroupProcess(t, tb);\n        case InTableBody:\n            return inTableBodyProcess(t, tb);\n        case InRow:\n            return inRowProcess(t, tb);\n        case InCell:\n            return inCellProcess(t, tb);\n        case InTemplate:\n            return inTemplateProcess(t, tb);\n        case ForeignContent:\n            return foreignContentProcess(t, tb);\n        default:\n            Validate.wtf(\"Unexpected state: \" + tb.state());\n    }\n}\n\n// ...\n\nprivate boolean initialProcess(Token t, HtmlTreeBuilder tb) {\n    if (t.isWhitespace()) {\n        return true;\n    } else if (t.isComment()) {\n        tb.insertCommentNode(t.asComment());\n    } else if (t.isDoctype()) {\n        return doctypeProcess(t, tb);\n    } else {\n        return processStartTag(\"html\", t, tb);\n    }\n}\n\nprivate boolean beforeHtmlProcess(Token t, HtmlTreeBuilder tb) {\n    if (t.isDoctype()) {\n        tb.error(this);\n        return false;\n    } else if (t.isComment()) {\n        tb.insertCommentNode(t.asComment());\n    } else if (t.isWhitespace()) {\n        tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace\n    } else if (t.isStartTag() && t.asStartTag().normalName().equals(\"html\")) {\n        tb.insertElementFor(t.asStartTag());\n        tb.transition(BeforeHead);\n    } else if (t.isEndTag() && (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {\n        return anythingElse(t, tb);\n    } else if (t.isEndTag()) {\n        tb.error(this);\n        return false;\n    } else {\n        return anythingElse(t, tb);\n    }\n}\n\n// ...\n\nprivate boolean inBodyProcess(Token t, HtmlTreeBuilder tb) {\n    switch (t.type) {\n        case Character:\n            return characterProcess(t, tb);\n        case Comment:\n            return commentProcess(t, tb);\n        case Doctype:\n            return doctypeProcess(t, tb);\n        case StartTag:\n            return startTagProcess(t, tb);\n        case EndTag:\n            return endTagProcess(t, tb);\n        case EOF:\n            return eofProcess(t, tb);\n        default:\n            Validate.wtf(\"Unexpected state: \" + t.type);\n    }\n}\n\n// ...\n\nprivate boolean characterProcess(Token t, HtmlTreeBuilder tb) {\n    Token.Character character = t.asCharacter();\n    character.normalizeNulls(false);\n    if (!character.getData().isEmpty()) {\n        tb.reconstructFormattingElements();\n        tb.insertCharacterNode(character);\n    }\n    return true;\n}\n\nprivate boolean startTagProcess(Token t, HtmlTreeBuilder tb) {\n    Token.StartTag startTag = t.asStartTag();\n    String name = startTag.normalName();\n    // ...\n}\n\nprivate boolean endTagProcess(Token t, HtmlTreeBuilder tb) {\n    Token.EndTag endTag = t.asEndTag();\n    String name = endTag.normalName();\n    // ...\n}\n\n// ...\n\nprivate boolean inTableProcess(Token t, HtmlTreeBuilder tb) {\n    if (t.isCharacter() && tb.hasCurrentElement() && inSorted(tb.currentElement().normalName(), InTableFoster)) {\n        tb.resetPendingTableCharacters();\n        tb.markInsertionMode();\n        tb.transition(InTableText);\n        return tb.process(t);\n    } else if (t.isComment()) {\n        tb.insertCommentNode(t.asComment());\n        return true;\n    } else if (t.isDoctype()) {\n        tb.error(this);\n        return false;\n    } else if (t.isStartTag()) {\n        Token.StartTag startTag = t.asStartTag();\n        String name = startTag.normalName();\n        // ...\n    } else if (t.isEndTag()) {\n        Token.EndTag endTag = t.asEndTag();\n        String name = endTag.normalName();\n        // ...\n    } else if (t.isEOF()) {\n        return tb.process(t, InBody);\n    }\n    return anythingElse(t, tb);\n}\n\n// ...\n\nprivate boolean inTemplateProcess(Token t, HtmlTreeBuilder tb) {\n    switch (t.type) {\n        case Character:\n        case Comment:\n        case Doctype:\n            tb.process(t, InBody);\n            break;\n        case StartTag:\n            String name = t.asStartTag().normalName();\n            if (inSorted(name, InTemplateToHead))\n                tb.process(t, InHead);\n            else if (inSorted(name, InTemplateToTable)) {\n                tb.popTemplateMode();\n                tb.pushTemplateMode(InTable);\n                tb.transition(InTable);\n                return tb.process(t);\n            } else {\n                tb.popTemplateMode();\n                tb.pushTemplateMode(InBody);\n                tb.transition(InBody);\n                return tb.process(t);\n            }\n            break;\n        case EndTag:\n            name = t.asEndTag().normalName();\n            if (name.equals(\"template\"))\n                tb.process(t, InHead);\n            else {\n                tb.error(this);\n                return false;\n            }\n            break;\n        case EOF:\n            if (!tb.onStack(\"template\")) {\n                return true;\n            }\n            while (tb.onStack(\"template\")) {\n                tb.error(this);\n                tb.popStackToClose(\"template\");\n                tb.clearFormattingElementsToLastMarker();\n                tb.popTemplateMode();\n                tb.resetInsertionMode();\n            }\n            return tb.process(t);\n        default:\n            Validate.wtf(\"Unexpected state: \" + t.type);\n    }\n    return true;\n}\n\n// ...\n```"
+}

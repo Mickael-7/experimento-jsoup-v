@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeIterator.findNextNode@91|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeIterator.findNextNode@91",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1423500847,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1423500847,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:03:55",
+ "duracao_s": 6.84,
+ "tokens_prompt_contados": 998,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 999,
+ "tokens_resposta": 559,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 998,
+  "prompt_n": 1,
+  "prompt_ms": 11.858,
+  "prompt_per_token_ms": 11.858,
+  "prompt_per_second": 84.33125316242199,
+  "predicted_n": 559,
+  "predicted_ms": 6819.749,
+  "predicted_per_token_ms": 12.221772401433691,
+  "predicted_per_second": 81.82119312602268
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Find the next node that matches the type.\n *\n * This method iterates over the tree, starting from the current node, and returns the next node that matches the type.\n * If no more nodes are found, it returns null.\n *\n * @return the next node that matches the type, or null if no more nodes are found\n */\nprivate @Nullable T findNextNode() {\n    Node node = findNextNodeFromCurrent();\n    while (node != null) {\n        if (type.isInstance(node)) {\n            return type.cast(node);\n        }\n        node = findNextNodeFromChild(node);\n    }\n    return null;\n}\n\n/**\n * Find the next node that matches the type, starting from the current node.\n *\n * This method iterates over the tree, starting from the current node, and returns the next node that matches the type.\n * If no more nodes are found, it returns null.\n *\n * @return the next node that matches the type, or null if no more nodes are found\n */\nprivate @Nullable Node findNextNodeFromCurrent() {\n    if (current.hasChildNodes()) {\n        return current.childNode(0);\n    } else if (current.nextSibling() != null) {\n        return current.nextSibling();\n    } else {\n        return findNextNodeFromParent(current);\n    }\n}\n\n/**\n * Find the next node that matches the type, starting from a given node.\n *\n * This method iterates over the tree, starting from the given node, and returns the next node that matches the type.\n * If no more nodes are found, it returns null.\n *\n * @param node the node to start from\n * @return the next node that matches the type, or null if no more nodes are found\n */\nprivate @Nullable Node findNextNodeFromChild(Node node) {\n    if (node.hasChildNodes()) {\n        return node.childNode(0);\n    } else if (node.nextSibling() != null) {\n        return node.nextSibling();\n    } else {\n        return findNextNodeFromParent(node);\n    }\n}\n\n/**\n * Find the next node that matches the type, starting from a given parent node.\n *\n * This method iterates over the tree, starting from the given parent node, and returns the next node that matches the type.\n * If no more nodes are found, it returns null.\n *\n * @param node the parent node to start from\n * @return the next node that matches the type, or null if no more nodes are found\n */\nprivate @Nullable Node findNextNodeFromParent(Node node) {\n    Node parent = node.parent();\n    if (parent == null || parent == root) {\n        return null;\n    }\n    return parent.nextSibling();\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|LegacyQueryParser.rawAttribute@67|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "LegacyQueryParser.rawAttribute@67",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 904211190,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 904211190,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:25:25",
+ "duracao_s": 3.9,
+ "tokens_prompt_contados": 997,
+ "tokens_metodo": 359,
+ "n_predict": 2048,
+ "tokens_prompt": 997,
+ "tokens_resposta": 420,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 996,
+  "prompt_n": 1,
+  "prompt_ms": 10.753,
+  "prompt_per_token_ms": 10.753,
+  "prompt_per_second": 92.99730307821073,
+  "predicted_n": 420,
+  "predicted_ms": 3883.978,
+  "predicted_per_token_ms": 9.26963723150358,
+  "predicted_per_second": 107.87908685373603
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static Evaluator rawAttribute(TokenQueue cq, String query) {\n    String key = consumeAttributeName(cq);\n    key = trimAsciiWhitespace(key);\n    Validate.notEmpty(key);\n    Validate.isFalse(asciiLowerCase(key).equals(\"abs:\"), \"Absolute attribute key must have a name\");\n    cq.consumeWhitespace();\n    final Evaluator eval;\n\n    if (cq.isEmpty()) {\n        if (key.startsWith(\"^\")) {\n            eval = new Evaluator.AttributeStarting(key.substring(1));\n        } else if (key.equals(\"*\")) { // any attribute\n            eval = new Evaluator.AttributeStarting(\"\");\n        } else {\n            eval = new Evaluator.Attribute(key);\n        }\n    } else {\n        if (cq.matchChomp(\"=\")) {\n            eval = new Evaluator.AttributeWithValue(key, cq.remainder());\n        } else if (cq.matchChomp(\"!=\")) {\n            eval = new Evaluator.AttributeWithValueNot(key, cq.remainder());\n        } else if (cq.matchChomp(\"^=\")) {\n            eval = new Evaluator.AttributeWithValueStarting(key, cq.remainder());\n        } else if (cq.matchChomp(\"$=\")) {\n            eval = new Evaluator.AttributeWithValueEnding(key, cq.remainder());\n        } else if (cq.matchChomp(\"*=\")) {\n            eval = new Evaluator.AttributeWithValueContaining(key, cq.remainder());\n        } else if (cq.matchChomp(\"~=\")) {\n            eval = new Evaluator.AttributeWithValueMatching(key, Regex.compile(cq.remainder()));\n        } else {\n            throw new Selector.SelectorParseException(\n                \"Could not parse attribute query '%s': unexpected token at '%s'\", query, cq.remainder());\n        }\n    }\n    return eval;\n}\n\nprivate static String consumeAttributeName(TokenQueue cq) {\n    int start = cq.pos();\n    int end = cq.findAny(AttributeOperators);\n    if (end == -1) {\n        end = cq.length();\n    }\n    return cq.substring(start, end);\n}\n```"
+}

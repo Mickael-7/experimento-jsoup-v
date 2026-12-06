@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeIterator.findNextNode@91|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeIterator.findNextNode@91",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 2137128423,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2137128423,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:04:14",
+ "duracao_s": 8.85,
+ "tokens_prompt_contados": 1196,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 1197,
+ "tokens_resposta": 1014,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1196,
+  "prompt_n": 1,
+  "prompt_ms": 13.882,
+  "prompt_per_token_ms": 13.882,
+  "prompt_per_second": 72.03572972194209,
+  "predicted_n": 1014,
+  "predicted_ms": 8824.268,
+  "predicted_per_token_ms": 8.71102467917078,
+  "predicted_per_second": 114.7970573876496
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `findNextNode()` aplicando as técnicas de refatoração solicitadas:\n\n```java\nprivate @Nullable T findNextNode() {\n    Node node = current;\n    while (true) {\n        if (node.childNodeSize() > 0) {\n            // Descendo os filhos do nó atual\n            Node child = node.childNode(0);\n            // Verificando se o filho é da classe desejada\n            if (type.isInstance(child)) {\n                return type.cast(child);\n            }\n            // Caso contrário, prosseguindo com o filho\n            node = child;\n        } else if (root.equals(node)) {\n            // Chegou ao nó raiz, não há mais filhos a visitar\n            return null;\n        } else if (node.nextSibling() != null) {\n            // Pula para o próximo irmão do nó atual\n            node = node.nextSibling();\n        } else {\n            // Pula para o pai do nó atual\n            node = node.parent();\n            // Se o pai é nulo ou é o nó raiz, significa que não há mais nós a visitar\n            if (node == null || root.equals(node)) {\n                return null;\n            }\n            // Verificando se o pai tem próximo irmão\n            if (node.nextSibling() != null) {\n                // Pula para o próximo irmão do pai\n                node = node.nextSibling();\n                break;\n            }\n        }\n    }\n}\n\nprivate @Nullable T findNextNodeInCurrentSibling() {\n    // Verificando se o nó atual tem próximo irmão\n    if (node.nextSibling() != null) {\n        // Pula para o próximo irmão do nó atual\n        Node sibling = node.nextSibling();\n        // Verificando se o próximo irmão é da classe desejada\n        if (type.isInstance(sibling)) {\n            return type.cast(sibling);\n        }\n    }\n    return null;\n}\n\nprivate @Nullable T findNextNodeInParent() {\n    // Pula para o pai do nó atual\n    Node parent = node.parent();\n    // Se o pai é nulo ou é o nó raiz, significa que não há mais nós a visitar\n    if (parent == null || root.equals(parent)) {\n        return null;\n    }\n    // Verificando se o pai tem próximo irmão\n    if (parent.nextSibling() != null) {\n        // Pula para o próximo irmão do pai\n        Node sibling = parent.nextSibling();\n        // Verificando se o próximo irmão é da classe desejada\n        if (type.isInstance(sibling)) {\n            return type.cast(sibling);\n        }\n    }\n    return null;\n}\n\nprivate @Nullable T findNextNodeInCurrentChild() {\n    // Verificando se o nó atual tem filhos\n    if (node.childNodeSize() > 0) {\n        // Descendo os filhos do nó atual\n        Node child = node.childNode(0);\n        // Verificando se o filho é da classe desejada\n        if (type.isInstance(child)) {\n            return type.cast(child);\n        }\n    }\n    return null;\n}\n```\n\nE o método original `findNextNode()` foi refatorado para:\n\n```java\nprivate @Nullable T findNextNode() {\n    Node node = current;\n    while (true) {\n        if (node == null) {\n            return null;\n        }\n        // Verificando se o nó atual é da classe desejada\n        if (type.isInstance(node)) {\n            return type.cast(node);\n        }\n        // Verificando se o nó atual tem próximo irmão\n        if (node.nextSibling() != null) {\n            // Pula para o próximo irmão do nó atual\n            node = node.nextSibling();\n        } else {\n            // Pula para o pai do nó atual\n            node = node.parent();\n            // Se o pai é nulo, significa que não há mais nós a visitar\n            if (node == null) {\n                return null;\n            }\n        }\n    }\n}\n```\n\nE o método `maybeFindNext()` foi refatorado para:\n\n```java\nprivate void maybeFindNext() {\n    if (next != null) return;\n\n    // Verificando se o nó atual foi removido ou substituído\n    if (currentParent != null && !current.hasParent()) {\n        current = previous;\n    }\n\n    // Procurando o próximo nó\n    next = findNextNode();\n}\n```\n\nEssa refatoração aplicou as técnicas de Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda, reduzindo a complexidade do método original e tornando-o mais legível e manutenível."
+}

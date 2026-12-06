@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.traverse@30|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.traverse@30",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 448253308,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 448253308,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:09:35",
+ "duracao_s": 11.8,
+ "tokens_prompt_contados": 1533,
+ "tokens_metodo": 543,
+ "n_predict": 2048,
+ "tokens_prompt": 1534,
+ "tokens_resposta": 1037,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1533,
+  "prompt_n": 1,
+  "prompt_ms": 41.322,
+  "prompt_per_token_ms": 41.322,
+  "prompt_per_second": 24.2001839213978,
+  "predicted_n": 1037,
+  "predicted_ms": 11750.694,
+  "predicted_per_token_ms": 11.342368725868726,
+  "predicted_per_second": 88.16500540308513
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic class NodeTraversor {\n    // cursor state\n    private static final byte VisitHead = 0;\n    private static final byte AfterHead = 1;\n    private static final byte VisitTail = 2;\n\n    private NodeTraversor() {} // Não permite instanciar a classe\n\n    /**\n     * Recupera o próximo irmão de um nó.\n     * @param node Nó para buscar o próximo irmão.\n     * @return O próximo irmão do nó, ou null se não houver.\n     */\n    private static Node getNextSibling(Node node) {\n        Node parent = node.parentNode();\n        if (parent == null) return null;\n        Node nextSibling = parent.childNode(node.siblingIndex() + 1);\n        return nextSibling;\n    }\n\n    /**\n     * Recupera o próximo filho de um nó.\n     * @param node Nó para buscar o próximo filho.\n     * @return O próximo filho do nó, ou null se não houver.\n     */\n    private static Node getNextChild(Node node) {\n        Node child = node.childNode(0);\n        while (child != null) {\n            Node nextChild = child.childNode(0);\n            if (nextChild != null) return nextChild;\n            child = child.nextSibling();\n        }\n        return null;\n    }\n\n    /**\n     * Recupera o próximo irmão de um nó, considerando o cursor.\n     * @param node Nó para buscar o próximo irmão.\n     * @param cursor Estado do cursor.\n     * @return O próximo irmão do nó, ou null se não houver.\n     */\n    private static Node getNextSibling(Node node, byte cursor) {\n        switch (cursor) {\n            case VisitHead:\n                return getNextSibling(node);\n            case AfterHead:\n                return getNextChild(node);\n            case VisitTail:\n                return node.nextSibling();\n            default:\n                throw new AssertionError(\"Invalid cursor state\");\n        }\n    }\n\n    /**\n     * Executa a visita em profundidade de um nó e seus descendentes.\n     * @param visitor Visita de nós.\n     * @param root Nó raiz da visita.\n     */\n    public static void traverse(NodeVisitor visitor, Node root) {\n        Validate.notNull(visitor);\n        Validate.notNull(root);\n        Node node = root;\n        final Node rootNext = root.nextSibling(); // não percorrer irmãos além do nó raiz\n        int depth = 0;\n        byte state = VisitHead;\n\n        while (true) {\n            if (state == VisitHead) {\n                // snapshot do posição do cursor para recuperar se a visita mudar a estrutura:\n                Node parent = node.parentNode();\n                Node next = node.nextSibling();\n                int sibIndex = parent != null ? node.siblingIndex() : 0;\n\n                visitor.head(node, depth);\n\n                // alterações estruturais?\n                if (parent != null && node.parentNode() != parent) { // removido / substituído / movido\n                    Node occupant = sibIndex < parent.childNodeSize() ? parent.childNode(sibIndex) : null;\n                    // ^^ o nó que agora está na posição do nó atual\n                    Node boundary = depth == 0 ? rootNext : next;   // não avançar além do nó atual ao continuar\n                    if (occupant != null && occupant != boundary) {\n                        node = occupant;\n                        state = AfterHead;                          // continuar a partir daquele slot sem re-visitá-lo\n                    } else if (depth == 0) {                        // raiz detida ou substituída\n                        break;\n                    } else if (next != null && next.parentNode() == parent) {\n                        node = next;                                // slot vazio ou deslocado para o próximo original, visitá-lo\n                    } else {                                        // último filho removido; visitar o pai em seguida\n                        node = parent;\n                        depth--;\n                        state = VisitTail;\n                    }\n                } else {\n                    state = AfterHead;\n                }\n                continue;                                           // próxima iteração trata o nó atualizado e estado\n            }\n\n            if (state == AfterHead && node.childNodeSize() > 0) { // descer nos filhos atuais\n                node = node.childNode(0);\n                depth++;\n                state = VisitHead;\n                continue;\n            }\n\n            visitor.tail(node, depth);\n\n            Node next = node.nextSibling();\n            if (depth == 0) {\n                if (next == null || next == rootNext) break; // feito com o range original da raiz\n                node = next;\n                state = VisitHead;\n            } else if (next != null) { // percorrer irmãos\n                node = next;\n                state = VisitHead;\n            } else {                // não há irmãos restantes; subir\n                node = node.parentNode();\n                depth--;\n                state = VisitTail;\n            }\n        }\n    }\n}\n```"
+}

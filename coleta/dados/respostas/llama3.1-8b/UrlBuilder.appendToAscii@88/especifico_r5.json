@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|UrlBuilder.appendToAscii@88|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "UrlBuilder.appendToAscii@88",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1328271101,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1328271101,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:45:20",
+ "duracao_s": 8.31,
+ "tokens_prompt_contados": 1256,
+ "tokens_metodo": 267,
+ "n_predict": 2048,
+ "tokens_prompt": 1257,
+ "tokens_resposta": 932,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1256,
+  "prompt_n": 1,
+  "prompt_ms": 14.734,
+  "prompt_per_token_ms": 14.734,
+  "prompt_per_second": 67.87023211619383,
+  "predicted_n": 932,
+  "predicted_ms": 8289.581,
+  "predicted_per_token_ms": 8.90395381310419,
+  "predicted_per_second": 112.3096571467243
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "### Refatoração do método `appendToAscii`\n\nAqui está a refatoração do método `appendToAscii` de acordo com as restrições fornecidas:\n\n```java\nprivate static void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n    int i = 0;\n    while (i < s.length()) {\n        int c = s.codePointAt(i);\n        if (c == ' ') {\n            if (spaceAsPlus) {\n                appendChar(sb, '+');\n            } else {\n                appendChar(sb, '%');\n                appendChar(sb, '2');\n                appendChar(sb, '0');\n            }\n            i += Character.charCount(c);\n        } else if (c == '%') {\n            if (i + 2 < s.length() && isHex(s.charAt(i + 1)) && isHex(s.charAt(i + 2))) {\n                appendChar(sb, '%');\n                appendChar(sb, s.charAt(i + 1));\n                appendChar(sb, s.charAt(i + 2));\n                i += 3; // saltar os próximos três caracteres\n            } else {\n                appendChar(sb, '%');\n                appendChar(sb, '2');\n                appendChar(sb, '5');\n            }\n            i += Character.charCount(c);\n        } else if (c < 0x20 || c >= 0x7f || unsafeCharacters.indexOf(c) != -1) {\n            appendEncodedChar(sb, c);\n            if (Character.charCount(c) == 2) {\n                i += 2; // avançar para o caractere subsequente\n            }\n        } else {\n            appendChar(sb, (char) c);\n            i += Character.charCount(c);\n        }\n    }\n}\n\nprivate static void appendChar(StringBuilder sb, char c) {\n    sb.append(c);\n}\n\nprivate static void appendEncodedChar(StringBuilder sb, int c) throws UnsupportedEncodingException {\n    sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));\n}\n```\n\n### Refatoração do método `appendToAscii` (versão 2)\n\nAqui está a refatoração do método `appendToAscii` utilizando uma abordagem diferente para lidar com os caracteres especiais:\n\n```java\nprivate static void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n    int i = 0;\n    while (i < s.length()) {\n        int c = s.codePointAt(i);\n        if (c == ' ') {\n            if (spaceAsPlus) {\n                appendChar(sb, '+');\n            } else {\n                appendChar(sb, '%');\n                appendChar(sb, '2');\n                appendChar(sb, '0');\n            }\n            i += Character.charCount(c);\n        } else if (c == '%') {\n            if (i + 2 < s.length() && isHex(s.charAt(i + 1)) && isHex(s.charAt(i + 2))) {\n                appendChar(sb, '%');\n                appendChar(sb, s.charAt(i + 1));\n                appendChar(sb, s.charAt(i + 2));\n                i += 3; // saltar os próximos três caracteres\n            } else {\n                appendChar(sb, '%');\n                appendChar(sb, '2');\n                appendChar(sb, '5');\n            }\n            i += Character.charCount(c);\n        } else if (unsafeCharacters.indexOf(c) != -1) {\n            appendEncodedChar(sb, c);\n            i += Character.charCount(c);\n        } else {\n            appendChar(sb, (char) c);\n            i += Character.charCount(c);\n        }\n    }\n}\n\nprivate static void appendChar(StringBuilder sb, char c) {\n    sb.append(c);\n}\n\nprivate static void appendEncodedChar(StringBuilder sb, int c) throws UnsupportedEncodingException {\n    sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));\n}\n```\n\n### Novos métodos\n\nAqui estão os novos métodos criados para refatorar o método `appendToAscii`:\n\n```java\nprivate static void appendChar(StringBuilder sb, char c) {\n    sb.append(c);\n}\n\nprivate static void appendEncodedChar(StringBuilder sb, int c) throws UnsupportedEncodingException {\n    sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));\n}\n```\n\nEsses novos métodos são utilizados para simplificar a refatoração do método `appendToAscii`."
+}

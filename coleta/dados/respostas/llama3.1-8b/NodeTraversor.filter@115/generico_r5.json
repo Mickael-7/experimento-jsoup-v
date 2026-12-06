@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.filter@115|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.filter@115",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 162469544,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 162469544,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:11:13",
+ "duracao_s": 2.98,
+ "tokens_prompt_contados": 1533,
+ "tokens_metodo": 395,
+ "n_predict": 2048,
+ "tokens_prompt": 1534,
+ "tokens_resposta": 354,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1533,
+  "prompt_n": 1,
+  "prompt_ms": 11.457,
+  "prompt_per_token_ms": 11.457,
+  "prompt_per_second": 87.28288382648162,
+  "predicted_n": 354,
+  "predicted_ms": 2959.249,
+  "predicted_per_token_ms": 8.38314164305949,
+  "predicted_per_second": 119.28702180857374
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static FilterResult traverseNode(NodeFilter filter, Node node, int depth) {\n    FilterResult result = filter.head(node, depth);\n    if (result == FilterResult.STOP)\n        return result;\n    if (result == FilterResult.CONTINUE && node.childNodeSize() > 0) {\n        return traverseNode(filter, node.childNode(0), ++depth);\n    }\n    return FilterResult.CONTINUE;\n}\n\nprivate static FilterResult traverseNode(NodeFilter filter, Node node, int depth, boolean tail) {\n    FilterResult result = tail ? filter.tail(node, depth) : filter.head(node, depth);\n    if (result == FilterResult.STOP)\n        return result;\n    if (result == FilterResult.REMOVE) {\n        node.remove();\n        return FilterResult.STOP;\n    }\n    return FilterResult.CONTINUE;\n}\n\npublic static FilterResult filter(NodeFilter filter, Node root) {\n    Node node = root;\n    int depth = 0;\n\n    while (node != null) {\n        FilterResult result = traverseNode(filter, node, depth);\n        if (result == FilterResult.STOP)\n            return result;\n        while (true) {\n            node = node.nextSibling();\n            if (node == null) break;\n            result = traverseNode(filter, node, depth);\n            if (result == FilterResult.STOP)\n                return result;\n        }\n        if (depth == 0) {\n            node = node.parentNode();\n            depth--;\n            if (node != null) {\n                result = traverseNode(filter, node, depth, true);\n                if (result == FilterResult.STOP)\n                    return result;\n            }\n        }\n    }\n    return FilterResult.CONTINUE;\n}\n```"
+}

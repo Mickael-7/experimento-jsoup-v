@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.readToken@154|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.readToken@154",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1964710914,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1964710914,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:27:48",
+ "duracao_s": 1.08,
+ "tokens_prompt_contados": 10818,
+ "tokens_metodo": 135,
+ "n_predict": 2048,
+ "tokens_prompt": 10818,
+ "tokens_resposta": 108,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10817,
+  "prompt_n": 1,
+  "prompt_ms": 12.586,
+  "prompt_per_token_ms": 12.586,
+  "prompt_per_second": 79.4533608771651,
+  "predicted_n": 108,
+  "predicted_ms": 1032.183,
+  "predicted_per_token_ms": 9.646570093457944,
+  "predicted_per_second": 103.66378830110553
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\nToken readToken() {\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        switch (state) {\n            case Initial:\n            case BeforeHtml:\n            case BeforeHead:\n            case InHead:\n            case AfterHead:\n            case InColumnGroup:\n            case AfterBody:\n            case AfterAfterBody:\n            case AfterAfterFrameset:\n                return tokeniser.readWhitespace();\n        }\n    }\n    return tokeniser.read();\n}\n```"
+}

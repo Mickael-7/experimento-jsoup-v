@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|ControllableInputStream.read@80|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 749384568,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 749384568,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:01:26",
+ "duracao_s": 4.19,
+ "tokens_prompt_contados": 2755,
+ "tokens_metodo": 372,
+ "n_predict": 2048,
+ "tokens_prompt": 2755,
+ "tokens_resposta": 318,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 2752,
+  "prompt_ms": 753.757,
+  "prompt_per_token_ms": 0.2738942587209302,
+  "prompt_per_second": 3651.0440367386313,
+  "predicted_n": 318,
+  "predicted_ms": 2780.338,
+  "predicted_per_token_ms": 8.770782334384858,
+  "predicted_per_second": 114.01491473338852
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\npublic int read(byte[] b, int off, int len) throws IOException {\n    if (readPos == 0) {\n        emitProgress();\n    }\n\n    if (interrupted) {\n        return -1;\n    }\n\n    if (Thread.currentThread().isInterrupted()) {\n        interrupted = true;\n        return -1;\n    }\n\n    if (maxSize != 0 && remaining <= 0) {\n        if (checkTruncated()) {\n            return -1;\n        }\n        contentLength = readPos;\n        emitProgress();\n        return -1;\n    }\n\n    if (maxSize != 0 && len > remaining) {\n        len = remaining;\n    }\n\n    if (maxSize != 0) {\n        buff.capRemaining(remaining);\n    } else {\n        buff.uncap();\n    }\n\n    while (true) {\n        if (expired()) {\n            throw new SocketTimeoutException(\"Read timeout\");\n        }\n\n        try {\n            final int read = super.read(b, off, len);\n            if (read == -1) {\n                contentLength = readPos;\n            } else {\n                if (maxSize != 0 && read > 0) {\n                    remaining -= read;\n                }\n                readPos = Math.min(Integer.MAX_VALUE, readPos + read);\n            }\n            emitProgress();\n            return read;\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0) {\n                throw e;\n            }\n        }\n    }\n}\n```"
+}

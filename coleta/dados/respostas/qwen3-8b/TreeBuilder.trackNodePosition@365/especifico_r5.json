@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TreeBuilder.trackNodePosition@365|especifico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TreeBuilder.trackNodePosition@365",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 2110068723,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 2110068723,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:22:06",
+ "duracao_s": 4.94,
+ "tokens_prompt_contados": 3153,
+ "tokens_metodo": 318,
+ "n_predict": 2048,
+ "tokens_prompt": 3153,
+ "tokens_resposta": 671,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3152,
+  "prompt_n": 1,
+  "prompt_ms": 11.13,
+  "prompt_per_token_ms": 11.13,
+  "prompt_per_second": 89.84725965858041,
+  "predicted_n": 671,
+  "predicted_ms": 4913.316,
+  "predicted_per_token_ms": 7.333307462686567,
+  "predicted_per_second": 136.36411743107914
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.select.NodeVisitor;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.Reader;\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.List;\n\nimport static org.jsoup.parser.Parser.NamespaceHtml;\n\nabstract class TreeBuilder {\n    // ... (rest of the class remains unchanged except for the refactored method and new helper methods)\n\n    void trackNodePosition(Node node, boolean isStart) {\n        if (!trackSourceRange) return;\n\n        if (isStart && node.sourceRange().isTracked()) return;\n        if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked()) return;\n\n        final Token token = currentToken;\n        int startPos = token.startPos();\n        int endPos = token.endPos();\n\n        if (node instanceof Element) {\n            final Element el = (Element) node;\n            if (token.isEOF()) {\n                startPos = endPos = reader.pos();\n            } else if (isStart) {\n                if (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {\n                    endPos = startPos;\n                }\n            } else {\n                if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n                    if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {\n                        endPos = startPos;\n                    }\n                }\n            }\n        }\n\n        if (isStart) {\n            NodeInternals.sourceRange(node, lineMap(), startPos, endPos);\n        } else if (node instanceof Element) {\n            NodeInternals.endSourceRange((Element) node, lineMap(), startPos, endPos);\n        }\n    }\n\n    private void trackNodePositionStart(Node node, int startPos, int endPos) {\n        if (!trackSourceRange) return;\n        if (node.sourceRange().isTracked()) return;\n        NodeInternals.sourceRange(node, lineMap(), startPos, endPos);\n    }\n\n    private void trackNodePositionEnd(Node node, int startPos, int endPos) {\n        if (!trackSourceRange) return;\n        if (node instanceof Element && ((Element) node).endSourceRange().isTracked()) return;\n        NodeInternals.endSourceRange((Element) node, lineMap(), startPos, endPos);\n    }\n\n    private void handleImplicitElementClose(Element el, int startPos, int endPos) {\n        if (token.isEOF()) {\n            startPos = endPos = reader.pos();\n        } else if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n            if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {\n                endPos = startPos;\n            }\n        }\n    }\n\n    private void handleImplicitElementOpen(Element el, int startPos, int endPos) {\n        if (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {\n            endPos = startPos;\n        }\n    }\n}\n```"
+}

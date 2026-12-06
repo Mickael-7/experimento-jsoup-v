@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.traverse@30|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.traverse@30",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 2124441219,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2124441219,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:10:08",
+ "duracao_s": 5.68,
+ "tokens_prompt_contados": 1731,
+ "tokens_metodo": 543,
+ "n_predict": 2048,
+ "tokens_prompt": 1732,
+ "tokens_resposta": 634,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1731,
+  "prompt_n": 1,
+  "prompt_ms": 11.759,
+  "prompt_per_token_ms": 11.759,
+  "prompt_per_second": 85.04124500382686,
+  "predicted_n": 634,
+  "predicted_ms": 5658.171,
+  "predicted_per_token_ms": 8.938658767772512,
+  "predicted_per_second": 111.87360721335568
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `traverse(NodeVisitor, Node)` da classe `NodeTraversor` para melhorar a complexidade ciclomática e cognitiva:\n```java\npublic static void traverse(NodeVisitor visitor, Node root) {\n    Validate.notNull(visitor);\n    Validate.notNull(root);\n    traverseHelper(root, visitor, 0, VisitHead);\n}\n\nprivate static void traverseHelper(Node node, NodeVisitor visitor, int depth, byte state) {\n    if (state == VisitHead) {\n        visitor.head(node, depth);\n        traverseAfterHead(node, visitor, depth, state);\n    } else if (state == AfterHead) {\n        traverseIntoChildren(node, visitor, depth);\n    } else {\n        visitor.tail(node, depth);\n        traverseNextNode(node, visitor, depth);\n    }\n}\n\nprivate static void traverseAfterHead(Node node, NodeVisitor visitor, int depth, byte state) {\n    Node parent = node.parentNode();\n    Node next = node.nextSibling();\n    int sibIndex = parent != null ? node.siblingIndex() : 0;\n\n    if (parent != null && node.parentNode() != parent) {\n        Node occupant = sibIndex < parent.childNodeSize() ? parent.childNode(sibIndex) : null;\n        Node boundary = depth == 0 ? root.nextSibling() : next;\n        if (occupant != null && occupant != boundary) {\n            node = occupant;\n            state = AfterHead;\n        } else if (depth == 0) {\n            break;\n        } else if (next != null && next.parentNode() == parent) {\n            node = next;\n        } else {\n            node = parent;\n            depth--;\n            state = VisitTail;\n        }\n    } else {\n        state = AfterHead;\n    }\n    traverseHelper(node, visitor, depth, state);\n}\n\nprivate static void traverseIntoChildren(Node node, NodeVisitor visitor, int depth) {\n    if (node.childNodeSize() > 0) {\n        node = node.childNode(0);\n        depth++;\n        traverseHelper(node, visitor, depth, VisitHead);\n    }\n}\n\nprivate static void traverseNextNode(Node node, NodeVisitor visitor, int depth) {\n    Node next = node.nextSibling();\n    if (depth == 0) {\n        if (next == null || next == root.nextSibling()) {\n            break;\n        }\n        node = next;\n    } else if (next != null) {\n        node = next;\n    } else {\n        node = node.parentNode();\n        depth--;\n        traverseHelper(node, visitor, depth, VisitTail);\n    }\n    traverseHelper(node, visitor, depth, VisitHead);\n}\n```\nEssa refatoração remove a complexidade ciclomática e cognitiva do método original, dividindo-o em vários métodos menores e mais fáceis de entender. Além disso, foi aplicada a técnica de substituir condicionais aninhadas por cláusulas de guarda, o que melhora a leitura e a manutenção do código."
+}

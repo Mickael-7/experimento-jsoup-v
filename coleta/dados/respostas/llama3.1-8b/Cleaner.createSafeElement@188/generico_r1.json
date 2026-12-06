@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Cleaner.createSafeElement@188|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Cleaner.createSafeElement@188",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 2104427262,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2104427262,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:04:05",
+ "duracao_s": 6.14,
+ "tokens_prompt_contados": 2428,
+ "tokens_metodo": 494,
+ "n_predict": 2048,
+ "tokens_prompt": 2429,
+ "tokens_resposta": 473,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2399,
+  "prompt_ms": 475.933,
+  "prompt_per_token_ms": 0.19838807836598582,
+  "prompt_per_second": 5040.625466189569,
+  "predicted_n": 473,
+  "predicted_ms": 5308.018,
+  "predicted_per_token_ms": 11.245800847457627,
+  "predicted_per_second": 88.92207976687344
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate ElementMeta createSafeElement(Element sourceEl) {\n    Element dest = sourceEl.shallowClone();\n    String sourceTag = sourceEl.tagName();\n    Attributes destAttrs = dest.attributes();\n    dest.clearAttributes();\n\n    int numDiscarded = 0;\n    Attributes sourceAttrs = sourceEl.attributes();\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (safelist.isSafeAttribute(sourceTag, sourceEl, sourceAttr)) {\n            String key = sourceAttr.getKey();\n            String value = sourceAttr.getValue();\n\n            if (safelist.shouldAbsUrl(sourceTag, key)) {\n                value = sourceEl.absUrl(key);\n                if (value.isEmpty()) {\n                    value = sourceAttr.getValue();\n                }\n            }\n            Range.AttributeRange range = sourceAttrs.sourceRange(key);\n            destAttrs.put(key, value);\n            NodeInternals.attributeRange(destAttrs, key, range);\n        } else {\n            numDiscarded++;\n        }\n    }\n\n    Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceTag);\n    if (sourceEl.nameIs(\"a\") && enforcedAttrs.get(\"rel\").equals(\"nofollow\")) {\n        String href = sourceEl.absUrl(\"href\");\n        if (!href.isEmpty()) {\n            try {\n                URL baseUrl = new URL(sourceEl.baseUri());\n                URL linkUrl = new URL(href);\n                String baseHost = baseUrl.getHost();\n                if (!baseHost.isEmpty() && baseHost.equalsIgnoreCase(linkUrl.getHost())) {\n                    enforcedAttrs.remove(\"rel\");\n                }\n            } catch (MalformedURLException ignored) {}\n        }\n    }\n\n    for (Attribute enforcedAttr : enforcedAttrs) {\n        destAttrs.removeIgnoreCase(enforcedAttr.getKey());\n        destAttrs.put(enforcedAttr.getKey(), enforcedAttr.getValue());\n    }\n    dest.attributes().addAll(destAttrs);\n\n    // Novo método para calcular o número de atributos descartados.\n    numDiscarded += calculateDiscardedAttributes(sourceAttrs, destAttrs);\n    return new ElementMeta(dest, numDiscarded);\n}\n\nprivate int calculateDiscardedAttributes(Attributes sourceAttrs, Attributes destAttrs) {\n    int numDiscarded = 0;\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (!destAttrs.contains(sourceAttr.getKey())) {\n            numDiscarded++;\n        }\n    }\n    return numDiscarded;\n}\n```"
+}

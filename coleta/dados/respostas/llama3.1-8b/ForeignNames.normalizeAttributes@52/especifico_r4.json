@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ForeignNames.normalizeAttributes@52|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ForeignNames.normalizeAttributes@52",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 337009120,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 337009120,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:09:44",
+ "duracao_s": 3.72,
+ "tokens_prompt_contados": 1120,
+ "tokens_metodo": 140,
+ "n_predict": 2048,
+ "tokens_prompt": 1121,
+ "tokens_resposta": 333,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1120,
+  "prompt_n": 1,
+  "prompt_ms": 14.362,
+  "prompt_per_token_ms": 14.362,
+  "prompt_per_second": 69.62818548948614,
+  "predicted_n": 333,
+  "predicted_ms": 3696.819,
+  "predicted_per_token_ms": 11.134996987951807,
+  "predicted_per_second": 89.80693942548987
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `normalizeAttributes` aplicando as técnicas de Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static String normalizeSvgAttribute(String orig) {\n    for (String name : SvgAttributes) {\n        if (equalsIgnoreAsciiCase(name, orig)) {\n            return name;\n        }\n    }\n    return asciiLowerCase(orig);\n}\n\nprivate static String normalizeMathmlAttribute(String orig) {\n    return equalsIgnoreAsciiCase(orig, \"definitionURL\") ? \"definitionURL\" : asciiLowerCase(orig);\n}\n\nprivate static String normalizeAttribute(String orig, String namespace) {\n    return equalsIgnoreAsciiCase(namespace, NamespaceSvg) ? normalizeSvgAttribute(orig) : asciiLowerCase(orig);\n}\n\npublic static void normalizeAttributes(Attributes attributes, String namespace) {\n    for (Attribute attribute : attributes) {\n        String orig = attribute.getKey();\n        String adjusted = normalizeAttribute(orig, namespace);\n        if (!adjusted.equals(orig)) {\n            attribute.setKey(adjusted);\n        }\n    }\n}\n```\n\nEssa refatoração separou o método original em três métodos menores e mais focados em suas responsabilidades específicas. O método `normalizeAttribute` é responsável por aplicar as regras de normalização de atributos, dependendo do namespace fornecido. O método `normalizeSvgAttribute` é responsável por normalizar os atributos SVG, enquanto o método `normalizeMathmlAttribute` é responsável por normalizar o atributo \"definitionURL\" no namespace MathML."
+}

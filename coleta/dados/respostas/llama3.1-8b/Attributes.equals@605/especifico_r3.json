@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attributes.equals@605|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attributes.equals@605",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 704250364,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 704250364,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:55:54",
+ "duracao_s": 4.7,
+ "tokens_prompt_contados": 6098,
+ "tokens_metodo": 208,
+ "n_predict": 2048,
+ "tokens_prompt": 6099,
+ "tokens_resposta": 514,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6098,
+  "prompt_n": 1,
+  "prompt_ms": 13.911,
+  "prompt_per_token_ms": 13.911,
+  "prompt_per_second": 71.88555819135935,
+  "predicted_n": 514,
+  "predicted_ms": 4671.076,
+  "predicted_per_token_ms": 9.105411306042885,
+  "predicted_per_second": 109.82480267929702
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Para refatorar o método `equals(Object)` da classe `Attributes`, vamos aplicar as técnicas de refatoração sugeridas:\n\n1.  Extrair Função: Vamos criar um novo método privado para calcular a hash code dos atributos.\n2.  Decompor Condicional: Vamos decompor a condição de igualdade em duas condições independentes.\n3.  Substituir Condicional Aninhada por Cláusulas de Guarda: Vamos substituir a condição aninhada por cláusulas de guarda.\n\nAqui está o código refatorado:\n\n```java\n@Override\npublic boolean equals(@Nullable Object o) {\n    if (this == o) return true;\n    if (o == null || getClass() != o.getClass()) return false;\n\n    Attributes that = (Attributes) o;\n    return equalsInternal(that);\n}\n\nprivate boolean equalsInternal(Attributes that) {\n    if (size() != that.size()) return false;\n\n    for (int i = 0; i < size(); i++) {\n        String key = keys[i];\n        assert key != null;\n        if (isInternalKey(key)) continue;\n\n        int here = 0, there = 0;\n        for (int j = 0; j < size(); j++) {\n            if (key.equals(keys[j]) && Objects.equals(vals[i], vals[j])) here++;\n        }\n        for (int j = 0; j < that.size; j++) {\n            if (key.equals(that.keys[j]) && Objects.equals(vals[i], that.vals[j])) there++;\n        }\n        if (here != there) return false;\n    }\n    return true;\n}\n\nprivate int calculateHashCode() {\n    int result = 0;\n    for (int i = 0; i < size(); i++) {\n        String key = keys[i];\n        assert key != null;\n        if (!isInternalKey(key))\n            result += 31 * key.hashCode() + Objects.hashCode(vals[i]);\n    }\n    return result;\n}\n\n@Override\npublic int hashCode() {\n    return calculateHashCode();\n}\n```\n\nNesse código, criamos um novo método privado `equalsInternal` para calcular a igualdade entre os atributos. Esse método é chamado pelo método `equals` original. Além disso, criamos um novo método privado `calculateHashCode` para calcular a hash code dos atributos, que é chamado pelo método `hashCode` original."
+}

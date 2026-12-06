@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DataUtil.detectCharsetFromBom@406|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DataUtil.detectCharsetFromBom@406",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 89787594,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 89787594,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:39:42",
+ "duracao_s": 4.91,
+ "tokens_prompt_contados": 4594,
+ "tokens_metodo": 366,
+ "n_predict": 2048,
+ "tokens_prompt": 4595,
+ "tokens_resposta": 554,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4594,
+  "prompt_n": 1,
+  "prompt_ms": 12.141,
+  "prompt_per_token_ms": 12.141,
+  "prompt_per_second": 82.36553825879253,
+  "predicted_n": 554,
+  "predicted_ms": 4879.093,
+  "predicted_per_token_ms": 8.822952983725136,
+  "predicted_per_second": 113.34073771498105
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static @Nullable String detectCharsetFromBom(ControllableInputStream input) throws IOException {\n    int bomLength;\n    byte[] bom;\n\n    switch (input.peekBom()) {\n        case UTF_16BE:\n            bomLength = 2;\n            bom = new byte[bomLength];\n            input.read(bom);\n            return \"UTF-16\";\n        case UTF_16LE:\n            bomLength = 2;\n            bom = new byte[bomLength];\n            input.read(bom);\n            return \"UTF-16\";\n        case UTF_32BE:\n            bomLength = 4;\n            bom = new byte[bomLength];\n            input.read(bom);\n            return \"UTF-32\";\n        case UTF_32LE:\n            bomLength = 4;\n            bom = new byte[bomLength];\n            input.read(bom);\n            return \"UTF-32\";\n        case UTF_8:\n            bomLength = 3;\n            bom = new byte[bomLength];\n            input.read(bom);\n            return \"UTF-8\";\n        default:\n            return null;\n    }\n}\n\nprivate enum BOM {\n    UTF_16BE((byte) 0xFE, (byte) 0xFF),\n    UTF_16LE((byte) 0xFF, (byte) 0xFE),\n    UTF_32BE((byte) 0xFF, (byte) 0xFE, (byte) 0x00, (byte) 0x00),\n    UTF_32LE((byte) 0x00, (byte) 0x00, (byte) 0xFE, (byte) 0xFF),\n    UTF_8((byte) 0xEF, (byte) 0xBB, (byte) 0xBF);\n\n    private final byte[] bomBytes;\n\n    BOM(byte... bytes) {\n        bomBytes = bytes;\n    }\n\n    public byte[] getBomBytes() {\n        return bomBytes;\n    }\n\n    public static BOM fromBomBytes(byte[] bomBytes) {\n        for (BOM bom : values()) {\n            if (Arrays.equals(bomBytes, bom.getBomBytes())) {\n                return bom;\n            }\n        }\n        return null;\n    }\n}\n\nprivate int peekBom() {\n    byte[] bomBytes = new byte[4];\n    peek(bomBytes);\n    return fromBomBytes(bomBytes) != null ? fromBomBytes(bomBytes).ordinal() : -1;\n}\n\nprivate void peek(byte[] bomBytes) {\n    input.mark(bomBytes.length);\n    input.read(bomBytes, 0, bomBytes.length);\n    input.reset();\n}\n```"
+}

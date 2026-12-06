@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|LegacyQueryParser.tryCssAttribute@38|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "LegacyQueryParser.tryCssAttribute@38",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 2065455731,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2065455731,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:06:42",
+ "duracao_s": 3.46,
+ "tokens_prompt_contados": 1019,
+ "tokens_metodo": 261,
+ "n_predict": 2048,
+ "tokens_prompt": 1020,
+ "tokens_resposta": 299,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1019,
+  "prompt_n": 1,
+  "prompt_ms": 34.065,
+  "prompt_per_token_ms": 34.065,
+  "prompt_per_second": 29.355643622486426,
+  "predicted_n": 299,
+  "predicted_ms": 3418.286,
+  "predicted_per_token_ms": 11.470758389261745,
+  "predicted_per_second": 87.17819398376848
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {\n    try {\n        String attribute = QueryParser.peekCssAttribute(query, tq.pos(), false);\n        if (attribute == null) return null;\n\n        try (TokenQueue probe = new TokenQueue(attribute)) {\n            return parseCssAttribute(probe, attribute);\n        }\n    } catch (Selector.SelectorParseException e) {\n        return null; // raw regexes may contain delimiters that aren't balanced CSS\n    }\n}\n\nprivate static @Nullable Evaluator parseCssAttribute(TokenQueue probe, String attribute) {\n    probe.consumeToAny(AttributeOperators);\n    boolean dashPrefix = probe.matches(\"|=\");\n    if (probe.matches(\"~=\") || !(dashPrefix || LegacyMatching.hasAttributeFlag(attribute))) return null;\n\n    try (TokenQueue css = new TokenQueue(attribute)) {\n        Evaluator eval = QueryParser.cssAttribute(css, false);\n        if (dashPrefix || eval instanceof Evaluator.AttributeKeyPair &&\n                ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {\n            QueryParser.consumeAttribute(tq, attribute);\n            return eval;\n        }\n        // [attr= i] has no flag; preserve the leading space in its legacy value\n    } catch (IllegalArgumentException e) {\n        if (dashPrefix) throw e;\n        // a trailing i or s may be part of an unquoted legacy value\n    }\n    return null;\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.peekCssAttribute@454|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.peekCssAttribute@454",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1751322127,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1751322127,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:16:29",
+ "duracao_s": 11.26,
+ "tokens_prompt_contados": 6795,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 6796,
+ "tokens_resposta": 1093,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 6766,
+  "prompt_ms": 843.395,
+  "prompt_per_token_ms": 0.12465193615134496,
+  "prompt_per_second": 8022.338287516526,
+  "predicted_n": 1093,
+  "predicted_ms": 9864.848,
+  "predicted_per_token_ms": 9.03374358974359,
+  "predicted_per_second": 110.69607965576357
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate Evaluator peekCssAttribute(String query, int pos, boolean extendedValues) {\n    int start = pos + 1;\n    char quote = 0;\n    int depth = 1;\n    for (int i = start; i < query.length(); i++) {\n        char c = query.charAt(i);\n        if (c == '\\\\') {\n            i++;\n            continue;\n        }\n        if (quote != 0) {\n            if (c == quote) quote = 0;\n        } else if (c == '\\'' || c == '\"') {\n            quote = c;\n        } else if (extendedValues && c == '[') {\n            depth++; // preserve unquoted values such as http://[::1]/\n        } else if (c == ']' && --depth == 0) {\n            return query.substring(start, i);\n        }\n    }\n    throw new Selector.SelectorParseException(\"Did not find balanced marker at '%s'\", query.substring(start));\n}\n\nprivate Evaluator cssAttribute(String query, int pos, boolean extendedValues) {\n    int start = pos + 1;\n    while (start < query.length() && query.charAt(start) == ' ') {\n        start++;\n    }\n    if (start >= query.length()) {\n        throw new Selector.SelectorParseException(\"Attribute name expected\");\n    }\n    int end = start;\n    while (end < query.length() && query.charAt(end) != ' ' && query.charAt(end) != ']') {\n        end++;\n    }\n    if (end == start) {\n        throw new Selector.SelectorParseException(\"Attribute name expected\");\n    }\n    String attribute = query.substring(start, end);\n    start = end + 1;\n    while (start < query.length() && query.charAt(start) == ' ') {\n        start++;\n    }\n    if (start >= query.length()) {\n        throw new Selector.SelectorParseException(\"Attribute operator expected\");\n    }\n    int endOperator = start;\n    while (endOperator < query.length() && query.charAt(endOperator) != ' ' && query.charAt(endOperator) != ']') {\n        endOperator++;\n    }\n    if (endOperator == start) {\n        throw new Selector.SelectorParseException(\"Attribute operator expected\");\n    }\n    String operator = query.substring(start, endOperator);\n    start = endOperator + 1;\n    while (start < query.length() && query.charAt(start) == ' ') {\n        start++;\n    }\n    if (start >= query.length()) {\n        throw new Selector.SelectorParseException(\"Attribute value expected\");\n    }\n    int endValue = start;\n    while (endValue < query.length() && query.charAt(endValue) != ' ' && query.charAt(endValue) != ']') {\n        endValue++;\n    }\n    if (endValue == start) {\n        throw new Selector.SelectorParseException(\"Attribute value expected\");\n    }\n    String value = query.substring(start, endValue);\n    start = endValue + 1;\n    while (start < query.length() && query.charAt(start) == ' ') {\n        start++;\n    }\n    if (start >= query.length()) {\n        throw new Selector.SelectorParseException(\"Closing bracket expected\");\n    }\n    int end = start;\n    while (end < query.length() && query.charAt(end) != ']') {\n        end++;\n    }\n    if (end == start) {\n        throw new Selector.SelectorParseException(\"Closing bracket expected\");\n    }\n    String closingBracket = query.substring(start, end + 1);\n    if (!closingBracket.equals(\"]\")) {\n        throw new Selector.SelectorParseException(\"Closing bracket expected\");\n    }\n    return cssAttributeOperator(attribute, operator, value, extendedValues);\n}\n\nprivate Evaluator cssAttributeOperator(String attribute, String operator, String value, boolean extendedValues) {\n    Validate.notEmpty(attribute, \"Attribute name expected\");\n    Validate.notEmpty(operator, \"Attribute operator expected\");\n    Validate.notEmpty(value, \"Attribute value expected\");\n    AttributeOperator attrOperator = null;\n    for (AttributeOperator candidate : AttributeOperators) {\n        if (candidate.symbol.equals(operator)) {\n            attrOperator = candidate;\n            break;\n        }\n    }\n    Validate.notNull(attrOperator, \"Unknown attribute operator: \" + operator);\n    CaseSensitivity flag = CaseSensitivity.Default;\n    if (value.endsWith(\"i\")) {\n        flag = CaseSensitivity.Insensitive;\n    } else if (value.endsWith(\"s\")) {\n        flag = CaseSensitivity.Sensitive;\n    }\n    value = value.substring(0, value.length() - 1);\n    switch (attrOperator) {\n        case Equals:\n            return new Evaluator.AttributeWithValue(attribute, value, flag);\n        case NotEquals:\n            return new Evaluator.AttributeWithValueNot(attribute, value, flag);\n        case StartsWith:\n            return new Evaluator.AttributeWithValueStarting(attribute, value, flag);\n        case EndsWith:\n            return new Evaluator.AttributeWithValueEnding(attribute, value, flag);\n        case Contains:\n            return new Evaluator.AttributeWithValueContaining(attribute, value, flag);\n        case ContainsToken:\n            return new Evaluator.AttributeWithValueContainingToken(attribute, value, flag);\n        case DashMatch:\n            return new Evaluator.AttributeWithValueDashPrefix(attribute, value, flag);\n        default:\n            throw new IllegalArgumentException(\"Unknown attribute operator: \" + attrOperator);\n    }\n}\n```"
+}

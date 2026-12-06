@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|SimpleStreamReader.read@36|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "SimpleStreamReader.read@36",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 219685481,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 219685481,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:07:03",
+ "duracao_s": 3.12,
+ "tokens_prompt_contados": 788,
+ "tokens_metodo": 264,
+ "n_predict": 2048,
+ "tokens_prompt": 788,
+ "tokens_resposta": 286,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 785,
+  "prompt_ms": 153.776,
+  "prompt_per_token_ms": 0.19589299363057328,
+  "prompt_per_second": 5104.827801477473,
+  "predicted_n": 286,
+  "predicted_ms": 2715.738,
+  "predicted_per_token_ms": 9.528905263157894,
+  "predicted_per_second": 104.94384951714784
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\npublic int read(char[] charArray, int off, int len) throws IOException {\n    Validate.notNull(byteBuf); // can't read after close\n\n    CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);\n    if (charBuf.position() != 0) {\n        charBuf = charBuf.slice();\n    }\n\n    boolean readFully = false;\n    while (true) {\n        CoderResult result = decoder.decode(byteBuf, charBuf, readFully);\n        if (result.isUnderflow()) {\n            if (readFully || !charBuf.hasRemaining() || (charBuf.position() > 0 && !hasAvailableBytes())) {\n                break;\n            }\n            int read = bufferUp();\n            if (read < 0) {\n                readFully = true;\n                if ((charBuf.position() == 0) && (!byteBuf.hasRemaining())) {\n                    break;\n                }\n            }\n            continue;\n        }\n        if (result.isOverflow()) {\n            break;\n        }\n        result.throwException();\n    }\n\n    if (readFully) {\n        decoder.reset();\n    }\n\n    if (charBuf.position() == 0) {\n        return readFully ? -1 : 0; // 0 if there was a surrogate and reader tried to read only 1.\n    }\n    return charBuf.position();\n}\n```"
+}

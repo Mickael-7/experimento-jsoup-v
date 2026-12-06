@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|UrlBuilder.appendToAscii@88|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "UrlBuilder.appendToAscii@88",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1214761493,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1214761493,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:44:54",
+ "duracao_s": 2.43,
+ "tokens_prompt_contados": 1058,
+ "tokens_metodo": 267,
+ "n_predict": 2048,
+ "tokens_prompt": 1059,
+ "tokens_resposta": 290,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1058,
+  "prompt_n": 1,
+  "prompt_ms": 11.134,
+  "prompt_per_token_ms": 11.134,
+  "prompt_per_second": 89.81498113885395,
+  "predicted_n": 290,
+  "predicted_ms": 2412.172,
+  "predicted_per_token_ms": 8.346615916955017,
+  "predicted_per_second": 119.80903517659604
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n    int i = 0;\n    while (i < s.length()) {\n        int c = s.codePointAt(i);\n        if (c == ' ') {\n            sb.append(spaceAsPlus ? '+' : \"%20\");\n            i += Character.charCount(c);\n        } else if (c == '%') { // if already a valid escape, pass; otherwise, escape\n            if (i < s.length() - 1 && isHex(s.charAt(i + 1)) && i < s.length() - 2 && isHex(s.charAt(i + 2))) {\n                sb.append('%').append(s.charAt(i + 1)).append(s.charAt(i + 2));\n                i += 3; // skip the next three characters\n            } else {\n                sb.append(\"%25\");\n                i += Character.charCount(c);\n            }\n        } else if (c < 0x20 || c >= 0x7f || unsafeCharacters.indexOf(c) != -1) { // ascii control, past ascii, or otherwise unsafe\n            sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));\n            i += Character.charCount(c);\n        } else {\n            sb.append((char) c);\n            i += Character.charCount(c);\n        }\n    }\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|SimpleBufferedInput.fill@70|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "SimpleBufferedInput.fill@70",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1352545567,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1352545567,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:05:45",
+ "duracao_s": 4.11,
+ "tokens_prompt_contados": 1632,
+ "tokens_metodo": 362,
+ "n_predict": 2048,
+ "tokens_prompt": 1632,
+ "tokens_resposta": 456,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 1629,
+  "prompt_ms": 346.78,
+  "prompt_per_token_ms": 0.21287906691221606,
+  "prompt_per_second": 4697.502739489013,
+  "predicted_n": 456,
+  "predicted_ms": 3462.293,
+  "predicted_per_token_ms": 7.6094351648351655,
+  "predicted_per_second": 131.41579872067442
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate void fill() throws IOException {\n    if (inReadFully) return;\n    if (byteBuf == null) {\n        byteBuf = BufferPool.borrow();\n    }\n\n    compact();\n    bufLength = bufPos;\n    if (lookahead >= 0) {\n        if (capped && capRemaining <= 0) return;\n        byteBuf[bufLength++] = (byte) lookahead;\n        lookahead = -1;\n        if (capped) capRemaining--;\n    }\n\n    int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n    if (toRead <= 0) return;\n\n    int read = in.read(byteBuf, bufLength, toRead);\n    if (read > 0) {\n        bufLength += read;\n        if (capped) capRemaining -= read;\n        while (byteBuf.length - bufLength > 0 && (!capped || capRemaining > 0)) {\n            try {\n                if (in.available() < 1) break;\n            } catch (IOException e) {\n                break;\n            }\n            toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n            if (toRead <= 0) break;\n            read = in.read(byteBuf, bufLength, toRead);\n            if (read <= 0) break;\n            bufLength += read;\n            if (capped) capRemaining -= read;\n        }\n    }\n    if (read == -1) inReadFully = true;\n}\n\nprivate void compact() {\n    if (byteBuf == null || bufPos == 0) return;\n    int keepFrom = bufMark >= 0 ? bufMark : bufPos;\n    if (keepFrom <= 0) return;\n\n    int remaining = bufLength - keepFrom;\n    if (remaining > 0) {\n        System.arraycopy(byteBuf, keepFrom, byteBuf, 0, remaining);\n    }\n    bufLength = remaining;\n    bufPos -= keepFrom;\n    if (bufMark >= 0) {\n        bufMark -= keepFrom;\n    }\n}\n```"
+}

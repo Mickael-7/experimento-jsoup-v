@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTagOptions.optionsFor@47|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTagOptions.optionsFor@47",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1579639277,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1579639277,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:10:08",
+ "duracao_s": 4.63,
+ "tokens_prompt_contados": 1075,
+ "tokens_metodo": 235,
+ "n_predict": 2048,
+ "tokens_prompt": 1076,
+ "tokens_resposta": 455,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1075,
+  "prompt_n": 1,
+  "prompt_ms": 12.359,
+  "prompt_per_token_ms": 12.359,
+  "prompt_per_second": 80.91269520187717,
+  "predicted_n": 455,
+  "predicted_ms": 4612.545,
+  "predicted_per_token_ms": 10.15979074889868,
+  "predicted_per_second": 98.42722401624265
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Get parser options for a tag's normalized name and namespace.\n */\nstatic int optionsFor(String normalName, String namespace) {\n    int options = 0;\n    Namespace namespaceEnum = Namespace.valueOf(namespace);\n\n    if (namespaceEnum == Namespace.Html) {\n        options |= calculateHtmlOptions(normalName);\n    } else if (namespaceEnum == Namespace.Mathml) {\n        options |= calculateMathmlOptions(normalName);\n    } else if (namespaceEnum == Namespace.Svg) {\n        options |= calculateSvgOptions(normalName);\n    }\n\n    return options;\n}\n\n/**\n * Calculate parser options for a tag in the HTML namespace.\n */\nprivate static int calculateHtmlOptions(String normalName) {\n    int options = 0;\n\n    if (StringUtil.inSorted(normalName, ImpliedEndTags))         options |= ImpliedEnd;\n    if (StringUtil.inSorted(normalName, ThoroughImpliedEndTags)) options |= ThoroughImpliedEnd;\n    if (StringUtil.inSorted(normalName, ScopeTags))              options |= Scope;\n    if (StringUtil.inSorted(normalName, ListScopeTags))          options |= ListScope;\n    if (StringUtil.inSorted(normalName, ButtonScopeTags))        options |= ButtonScope;\n    if (StringUtil.inSorted(normalName, TableScopeTags))         options |= TableScope;\n    if (StringUtil.inSorted(normalName, SpecialTags))            options |= Special;\n\n    return options;\n}\n\n/**\n * Calculate parser options for a tag in the MathML namespace.\n */\nprivate static int calculateMathmlOptions(String normalName) {\n    int options = 0;\n\n    if (StringUtil.inSorted(normalName, MathScopeTags))          options |= Scope | Special;\n\n    return options;\n}\n\n/**\n * Calculate parser options for a tag in the SVG namespace.\n */\nprivate static int calculateSvgOptions(String normalName) {\n    int options = 0;\n\n    if (StringUtil.inSorted(normalName, SvgScopeTags))           options |= Scope | Special;\n\n    return options;\n}\n```\n\nNeste código, o método `optionsFor` foi refatorado para que ele chame métodos auxiliares para calcular as opções para cada namespace. Isso torna o código mais modular e fácil de entender."
+}

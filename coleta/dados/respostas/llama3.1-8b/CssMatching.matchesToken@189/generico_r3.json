@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesToken@189|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 865462146,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 865462146,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:49:27",
+ "duracao_s": 2.29,
+ "tokens_prompt_contados": 2147,
+ "tokens_metodo": 292,
+ "n_predict": 2048,
+ "tokens_prompt": 2148,
+ "tokens_resposta": 259,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2147,
+  "prompt_n": 1,
+  "prompt_ms": 13.224,
+  "prompt_per_token_ms": 13.224,
+  "prompt_per_second": 75.62008469449486,
+  "predicted_n": 259,
+  "predicted_ms": 2264.12,
+  "predicted_per_token_ms": 8.775658914728682,
+  "predicted_per_second": 113.95155733795029
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    if (value.isEmpty()) return false;\n    if (tokens.isEmpty()) return false;\n\n    if (tokenCase == TokenCase.Sensitive) {\n        return value.equals(tokens);\n    }\n\n    if (tokenCase == TokenCase.AsciiInsensitive) {\n        return matchesAsciiRegion(tokens, value);\n    }\n\n    return matchesUnicodeRegion(tokens, value);\n}\n\nprivate static boolean matchesAsciiRegion(String tokens, String value) {\n    for (int i = 0; i < value.length(); i++) {\n        if (asciiLowerCase(tokens.charAt(i)) != asciiLowerCase(value.charAt(i))) {\n            return false;\n        }\n    }\n    return true;\n}\n\nprivate static boolean matchesUnicodeRegion(String tokens, String value) {\n    return tokens.equalsIgnoreCase(value);\n}\n```\n\nO método foi refatorado para ser mais fácil de entender e manter. Foi dividido em três casos de comparação baseados no `TokenCase`. O método `matchesAsciiRegion` compara as letras em ASCII, enquanto o método `matchesUnicodeRegion` compara as letras em qualquer caso. O método `matchesToken` chama o método correto com base no `TokenCase`."
+}

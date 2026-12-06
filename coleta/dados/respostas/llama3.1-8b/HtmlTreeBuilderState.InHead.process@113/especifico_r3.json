@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InHead.process@113|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InHead.process@113",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1399994144,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1399994144,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:25:49",
+ "duracao_s": 13.55,
+ "tokens_prompt_contados": 15418,
+ "tokens_metodo": 595,
+ "n_predict": 2048,
+ "tokens_prompt": 15419,
+ "tokens_resposta": 1345,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15418,
+  "prompt_n": 1,
+  "prompt_ms": 17.271,
+  "prompt_per_token_ms": 17.271,
+  "prompt_per_second": 57.90052689479474,
+  "predicted_n": 1345,
+  "predicted_ms": 13480.042,
+  "predicted_per_token_ms": 10.029793154761904,
+  "predicted_per_second": 99.70295344777116
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método process() refatorado:\n\n```java\n/**\n * The Tree Builder's current state. Each state embodies the processing for the state, and transitions to other states.\n */\nenum HtmlTreeBuilderState {\n    // ...\n\n    InHead {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processStartTag(t, tb);\n        }\n    },\n\n    // ...\n\n    InHead() {\n        private boolean processStartTag(Token t, HtmlTreeBuilder tb) {\n            final String name;\n            switch (t.type) {\n                case Comment:\n                    tb.insertCommentNode(t.asComment());\n                    break;\n                case Doctype:\n                    tb.error(this);\n                    break;\n                case StartTag:\n                    Token.StartTag startTag = t.asStartTag();\n                    name = startTag.normalName();\n\n                    if (name.equals(\"html\")) {\n                        return processHtml(t, tb);\n                    } else if (inSorted(name, InHeadEmpty)) {\n                        return processEmptyElement(t, tb);\n                    } else if (name.equals(\"meta\")) {\n                        return processMeta(t, tb);\n                    } else if (name.equals(\"title\")) {\n                        return processTitle(t, tb);\n                    } else if (inSorted(name, InHeadRaw)) {\n                        return processRaw(t, tb);\n                    } else if (name.equals(\"noscript\")) {\n                        return processNoscript(t, tb);\n                    } else if (name.equals(\"script\")) {\n                        return processScript(t, tb);\n                    } else if (name.equals(\"template\")) {\n                        return processTemplate(t, tb);\n                    } else if (name.equals(\"head\")) {\n                        tb.error(this);\n                        return false;\n                    } else if (name.equals(\"template\")) {\n                        return processTemplate(t, tb);\n                    } else {\n                        return anythingElse(t, tb);\n                    }\n                    break;\n                case EndTag:\n                    Token.EndTag endTag = t.asEndTag();\n                    name = endTag.normalName();\n\n                    if (name.equals(\"head\")) {\n                        tb.pop();\n                        tb.transition(AfterHead);\n                    } else if (inSorted(name, Constants.InHeadEnd)) {\n                        return anythingElse(t, tb);\n                    } else if (name.equals(\"template\")) {\n                        if (!tb.onStack(name)) {\n                            tb.error(this);\n                        } else {\n                            tb.generateImpliedEndTags(true);\n                            if (!tb.currentElementIs(name)) tb.error(this);\n                            tb.popStackToClose(name);\n                            tb.clearFormattingElementsToLastMarker();\n                            tb.popTemplateMode();\n                            tb.resetInsertionMode();\n                        }\n                    }\n                    else {\n                        tb.error(this);\n                        return false;\n                    }\n                    break;\n                default:\n                    return anythingElse(t, tb);\n            }\n            return true;\n        }\n\n        private boolean processHtml(Token t, HtmlTreeBuilder tb) {\n            return InBody.process(t, tb);\n        }\n\n        private boolean processEmptyElement(Token t, HtmlTreeBuilder tb) {\n            return processStartTag(t, tb);\n        }\n\n        private boolean processMeta(Token t, HtmlTreeBuilder tb) {\n            tb.insertElementFor(t.asStartTag());\n            return true;\n        }\n\n        private boolean processTitle(Token t, HtmlTreeBuilder tb) {\n            HandleTextState(t.asStartTag(), tb, tb.tagFor(t.asStartTag()).textState());\n            return true;\n        }\n\n        private boolean processRaw(Token t, HtmlTreeBuilder tb) {\n            HandleTextState(t.asStartTag(), tb, tb.tagFor(t.asStartTag()).textState());\n            return true;\n        }\n\n        private boolean processNoscript(Token t, HtmlTreeBuilder tb) {\n            tb.startNoscript(t.asStartTag());\n            return true;\n        }\n\n        private boolean processScript(Token t, HtmlTreeBuilder tb) {\n            HandleTextState(t.asStartTag(), tb, TokeniserState.ScriptData);\n            return true;\n        }\n\n        private boolean processTemplate(Token t, HtmlTreeBuilder tb) {\n            tb.insertElementFor(t.asStartTag());\n            tb.transition(InHead);\n            return true;\n        }\n\n        private boolean anythingElse(Token t, HtmlTreeBuilder tb) {\n            tb.processStartTag(\"head\");\n            return tb.process(t);\n        }\n    },\n\n    // ...\n}\n```\n\nTambém precisamos refatorar os métodos processHtml(), processEmptyElement(), processMeta(), processTitle(), processRaw(), processNoscript(), processScript(), processTemplate() e anythingElse() para que eles sejam privados e pertencentes à mesma classe:\n\n```java\nprivate boolean processHtml(Token t, HtmlTreeBuilder tb) {\n    return InBody.process(t, tb);\n}\n\nprivate boolean processEmptyElement(Token t, HtmlTreeBuilder tb) {\n    return processStartTag(t, tb);\n}\n\nprivate boolean processMeta(Token t, HtmlTreeBuilder tb) {\n    tb.insertElementFor(t.asStartTag());\n    return true;\n}\n\nprivate boolean processTitle(Token t, HtmlTreeBuilder tb) {\n    HandleTextState(t.asStartTag(), tb, tb.tagFor(t.asStartTag()).textState());\n    return true;\n}\n\nprivate boolean processRaw(Token t, HtmlTreeBuilder tb) {\n    HandleTextState(t.asStartTag(), tb, tb.tagFor(t.asStartTag()).textState());\n    return true;\n}\n\nprivate boolean processNoscript(Token t, HtmlTreeBuilder tb) {\n    tb.startNoscript(t.asStartTag());\n    return true;\n}\n\nprivate boolean processScript(Token t, HtmlTreeBuilder tb) {\n    HandleTextState(t.asStartTag(), tb, TokeniserState.ScriptData);\n    return true;\n}\n\nprivate boolean processTemplate(Token t, HtmlTreeBuilder tb) {\n    tb.insertElementFor(t.asStartTag());\n    tb.transition(InHead);\n    return true;\n}\n\nprivate boolean anythingElse(Token t, HtmlTreeBuilder tb) {\n    tb.processStartTag(\"head\");\n    return tb.process(t);\n}\n```\n\nE também precisamos refatorar o método process() da classe HtmlTreeBuilderState:\n\n```java\n@Override\nboolean process(Token t, HtmlTreeBuilder tb) {\n    switch (this) {\n        case InHead:\n            return processStartTag(t, tb);\n        // ...\n    }\n    return true;\n}\n```\n\nE o método processStartTag() deve ser chamado no lugar do process():\n\n```java\nprivate boolean processStartTag(Token t, HtmlTreeBuilder tb) {\n    final String name;\n    switch (t.type) {\n        // ...\n    }\n    return true;\n}\n```"
+}

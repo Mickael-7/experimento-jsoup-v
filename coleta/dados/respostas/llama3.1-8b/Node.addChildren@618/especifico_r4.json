@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Node.addChildren@618|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Node.addChildren@618",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 757039738,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 757039738,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:03:39",
+ "duracao_s": 1.07,
+ "tokens_prompt_contados": 8837,
+ "tokens_metodo": 371,
+ "n_predict": 2048,
+ "tokens_prompt": 8838,
+ "tokens_resposta": 115,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 8837,
+  "prompt_n": 1,
+  "prompt_ms": 13.775,
+  "prompt_per_token_ms": 13.775,
+  "prompt_per_second": 72.59528130671507,
+  "predicted_n": 115,
+  "predicted_ms": 1038.304,
+  "predicted_per_token_ms": 9.107929824561404,
+  "predicted_per_second": 109.79443400006163
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprotected void addChildren(int index, Node... children) {\n    Validate.notNull(children);\n    if (children.length == 0) return;\n    validateChildren(children);\n\n    final List<Node> nodes = ensureChildNodes();\n    assert this instanceof Element;\n    Element parent = (Element) this;\n\n    for (Node child : children) {\n        child.setParentNodeUnchecked(parent);\n        nodes.add(index, child);\n        child.setSiblingIndex(index);\n        index++;\n    }\n    if (parent.hasValidChildren())\n        parent.reindexChildren(index);\n}\n```"
+}

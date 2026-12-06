@@ -1,0 +1,76 @@
+{
+ "id": "qwen3-8b|StructuralEvaluator.ImmediateParentRun.evaluateMatch@205|especifico|r3",
+ "modelo": "qwen3-8b",
+ "alvo": "StructuralEvaluator.ImmediateParentRun.evaluateMatch@205",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 672005486,
+ "stop_type": "eos",
+ "tokens_prompt": 2033,
+ "tokens_resposta": 239,
+ "marcas": [
+  "piora_classe",
+  "novo_alerta_em_metodo_criado"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 1,
+  "novos": [
+   "checkImmediateParentMatch(Element,Node,Element,ArrayList<Evaluator>)"
+  ],
+  "membros_existentes_ignorados": 0,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/qwen3-8b/StructuralEvaluator.ImmediateParentRun.evaluateMatch_205/especifico_r3",
+ "commit": "028e5dfe2af582c3d7932a4ba79f6cb2141fb079",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 12,
+   "cog": 16,
+   "ncss": 15
+  },
+  "metodo_depois": {
+   "cc": 3,
+   "cog": 2,
+   "ncss": 4
+  },
+  "criados": [
+   {
+    "assinatura": "checkImmediateParentMatch(Element,Node,Element,ArrayList<Evaluator>)",
+    "cc": 10,
+    "cog": 14,
+    "ncss": 13,
+    "alertas": [
+     "CyclomaticComplexity"
+    ]
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 69,
+   "soma_cog": 38,
+   "soma_ncss": 126,
+   "n_metodos": 41,
+   "alertas_projeto": 2,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1,
+    "CyclomaticComplexity": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 70,
+   "soma_cog": 38,
+   "soma_ncss": 128,
+   "n_metodos": 42,
+   "alertas_projeto": 1,
+   "alertas_por_regra": {
+    "CyclomaticComplexity": 1
+   }
+  }
+ },
+ "classe": "sem_efeito",
+ "motivo": "",
+ "reduz": [
+  "cc",
+  "cog"
+ ]
+}

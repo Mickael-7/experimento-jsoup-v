@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|LegacyQueryParser.tryCssAttribute@38|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "LegacyQueryParser.tryCssAttribute@38",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 775517557,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 775517557,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:07:09",
+ "duracao_s": 4.42,
+ "tokens_prompt_contados": 1213,
+ "tokens_metodo": 261,
+ "n_predict": 2048,
+ "tokens_prompt": 1214,
+ "tokens_resposta": 509,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1213,
+  "prompt_n": 1,
+  "prompt_ms": 12.697,
+  "prompt_per_token_ms": 12.697,
+  "prompt_per_second": 78.75876191226274,
+  "predicted_n": 509,
+  "predicted_ms": 4401.595,
+  "predicted_per_token_ms": 8.664557086614174,
+  "predicted_per_second": 115.41270834776938
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `tryCssAttribute` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static boolean isCssCaseFlag(String attribute) {\n    return LegacyMatching.hasAttributeFlag(attribute);\n}\n\nprivate static boolean hasDashPrefix(String attribute) {\n    return attribute.contains(\"|=\");\n}\n\nprivate static boolean hasCssAttributeFlag(String attribute) {\n    return attribute.equals(\"~=\");\n}\n\nprivate static boolean isLegacyAttribute(String attribute) {\n    return !isCssCaseFlag(attribute) && !hasCssAttributeFlag(attribute);\n}\n\nprivate static boolean isValidLegacyAttribute(String attribute) {\n    return LegacyMatching.hasAttributeFlag(attribute) || (attribute.contains(\"|=\") && !hasCssAttributeFlag(attribute));\n}\n\nprivate static boolean isCssAttribute(String attribute) {\n    return isCssCaseFlag(attribute) || hasCssAttributeFlag(attribute);\n}\n\nprivate static @Nullable Evaluator parseCssAttribute(TokenQueue css, boolean dashPrefix) {\n    Evaluator eval = QueryParser.cssAttribute(css, false);\n    if (dashPrefix || eval instanceof Evaluator.AttributeKeyPair &&\n        ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {\n        return eval;\n    }\n    return null;\n}\n\nprivate static @Nullable Evaluator tryCssAttributeInternal(TokenQueue tq, String query) {\n    String attribute;\n    try {\n        attribute = QueryParser.peekCssAttribute(query, tq.pos(), false);\n    } catch (Selector.SelectorParseException e) {\n        return null; // raw regexes may contain delimiters that aren't balanced CSS\n    }\n    try (TokenQueue probe = new TokenQueue(attribute)) {\n        probe.consumeToAny(AttributeOperators);\n        if (hasCssAttributeFlag(attribute) || !isValidLegacyAttribute(attribute)) {\n            return null;\n        }\n\n        try (TokenQueue css = new TokenQueue(attribute)) {\n            return parseCssAttribute(css, hasDashPrefix(attribute));\n        }\n    }\n    return null;\n}\n\npublic static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {\n    return tryCssAttributeInternal(tq, query);\n}\n```\n\nEssa refatoração divide o método `tryCssAttribute` em várias funções menores, cada uma responsável por uma parte específica da lógica. Além disso, foi removida a condição aninhada e substituída por cláusulas de guarda."
+}

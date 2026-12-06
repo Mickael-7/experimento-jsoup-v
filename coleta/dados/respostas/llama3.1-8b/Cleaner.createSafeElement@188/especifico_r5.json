@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Cleaner.createSafeElement@188|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Cleaner.createSafeElement@188",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 2010261603,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2010261603,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:05:15",
+ "duracao_s": 9.58,
+ "tokens_prompt_contados": 2626,
+ "tokens_metodo": 494,
+ "n_predict": 2048,
+ "tokens_prompt": 2627,
+ "tokens_resposta": 952,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2626,
+  "prompt_n": 1,
+  "prompt_ms": 12.112,
+  "prompt_per_token_ms": 12.112,
+  "prompt_per_second": 82.56274768824306,
+  "predicted_n": 952,
+  "predicted_ms": 9558.647,
+  "predicted_per_token_ms": 10.051153522607782,
+  "predicted_per_second": 99.49106813966453
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate ElementMeta createSafeElement(Element sourceEl) {\n    ElementMeta meta = new ElementMeta(sourceEl.shallowClone(), 0);\n    meta.el.clearAttributes(); // clear all non-internal attributes, ready for safe copy\n\n    Attributes sourceAttrs = sourceEl.attributes();\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (safelist.isSafeAttribute(sourceEl.normalName(), sourceEl, sourceAttr)) { // will keep this attr\n            String key = sourceAttr.getKey();\n            String value = sourceAttr.getValue();\n\n            if (safelist.shouldAbsUrl(sourceEl.normalName(), key)) { // configured to make absolute urls for this key (href)\n                value = sourceEl.absUrl(key);\n                if (value.isEmpty()) // could not be made abs; leave as-is to allow custom unknown protocols\n                    value = sourceAttr.getValue();\n            }\n            Range.AttributeRange range = sourceAttrs.sourceRange(key);\n            meta.el.attributes().put(key, value);\n            NodeInternals.attributeRange(meta.el.attributes(), key, range);\n        } else\n            meta.numAttribsDiscarded++;\n    }\n\n    Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceEl.normalName());\n    // special case for <a href rel=nofollow>, only apply to external links:\n    if (sourceEl.nameIs(\"a\") && enforcedAttrs.get(\"rel\").equals(\"nofollow\")) {\n        String href = sourceEl.absUrl(\"href\");\n        if (!href.isEmpty()) {\n            try {\n                URL baseUrl = new URL(sourceEl.baseUri());\n                URL linkUrl = new URL(href);\n                String baseHost = baseUrl.getHost();\n                if (!baseHost.isEmpty() && baseHost.equalsIgnoreCase(linkUrl.getHost())) // same site, so don't set the nofollow\n                    enforcedAttrs.remove(\"rel\");\n            } catch (MalformedURLException ignored) {}\n        }\n    }\n\n    // apply enforced attributes case-insensitively, so a preserved-case source attr is canonicalized to the enforced key\n    for (Attribute enforcedAttr : enforcedAttrs) {\n        meta.el.attributes().removeIgnoreCase(enforcedAttr.getKey());\n        meta.el.attributes().put(enforcedAttr.getKey(), enforcedAttr.getValue());\n    }\n    meta.el.attributes().addAll(meta.el.attributes()); // re-attach, if removed in clear\n    return meta;\n}\n\nprivate int discardUnsafeElement(Element sourceEl) {\n    return safelist.isSafeTag(sourceEl.normalName()) ? 0 : 1;\n}\n\nprivate int discardUnsafeAttribute(Element sourceEl) {\n    Attributes sourceAttrs = sourceEl.attributes();\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (!safelist.isSafeAttribute(sourceEl.normalName(), sourceEl, sourceAttr)) {\n            sourceAttrs.remove(sourceAttr.getKey());\n            return 1;\n        }\n    }\n    return 0;\n}\n\nprivate int discardEnforcedAttributes(Element sourceEl) {\n    Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceEl.normalName());\n    for (Attribute enforcedAttr : enforcedAttrs) {\n        sourceEl.attributes().removeIgnoreCase(enforcedAttr.getKey());\n    }\n    return enforcedAttrs.size();\n}\n\nprivate int discardAbsoluteUrls(Element sourceEl) {\n    Attributes sourceAttrs = sourceEl.attributes();\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (safelist.shouldAbsUrl(sourceEl.normalName(), sourceAttr.getKey())) {\n            sourceAttrs.remove(sourceAttr.getKey());\n        }\n    }\n    return 0;\n}\n\nprivate int copySafeNodes(Element source, Element dest) {\n    CleaningVisitor cleaningVisitor = new CleaningVisitor(source, dest);\n    cleaningVisitor.traverse(source);\n    return cleaningVisitor.numDiscarded;\n}\n\nprivate ElementMeta createSafeElementWithCopy(Element sourceEl) {\n    ElementMeta meta = new ElementMeta(sourceEl.shallowClone(), 0);\n    meta.el.clearAttributes(); // clear all non-internal attributes, ready for safe copy\n\n    int numDiscarded = discardUnsafeElement(sourceEl) + discardUnsafeAttribute(sourceEl) + discardEnforcedAttributes(sourceEl) + discardAbsoluteUrls(sourceEl);\n\n    return new ElementMeta(meta.el, numDiscarded);\n}\n```\n\nAgora, reorganize o método de criação de elementos seguros:\n\n```java\nprivate ElementMeta createSafeElement(Element sourceEl) {\n    return createSafeElementWithCopy(sourceEl);\n}\n```\n\nE, finalmente, reorganize o método de cópia de nós seguros:\n\n```java\nprivate int copySafeNodes(Element source, Element dest) {\n    ElementMeta meta = createSafeElementWithCopy(source);\n    dest.appendChild(meta.el);\n    return meta.numAttribsDiscarded;\n}\n```"
+}

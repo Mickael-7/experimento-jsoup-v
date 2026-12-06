@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Tokeniser.consumeCharacterReference@201|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Tokeniser.consumeCharacterReference@201",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1595083063,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1595083063,
+  "n_predict": 2293,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:20:08",
+ "duracao_s": 9.41,
+ "tokens_prompt_contados": 4055,
+ "tokens_metodo": 917,
+ "n_predict": 2293,
+ "tokens_prompt": 4056,
+ "tokens_resposta": 1061,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4055,
+  "prompt_n": 1,
+  "prompt_ms": 12.313,
+  "prompt_per_token_ms": 12.313,
+  "prompt_per_second": 81.21497604158206,
+  "predicted_n": 1061,
+  "predicted_ms": 9381.088,
+  "predicted_per_token_ms": 8.850083018867924,
+  "predicted_per_second": 112.99329033050324
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `consumeCharacterReference` refatorado:\n\n```java\n/**\n * Parses a character reference after its leading {@code &} has been consumed.\n * @param additionalAllowedCharacter a character that prevents a reference when it follows {@code &}, or null for none\n * @param inAttribute whether to apply attribute value rules for named references without a semicolon\n * @param peek whether the caller has marked {@code &} for lookahead; suppresses errors and leaves the mark for the caller to rewind\n * @return one or two decoded code points, or null if no reference matched; the array is reused by later calls\n */\nint @Nullable [] consumeCharacterReference(\n    @Nullable Character additionalAllowedCharacter, \n    boolean inAttribute, \n    boolean peek\n) {\n    if (reader.isEmpty()) {\n        return null;\n    }\n\n    if (additionalAllowedCharacter != null && additionalAllowedCharacter == reader.current()) {\n        return null;\n    }\n\n    if (reader.matchesAnySorted(notCharRefCharsSorted)) {\n        return null;\n    }\n\n    final int[] codeRef = codepointHolder;\n\n    if (!peek) {\n        reader.mark(); // the probe is already marked at '&'\n    }\n\n    if (reader.matchConsume(\"#\")) {\n        // Numbered reference\n        if (!peek) {\n            reader.unmark();\n        }\n\n        boolean isHexMode = reader.matchConsumeIgnoreCase(\"X\");\n        String numRef = isHexMode ? reader.consumeHexSequence() : reader.consumeDigitSequence();\n\n        if (numRef.isEmpty()) {\n            characterReferenceError(!peek, \"numeric reference with no numerals\");\n            rewindReference(peek);\n            return null;\n        }\n\n        if (!reader.matchConsume(\";\")) {\n            characterReferenceError(!peek, \"missing semicolon on [&#%s]\", numRef); // missing semi\n            rewindReference(peek);\n            return null;\n        }\n\n        int charval = -1;\n\n        try {\n            int base = isHexMode ? 16 : 10;\n            charval = Integer.parseInt(numRef, base);\n        } catch (NumberFormatException ignored) {\n            // skip\n        }\n\n        // Fix illegal unicode characters to match browser behavior\n        if (charval > 0x10FFFF || (charval == 0 && syntax == Document.OutputSettings.Syntax.html)) {\n            characterReferenceError(!peek, \"character [%s] outside of valid range\", charval);\n            codeRef[0] = replacementChar;\n        } else {\n            codeRef[0] = charval;\n        }\n\n        return codeRef;\n    } else {\n        // Named reference\n        String nameRef = reader.consumeLetterThenDigitSequence();\n\n        boolean found = Entities.isBaseNamedEntity(nameRef) || (Entities.isNamedEntity(nameRef) && reader.matches(';'));\n\n        if (!found) {\n            rewindReference(peek);\n            if (reader.matches(';')) {\n                characterReferenceError(!peek, \"invalid named reference [%s]\", nameRef);\n            }\n\n            if (inAttribute) {\n                return null;\n            }\n\n            // Check if there's a base prefix match; consume and use that if so\n            String prefix = Entities.findPrefix(nameRef);\n\n            if (prefix.isEmpty()) {\n                return null;\n            }\n\n            reader.matchConsume(prefix);\n            nameRef = prefix;\n        }\n\n        if (inAttribute && (reader.matchesAsciiAlpha() || reader.matchesDigit() || reader.matches('='))) {\n            rewindReference(peek);\n            return null;\n        }\n\n        if (!peek) {\n            reader.unmark();\n        }\n\n        if (!reader.matchConsume(\";\")) {\n            characterReferenceError(!peek, \"missing semicolon on [&%s]\", nameRef); // missing semi\n            rewindReference(peek);\n            return null;\n        }\n\n        int numChars = Entities.codepointsForName(nameRef, multipointHolder);\n\n        if (numChars == 1) {\n            codeRef[0] = multipointHolder[0];\n            return codeRef;\n        } else if (numChars == 2) {\n            return multipointHolder;\n        } else {\n            Validate.fail(\"Unexpected characters returned for \" + nameRef);\n            return multipointHolder;\n        }\n    }\n}\n```\n\nFui capaz de refatorar o método `consumeCharacterReference` para tornar-lo mais legível e manter a mesma funcionalidade. Além disso, foi criado um novo método chamado `characterReferenceError` para evitar a duplicação de código e tornar o método mais fácil de entender.\n\n```java\n/**\n * Records a reference error when requested.\n * @param reportError whether to report the error\n * @param message the error message\n * @param args the arguments for the error message\n */\nprivate void characterReferenceError(boolean reportError, String message, Object... args) {\n    if (reportError && errors.canAddError()) {\n        errors.add(new ParseError(reader, String.format(\"Invalid character reference: \" + message, args)));\n    }\n}\n```\n\nEste método pode ser chamado em diferentes partes do código para registrar erros de referência de caractere."
+}

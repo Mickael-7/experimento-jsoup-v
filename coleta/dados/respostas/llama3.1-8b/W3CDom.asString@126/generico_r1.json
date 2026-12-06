@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|W3CDom.asString@126|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "W3CDom.asString@126",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 881531042,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 881531042,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:45:28",
+ "duracao_s": 7.68,
+ "tokens_prompt_contados": 5458,
+ "tokens_metodo": 253,
+ "n_predict": 2048,
+ "tokens_prompt": 5459,
+ "tokens_resposta": 729,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 5429,
+  "prompt_ms": 818.79,
+  "prompt_per_token_ms": 0.15081783017130226,
+  "prompt_per_second": 6630.5157610620545,
+  "predicted_n": 729,
+  "predicted_ms": 6716.079,
+  "predicted_per_token_ms": 9.22538324175824,
+  "predicted_per_second": 108.39658080257841
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Serialize a W3C document to a String. Provide Properties to define output settings including if HTML or XML. If\n * you don't provide the properties ({@code null}), the output will be auto-detected based on the content of the\n * document.\n *\n * @param doc Document\n * @param properties (optional/nullable) the output properties to use. See {@link\n *     Transformer#setOutputProperties(Properties)} and {@link OutputKeys}\n * @return Document as string\n * @see #OutputHtml\n * @see #OutputXml\n * @see OutputKeys#ENCODING\n * @see OutputKeys#OMIT_XML_DECLARATION\n * @see OutputKeys#STANDALONE\n * @see OutputKeys#DOCTYPE_PUBLIC\n * @see OutputKeys#CDATA_SECTION_ELEMENTS\n * @see OutputKeys#INDENT\n * @see OutputKeys#MEDIA_TYPE\n */\npublic static String asString(Document doc, @Nullable Map<String, String> properties) {\n    try {\n        return transform(doc, properties, new DomTransformers());\n    } catch (TransformerException e) {\n        throw new IllegalStateException(e);\n    }\n}\n\n/**\n * Transform a document into a string.\n */\nprivate static class DomTransformers implements Transformer {\n\n    private static final String DEFAULT_OUTPUT_METHOD = \"xml\";\n\n    @Override\n    public void transform(DOMSource source, StreamResult result) throws TransformerException {\n        Document doc = source.getNode();\n        Map<String, String> outputProperties = getDefaultOutputProperties(doc, result.getWriter());\n        Transformer transformer = TransformerFactory.newInstance().newTransformer();\n        if (outputProperties != null)\n            transformer.setOutputProperties(outputProperties);\n\n        if (doc.getDoctype() != null) {\n            DocumentType doctype = doc.getDoctype();\n            if (!StringUtil.isBlank(doctype.getPublicId()))\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_PUBLIC, doctype.getPublicId());\n            if (!StringUtil.isBlank(doctype.getSystemId()))\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, doctype.getSystemId());\n            // handle <!doctype html> for legacy dom.\n            else if (doctype.getName().equalsIgnoreCase(\"html\")\n                && StringUtil.isBlank(doctype.getPublicId())\n                && StringUtil.isBlank(doctype.getSystemId()))\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, \"about:legacy-compat\");\n        }\n\n        transformer.transform(source, result);\n    }\n\n    private Map<String, String> getDefaultOutputProperties(Document doc, Writer writer) {\n        String outputMethod = getOutputMethod(doc);\n        Map<String, String> properties = new HashMap<>();\n        properties.put(OutputKeys.METHOD, outputMethod);\n        if (outputMethod.equalsIgnoreCase(\"html\"))\n            properties.putAll(OutputHtml());\n        else\n            properties.putAll(OutputXml());\n        return properties;\n    }\n\n    private String getOutputMethod(Document doc) {\n        if (doc instanceof Element)\n            return ((Element) doc).getTagName().toLowerCase().startsWith(\"html\") ? \"html\" : \"xml\";\n        return DEFAULT_OUTPUT_METHOD;\n    }\n}\n```\nNovos métodos:\n\n```java\n/**\n * Get the default output properties for the given document.\n *\n * @param doc document\n * @param writer writer\n * @return the default output properties\n */\nprivate static Map<String, String> getDefaultOutputProperties(Document doc, Writer writer) {\n    // ...\n}\n\n/**\n * Get the output method for the given document.\n *\n * @param doc document\n * @return the output method\n */\nprivate static String getOutputMethod(Document doc) {\n    // ...\n}\n```"
+}

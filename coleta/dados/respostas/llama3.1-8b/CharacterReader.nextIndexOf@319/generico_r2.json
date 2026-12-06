@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CharacterReader.nextIndexOf@319|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CharacterReader.nextIndexOf@319",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1690231794,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1690231794,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:07:53",
+ "duracao_s": 4.99,
+ "tokens_prompt_contados": 5438,
+ "tokens_metodo": 185,
+ "n_predict": 2048,
+ "tokens_prompt": 5439,
+ "tokens_resposta": 444,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5438,
+  "prompt_n": 1,
+  "prompt_ms": 12.996,
+  "prompt_per_token_ms": 12.996,
+  "prompt_per_second": 76.94675284702986,
+  "predicted_n": 444,
+  "predicted_ms": 4925.473,
+  "predicted_per_token_ms": 11.11844920993228,
+  "predicted_per_second": 89.94060062860969
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Returns the number of characters between the current position and the next instance of the input sequence\n *\n * @param seq scan target\n * @return offset between current position and next instance of target. -1 if not found.\n */\nint nextIndexOf(CharSequence seq) {\n    bufferUp();\n    // doesn't handle scanning for surrogates\n    char startChar = seq.charAt(0);\n    int offset = findNextChar(startChar);\n    if (offset == -1) {\n        // check for sequence match\n        int position = findNextSequence(seq);\n        if (position == -1) return -1;\n        return position - bufPos;\n    } else {\n        // check for sequence match\n        int position = findSequenceInBuffer(seq, offset);\n        if (position == -1) return -1;\n        return position - bufPos;\n    }\n}\n\n// find next char in buffer\nprivate int findNextChar(char c) {\n    for (int i = bufPos; i < bufLength; i++) {\n        if (c == charBuf[i]) return i;\n    }\n    return -1;\n}\n\n// find sequence in buffer\nprivate int findSequenceInBuffer(CharSequence seq, int offset) {\n    int length = seq.length();\n    for (int i = offset + 1; i < bufLength; i++) {\n        int j = 0;\n        while (j < length && i + j < bufLength && seq.charAt(j) == charBuf[i + j]) j++;\n        if (j == length) return i;\n    }\n    return -1;\n}\n\n// find next sequence in buffer\nprivate int findNextSequence(CharSequence seq) {\n    int length = seq.length();\n    int position = bufPos;\n    for (int i = 0; i < bufLength - length + 1; i++) {\n        int j = 0;\n        boolean match = true;\n        while (j < length && i + j < bufLength && seq.charAt(j) == charBuf[i + j]) j++;\n        if (j == length) return i;\n    }\n    return -1;\n}\n```"
+}

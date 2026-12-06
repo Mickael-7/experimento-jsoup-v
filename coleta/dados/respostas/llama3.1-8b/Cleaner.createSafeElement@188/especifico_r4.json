@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Cleaner.createSafeElement@188|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Cleaner.createSafeElement@188",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1332750941,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1332750941,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:05:03",
+ "duracao_s": 12.19,
+ "tokens_prompt_contados": 2626,
+ "tokens_metodo": 494,
+ "n_predict": 2048,
+ "tokens_prompt": 2627,
+ "tokens_resposta": 1058,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2626,
+  "prompt_n": 1,
+  "prompt_ms": 14.172,
+  "prompt_per_token_ms": 14.172,
+  "prompt_per_second": 70.56167090036692,
+  "predicted_n": 1058,
+  "predicted_ms": 12158.247,
+  "predicted_per_token_ms": 11.502598864711446,
+  "predicted_per_second": 86.93687502811878
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate ElementMeta createSafeElement(Element sourceEl) {\n    String sourceTag = sourceEl.tagName();\n    Attributes destAttrs = sourceEl.shallowClone().attributes();\n    destAttrs.clear();\n\n    int numDiscarded = 0;\n    Attributes sourceAttrs = sourceEl.attributes();\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (safelist.isSafeAttribute(sourceTag, sourceEl, sourceAttr)) {\n            String key = sourceAttr.getKey();\n            String value = sourceAttr.getValue();\n\n            if (safelist.shouldAbsUrl(sourceTag, key)) {\n                value = sourceEl.absUrl(key);\n                if (value.isEmpty()) // could not be made abs; leave as-is to allow custom unknown protocols\n                    value = sourceAttr.getValue();\n            }\n            Range.AttributeRange range = sourceAttrs.sourceRange(key);\n            destAttrs.put(key, value);\n            NodeInternals.attributeRange(destAttrs, key, range);\n        } else\n            numDiscarded++;\n    }\n\n    Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceTag);\n    if (sourceEl.nameIs(\"a\") && enforcedAttrs.get(\"rel\").equals(\"nofollow\")) {\n        String href = sourceEl.absUrl(\"href\");\n        if (!href.isEmpty()) {\n            try {\n                URL baseUrl = new URL(sourceEl.baseUri());\n                URL linkUrl = new URL(href);\n                String baseHost = baseUrl.getHost();\n                if (!baseHost.isEmpty() && baseHost.equalsIgnoreCase(linkUrl.getHost())) // same site, so don't set the nofollow\n                    enforcedAttrs.remove(\"rel\");\n            } catch (MalformedURLException ignored) {}\n        }\n    }\n\n    for (Attribute enforcedAttr : enforcedAttrs) {\n        destAttrs.removeIgnoreCase(enforcedAttr.getKey());\n        destAttrs.put(enforcedAttr.getKey(), enforcedAttr.getValue());\n    }\n    destAttrs.addAll(sourceEl.attributes()); // re-attach, if removed in clear\n    return new ElementMeta(sourceEl.shallowClone(), numDiscarded);\n}\n\nprivate void copySafeElement(Element source, Element dest) {\n    ElementMeta meta = createSafeElement(source);\n    dest.appendChild(meta.el);\n}\n\nprivate void copySafeNodes(Element source, Element dest) {\n    source.childNodes().forEach(child -> {\n        if (child instanceof Element) {\n            Element element = (Element) child;\n            if (safelist.isSafeTag(element.normalName())) {\n                copySafeElement(element, dest);\n            } else\n                dest.appendChild(element.shallowClone());\n        } else if (child instanceof TextNode)\n            dest.appendChild(new TextNode(((TextNode) child).getWholeText()));\n        else if (child instanceof DataNode && safelist.isSafeTag(child.parent().normalName()))\n            dest.appendChild(new DataNode(((DataNode) child).getWholeData()));\n        else\n            dest.appendChild(child.shallowClone());\n    });\n}\n\nprivate void copySafeAttributes(Element source, Element dest) {\n    Attributes sourceAttrs = source.attributes();\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (safelist.isSafeAttribute(source.tagName(), source, sourceAttr)) {\n            String key = sourceAttr.getKey();\n            String value = sourceAttr.getValue();\n            dest.attr(key, value);\n        }\n    }\n}\n\nprivate void copySafeNode(Node source, Element dest) {\n    if (source instanceof Element) {\n        Element element = (Element) source;\n        if (safelist.isSafeTag(element.normalName())) {\n            ElementMeta meta = createSafeElement(element);\n            dest.appendChild(meta.el);\n        } else\n            dest.appendChild(element.shallowClone());\n    } else if (source instanceof TextNode)\n        dest.appendChild(new TextNode(((TextNode) source).getWholeText()));\n    else if (source instanceof DataNode && safelist.isSafeTag(source.parent().normalName()))\n        dest.appendChild(new DataNode(((DataNode) source).getWholeData()));\n    else\n        dest.appendChild(source.shallowClone());\n}\n```\n\n```java\nprivate int copySafeNodes(Element source, Element dest) {\n    int numDiscarded = 0;\n    source.childNodes().forEach(child -> {\n        if (child instanceof Element) {\n            Element element = (Element) child;\n            if (safelist.isSafeTag(element.normalName())) {\n                copySafeElement(element, dest);\n            } else\n                numDiscarded++;\n        } else\n            numDiscarded++;\n    });\n    return numDiscarded;\n}\n\nprivate void copySafeNodesToDestination(Element source, Element dest) {\n    source.childNodes().forEach(child -> copySafeNode(child, dest));\n}\n\nprivate void copySafeNodesToDestination(Element source, Element dest, int numDiscarded) {\n    source.childNodes().forEach(child -> {\n        if (child instanceof Element) {\n            Element element = (Element) child;\n            if (safelist.isSafeTag(element.normalName())) {\n                copySafeElement(element, dest);\n            } else\n                numDiscarded++;\n        } else\n            numDiscarded++;\n    });\n}\n\npublic int copySafeNodes(Element source, Element dest) {\n    int numDiscarded = 0;\n    copySafeNodesToDestination(source, dest);\n    return numDiscarded;\n}\n```"
+}

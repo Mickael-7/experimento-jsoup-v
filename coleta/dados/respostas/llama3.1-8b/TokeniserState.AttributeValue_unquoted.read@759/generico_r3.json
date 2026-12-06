@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.AttributeValue_unquoted.read@759|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.AttributeValue_unquoted.read@759",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 710717563,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 710717563,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:40:50",
+ "duracao_s": 3.64,
+ "tokens_prompt_contados": 12555,
+ "tokens_metodo": 308,
+ "n_predict": 2048,
+ "tokens_prompt": 12556,
+ "tokens_resposta": 377,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12555,
+  "prompt_n": 1,
+  "prompt_ms": 16.629,
+  "prompt_per_token_ms": 16.629,
+  "prompt_per_second": 60.135907150159355,
+  "predicted_n": 377,
+  "predicted_ms": 3604.878,
+  "predicted_per_token_ms": 9.587441489361703,
+  "predicted_per_second": 104.3031137253466
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic class AttributeValue_unquoted {\n    // ...\n\n    public void read(Tokeniser t, CharacterReader r) {\n        readAttributeValue(t, r, this, AttributeValue_unquoted);\n    }\n}\n\npublic class TokeniserState {\n    // ...\n\n    public abstract void read(Tokeniser t, CharacterReader r);\n\n    private static void readAttributeValue(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {\n        int pos = r.pos();\n        String value = r.consumeToAnySorted(attributeValueUnquoted);\n        t.tagPending.appendAttributeValue(value, pos, r.pos());\n\n        pos = r.pos();\n        char c = r.consume();\n        switch (c) {\n            case '\\t':\n            case '\\n':\n            case '\\r':\n            case '\\f':\n            case ' ':\n                t.transition(BeforeAttributeName);\n                break;\n            case '&':\n                int[] ref = t.consumeCharacterReference('>', true, false);\n                if (ref != null)\n                    t.tagPending.appendAttributeValue(ref, pos, r.pos());\n                else\n                    t.tagPending.appendAttributeValue('&', pos, r.pos());\n                break;\n            case '>':\n                t.emitTagPending();\n                t.transition(Data);\n                break;\n            case nullChar:\n                t.error(this);\n                t.tagPending.appendAttributeValue(replacementChar, pos, r.pos());\n                break;\n            case eof:\n                t.eofError(this);\n                t.transition(Data);\n                break;\n            case '\"':\n            case '\\'':\n            case '<':\n            case '=':\n            case '`':\n                t.error(this);\n                t.tagPending.appendAttributeValue(c, pos, r.pos());\n                break;\n            default: // hit end of buffer in first read, still in attribute\n                t.tagPending.appendAttributeValue(c, pos, r.pos());\n        }\n    }\n}\n```"
+}

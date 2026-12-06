@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.parsePseudoSelector@281|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.parsePseudoSelector@281",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1291986211,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1291986211,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:15:27",
+ "duracao_s": 11.66,
+ "tokens_prompt_contados": 6989,
+ "tokens_metodo": 526,
+ "n_predict": 2048,
+ "tokens_prompt": 6990,
+ "tokens_resposta": 1218,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6989,
+  "prompt_n": 1,
+  "prompt_ms": 14.061,
+  "prompt_per_token_ms": 14.061,
+  "prompt_per_second": 71.11869710546902,
+  "predicted_n": 1218,
+  "predicted_ms": 11615.618,
+  "predicted_per_token_ms": 9.544468364831554,
+  "predicted_per_second": 104.77272926847283
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o código refatorado com Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate Evaluator parsePseudoSelector() {\n    final String pseudo = tq.consumeCssIdentifier();\n    Validate.isTrue(pseudo.equals(\"lt\") || pseudo.equals(\"gt\") || pseudo.equals(\"eq\") ||\n                     pseudo.equals(\"has\") || pseudo.equals(\"is\") || pseudo.equals(\"contains\") ||\n                     pseudo.equals(\"containsOwn\") || pseudo.equals(\"containsWholeText\") ||\n                     pseudo.equals(\"containsWholeOwnText\") || pseudo.equals(\"containsData\") ||\n                     pseudo.equals(\"matches\") || pseudo.equals(\"matchesAttr\") ||\n                     pseudo.equals(\"matchesOwn\") || pseudo.equals(\"matchesWholeText\") ||\n                     pseudo.equals(\"matchesWholeOwnText\") || pseudo.equals(\"not\") ||\n                     pseudo.equals(\"nth-child\") || pseudo.equals(\"nth-last-child\") ||\n                     pseudo.equals(\"nth-of-type\") || pseudo.equals(\"nth-last-of-type\") ||\n                     pseudo.equals(\"first-child\") || pseudo.equals(\"last-child\") ||\n                     pseudo.equals(\"first-of-type\") || pseudo.equals(\"last-of-type\") ||\n                     pseudo.equals(\"only-child\") || pseudo.equals(\"only-of-type\") ||\n                     pseudo.equals(\"empty\") || pseudo.equals(\"blank\") || pseudo.equals(\"scope\") ||\n                     pseudo.equals(\"root\"), \"Expected pseudo selector (lt, gt, eq, has, is, ...)\");\n    return switch (pseudo) {\n        case \"lt\" -> new Evaluator.IndexLessThan(consumeIndex());\n        case \"gt\" -> new Evaluator.IndexGreaterThan(consumeIndex());\n        case \"eq\" -> new Evaluator.IndexEquals(consumeIndex());\n        case \"has\" -> has();\n        case \"is\" -> is();\n        case \"contains\" -> contains(false);\n        case \"containsOwn\" -> contains(true);\n        case \"containsWholeText\" -> containsWholeText(false);\n        case \"containsWholeOwnText\" -> containsWholeText(true);\n        case \"containsData\" -> containsData();\n        case \"matches\" -> matches(false);\n        case \"matchesAttr\" -> matchesAttr();\n        case \"matchesOwn\" -> matches(true);\n        case \"matchesWholeText\" -> matchesWholeText(false);\n        case \"matchesWholeOwnText\" -> matchesWholeText(true);\n        case \"not\" -> not();\n        case \"nth-child\" -> cssNthChild(false, false);\n        case \"nth-last-child\" -> cssNthChild(true, false);\n        case \"nth-of-type\" -> cssNthChild(false, true);\n        case \"nth-last-of-type\" -> cssNthChild(true, true);\n        case \"first-child\" -> new Evaluator.IsFirstChild();\n        case \"last-child\" -> new Evaluator.IsLastChild();\n        case \"first-of-type\" -> new Evaluator.IsFirstOfType();\n        case \"last-of-type\" -> new Evaluator.IsLastOfType();\n        case \"only-child\" -> new Evaluator.IsOnlyChild();\n        case \"only-of-type\" -> new Evaluator.IsOnlyOfType();\n        case \"empty\" -> new Evaluator.IsEmpty();\n        case \"blank\" -> new NodeEvaluator.BlankValue();\n        case \"scope\" -> new Evaluator.IsScope();\n        case \"root\" -> new Evaluator.IsRoot();\n        case \"matchText\" -> throw new Selector.SelectorParseException(\":matchText is no longer supported. Use Element#selectNodes(String, Class) with selector ::text and class TextNode instead.\"); // todo remove this in 1.25.1\n        default -> throw new Selector.SelectorParseException(\"Could not parse query '%s': unexpected token at '%s'\", query, tq.remainder());\n    };\n}\n```\n\n```java\nprivate Evaluator has() {\n    String err = \":has() must have a selector\";\n    SelectorGroup group = parseNestedSelectorGroup(err);\n    return new HasEvaluator(group.toString(), planTraversals(group));\n}\n\nprivate List<Traversal> planTraversals(SelectorGroup group) {\n    List<Traversal> traversals = new ArrayList<>();\n    ArrayList<Evaluator> alternatives = new ArrayList<>();\n    boolean startsAtSibling = false, descend = false, nextSiblingOnly = false;\n    for (ComplexSelector selector : group.selectors) {\n        char leading = selector.leadingCombinator;\n        boolean siblings = leading == '+' || leading == '~';\n        boolean trees = selector.compounds.size() > 1 || !siblings && leading != '>';\n        boolean nextOnly = leading == '+' && !selector.wantsNodes() &&\n            !selector.combinators.contains('+') && !selector.combinators.contains('~');\n        if (!alternatives.isEmpty() &&\n            (siblings != startsAtSibling || trees != descend || nextOnly != nextSiblingOnly)) {\n            traversals.add(new Traversal(alternatives, startsAtSibling, descend, nextSiblingOnly));\n            alternatives = new ArrayList<>();\n        }\n        alternatives.add(selector.relativeEvaluator());\n        startsAtSibling = siblings;\n        descend = trees;\n        nextSiblingOnly = nextOnly;\n    }\n    traversals.add(new Traversal(alternatives, startsAtSibling, descend, nextSiblingOnly));\n    return traversals;\n}\n\nprivate Evaluator is() {\n    return parseNested(StructuralEvaluator.Is::new, \":is() must have a selector\");\n}\n\nprivate Evaluator parseNested(Function<Evaluator, Evaluator> func, String err) {\n    return func.apply(parseNestedSelectorGroup(err).evaluator());\n}\n\nprivate SelectorGroup parseNestedSelectorGroup(String err) {\n    Validate.isTrue(tq.matchChomp('('), err);\n    tq.consumeWhitespace();\n    Validate.isTrue(!tq.isEmpty() && !tq.matches(')'), err);\n    consumeStructuralStep();\n    SelectorGroup group = parseSelectorGroup();\n    Validate.isTrue(tq.matchChomp(')'), err);\n    return group;\n}\n```"
+}

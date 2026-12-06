@@ -1,0 +1,50 @@
+dados: C:\victor_copia\coleta\dados
+
+Falhas de integração por modelo, prompt, detalhe do script e causa verificada:
+llama3.1-8b	especifico	assinatura_alterada	assinatura_diferente_confirmada	9
+llama3.1-8b	especifico	assinatura_alterada	mesma_aridade_conferir_tipos	1
+llama3.1-8b	especifico	erro_sintaxe	sintaxe_confirmada_javac	11
+llama3.1-8b	especifico	metodo_alvo_ausente	ausencia_confirmada	11
+llama3.1-8b	especifico	truncada	escopo_excedido	19
+llama3.1-8b	especifico	truncada	laco_repeticao	73
+llama3.1-8b	especifico	truncada	reescreveu_classe	59
+llama3.1-8b	generico	assinatura_alterada	assinatura_diferente_confirmada	5
+llama3.1-8b	generico	assinatura_alterada	mesma_aridade_conferir_tipos	5
+llama3.1-8b	generico	erro_sintaxe	sintaxe_confirmada_javac	35
+llama3.1-8b	generico	metodo_alvo_ausente	ausencia_confirmada	2
+llama3.1-8b	generico	truncada	escopo_excedido	8
+llama3.1-8b	generico	truncada	laco_repeticao	18
+llama3.1-8b	generico	truncada	reescreveu_classe	27
+qwen3-8b	especifico	assinatura_alterada	assinatura_diferente_confirmada	1
+qwen3-8b	especifico	truncada	laco_repeticao	149
+qwen3-8b	especifico	truncada	reescreveu_classe	78
+qwen3-8b	generico	erro_sintaxe	sintaxe_confirmada_javac	2
+qwen3-8b	generico	metodo_alvo_ausente	ausencia_confirmada	1
+qwen3-8b	generico	truncada	escopo_excedido	1
+qwen3-8b	generico	truncada	laco_repeticao	105
+qwen3-8b	generico	truncada	reescreveu_classe	24
+
+Totais por causa verificada:
+laco_repeticao	345
+reescreveu_classe	188
+sintaxe_confirmada_javac	48
+escopo_excedido	28
+assinatura_diferente_confirmada	15
+ausencia_confirmada	14
+mesma_aridade_conferir_tipos	6
+
+Fidelidade das integrações (corpo do método-alvo integrado igual a um candidato da resposta):
+fiel	1035
+sem_corpo_na_resposta	1
+
+Respostas integradas com mais de um candidato ao método-alvo: 104
+llama3.1-8b	bem_sucedida		1
+llama3.1-8b	insegura	compilacao	62
+llama3.1-8b	insegura	testes	14
+llama3.1-8b	sem_efeito		18
+qwen3-8b	insegura	compilacao	1
+qwen3-8b	insegura	testes	3
+qwen3-8b	sem_efeito		5
+
+Divergências (conferir manualmente):
+llama3.1-8b	TokeniserState.BeforeAttributeName.read@511	generico	3	1	sem_corpo_na_resposta	insegura	compilacao

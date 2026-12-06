@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attribute.isValidXmlKey@232|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attribute.isValidXmlKey@232",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1006963348,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1006963348,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:52:56",
+ "duracao_s": 5.43,
+ "tokens_prompt_contados": 2862,
+ "tokens_metodo": 162,
+ "n_predict": 2048,
+ "tokens_prompt": 2863,
+ "tokens_resposta": 511,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2833,
+  "prompt_ms": 390.703,
+  "prompt_per_token_ms": 0.13791140134133426,
+  "prompt_per_second": 7251.032113907496,
+  "predicted_n": 511,
+  "predicted_ms": 4925.058,
+  "predicted_per_token_ms": 9.656976470588235,
+  "predicted_per_second": 103.5520799958092
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static boolean isValidXmlKey(String key) {\n    return isValidXmlKey(key, false);\n}\n\nprivate static boolean isValidXmlKey(String key, boolean allowPrefix) {\n    // =~ [a-zA-Z_:][-a-zA-Z0-9_:.]*\n    final int length = key.length();\n    if (length == 0) return false;\n    char c = key.charAt(0);\n    if (!isValidXmlKeyStart(c)) return false;\n    for (int i = 1; i < length; i++) {\n        c = key.charAt(i);\n        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == ':' || c == '.'))\n            return false;\n    }\n    return allowPrefix || !key.startsWith(\":\");\n}\n\nprivate static boolean isValidXmlKeyStart(char c) {\n    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == ':';\n}\n```\n\nMétodo `isValidXmlKey` foi refatorado para melhorar a qualidade do código:\n\n- Foi adicionada uma variante `isValidXmlKey` que não permite prefixos, e outra que permite prefixos (`isValidXmlKey(String key, boolean allowPrefix)`).\n- O método `isValidXmlKey` agora é mais conciso e fácil de entender, pois usa uma variável `length` para armazenar o comprimento da string `key` e uma variável `c` para armazenar o caractere atual.\n- O método `isValidXmlKey` agora também verifica se a string `key` é vazia e retorna `false` se for.\n- O método `isValidXmlKey` agora também verifica se a primeira letra da string `key` é válida e retorna `false` se não for.\n- O método `isValidXmlKey` agora também verifica se os caracteres subsequentes da string `key` são válidos e retorna `false` se não forem.\n- O método `isValidXmlKey` agora também verifica se a string `key` permite prefixos e retorna `true` se permitir.\n- O método `isValidXmlKey` agora também verifica se a string `key` não começa com dois pontos e retorna `true` se não começar."
+}

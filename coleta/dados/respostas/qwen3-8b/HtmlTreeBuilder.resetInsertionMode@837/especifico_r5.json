@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.resetInsertionMode@837|especifico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.resetInsertionMode@837",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1151602485,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1151602485,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:32:05",
+ "duracao_s": 8.27,
+ "tokens_prompt_contados": 11022,
+ "tokens_metodo": 459,
+ "n_predict": 2048,
+ "tokens_prompt": 11022,
+ "tokens_resposta": 992,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11021,
+  "prompt_n": 1,
+  "prompt_ms": 13.686,
+  "prompt_per_token_ms": 13.686,
+  "prompt_per_second": 73.06736811340056,
+  "predicted_n": 992,
+  "predicted_ms": 8177.93,
+  "predicted_per_token_ms": 8.252199798183653,
+  "predicted_per_second": 121.17980956061008
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.CDataNode;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.FormElement;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.TextNode;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.List;\n\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.Headings;\nimport static org.jsoup.parser.HtmlTreeBuilderState.ForeignContent;\nimport static org.jsoup.parser.Parser.*;\n\npublic class HtmlTreeBuilder extends TreeBuilder {\n    // ... (rest of the class remains unchanged except the refactored method)\n\n    boolean resetInsertionMode() {\n        return determineInsertionMode();\n    }\n\n    private boolean determineInsertionMode() {\n        final HtmlTreeBuilderState origState = this.state;\n\n        if (stack.isEmpty()) {\n            transition(HtmlTreeBuilderState.InBody);\n        }\n\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            Element node = (pos == 0 && fragmentParsing) ? contextElement : stack.get(pos);\n            String name = node != null && isHtmlEl(node) ? node.normalName() : \"\";\n\n            if (isInTableContext(name)) {\n                transition(HtmlTreeBuilderState.InTable);\n            } else if (isInTableBodyContext(name)) {\n                transition(HtmlTreeBuilderState.InTableBody);\n            } else if (isInTableRowContext(name)) {\n                transition(HtmlTreeBuilderState.InRow);\n            } else if (isInTableCellContext(name)) {\n                transition(HtmlTreeBuilderState.InCell);\n            } else if (isInHeadContext(name)) {\n                transition(HtmlTreeBuilderState.InHead);\n            } else if (isInBodyContext(name)) {\n                transition(HtmlTreeBuilderState.InBody);\n            } else if (isInFramesetContext(name)) {\n                transition(HtmlTreeBuilderState.InFrameset);\n            } else if (isInCaptionContext(name)) {\n                transition(HtmlTreeBuilderState.InCaption);\n            } else if (isInColumnGroupContext(name)) {\n                transition(HtmlTreeBuilderState.InColumnGroup);\n            } else if (isInTemplateContext(name)) {\n                transition(currentTemplateMode());\n            } else if (isInHeadAfterContext(name)) {\n                transition(HtmlTreeBuilderState.AfterHead);\n            } else if (isInBodyAfterContext(name)) {\n                transition(HtmlTreeBuilderState.AfterBody);\n            } else if (isInAfterAfterBodyContext(name)) {\n                transition(HtmlTreeBuilderState.AfterAfterBody);\n            } else if (isInAfterAfterFramesetContext(name)) {\n                transition(HtmlTreeBuilderState.AfterAfterFrameset);\n            } else if (isInAfterAfterFramesetContext(name)) {\n                transition(HtmlTreeBuilderState.AfterAfterFrameset);\n            } else {\n                transition(HtmlTreeBuilderState.InBody);\n            }\n\n            if (state != origState) {\n                return true;\n            }\n        }\n\n        return state != origState;\n    }\n\n    private boolean isInTableContext(String name) {\n        return name.equals(\"table\");\n    }\n\n    private boolean isInTableBodyContext(String name) {\n        return name.equals(\"tbody\") || name.equals(\"thead\") || name.equals(\"tfoot\");\n    }\n\n    private boolean isInTableRowContext(String name) {\n        return name.equals(\"tr\");\n    }\n\n    private boolean isInTableCellContext(String name) {\n        return name.equals(\"td\") || name.equals(\"th\");\n    }\n\n    private boolean isInHeadContext(String name) {\n        return name.equals(\"head\");\n    }\n\n    private boolean isInBodyContext(String name) {\n        return name.equals(\"body\");\n    }\n\n    private boolean isInFramesetContext(String name) {\n        return name.equals(\"frameset\");\n    }\n\n    private boolean isInCaptionContext(String name) {\n        return name.equals(\"caption\");\n    }\n\n    private boolean isInColumnGroupContext(String name) {\n        return name.equals(\"colgroup\");\n    }\n\n    private boolean isInTemplateContext(String name) {\n        return name.equals(\"template\");\n    }\n\n    private boolean isInHeadAfterContext(String name) {\n        return name.equals(\"html\") && headElement == null;\n    }\n\n    private boolean isInBodyAfterContext(String name) {\n        return name.equals(\"html\") && headElement != null;\n    }\n\n    private boolean isInAfterAfterBodyContext(String name) {\n        return name.equals(\"body\") && !isInBodyContext(name);\n    }\n\n    private boolean isInAfterAfterFramesetContext(String name) {\n        return name.equals(\"frameset\") && !isInFramesetContext(name);\n    }\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokenQueue.consumeCssString@446|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssString@446",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1433753527,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1433753527,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:18:07",
+ "duracao_s": 1.56,
+ "tokens_prompt_contados": 4680,
+ "tokens_metodo": 170,
+ "n_predict": 2048,
+ "tokens_prompt": 4680,
+ "tokens_resposta": 205,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4679,
+  "prompt_n": 1,
+  "prompt_ms": 12.705,
+  "prompt_per_token_ms": 12.705,
+  "prompt_per_second": 78.70916961826053,
+  "predicted_n": 205,
+  "predicted_ms": 1523.682,
+  "predicted_per_token_ms": 7.469029411764706,
+  "predicted_per_second": 133.8862046017476
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npublic String consumeCssString() {\n    char quote = consume();\n    Validate.isTrue(quote == '\\'' || quote == '\"', \"CSS string must start with a quote\");\n    StringBuilder out = new StringBuilder();\n    while (!isEmpty()) {\n        char c = consume();\n        if (c == quote) {\n            return out.toString();\n        }\n        if (c == '\\\\') {\n            if (isEmpty()) {\n                out.append(Replacement);\n                continue;\n            }\n            char next = current();\n            if (isNewline(next)) {\n                char newline = consume();\n                if (newline == '\\r' && current() == '\\n') {\n                    advance();\n                }\n            } else {\n                consumeCssEscapeSequenceInto(out);\n            }\n        } else {\n            Validate.isFalse(isNewline(c), \"Unescaped newline in CSS string\");\n            out.append(c == Unicode_Null ? Replacement : c);\n        }\n    }\n    throw new IllegalArgumentException(\"Unclosed CSS string\");\n}\n```"
+}

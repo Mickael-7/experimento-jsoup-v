@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokenQueue.consumeCssEscapeSequenceInto@467|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssEscapeSequenceInto@467",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1052046815,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1052046815,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:19:56",
+ "duracao_s": 3.37,
+ "tokens_prompt_contados": 4684,
+ "tokens_metodo": 282,
+ "n_predict": 2048,
+ "tokens_prompt": 4684,
+ "tokens_resposta": 356,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4683,
+  "prompt_n": 1,
+  "prompt_ms": 12.062,
+  "prompt_per_token_ms": 12.062,
+  "prompt_per_second": 82.90499088045101,
+  "predicted_n": 356,
+  "predicted_ms": 3330.221,
+  "predicted_per_token_ms": 9.380904225352113,
+  "predicted_per_second": 106.59953198301255
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate void consumeCssEscapeSequenceInto(StringBuilder out) {\n    if (isEmpty()) {\n        out.append(Replacement);\n        return;\n    }\n\n    char firstEscaped = consume();\n    if (!StringUtil.isHexDigit(firstEscaped)) {\n        out.append(firstEscaped);\n        return;\n    }\n\n    reader.unconsume(); // put back the first hex digit\n    String hexString = reader.consumeMatching(StringUtil::isHexDigit, 6); // consume up to 6 hex digits\n    int codePoint;\n    try {\n        codePoint = Integer.parseInt(hexString, 16);\n    } catch (NumberFormatException e) {\n        throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexString, e);\n    }\n\n    if (isValidCodePoint(codePoint)) {\n        out.appendCodePoint(codePoint);\n    } else {\n        out.append(Replacement);\n    }\n\n    if (!isEmpty()) {\n        char c = current();\n        if (c == '\\r') {\n            // Since there's currently no input preprocessing, check for CRLF here.\n            // https://www.w3.org/TR/css-syntax-3/#input-preprocessing\n            advance();\n            if (!isEmpty() && current() == '\\n') advance();\n        } else if (c == ' ' || c == '\\t' || isNewline(c)) {\n            advance();\n        }\n    }\n}\n\nprivate static boolean isValidCodePoint(int codePoint) {\n    return codePoint != 0 && Character.isValidCodePoint(codePoint) && !Character.isSurrogate((char) codePoint);\n}\n\nprivate static boolean isNewline(char c) {\n    return c == '\\n' || c == '\\r' || c == '\\f';\n}\n```"
+}

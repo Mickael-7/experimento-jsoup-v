@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.readToken@154|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.readToken@154",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 746241173,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 746241173,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:14:16",
+ "duracao_s": 3.0,
+ "tokens_prompt_contados": 10832,
+ "tokens_metodo": 135,
+ "n_predict": 2048,
+ "tokens_prompt": 10833,
+ "tokens_resposta": 217,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10832,
+  "prompt_n": 1,
+  "prompt_ms": 15.693,
+  "prompt_per_token_ms": 15.693,
+  "prompt_per_second": 63.72267890142102,
+  "predicted_n": 217,
+  "predicted_ms": 2923.874,
+  "predicted_per_token_ms": 13.536453703703703,
+  "predicted_per_second": 73.87459240719676
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\nToken readToken() {\n    // the spec processes Data characters individually; return leading whitespace first\n    // so that the current insertion mode handles it, before following text takes another route\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        switch (state) {\n            case Initial:\n            case BeforeHtml:\n            case BeforeHead:\n            case InHead:\n            case AfterHead:\n            case InColumnGroup:\n            case AfterBody:\n            case AfterAfterBody:\n            case AfterAfterFrameset:\n                return tokeniser.readWhitespace();\n            default:\n                // handle Data characters individually\n                return readDataCharacters();\n        }\n    } else {\n        return tokeniser.read();\n    }\n}\n\nprivate Token readDataCharacters() {\n    StringBuilder data = new StringBuilder();\n    while (tokeniser.charPending() != null && tokeniser.charPending().isData()) {\n        data.append(tokeniser.charPending().getData());\n        tokeniser.consumeCharacter();\n    }\n    return new Token.Character(data.toString());\n}\n```"
+}

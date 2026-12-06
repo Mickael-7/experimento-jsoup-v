@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|StreamParser.selectFirst@250|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "StreamParser.selectFirst@250",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 2108861785,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2108861785,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:19:08",
+ "duracao_s": 3.42,
+ "tokens_prompt_contados": 4353,
+ "tokens_metodo": 197,
+ "n_predict": 2048,
+ "tokens_prompt": 4354,
+ "tokens_resposta": 295,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 4324,
+  "prompt_ms": 538.495,
+  "prompt_per_token_ms": 0.12453630897317298,
+  "prompt_per_second": 8029.786720396662,
+  "predicted_n": 295,
+  "predicted_ms": 2604.868,
+  "predicted_per_token_ms": 8.860095238095237,
+  "predicted_per_second": 112.86560393847212
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `selectFirst(Evaluator)` usando os padrões de refatoração solicitados:\n\n```java\nprivate Element selectFirstInternal(Evaluator eval) throws IOException {\n    Document doc = document();\n    if (doc.selectFirst(eval) != null && isReady(doc.selectFirst(eval))) {\n        return doc.selectFirst(eval);\n    }\n    return selectNextInternal(eval);\n}\n\nprivate Element selectNextInternal(Evaluator eval) throws IOException {\n    try {\n        return EvaluatorInternals.stream(eval, document(), stream())\n            .findFirst()\n            .orElse(null);\n    } catch (UncheckedIOException e) {\n        // Reader threw an IO exception emitted via Iterator's next()\n        throw e.getCause();\n    }\n}\n\nprivate Element selectFirst(Evaluator eval) throws IOException {\n    return selectFirstInternal(eval);\n}\n```\n\nNo método `selectFirst(Evaluator)`, se há um elemento pronto para ser emitido que atende ao seletor, ele é retornado. Caso contrário, o método `selectNextInternal(Evaluator)` é chamado para avançar o parser e encontrar o próximo elemento que atende ao seletor.\n\nO método `selectNextInternal(Evaluator)` é usado apenas para avançar o parser e encontrar o próximo elemento que atende ao seletor. Ele é chamado internamente para evitar a complexidade ciclomática alta no método `selectFirst(Evaluator)`."
+}

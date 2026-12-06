@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|UrlBuilder.appendToAscii@88|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "UrlBuilder.appendToAscii@88",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1831096931,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1831096931,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:58:41",
+ "duracao_s": 1.76,
+ "tokens_prompt_contados": 1039,
+ "tokens_metodo": 270,
+ "n_predict": 2048,
+ "tokens_prompt": 1039,
+ "tokens_resposta": 241,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1038,
+  "prompt_n": 1,
+  "prompt_ms": 15.127,
+  "prompt_per_token_ms": 15.127,
+  "prompt_per_second": 66.10696106299993,
+  "predicted_n": 241,
+  "predicted_ms": 1733.652,
+  "predicted_per_token_ms": 7.22355,
+  "predicted_per_second": 138.43608751929452
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n    for (int i = 0; i < s.length(); i++) {\n        int c = s.codePointAt(i);\n        if (c == ' ') {\n            sb.append(spaceAsPlus ? '+' : \"%20\");\n        } else if (c == '%') {\n            if (i + 2 < s.length() && isHex(s.charAt(i + 1)) && isHex(s.charAt(i + 2))) {\n                sb.append('%').append(s.charAt(i + 1)).append(s.charAt(i + 2));\n                i += 2;\n            } else {\n                sb.append(\"%25\");\n            }\n        } else if (c < 0x20 || c >= 0x7f || unsafeCharacters.indexOf(c) != -1) {\n            sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));\n            if (Character.charCount(c) == 2) i++;\n        } else {\n            sb.append((char) c);\n        }\n    }\n}\n```"
+}

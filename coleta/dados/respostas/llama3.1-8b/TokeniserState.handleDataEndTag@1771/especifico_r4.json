@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.handleDataEndTag@1771|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataEndTag@1771",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1367828307,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1367828307,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:22:43",
+ "duracao_s": 4.48,
+ "tokens_prompt_contados": 12747,
+ "tokens_metodo": 249,
+ "n_predict": 2048,
+ "tokens_prompt": 12748,
+ "tokens_resposta": 453,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12747,
+  "prompt_n": 1,
+  "prompt_ms": 16.192,
+  "prompt_per_token_ms": 16.192,
+  "prompt_per_second": 61.758893280632414,
+  "predicted_n": 453,
+  "predicted_ms": 4419.107,
+  "predicted_per_token_ms": 9.77678539823009,
+  "predicted_per_second": 102.28310832935252
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `handleDataEndTag` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda.\n\n```java\nprivate static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n    boolean matchesAlpha = r.matchesAsciiAlpha();\n    boolean matchesCustomEndTagChar = isCustomEndTagNameChar(r.current());\n\n    if (matchesAlpha) {\n        String name = r.consumeLetterSequence();\n        t.tagPending.appendTagName(name);\n        return;\n    }\n\n    if (matchesCustomEndTagChar && t.isAppropriateEndTagPrefix(r.current())) {\n        r.advance();\n        t.tagPending.appendTagName(r.current());\n        return;\n    }\n\n    if (t.isAppropriateEndTagToken() && !r.isEmpty()) {\n        switch (r.current()) {\n            case '\\t':\n            case '\\n':\n            case '\\r':\n            case '\\f':\n            case ' ':\n                r.advance();\n                t.transition(BeforeAttributeName);\n                return;\n            case '/':\n                r.advance();\n                t.transition(SelfClosingStartTag);\n                return;\n            case '>':\n                r.advance();\n                t.emitTagPending();\n                t.transition(Data);\n                return;\n        }\n    }\n\n    t.emit(\"</\");\n    t.emit(t.tagPending.name());\n    t.transition(elseTransition);\n}\n\nprivate static boolean isCustomEndTagNameChar(char c) {\n    return c != '<' && c != '/' && c != '>' && !StringUtil.isWhitespace(c);\n}\n\nprivate static boolean isAppropriateEndTagPrefix(char c) {\n    return isCustomEndTagNameChar(c) && t.isAppropriateEndTagToken();\n}\n\nprivate static boolean isAppropriateEndTagToken() {\n    return t.tagPending.name().equals(\"script\");\n}\n```\n\nEssa refatoração extrai as condições de cada caso para métodos privados, tornando o código mais legível e manutenível. Além disso, substitui a condição aninhada por uma cláusula de guarda, o que melhora a claridade e a eficiência do código."
+}

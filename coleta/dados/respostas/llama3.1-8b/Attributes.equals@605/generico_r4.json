@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attributes.equals@605|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attributes.equals@605",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1131010642,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1131010642,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:55:11",
+ "duracao_s": 3.12,
+ "tokens_prompt_contados": 5900,
+ "tokens_metodo": 208,
+ "n_predict": 2048,
+ "tokens_prompt": 5901,
+ "tokens_resposta": 345,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5900,
+  "prompt_n": 1,
+  "prompt_ms": 12.709,
+  "prompt_per_token_ms": 12.709,
+  "prompt_per_second": 78.68439688409788,
+  "predicted_n": 345,
+  "predicted_ms": 3085.141,
+  "predicted_per_token_ms": 8.968433139534884,
+  "predicted_per_second": 111.50219714431203
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\npublic boolean equals(@Nullable Object o) {\n    if (this == o) return true;\n    if (o == null || getClass() != o.getClass()) return false;\n\n    Attributes that = (Attributes) o;\n    if (size() != that.size()) return false;\n    Map<String, Integer> thisMap = new HashMap<>();\n    for (int i = 0; i < size; i++) {\n        String key = keys[i];\n        assert key != null;\n        if (isInternalKey(key)) continue;\n\n        thisMap.put(key, i);\n    }\n    for (int i = 0; i < that.size; i++) {\n        String key = that.keys[i];\n        assert key != null;\n        if (isInternalKey(key)) continue;\n\n        Integer index = thisMap.get(key);\n        if (index == null || !Objects.equals(vals[index], that.vals[i])) return false;\n    }\n    return true;\n}\n```\n\nA razão pela qual a refatoração foi feita é que o método original `equals` estava comparando manualmente os índices dos atributos, o que poderia levar a casos em que o método não retornaria o resultado correto. Além disso, o método estava considerando a ordem dos atributos, o que pode não ser o que se deseja em alguns casos.\n\nCom a refatoração, o método agora compara as chaves dos atributos em duas instâncias de `Attributes` e verifica se elas têm os mesmos valores em suas correspondentes chaves. Isso garante que o método seja mais preciso e eficiente."
+}

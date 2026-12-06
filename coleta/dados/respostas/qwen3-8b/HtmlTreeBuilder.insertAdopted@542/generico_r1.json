@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.insertAdopted@542|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@542",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 695591653,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 695591653,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:29:11",
+ "duracao_s": 6.2,
+ "tokens_prompt_contados": 10823,
+ "tokens_metodo": 188,
+ "n_predict": 2048,
+ "tokens_prompt": 10823,
+ "tokens_resposta": 402,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 10820,
+  "prompt_ms": 1911.025,
+  "prompt_per_token_ms": 0.17661968576709797,
+  "prompt_per_second": 5661.88302089193,
+  "predicted_n": 402,
+  "predicted_ms": 3366.39,
+  "predicted_per_token_ms": 8.39498753117207,
+  "predicted_per_second": 119.11869985355231
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nvoid insertAdopted(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        insertAdoptedWithFoster(node, target);\n    } else {\n        insertAdoptedWithoutFoster(node, target);\n    }\n}\n\nprivate void insertAdoptedWithFoster(Node node, Element target) {\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        Element el = stack.get(pos);\n        if (isHtmlEl(el, \"template\")) {\n            insertAdopted(node, el, null);\n            return;\n        }\n        if (isHtmlEl(el, \"table\")) {\n            Element parent = el.parent();\n            if (parent != null) {\n                insertAdopted(node, parent, el);\n            } else {\n                insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);\n            }\n            return;\n        }\n    }\n    target = stack.get(0);\n    insertAdopted(node, target, null);\n}\n\nprivate void insertAdoptedWithoutFoster(Node node, Element target) {\n    insertAdopted(node, insertionTarget(target), null);\n}\n\nstatic void insertAdopted(Node node, Element parent, @Nullable Node before) {\n    if (node.parent() != null) {\n        node.remove();\n    }\n    if (node.parent() != null || (before != null && before.parent() != parent)) {\n        return;\n    }\n    if (parent instanceof Document && parent.childrenSize() != 0) {\n        return;\n    }\n    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) {\n            return;\n        }\n    }\n    if (before == null) {\n        parent.appendChild(node);\n    } else {\n        before.before(node);\n    }\n}\n```"
+}

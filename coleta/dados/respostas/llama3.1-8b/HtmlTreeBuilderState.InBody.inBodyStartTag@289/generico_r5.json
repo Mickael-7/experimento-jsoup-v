@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InBody.inBodyStartTag@289|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InBody.inBodyStartTag@289",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1610473591,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1610473591,
+  "n_predict": 6643,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:35:37",
+ "duracao_s": 7.53,
+ "tokens_prompt_contados": 15219,
+ "tokens_metodo": 2657,
+ "n_predict": 6643,
+ "tokens_prompt": 15220,
+ "tokens_resposta": 731,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15219,
+  "prompt_n": 1,
+  "prompt_ms": 18.136,
+  "prompt_per_token_ms": 18.136,
+  "prompt_per_second": 55.138950154389065,
+  "predicted_n": 731,
+  "predicted_ms": 7486.532,
+  "predicted_per_token_ms": 10.255523287671233,
+  "predicted_per_second": 97.50843247581122
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean inBodyStartTag(Token t, HtmlTreeBuilder tb) {\n    Token.StartTag startTag = t.asStartTag();\n    String name = startTag.normalName();\n\n    if (name.equals(\"html\")) {\n        mergeAttributes(startTag, tb.getDocument());\n        return true;\n    }\n\n    if (name.equals(\"body\")) {\n        mergeAttributes(startTag, tb.getFromStack(\"html\"));\n        return true;\n    }\n\n    // ... other cases ...\n\n    if (inSorted(name, Constants.InBodyStartToHead)) {\n        return tb.process(t, InHead);\n    }\n\n    Tag tag = tb.tagFor(startTag);\n    TokeniserState textState = tag.textState();\n\n    if (textState != null) {\n        return HandleTextState(startTag, tb, textState);\n    }\n\n    // ... other cases ...\n\n    return processStartTag(name, startTag, tb);\n}\n\nprivate boolean processStartTag(String name, Token.StartTag startTag, HtmlTreeBuilder tb) {\n    switch (name) {\n        case \"a\":\n            // ...\n        case \"span\":\n            // ...\n        case \"li\":\n            // ...\n        case \"html\":\n            // ...\n        case \"body\":\n            // ...\n        case \"frameset\":\n            // ...\n        case \"form\":\n            // ...\n        case \"plaintext\":\n            // ...\n        case \"button\":\n            // ...\n        case \"nobr\":\n            // ...\n        case \"table\":\n            // ...\n        case \"input\":\n            // ...\n        case \"hr\":\n            // ...\n        case \"image\":\n            // ...\n        case \"textarea\":\n            // ...\n        case \"xmp\":\n            // ...\n        case \"iframe\":\n            // ...\n        case \"noembed\":\n            // ...\n        case \"noscript\":\n            // ...\n        case \"select\":\n            // ...\n        case \"math\":\n            // ...\n        case \"svg\":\n            // ...\n        case \"h1\":\n        case \"h2\":\n        case \"h3\":\n        case \"h4\":\n        case \"h5\":\n        case \"h6\":\n            // ...\n        case \"pre\":\n        case \"listing\":\n            // ...\n        case \"dd\":\n        case \"dt\":\n            // ...\n        case \"option\":\n            // ...\n        case \"optgroup\":\n            // ...\n        case \"rb\":\n        case \"rtc\":\n            // ...\n        case \"rp\":\n        case \"rt\":\n            // ...\n        case \"area\":\n        case \"br\":\n        case \"embed\":\n        case \"keygen\":\n        case \"wbr\":\n            // ...\n        case \"b\":\n        case \"big\":\n        case \"code\":\n        case \"em\":\n        case \"font\":\n        case \"i\":\n        case \"s\":\n        case \"small\":\n        case \"strike\":\n        case \"strong\":\n        case \"tt\":\n        case \"u\":\n            // ...\n        default:\n            // ...\n    }\n\n    return true;\n}\n```\n\n```java\nprivate boolean mergeAttributes(Token.StartTag source, Element dest) {\n    if (!source.hasAttributes()) return true;\n\n    Attributes destAttrs = dest.attributes();\n    source.finaliseAttributeRanges(source.treeBuilder.settings);\n\n    for (Attribute attr : source.attributes) {\n        if (destAttrs.size() >= Token.Tag.MaxAttributes) break;\n        if (!destAttrs.hasKey(attr.getKey())) {\n            Range.AttributeRange range = attr.sourceRange();\n            destAttrs.put(attr);\n            NodeInternals.attributeRange(destAttrs, attr.getKey(), range);\n        }\n    }\n\n    return true;\n}\n```"
+}

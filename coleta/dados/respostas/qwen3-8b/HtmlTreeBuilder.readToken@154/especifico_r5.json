@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.readToken@154|especifico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.readToken@154",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 584541496,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 584541496,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:27:59",
+ "duracao_s": 1.71,
+ "tokens_prompt_contados": 11015,
+ "tokens_metodo": 135,
+ "n_predict": 2048,
+ "tokens_prompt": 11015,
+ "tokens_resposta": 205,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11014,
+  "prompt_n": 1,
+  "prompt_ms": 10.695,
+  "prompt_per_token_ms": 10.695,
+  "prompt_per_second": 93.50163627863488,
+  "predicted_n": 205,
+  "predicted_ms": 1665.233,
+  "predicted_per_token_ms": 8.162906862745098,
+  "predicted_per_second": 122.50537912712517
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\nToken readToken() {\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        return handleWhitespaceInInsertionMode();\n    }\n    return tokeniser.read();\n}\n\nprivate Token handleWhitespaceInInsertionMode() {\n    switch (state) {\n        case Initial:\n        case BeforeHtml:\n        case BeforeHead:\n        case InHead:\n        case AfterHead:\n        case InColumnGroup:\n        case AfterBody:\n        case AfterAfterBody:\n        case AfterAfterFrameset:\n            return tokeniser.readWhitespace();\n        default:\n            return Token.NONE;\n    }\n}\n\n@Override\nprotected boolean process(Token token) {\n    if (noscriptState != null && state != HtmlTreeBuilderState.Text) {\n        return processNoscriptToken(token);\n    }\n    return dispatchProcess(token, state);\n}\n\nprivate boolean dispatchProcess(Token token, HtmlTreeBuilderState state) {\n    return state.process(token, this);\n}\n```"
+}

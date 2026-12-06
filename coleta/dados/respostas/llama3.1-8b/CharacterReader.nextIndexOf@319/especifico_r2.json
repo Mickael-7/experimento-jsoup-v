@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CharacterReader.nextIndexOf@319|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CharacterReader.nextIndexOf@319",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1385182266,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1385182266,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:08:12",
+ "duracao_s": 3.33,
+ "tokens_prompt_contados": 5636,
+ "tokens_metodo": 185,
+ "n_predict": 2048,
+ "tokens_prompt": 5637,
+ "tokens_resposta": 337,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5636,
+  "prompt_n": 1,
+  "prompt_ms": 13.697,
+  "prompt_per_token_ms": 13.697,
+  "prompt_per_second": 73.00868803387604,
+  "predicted_n": 337,
+  "predicted_ms": 3307.353,
+  "predicted_per_token_ms": 9.8433125,
+  "predicted_per_second": 101.59181677915844
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `nextIndexOf(CharSequence seq)` aplicando as técnicas de Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nint nextIndexOf(CharSequence seq) {\n    if (seq == null || seq.length() == 0) {\n        return -1;\n    }\n\n    char startChar = seq.charAt(0);\n    int offset = findStartChar(startChar);\n    if (offset == -1) {\n        return -1;\n    }\n\n    int remaining = bufLength - offset;\n    if (remaining < seq.length()) {\n        return -1;\n    }\n\n    return findNextInstance(seq, offset + 1);\n}\n\nprivate int findStartChar(char startChar) {\n    for (int i = bufPos; i < bufLength; i++) {\n        if (startChar == charBuf[i]) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nprivate int findNextInstance(CharSequence seq, int offset) {\n    int i = offset;\n    int last = i + seq.length() - 1;\n    if (last > bufLength) {\n        return -1;\n    }\n\n    for (int j = 1; i < last && seq.charAt(j) == charBuf[i]; i++, j++) {\n        /* empty */\n    }\n    return i == last ? i - bufPos : -1;\n}\n```\n\nEssa refatoração remove a complexidade ciclomática e cognitiva do método original, tornando-o mais fácil de entender e manter."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesToken@189|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 829473710,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 829473710,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:50:24",
+ "duracao_s": 10.84,
+ "tokens_prompt_contados": 2345,
+ "tokens_metodo": 292,
+ "n_predict": 2048,
+ "tokens_prompt": 2346,
+ "tokens_resposta": 1260,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2345,
+  "prompt_n": 1,
+  "prompt_ms": 11.888,
+  "prompt_per_token_ms": 11.888,
+  "prompt_per_second": 84.11843876177659,
+  "predicted_n": 1260,
+  "predicted_ms": 10813.218,
+  "predicted_per_token_ms": 8.588735504368547,
+  "predicted_per_second": 116.4315747634053
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    if (value.length() == 0 || tokens.length() < value.length()) {\n        return false;\n    }\n\n    if (tokens.length() == value.length()) {\n        return matchesTokenCase(tokens, value, tokenCase);\n    }\n\n    return matchesTokenSplit(tokens, value, tokenCase);\n}\n\nprivate static boolean matchesTokenCase(String tokens, String value, TokenCase tokenCase) {\n    if (tokenCase == TokenCase.Sensitive) {\n        return value.equals(tokens);\n    }\n\n    if (tokenCase == TokenCase.UnicodeInsensitive) {\n        return value.equalsIgnoreCase(tokens);\n    }\n\n    return matchesAsciiRegion(tokens, 0, value);\n}\n\nprivate static boolean matchesTokenSplit(String tokens, String value, TokenCase tokenCase) {\n    boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;\n    for (int i = 0; i < tokens.length(); ) {\n        while (i < tokens.length() && StringUtil.isWhitespace(tokens.charAt(i))) {\n            i++;\n        }\n\n        int start = i;\n        if (start == tokens.length()) {\n            return false;\n        }\n\n        while (i < tokens.length() && !StringUtil.isWhitespace(tokens.charAt(i))) {\n            i++;\n        }\n\n        if (i - start == value.length()) {\n            return matchesTokenCase(tokens, start, value, unicodeInsensitive);\n        }\n    }\n\n    return false;\n}\n\nprivate static boolean matchesTokenCase(String tokens, int start, String value, boolean unicodeInsensitive) {\n    for (int i = 0; i < value.length(); i++) {\n        if (Normalizer.asciiLowerCase(tokens.charAt(start + i)) != Normalizer.asciiLowerCase(value.charAt(i))) {\n            return false;\n        }\n    }\n    return true;\n}\n\npublic static boolean matchesTokenSplit(String tokens, String value, TokenCase tokenCase) {\n    boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;\n    for (int i = 0; i < tokens.length(); ) {\n        while (i < tokens.length() && StringUtil.isWhitespace(tokens.charAt(i))) {\n            i++;\n        }\n\n        int start = i;\n        if (start == tokens.length()) {\n            return false;\n        }\n\n        while (i < tokens.length() && !StringUtil.isWhitespace(tokens.charAt(i))) {\n            i++;\n        }\n\n        if (i - start == value.length()) {\n            return matchesTokenCase(tokens, start, value, unicodeInsensitive);\n        }\n    }\n\n    return false;\n}\n```\n\n```java\npublic static boolean hasClass(Node context, Element element, String name) {\n    if (element.attributesSize() == 0 || name.isEmpty()) {\n        return false;\n    }\n\n    String classes = isHtmlElement(context, element) ?\n            element.attributes().getIgnoreCase(\"class\") : element.attributes().get(\"class\");\n\n    TokenCase tokenCase = isQuirksMode(context) ? TokenCase.AsciiInsensitive : TokenCase.Sensitive;\n\n    return matchesToken(classes, name, tokenCase);\n}\n```\n\n```java\npublic static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    if (value.length() == 0 || tokens.length() < value.length()) {\n        return false;\n    }\n\n    if (tokens.length() == value.length()) {\n        return matchesTokenCase(tokens, value, tokenCase);\n    }\n\n    return matchesTokenSplit(tokens, value, tokenCase);\n}\n\nprivate static boolean matchesTokenCase(String tokens, String value, TokenCase tokenCase) {\n    if (tokenCase == TokenCase.Sensitive) {\n        return value.equals(tokens);\n    }\n\n    if (tokenCase == TokenCase.UnicodeInsensitive) {\n        return value.equalsIgnoreCase(tokens);\n    }\n\n    return matchesAsciiRegion(tokens, 0, value);\n}\n\nprivate static boolean matchesTokenSplit(String tokens, String value, TokenCase tokenCase) {\n    boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;\n    for (int i = 0; i < tokens.length(); ) {\n        while (i < tokens.length() && StringUtil.isWhitespace(tokens.charAt(i))) {\n            i++;\n        }\n\n        int start = i;\n        if (start == tokens.length()) {\n            return false;\n        }\n\n        while (i < tokens.length() && !StringUtil.isWhitespace(tokens.charAt(i))) {\n            i++;\n        }\n\n        if (i - start == value.length()) {\n            return matchesTokenCase(tokens, start, value, unicodeInsensitive);\n        }\n    }\n\n    return false;\n}\n\nprivate static boolean matchesTokenCase(String tokens, int start, String value, boolean unicodeInsensitive) {\n    for (int i = 0; i < value.length(); i++) {\n        if (Normalizer.asciiLowerCase(tokens.charAt(start + i)) != Normalizer.asciiLowerCase(value.charAt(i))) {\n            return false;\n        }\n    }\n    return true;\n}\n\npublic static boolean matchesTokenSplit(String tokens, String value, TokenCase tokenCase) {\n    boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;\n    for (int i = 0; i < tokens.length(); ) {\n        while (i < tokens.length() && StringUtil.isWhitespace(tokens.charAt(i))) {\n            i++;\n        }\n\n        int start = i;\n        if (start == tokens.length()) {\n            return false;\n        }\n\n        while (i < tokens.length() && !StringUtil.isWhitespace(tokens.charAt(i))) {\n            i++;\n        }\n\n        if (i - start == value.length()) {\n            return matchesTokenCase(tokens, start, value, unicodeInsensitive);\n        }\n    }\n\n    return false;\n}\n```\n\n```java\npublic static boolean hasClass(Node context, Element element, String name) {\n    if (element.attributesSize() == 0 || name.isEmpty()) {\n        return false;\n    }\n\n    String classes = isHtmlElement(context, element) ?\n            element.attributes().getIgnoreCase(\"class\") : element.attributes().get(\"class\");\n\n    TokenCase tokenCase = isQuirksMode(context) ? TokenCase.AsciiInsensitive : TokenCase.Sensitive;\n\n    return matchesToken(classes, name, tokenCase);\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TreeBuilder.trackNodePosition@365|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TreeBuilder.trackNodePosition@365",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1499300404,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1499300404,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:03:59",
+ "duracao_s": 6.41,
+ "tokens_prompt_contados": 3168,
+ "tokens_metodo": 318,
+ "n_predict": 2048,
+ "tokens_prompt": 3169,
+ "tokens_resposta": 637,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3168,
+  "prompt_n": 1,
+  "prompt_ms": 36.335,
+  "prompt_per_token_ms": 36.335,
+  "prompt_per_second": 27.52167331773772,
+  "predicted_n": 637,
+  "predicted_ms": 6358.302,
+  "predicted_per_token_ms": 9.997330188679245,
+  "predicted_per_second": 100.02670524300356
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean process(Token token) {\n    if (token.type == Token.TokenType.EOF) {\n        return processEOF();\n    }\n    if (token.type == Token.TokenType.StartTag) {\n        return processStartTag(token);\n    }\n    if (token.type == Token.TokenType.EndTag) {\n        return processEndTag(token);\n    }\n    return false;\n}\n\nprivate boolean processEOF() {\n    if (stack.isEmpty()) {\n        onNodeClosed(doc); // the root doc is not on the stack, so let this final step close it\n        parseComplete = true;\n        return true;\n    }\n    return pop();\n}\n\nprivate boolean processStartTag(Token.StartTag start) {\n    final Element element = currentElement();\n    if (element == null) {\n        return push(element = start.createElement());\n    } else if (element.tag().isEmpty()) {\n        return push(element = start.createElement());\n    } else if (element.tag().isSelfClosing() && start.isSelfClosing()) {\n        return true;\n    } else if (!element.normalName().equals(start.normalName())) {\n        return push(element = start.createElement());\n    }\n    return true;\n}\n\nprivate boolean processEndTag(Token.EndTag end) {\n    final Element element = currentElement();\n    if (element == null) {\n        return true;\n    } else if (!element.normalName().equals(end.normalName())) {\n        error(\"Unexpected end tag: \" + end.name());\n        return true;\n    }\n    return pop();\n}\n\nprivate boolean trackNodePosition(Node node, boolean isStart) {\n    if (!trackSourceRange) return true;\n\n    if (isStart && node.sourceRange().isTracked())\n        return true; // recreated nodes retain the position of their originating token\n    if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked())\n        return true; // an element's first close is its source close\n\n    final Token token = currentToken;\n    int startPos = token.startPos();\n    int endPos = token.endPos();\n\n    // handle implicit element open / closes.\n    if (node instanceof Element) {\n        final Element el = (Element) node;\n        if (token.isEOF()) {\n            startPos = endPos = reader.pos();\n        } else if (isStart) { // opening tag\n            if  (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {\n                endPos = startPos;\n            }\n        } else { // closing tag\n            if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n                if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {\n                    endPos = startPos;\n                }\n            }\n        }\n    }\n\n    if (isStart)\n        NodeInternals.sourceRange(node, lineMap(), startPos, endPos);\n    else if (node instanceof Element)\n        NodeInternals.endSourceRange((Element) node, lineMap(), startPos, endPos);\n    return true;\n}\n```"
+}

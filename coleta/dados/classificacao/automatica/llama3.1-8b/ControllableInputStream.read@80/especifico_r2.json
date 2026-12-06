@@ -1,0 +1,40 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 484135481,
+ "stop_type": "eos",
+ "tokens_prompt": 2959,
+ "tokens_resposta": 591,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "readCappedOrUncapped(byte[],int,int)",
+   "readWithTimeout(byte[],int,int)",
+   "readUncapped(byte[],int,int)",
+   "readCapped(byte[],int,int)"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/ControllableInputStream.read_80/especifico_r2",
+ "commit": "984c21d5525e79cc83583e7a464d9c876ab7aefa",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "1",
+   "0",
+   "0"
+  ],
+  "testes_falhos": [
+   "ControllableInputStreamTest.largeSkipSaturatesProgress",
+   "org.jsoup.internal.ControllableInputStreamTest.largeSkipSaturatesProgress"
+  ]
+ }
+}

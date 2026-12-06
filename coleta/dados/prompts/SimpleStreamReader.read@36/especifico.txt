@@ -1,0 +1,104 @@
+O método read(char[], int, int) da classe Java a seguir foi sinalizado pelo PMD com os alertas CyclomaticComplexity e CognitiveComplexity, com complexidade ciclomática 15, complexidade cognitiva 23 e NCSS 25, o que caracteriza o smell Função Longa. Refatore-o aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda, sem alterar seu comportamento observável. Mantenha a assinatura pública; novos métodos devem ser privados e pertencer à mesma classe.
+
+Restrições de versão (obrigatórias): o código deve compilar com Java 8 (release 8), sem var, records, switch com seta (->) ou text blocks; não use APIs posteriores ao Java 8, como List.of, Set.of, Map.of, String.isBlank, String.strip ou Optional.isEmpty; não declare métodos static em classes internas nem em constantes de enum; use apenas as dependências já declaradas no pom.xml. Responda apenas com o código Java do método refatorado e dos novos métodos.
+
+```java
+package org.jsoup.internal;
+
+import org.jsoup.helper.Validate;
+import org.jspecify.annotations.Nullable;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.Reader;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.Charset;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CoderResult;
+import java.nio.charset.CodingErrorAction;
+
+import static org.jsoup.internal.SimpleBufferedInput.BufferPool;
+
+/**
+ A simple decoding InputStreamReader that recycles internal buffers.
+ */
+public class SimpleStreamReader extends Reader {
+    private final InputStream in;
+    private final CharsetDecoder decoder;
+    private @Nullable ByteBuffer byteBuf; // null after close
+
+    public SimpleStreamReader(InputStream in, Charset charset) {
+        this.in = in;
+        this.decoder = charset.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPLACE)
+            .onUnmappableCharacter(CodingErrorAction.REPLACE);
+        byte[] buf = BufferPool.borrow(); // shared w/ SimpleBufferedInput, ControllableInput
+        byteBuf = ByteBuffer.wrap(buf);
+        byteBuf.flip(); // limit(0)
+    }
+
+    @Override
+    public int read(char[] charArray, int off, int len) throws IOException {
+        Validate.notNull(byteBuf); // can't read after close
+        CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);
+        if (charBuf.position() != 0) charBuf = charBuf.slice();
+
+        boolean readFully = false;
+        while (true) {
+            CoderResult result = decoder.decode(byteBuf, charBuf, readFully);
+            if (result.isUnderflow()) {
+                if (readFully || !charBuf.hasRemaining() || (charBuf.position() > 0) && !hasAvailableBytes())
+                    break;
+                int read = bufferUp();
+                if (read < 0) {
+                    readFully = true;
+                    if ((charBuf.position() == 0) && (!byteBuf.hasRemaining()))
+                        break;
+                }
+                continue;
+            }
+            if (result.isOverflow()) break;
+            result.throwException();
+        }
+
+        if (readFully) decoder.reset();
+        if (charBuf.position() == 0) {
+            return readFully ? -1 : 0; // 0 if there was a surrogate and reader tried to read only 1.
+        }
+        return charBuf.position();
+    }
+
+    private boolean hasAvailableBytes() {
+        try {
+            return in.available() > 0;
+        } catch (IOException e) {
+            return false; // available() is advisory; a real read can still consume buffered bytes or reach EOF
+        }
+    }
+
+    private int bufferUp() throws IOException {
+        assert byteBuf != null; // already validated ^
+        byteBuf.compact();
+        try {
+            int pos = byteBuf.position();
+            int remaining = (byteBuf.limit() - pos);
+            int read = in.read(byteBuf.array(), byteBuf.arrayOffset() + pos, remaining);
+            if (read < 0) return read;
+            if (read == 0) throw new IOException("Underlying input stream returned zero bytes");
+            byteBuf.position(pos + read);
+        } finally {
+            byteBuf.flip();
+        }
+        return byteBuf.remaining();
+    }
+
+    @Override
+    public void close() throws IOException {
+        if (byteBuf == null) return;
+        BufferPool.release(byteBuf.array());
+        byteBuf = null;
+        in.close();
+    }
+}
+```

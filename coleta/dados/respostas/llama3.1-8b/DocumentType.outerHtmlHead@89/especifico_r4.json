@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 729891490,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 729891490,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:57:07",
+ "duracao_s": 3.33,
+ "tokens_prompt_contados": 1166,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 1167,
+ "tokens_resposta": 389,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1166,
+  "prompt_n": 1,
+  "prompt_ms": 11.231,
+  "prompt_per_token_ms": 11.231,
+  "prompt_per_second": 89.03926631644555,
+  "predicted_n": 389,
+  "predicted_ms": 3309.155,
+  "predicted_per_token_ms": 8.52875,
+  "predicted_per_second": 117.25047633006008
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    outputDocTypeHeader(accum, out, has(PublicId) || has(SystemId));\n    if (has(NameKey))\n        accum.append(\" \").append(attr(NameKey));\n    if (has(PubSysKey))\n        accum.append(\" \").append(attr(PubSysKey));\n    outputPublicId(accum, out, has(PublicId));\n    outputSystemId(accum, out, has(SystemId));\n    if (attributes().hasKey(InternalSubsetKey)) // only if via the xml parser; html parser will drop\n        accum.append(\" [\").append(attr(InternalSubsetKey)).append(']');\n    accum.append('>');\n}\n\nprivate void outputDocTypeHeader(QuietAppendable accum, Document.OutputSettings out, boolean hasPubSys) {\n    if (out.syntax() == Syntax.html && !hasPubSys) {\n        // looks like a html5 doctype, go lowercase for aesthetics\n        accum.append(\"<!doctype\");\n    } else {\n        accum.append(\"<!DOCTYPE\");\n    }\n}\n\nprivate void outputPublicId(QuietAppendable accum, Document.OutputSettings out, boolean hasPublicId) {\n    if (hasPublicId)\n        accum.append(\" \\\"\").append(attr(PublicId)).append('\"');\n}\n\nprivate void outputSystemId(QuietAppendable accum, Document.OutputSettings out, boolean hasSystemId) {\n    if (hasSystemId) {\n        String systemId = attr(SystemId);\n        // system IDs can contain quotes; keep the value unchanged and use the other delimiter\n        // https://www.w3.org/TR/xml/#sec-external-ent\n        char quote = systemId.indexOf('\"') >= 0 ? '\\'' : '\"';\n        accum.append(' ').append(quote).append(systemId).append(quote);\n    }\n}\n```"
+}

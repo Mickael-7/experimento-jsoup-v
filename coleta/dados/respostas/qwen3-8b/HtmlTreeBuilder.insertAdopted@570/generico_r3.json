@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.insertAdopted@570|generico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@570",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 435480176,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 435480176,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:30:25",
+ "duracao_s": 3.44,
+ "tokens_prompt_contados": 10825,
+ "tokens_metodo": 188,
+ "n_predict": 2048,
+ "tokens_prompt": 10825,
+ "tokens_resposta": 387,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10824,
+  "prompt_n": 1,
+  "prompt_ms": 24.75,
+  "prompt_per_token_ms": 24.75,
+  "prompt_per_second": 40.4040404040404,
+  "predicted_n": 387,
+  "predicted_ms": 3369.171,
+  "predicted_per_token_ms": 8.728422279792746,
+  "predicted_per_second": 114.5682424548947
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nvoid insertAdopted(Node node, Element target) {\n    insertAdopted(node, target, null);\n}\n\nvoid insertAdopted(Node node, Element target, @Nullable Node before) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            Element el = stack.get(pos);\n            if (isHtmlEl(el, \"template\")) {\n                insertAdopted(node, el, null);\n                return;\n            }\n            if (isHtmlEl(el, \"table\")) {\n                Element parent = el.parent();\n                if (parent != null) {\n                    insertAdopted(node, parent, el);\n                } else {\n                    insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);\n                }\n                return;\n            }\n        }\n        target = stack.get(0);\n    }\n    insertAdopted(node, insertionTarget(target), before);\n}\n\nstatic void insertAdopted(Node node, Element parent, @Nullable Node before) {\n    // 4.15: If lastNode's parent is non-null, then remove lastNode.\n    if (node.parent() != null) node.remove();\n    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.\n    if (node.parent() != null || (before != null && before.parent() != parent)) return;\n    if (parent instanceof Document && parent.childrenSize() != 0) return;\n    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) return;\n    }\n    if (before == null) {\n        parent.appendChild(node);\n    } else {\n        before.before(node);\n    }\n}\n```"
+}

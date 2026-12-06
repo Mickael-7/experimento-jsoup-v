@@ -1,0 +1,76 @@
+{
+ "id": "llama3.1-8b|DataUtil.detectCharset@251|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "alvo": "DataUtil.detectCharset@251",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 678725557,
+ "stop_type": "eos",
+ "tokens_prompt": 4604,
+ "tokens_resposta": 1428,
+ "marcas": [
+  "piora_classe",
+  "novo_alerta_em_metodo_criado"
+ ],
+ "extracao": "blocos_markdown:2",
+ "integracao": {
+  "metodos_novos": 1,
+  "novos": [
+   "detectBom(ControllableInputStream)"
+  ],
+  "membros_existentes_ignorados": 3,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/DataUtil.detectCharset_251/especifico_r2",
+ "commit": "68fcf3b47dad1096b677f71f47909d86d84ec0c0",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 23,
+   "cog": 40,
+   "ncss": 56
+  },
+  "metodo_depois": {
+   "cc": 23,
+   "cog": 40,
+   "ncss": 56
+  },
+  "criados": [
+   {
+    "assinatura": "detectBom(ControllableInputStream)",
+    "cc": 16,
+    "cog": 8,
+    "ncss": 17,
+    "alertas": [
+     "CyclomaticComplexity"
+    ]
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 82,
+   "soma_cog": 71,
+   "soma_ncss": 176,
+   "n_metodos": 22,
+   "alertas_projeto": 4,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1,
+    "CyclomaticComplexity": 2,
+    "GodClass": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 98,
+   "soma_cog": 79,
+   "soma_ncss": 193,
+   "n_metodos": 23,
+   "alertas_projeto": 5,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1,
+    "CyclomaticComplexity": 3,
+    "GodClass": 1
+   }
+  }
+ },
+ "classe": "sem_efeito",
+ "motivo": "",
+ "reduz": []
+}

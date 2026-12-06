@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.handleDataDoubleEscapeTag@1859|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataDoubleEscapeTag@1859",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 2038842752,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2038842752,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:23:23",
+ "duracao_s": 7.68,
+ "tokens_prompt_contados": 12558,
+ "tokens_metodo": 166,
+ "n_predict": 2048,
+ "tokens_prompt": 12559,
+ "tokens_resposta": 774,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12558,
+  "prompt_n": 1,
+  "prompt_ms": 15.989,
+  "prompt_per_token_ms": 15.989,
+  "prompt_per_second": 62.54299831133904,
+  "predicted_n": 774,
+  "predicted_ms": 7641.259,
+  "predicted_per_token_ms": 9.885199223803363,
+  "predicted_per_second": 101.16134003571925
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    String dataBufferValue = t.dataBuffer.value();\n    if (dataBufferValue.equals(\"script\")) {\n        t.transition(primary);\n    } else {\n        t.transition(fallback);\n    }\n}\n```\n\n```java\nprivate static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    String dataBufferValue = t.dataBuffer.value();\n    if (dataBufferValue.equals(\"script\")) {\n        t.transition(primary);\n    } else {\n        t.transition(fallback);\n    }\n    // The rest of the original method remains the same\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n        case '/':\n        case '>':\n            if (t.dataBuffer.value().equals(\"script\"))\n                t.transition(primary);\n            else\n                t.transition(fallback);\n            t.emit(c);\n            break;\n        default:\n            r.unconsume();\n            t.transition(fallback);\n    }\n}\n```\n\n```java\nprivate static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    String dataBufferValue = t.dataBuffer.value();\n    if (dataBufferValue.equals(\"script\")) {\n        t.transition(primary);\n    } else {\n        t.transition(fallback);\n    }\n    // The rest of the original method remains the same\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n        case '/':\n        case '>':\n            if (t.dataBuffer.value().equals(\"script\"))\n                t.transition(primary);\n            else\n                t.transition(fallback);\n            t.emit(c);\n            break;\n        default:\n            r.unconsume();\n            t.transition(fallback);\n    }\n}\n```\n\n```java\nprivate static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    if (t.dataBuffer.value().equals(\"script\")) {\n        t.transition(primary);\n    } else {\n        t.transition(fallback);\n    }\n    // The rest of the original method remains the same\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n        case '/':\n        case '>':\n            if (t.dataBuffer.value().equals(\"script\"))\n                t.transition(primary);\n            else\n                t.transition(fallback);\n            t.emit(c);\n            break;\n        default:\n            r.unconsume();\n            t.transition(fallback);\n    }\n}\n```\n\n```java\nprivate static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    if (t.dataBuffer.value().equals(\"script\")) {\n        t.transition(primary);\n    } else {\n        t.transition(fallback);\n    }\n    // The rest of the original method remains the same\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n        case '/':\n        case '>':\n            if (t.dataBuffer.value().equals(\"script\"))\n                t.transition(primary);\n            else\n                t.transition(fallback);\n            t.emit(c);\n            break;\n        default:\n            r.unconsume();\n            t.transition(fallback);\n    }\n}\n```"
+}

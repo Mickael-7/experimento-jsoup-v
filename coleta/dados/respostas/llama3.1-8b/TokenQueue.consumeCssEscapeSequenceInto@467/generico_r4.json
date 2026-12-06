@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.consumeCssEscapeSequenceInto@467|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssEscapeSequenceInto@467",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 639517133,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 639517133,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:02:08",
+ "duracao_s": 2.96,
+ "tokens_prompt_contados": 4652,
+ "tokens_metodo": 281,
+ "n_predict": 2048,
+ "tokens_prompt": 4653,
+ "tokens_resposta": 338,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4652,
+  "prompt_n": 1,
+  "prompt_ms": 12.407,
+  "prompt_per_token_ms": 12.407,
+  "prompt_per_second": 80.59966148142178,
+  "predicted_n": 338,
+  "predicted_ms": 2934.104,
+  "predicted_per_token_ms": 8.70654005934718,
+  "predicted_per_second": 114.85618778339146
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void consumeCssEscapeSequenceInto(StringBuilder out) {\n    if (isEmpty()) {\n        appendEscaped(out, Replacement);\n        return;\n    }\n\n    char firstEscaped = consume();\n    if (!StringUtil.isHexDigit(firstEscaped)) {\n        appendEscaped(out, firstEscaped);\n    } else {\n        reader.unconsume(); // put back the first hex digit\n        String hexString = consumeCssHexEscapeSequence();\n        int codePoint = parseHexCodePoint(hexString);\n        if (isValidCodePoint(codePoint)) {\n            out.appendCodePoint(codePoint);\n        } else {\n            appendEscaped(out, Replacement);\n        }\n\n        if (!isEmpty()) {\n            char c = current();\n            if (c == '\\r') {\n                // Since there's currently no input preprocessing, check for CRLF here.\n                // https://www.w3.org/TR/css-syntax-3/#input-preprocessing\n                advance();\n                if (!isEmpty() && current() == '\\n') advance();\n            } else if (c == ' ' || c == '\\t' || isNewline(c)) {\n                advance();\n            }\n        }\n    }\n}\n\nprivate String consumeCssHexEscapeSequence() {\n    StringBuilder out = StringUtil.borrowBuilder();\n    while (!isEmpty() && StringUtil.isHexDigit(current())) {\n        out.append(consume());\n    }\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate int parseHexCodePoint(String hexString) {\n    try {\n        return Integer.parseInt(hexString, 16);\n    } catch (NumberFormatException e) {\n        throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexString, e);\n    }\n}\n```"
+}

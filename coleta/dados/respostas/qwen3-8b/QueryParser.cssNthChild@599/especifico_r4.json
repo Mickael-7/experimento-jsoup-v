@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.cssNthChild@599|especifico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.cssNthChild@599",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 290068144,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 290068144,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:36:32",
+ "duracao_s": 3.49,
+ "tokens_prompt_contados": 6977,
+ "tokens_metodo": 394,
+ "n_predict": 2048,
+ "tokens_prompt": 6977,
+ "tokens_resposta": 447,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6976,
+  "prompt_n": 1,
+  "prompt_ms": 12.201,
+  "prompt_per_token_ms": 12.201,
+  "prompt_per_second": 81.96049504139005,
+  "predicted_n": 447,
+  "predicted_ms": 3437.839,
+  "predicted_per_token_ms": 7.708159192825112,
+  "predicted_per_second": 129.73266054634902
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    private Evaluator cssNthChild(boolean last, boolean ofType) {\n        String arg = asciiLowerCase(trimAsciiWhitespace(consumeParens()));\n        int step = 0;\n        int offset = 0;\n        boolean isOdd = false;\n        boolean isEven = false;\n\n        if (\"odd\".equals(arg)) {\n            step = 2;\n            offset = 1;\n        } else if (\"even\".equals(arg)) {\n            step = 2;\n            offset = 0;\n        } else {\n            step = parseNthStep(arg);\n            offset = parseNthOffset(arg);\n        }\n\n        if (isOdd || isEven) {\n            return ofType\n                ? (last ? new Evaluator.IsNthLastOfType(step, offset) : new Evaluator.IsNthOfType(step, offset))\n                : (last ? new Evaluator.IsNthLastChild(step, offset) : new Evaluator.IsNthChild(step, offset));\n        } else {\n            return ofType\n                ? (last ? new Evaluator.IsNthLastOfType(step, offset) : new Evaluator.IsNthOfType(step, offset))\n                : (last ? new Evaluator.IsNthLastChild(step, offset) : new Evaluator.IsNthChild(step, offset));\n        }\n    }\n\n    private int parseNthStep(String arg) {\n        Matcher stepMatcher = NthStepOffset.matcher(arg);\n        if (stepMatcher.matches()) {\n            String stepPart = stepMatcher.group(1);\n            if (stepPart != null && !stepPart.isEmpty()) {\n                return Integer.parseInt(stepPart.replaceFirst(\"^\\\\+\", \"\"));\n            } else {\n                return stepMatcher.group(2) != null && stepMatcher.group(2).equals(\"-\") ? -1 : 1;\n            }\n        }\n        return 0;\n    }\n\n    private int parseNthOffset(String arg) {\n        Matcher offsetMatcher = NthOffset.matcher(arg);\n        if (offsetMatcher.matches()) {\n            String offsetPart = offsetMatcher.group();\n            return Integer.parseInt(offsetPart.replaceFirst(\"^\\\\+\", \"\"));\n        }\n        return 0;\n    }\n```"
+}

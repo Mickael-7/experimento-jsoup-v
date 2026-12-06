@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.reconstructFormattingElements@1208|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.reconstructFormattingElements@1208",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1372273487,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1372273487,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:32:19",
+ "duracao_s": 2.14,
+ "tokens_prompt_contados": 10819,
+ "tokens_metodo": 333,
+ "n_predict": 2048,
+ "tokens_prompt": 10819,
+ "tokens_resposta": 248,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10818,
+  "prompt_n": 1,
+  "prompt_ms": 18.329,
+  "prompt_per_token_ms": 18.329,
+  "prompt_per_second": 54.5583501554913,
+  "predicted_n": 248,
+  "predicted_ms": 2059.288,
+  "predicted_per_token_ms": 8.337198380566802,
+  "predicted_per_second": 119.9443691217547
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    void reconstructFormattingElements() {\n        Element last = lastFormattingElement();\n        if (last == null || onStack(last)) {\n            return;\n        }\n\n        int size = formattingElements.size();\n        int ceil = size - MaxUsedFormattingElements;\n        if (ceil < 0) {\n            ceil = 0;\n        }\n\n        int pos = size - 1;\n        boolean skip = false;\n\n        while (true) {\n            if (pos == ceil) {\n                skip = true;\n                break;\n            }\n            Element entry = formattingElements.get(--pos);\n            if (entry == null || onStack(entry)) {\n                break;\n            }\n        }\n\n        while (true) {\n            if (!skip) {\n                pos++;\n                entry = formattingElements.get(pos);\n            } else {\n                skip = false;\n                entry = formattingElements.get(--pos);\n            }\n\n            entry = Validate.notNull(entry, \"Unexpected null entry in formatting elements\");\n\n            Element newEl = recreateElement(entry);\n            doInsertElement(newEl);\n\n            formattingElements.set(pos, newEl);\n\n            if (pos == size - 1) {\n                break;\n            }\n        }\n    }\n```"
+}

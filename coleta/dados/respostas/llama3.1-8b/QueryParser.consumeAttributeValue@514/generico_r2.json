@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.consumeAttributeValue@514|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.consumeAttributeValue@514",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 638806311,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 638806311,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:20:36",
+ "duracao_s": 4.44,
+ "tokens_prompt_contados": 6793,
+ "tokens_metodo": 309,
+ "n_predict": 2048,
+ "tokens_prompt": 6794,
+ "tokens_resposta": 480,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6793,
+  "prompt_n": 1,
+  "prompt_ms": 12.836,
+  "prompt_per_token_ms": 12.836,
+  "prompt_per_second": 77.9058896852602,
+  "predicted_n": 480,
+  "predicted_ms": 4417.646,
+  "predicted_per_token_ms": 9.222643006263047,
+  "predicted_per_second": 108.42878763938985
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate AttributeValue consumeAttributeValue(TokenQueue tq, boolean extendedValues) {\n    Evaluator evaluator = null;\n    String value;\n    CaseSensitivity flag = CaseSensitivity.Default;\n\n    if (extendedValues) {\n        value = parseExtendedAttributeValue(tq, flag);\n    } else {\n        value = parseSimpleAttributeValue(tq, flag);\n    }\n\n    return new AttributeValue(value, flag);\n}\n\nprivate String parseExtendedAttributeValue(TokenQueue tq, CaseSensitivity flag) {\n    StringBuilder out = new StringBuilder();\n    String whitespace = \"\";\n    while (!tq.isEmpty()) {\n        String part = tq.consumeCssValue(true);\n        StringBuilder nextWhitespace = new StringBuilder();\n        while (tq.matchesWhitespace()) nextWhitespace.append(tq.consume());\n        CaseSensitivity nextFlag = attributeCase(part);\n        if (tq.isEmpty() && out.length() != 0 && nextFlag != CaseSensitivity.Default)\n            flag = nextFlag;\n        else\n            out.append(whitespace).append(part);\n        whitespace = nextWhitespace.toString();\n    }\n    return out.toString();\n}\n\nprivate String parseSimpleAttributeValue(TokenQueue tq, CaseSensitivity flag) {\n    Validate.isFalse(tq.isEmpty(), \"Attribute value expected\");\n    String value = tq.consumeCssValue();\n    boolean separated = tq.consumeWhitespace();\n    if (!tq.isEmpty()) {\n        Validate.isTrue(separated, \"Attribute flag must follow a quoted value or whitespace\");\n        String name = tq.consumeCssIdentifier();\n        flag = attributeCase(name);\n        Validate.isTrue(flag != CaseSensitivity.Default, \"Unknown attribute case flag: \" + asciiLowerCase(name));\n        tq.consumeWhitespace();\n    }\n    Validate.isTrue(tq.isEmpty(), \"Unexpected token after attribute value\");\n    return value;\n}\n\nprivate static final class AttributeValue {\n    final String value;\n    final CaseSensitivity flag;\n\n    AttributeValue(String value, CaseSensitivity flag) {\n        this.value = value;\n        this.flag = flag;\n    }\n}\n```\n\nEsse método foi refatorado para ter uma estrutura mais limpa e fácil de entender. Foi criada uma nova método `parseExtendedAttributeValue` e `parseSimpleAttributeValue` para lidar com os diferentes casos de atributo. Além disso, o método `consumeAttributeValue` agora chama esses métodos para lidar com os valores de atributo."
+}

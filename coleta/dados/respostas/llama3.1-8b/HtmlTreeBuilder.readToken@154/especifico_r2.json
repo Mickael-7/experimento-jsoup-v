@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.readToken@154|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.readToken@154",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 616972839,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 616972839,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:14:41",
+ "duracao_s": 7.3,
+ "tokens_prompt_contados": 11026,
+ "tokens_metodo": 135,
+ "n_predict": 2048,
+ "tokens_prompt": 11027,
+ "tokens_resposta": 715,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11026,
+  "prompt_n": 1,
+  "prompt_ms": 15.159,
+  "prompt_per_token_ms": 15.159,
+  "prompt_per_second": 65.96741209842338,
+  "predicted_n": 715,
+  "predicted_ms": 7259.072,
+  "predicted_per_token_ms": 10.1667675070028,
+  "predicted_per_second": 98.35968013542227
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `readToken()` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate Token readTokenLeadingWhitespace() {\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        switch (state) {\n            case Initial:\n            case BeforeHtml:\n            case BeforeHead:\n            case InHead:\n            case AfterHead:\n            case InColumnGroup:\n            case AfterBody:\n            case AfterAfterBody:\n            case AfterAfterFrameset:\n                return tokeniser.readWhitespace();\n        }\n    }\n    return null;\n}\n\nprivate Token readTokenCharacter() {\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        return tokeniser.read();\n    }\n    return null;\n}\n\n@Override\nToken readToken() {\n    Token leadingWhitespace = readTokenLeadingWhitespace();\n    if (leadingWhitespace != null) {\n        return leadingWhitespace;\n    }\n    return readTokenCharacter();\n}\n```\n\nE aqui estão os novos métodos:\n\n```java\nprivate boolean useCurrentOrForeignInsertForLeadingWhitespace() {\n    // https://html.spec.whatwg.org/multipage/parsing.html#tree-construction\n    // If the stack of open elements is empty\n    if (stack.isEmpty())\n        return true;\n    final Element el = adjustedCurrentElement();\n    final String ns = el.tag().namespace();\n\n    // If the adjusted current node is an element in the HTML namespace\n    if (NamespaceHtml.equals(ns))\n        return true;\n\n    // If the adjusted current node is a MathML text integration point and the token is a start tag whose tag name is neither \"mglyph\" nor \"malignmark\"\n    // If the adjusted current node is a MathML text integration point and the token is a character token\n    if (isMathmlTextIntegration(el)) {\n        if (tokeniser.charPending().isStartTag()\n                && !\"mglyph\".equals(tokeniser.charPending().asStartTag().normalName)\n                && !\"malignmark\".equals(tokeniser.charPending().asStartTag().normalName))\n                return true;\n        if (tokeniser.charPending().isCharacter())\n                return true;\n    }\n    // If the adjusted current node is a MathML annotation-xml element and the token is a start tag whose tag name is \"svg\"\n    if (Parser.NamespaceMathml.equals(ns)\n        && el.nameIs(\"annotation-xml\")\n        && tokeniser.charPending().isStartTag()\n        && \"svg\".equals(tokeniser.charPending().asStartTag().normalName))\n        return true;\n\n    // If the adjusted current node is an HTML integration point and the token is a start tag\n    // If the adjusted current node is an HTML integration point and the token is a character token\n    if (isHtmlIntegration(el)\n        && (tokeniser.charPending().isStartTag() || tokeniser.charPending().isCharacter()))\n        return true;\n\n    // If the token is an end-of-file token\n    return tokeniser.charPending().isEOF();\n}\n\nprivate boolean useCurrentOrForeignInsertForCharacter() {\n    return useCurrentOrForeignInsert(tokeniser.charPending());\n}\n\nprivate boolean useCurrentOrForeignInsert(Token token) {\n    return useCurrentOrForeignInsertForLeadingWhitespace() || useCurrentOrForeignInsertForCharacter();\n}\n```"
+}

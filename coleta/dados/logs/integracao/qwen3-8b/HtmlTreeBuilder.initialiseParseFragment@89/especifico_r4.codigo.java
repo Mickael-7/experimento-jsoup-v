@@ -1,0 +1,74 @@
+@Override
+void initialiseParseFragment(@Nullable Element context) {
+    state = HtmlTreeBuilderState.Initial;
+    fragmentParsing = true;
+
+    setupContextElement(context);
+    setupTokeniserState(context);
+    setupFragmentRoot();
+    setupFormElement(context);
+    setupInsertionMode();
+}
+
+private void setupContextElement(@Nullable Element context) {
+    if (context != null) {
+        final String contextName = context.normalName();
+        contextElement = new Element(context.tag(), baseUri);
+        contextElement.attributes().addAll(context.attributes());
+        if (context.ownerDocument() != null) {
+            doc.quirksMode(context.ownerDocument().quirksMode());
+        }
+    }
+}
+
+private void setupTokeniserState(@Nullable Element context) {
+    if (context != null) {
+        Tag contextTag = contextElement.tag();
+        boolean htmlContext = NamespaceHtml.equals(contextTag.namespace());
+        TokeniserState contextState = contextTag.textState(); // style, xmp, title, textarea, etc; or custom
+        if (contextState == null) contextState = TokeniserState.Data;
+
+        switch (contextName) {
+            case "script":
+                if (htmlContext) {
+                    contextState = TokeniserState.ScriptData;
+                } else if (NamespaceSvg.equals(contextTag.namespace())) {
+                    contextState = TokeniserState.Data;
+                }
+                break;
+            case "plaintext":
+                if (htmlContext) contextState = TokeniserState.PLAINTEXT;
+                break;
+            case "template":
+                if (htmlContext) {
+                    contextState = TokeniserState.Data;
+                    pushTemplateMode(HtmlTreeBuilderState.InTemplate);
+                }
+                break;
+        }
+        tokeniser.transition(contextState);
+    }
+}
+
+private void setupFragmentRoot() {
+    fragmentRoot = new Element(tagFor("html", "html", NamespaceHtml, settings), baseUri);
+    doc.appendChild(contextElement);
+    push(fragmentRoot);
+}
+
+private void setupFormElement(@Nullable Element context) {
+    if (context != null) {
+        Element formSearch = context;
+        while (formSearch != null) {
+            if (formSearch instanceof FormElement) {
+                formElement = (FormElement) formSearch;
+                break;
+            }
+            formSearch = formSearch.parent();
+        }
+    }
+}
+
+private void setupInsertionMode() {
+    resetInsertionMode();
+}

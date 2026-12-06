@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokenQueue.consumeCssEscapeSequenceInto@467|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssEscapeSequenceInto@467",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 954758174,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 954758174,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:19:50",
+ "duracao_s": 2.76,
+ "tokens_prompt_contados": 4684,
+ "tokens_metodo": 282,
+ "n_predict": 2048,
+ "tokens_prompt": 4684,
+ "tokens_resposta": 275,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4683,
+  "prompt_n": 1,
+  "prompt_ms": 11.858,
+  "prompt_per_token_ms": 11.858,
+  "prompt_per_second": 84.33125316242199,
+  "predicted_n": 275,
+  "predicted_ms": 2734.325,
+  "predicted_per_token_ms": 9.979288321167882,
+  "predicted_per_second": 100.20754665228165
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    private void consumeCssEscapeSequenceInto(StringBuilder out) {\n        char escapedChar = consume();\n        if (escapedChar == Unicode_Null) {\n            out.append(Replacement);\n            return;\n        }\n\n        if (!StringUtil.isHexDigit(escapedChar)) {\n            out.append(escapedChar);\n            return;\n        }\n\n        // Revert the escaped character to the stream\n        reader.unconsume();\n\n        // Consume up to 6 hex digits\n        String hexSequence = reader.consumeMatching(StringUtil::isHexDigit, 6);\n        int codePoint;\n        try {\n            codePoint = Integer.parseInt(hexSequence, 16);\n        } catch (NumberFormatException e) {\n            throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexSequence, e);\n        }\n\n        if (isValidCodePoint(codePoint)) {\n            out.appendCodePoint(codePoint);\n        } else {\n            out.append(Replacement);\n        }\n\n        // Handle any following newline or whitespace\n        if (!isEmpty()) {\n            char nextChar = current();\n            if (isNewline(nextChar)) {\n                advance();\n                if (!isEmpty() && current() == '\\n') {\n                    advance();\n                }\n            } else if (nextChar == ' ' || nextChar == '\\t') {\n                advance();\n            }\n        }\n    }\n```"
+}

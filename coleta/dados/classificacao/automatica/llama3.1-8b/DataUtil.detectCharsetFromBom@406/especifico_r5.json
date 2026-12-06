@@ -1,0 +1,38 @@
+{
+ "id": "llama3.1-8b|DataUtil.detectCharsetFromBom@406|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "alvo": "DataUtil.detectCharsetFromBom@406",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 421355783,
+ "stop_type": "eos",
+ "tokens_prompt": 4595,
+ "tokens_resposta": 1883,
+ "marcas": [],
+ "extracao": "blocos_markdown:3",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "detectCharsetForRegularParse(ControllableInputStream,String,String,Parser)",
+   "detectCharsetForStreamParse(ControllableInputStream,String,String,Parser)",
+   "detectCharsetForRegularParse(ControllableInputStream,String,String,Parser)",
+   "detectCharsetForStreamParse(ControllableInputStream,String,String,Parser)"
+  ],
+  "membros_existentes_ignorados": 3,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/DataUtil.detectCharsetFromBom_406/especifico_r5",
+ "commit": "022bbe0298240e096ceff32806c478246afa6f79",
+ "classe": "insegura",
+ "motivo": "compilacao",
+ "detalhe": {
+  "erros": [
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/helper/DataUtil.java:[437,23] method detectCharsetForRegularParse(org.jsoup.internal.ControllableInputStream,@org.jspecify.annotations.Nullable java.lang.String,java.lang.String,org.jsoup.parser.Parser) is already defined in class org.jsoup.helper.DataUtil",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/helper/DataUtil.java:[441,23] method detectCharsetForStreamParse(org.jsoup.internal.ControllableInputStream,@org.jspecify.annotations.Nullable java.lang.String,java.lang.String,org.jsoup.parser.Parser) is already defined in class org.jsoup.helper.DataUtil",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/helper/DataUtil.java:[255,49] incompatible types: org.jsoup.helper.DataUtil.CharsetDoc cannot be converted to java.lang.String",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/helper/DataUtil.java:[437,23] method detectCharsetForRegularParse(org.jsoup.internal.ControllableInputStream,@org.jspecify.annotations.Nullable java.lang.String,java.lang.String,org.jsoup.parser.Parser) is already defined in class org.jsoup.helper.DataUtil",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/helper/DataUtil.java:[441,23] method detectCharsetForStreamParse(org.jsoup.internal.ControllableInputStream,@org.jspecify.annotations.Nullable java.lang.String,java.lang.String,org.jsoup.parser.Parser) is already defined in class org.jsoup.helper.DataUtil",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/helper/DataUtil.java:[255,49] incompatible types: org.jsoup.helper.DataUtil.CharsetDoc cannot be converted to java.lang.String"
+  ]
+ }
+}

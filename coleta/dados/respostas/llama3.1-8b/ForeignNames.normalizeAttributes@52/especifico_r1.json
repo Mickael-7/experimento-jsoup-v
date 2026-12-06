@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ForeignNames.normalizeAttributes@52|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ForeignNames.normalizeAttributes@52",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1328479761,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1328479761,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:09:26",
+ "duracao_s": 4.29,
+ "tokens_prompt_contados": 1120,
+ "tokens_metodo": 140,
+ "n_predict": 2048,
+ "tokens_prompt": 1121,
+ "tokens_resposta": 359,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1091,
+  "prompt_ms": 262.231,
+  "prompt_per_token_ms": 0.24035838680109992,
+  "prompt_per_second": 4160.453950905881,
+  "predicted_n": 359,
+  "predicted_ms": 3902.32,
+  "predicted_per_token_ms": 10.900335195530726,
+  "predicted_per_second": 91.7402980790914
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void normalizeSvgAttributes(Attributes attributes) {\n    for (Attribute attribute : attributes) {\n        String orig = attribute.getKey();\n        String adjusted = null;\n        for (String name : SvgAttributes) {\n            if (equalsIgnoreAsciiCase(name, orig)) {\n                adjusted = name;\n                break;\n            }\n        }\n        if (adjusted != null) {\n            if (!adjusted.equals(orig)) attribute.setKey(adjusted);\n        }\n    }\n}\n\nprivate void normalizeMathmlAttributes(Attributes attributes) {\n    for (Attribute attribute : attributes) {\n        String orig = attribute.getKey();\n        if (equalsIgnoreAsciiCase(orig, \"definitionURL\")) {\n            attribute.setKey(\"definitionURL\");\n        }\n    }\n}\n\nprivate void normalizeNamespaceAttributes(Attributes attributes, String namespace) {\n    if (NamespaceSvg.equals(namespace)) {\n        normalizeSvgAttributes(attributes);\n    } else if (NamespaceMathml.equals(namespace)) {\n        normalizeMathmlAttributes(attributes);\n    }\n}\n\npublic void normalizeAttributes(Attributes attributes, String namespace) {\n    for (Attribute attribute : attributes) {\n        String orig = attribute.getKey();\n        String adjusted = null;\n        if (NamespaceSvg.equals(namespace)) {\n            adjusted = normalizeSvgAttribute(orig);\n        } else if (NamespaceMathml.equals(namespace) && equalsIgnoreAsciiCase(orig, \"definitionURL\")) {\n            adjusted = \"definitionURL\";\n        }\n        if (adjusted == null) adjusted = asciiLowerCase(orig);\n        if (!adjusted.equals(orig)) attribute.setKey(adjusted);\n    }\n}\n\nprivate String normalizeSvgAttribute(String orig) {\n    for (String name : SvgAttributes) {\n        if (equalsIgnoreAsciiCase(name, orig)) {\n            return name;\n        }\n    }\n    return asciiLowerCase(orig);\n}\n```"
+}

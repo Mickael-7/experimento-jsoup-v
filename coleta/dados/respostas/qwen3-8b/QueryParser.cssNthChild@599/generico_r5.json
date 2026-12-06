@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.cssNthChild@599|generico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.cssNthChild@599",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 684444309,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 684444309,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:36:15",
+ "duracao_s": 2.73,
+ "tokens_prompt_contados": 6775,
+ "tokens_metodo": 394,
+ "n_predict": 2048,
+ "tokens_prompt": 6775,
+ "tokens_resposta": 351,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6774,
+  "prompt_n": 1,
+  "prompt_ms": 12.375,
+  "prompt_per_token_ms": 12.375,
+  "prompt_per_second": 80.8080808080808,
+  "predicted_n": 351,
+  "predicted_ms": 2681.505,
+  "predicted_per_token_ms": 7.661442857142857,
+  "predicted_per_second": 130.52371709170782
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    private Evaluator cssNthChild(boolean last, boolean ofType) {\n        String arg = trimAsciiWhitespace(consumeParens());\n        int step, offset;\n        boolean isOdd = \"odd\".equals(arg);\n        boolean isEven = \"even\".equals(arg);\n\n        if (isOdd) {\n            step = 2;\n            offset = 1;\n        } else if (isEven) {\n            step = 2;\n            offset = 0;\n        } else {\n            step = parseNthStep(arg);\n            offset = parseNthOffset(arg);\n        }\n\n        return ofType\n            ? (last ? new Evaluator.IsNthLastOfType(step, offset) : new Evaluator.IsNthOfType(step, offset))\n            : (last ? new Evaluator.IsNthLastChild(step, offset) : new Evaluator.IsNthChild(step, offset));\n    }\n\n    private int parseNthStep(String arg) {\n        Matcher stepMatcher = NthStepOffset.matcher(arg);\n        if (stepMatcher.matches()) {\n            String stepStr = stepMatcher.group(3);\n            if (stepStr != null) {\n                return Integer.parseInt(stepStr.replaceFirst(\"^\\\\+\", \"\"));\n            } else {\n                return stepMatcher.group(2) != null && stepMatcher.group(2).equals(\"-\") ? -1 : 1;\n            }\n        }\n        return 0;\n    }\n\n    private int parseNthOffset(String arg) {\n        Matcher offsetMatcher = NthOffset.matcher(arg);\n        if (offsetMatcher.matches()) {\n            return Integer.parseInt(offsetMatcher.group().replaceFirst(\"^\\\\+\", \"\"));\n        }\n        return 0;\n    }\n```"
+}

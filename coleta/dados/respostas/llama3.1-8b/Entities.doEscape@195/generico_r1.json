@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Entities.doEscape@195|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Entities.doEscape@195",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 447408816,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 447408816,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:57:14",
+ "duracao_s": 10.02,
+ "tokens_prompt_contados": 3952,
+ "tokens_metodo": 286,
+ "n_predict": 2048,
+ "tokens_prompt": 3953,
+ "tokens_resposta": 1075,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 3923,
+  "prompt_ms": 505.637,
+  "prompt_per_token_ms": 0.1288903900076472,
+  "prompt_per_second": 7758.530329070064,
+  "predicted_n": 1075,
+  "predicted_ms": 9356.709,
+  "predicted_per_token_ms": 8.712019553072626,
+  "predicted_per_second": 114.78394807405039
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static void doEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int options) {\n    final CoreCharset coreCharset = CoreCharset.byName(charset.name());\n    final CharsetEncoder fallback = encoderFor(charset);\n    final int length = data.length();\n\n    int codePoint;\n    boolean lastWasWhite = false;\n    boolean reachedNonWhite = false;\n    boolean skipped = false;\n    for (int offset = 0; offset < length; offset += Character.charCount(codePoint)) {\n        codePoint = data.codePointAt(offset);\n\n        if ((options & Normalise) != 0) {\n            if (StringUtil.isWhitespace(codePoint)) {\n                if ((options & TrimLeading) != 0 && !reachedNonWhite) continue;\n                if (lastWasWhite) continue;\n                if ((options & TrimTrailing) != 0) {\n                    skipped = true;\n                    continue;\n                }\n                accum.append(' ');\n                lastWasWhite = true;\n                continue;\n            } else {\n                lastWasWhite = false;\n                reachedNonWhite = true;\n                if (skipped) {\n                    accum.append(' '); // wasn't the end, so need to place a normalized space\n                    skipped = false;\n                }\n            }\n        }\n        escapeCharacter(codePoint, accum, options, mode, coreCharset, fallback);\n    }\n}\n\nprivate static void escapeCharacter(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode,\n    CoreCharset coreCharset, CharsetEncoder fallback) {\n    // specific character range for xml 1.0; drop (not encode) if so\n    if (EscapeMode.xhtml == escapeMode && !isValidXmlChar(codePoint)) {\n        return;\n    }\n\n    // surrogate pairs, split implementation for efficiency on single char common case (saves creating strings, char[]):\n    final char c = (char) codePoint;\n    if (codePoint < Character.MIN_SUPPLEMENTARY_CODE_POINT) {\n        // html specific and required escapes:\n        switch (c) {\n            case '&':\n                accum.append(\"&amp;\");\n                break;\n            case 0xA0:\n                appendNbsp(accum, escapeMode);\n                break;\n            case '<':\n                accum.append(\"&lt;\");\n                break;\n            case '>':\n                accum.append(\"&gt;\");\n                break;\n            case '\"':\n                if ((options & ForAttribute) != 0) accum.append(\"&quot;\");\n                else accum.append(c);\n                break;\n            case '\\'':\n                // special case for the Entities.escape(string) method when we are maximally escaping. Otherwise, because we output attributes in \"\", there's no need to escape.\n                appendApos(accum, options, escapeMode);\n                break;\n            // we escape ascii control <x20 (other than tab, line-feed, carriage return) for XML compliance (required) and HTML ease of reading (not required) - https://www.w3.org/TR/xml/#charsets\n            case 0x9:\n            case 0xA:\n            case 0xD:\n                accum.append(c);\n                break;\n            default:\n                if (c < 0x20 || !canEncode(coreCharset, codePoint, fallback)) appendEncoded(accum, escapeMode, codePoint);\n                else accum.append(c);\n        }\n    } else {\n        if (canEncode(coreCharset, codePoint, fallback)) {\n            // reads into charBuf - we go through these steps to avoid GC objects as much as possible (would be a new String and a new char[2] for each character)\n            char[] chars = charBuf.get();\n            int len = Character.toChars(codePoint, chars, 0);\n            accum.append(chars, 0, len);\n        } else {\n            appendEncoded(accum, escapeMode, codePoint);\n        }\n    }\n}\n\nprivate static void appendNbsp(QuietAppendable accum, EscapeMode escapeMode) {\n    if (escapeMode != EscapeMode.xhtml) accum.append(\"&nbsp;\");\n    else accum.append(\"&#xa0;\");\n}\n\nprivate static void appendApos(QuietAppendable accum, int options, EscapeMode escapeMode) {\n    if ((options & ForAttribute) != 0 && (options & ForText) != 0) {\n        if (escapeMode == EscapeMode.xhtml) accum.append(\"&#x27;\");\n        else accum.append(\"&apos;\");\n    } else {\n        accum.append('\\'');\n    }\n}\n\nprivate static void appendEncoded(QuietAppendable accum, EscapeMode escapeMode, int codePoint) {\n    final String name = escapeMode.nameForCodepoint(codePoint);\n    if (!emptyName.equals(name)) // ok for identity check\n        accum.append('&').append(name).append(';');\n    else\n        accum.append(\"&#x\").append(Integer.toHexString(codePoint)).append(';');\n}\n```\n\nNovos métodos:\n\n```java\nprivate static void escapeCharacter(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode,\n    CoreCharset coreCharset, CharsetEncoder fallback) {\n    // ...\n}\n\nprivate static boolean canEncode(final CoreCharset charset, final int codePoint, final CharsetEncoder fallback) {\n    // ...\n}\n```"
+}

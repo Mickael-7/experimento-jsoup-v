@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.consumeCssString@446|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssString@446",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1771518233,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1771518233,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:01:23",
+ "duracao_s": 6.24,
+ "tokens_prompt_contados": 4648,
+ "tokens_metodo": 170,
+ "n_predict": 2048,
+ "tokens_prompt": 4649,
+ "tokens_resposta": 699,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4648,
+  "prompt_n": 1,
+  "prompt_ms": 12.194,
+  "prompt_per_token_ms": 12.194,
+  "prompt_per_second": 82.00754469411186,
+  "predicted_n": 699,
+  "predicted_ms": 6210.64,
+  "predicted_per_token_ms": 8.897765042979943,
+  "predicted_per_second": 112.387773240761
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `consumeCssString()`:\n\n```java\nprivate String consumeCssString() {\n    char quote = consume();\n    Validate.isTrue(quote == '\\'' || quote == '\"', \"CSS string must start with a quote\");\n\n    StringBuilder out = new StringBuilder();\n    boolean consumeUntilQuote = true;\n\n    while (!isEmpty()) {\n        if (consumeUntilQuote) {\n            char c = consume();\n            if (c == quote) {\n                consumeUntilQuote = false;\n                continue;\n            } else if (c == '\\\\') {\n                consumeUntilQuote = false;\n                consumeCssEscapeSequenceInto(out);\n            } else if (isNewline(c)) {\n                throw new IllegalArgumentException(\"Unescaped newline in CSS string\");\n            } else {\n                out.append(c == Unicode_Null ? Replacement : c);\n            }\n        } else {\n            char c = current();\n            if (c == quote) return out.toString();\n            if (c == '\\\\') {\n                if (isEmpty()) break;\n                if (isNewline(current())) {\n                    char newline = consume();\n                    if (newline == '\\r' && current() == '\\n') advance();\n                } else consumeCssEscapeSequenceInto(out);\n            } else {\n                Validate.isFalse(isNewline(c), \"Unescaped newline in CSS string\");\n                out.append(c == Unicode_Null ? Replacement : c);\n            }\n        }\n    }\n\n    throw new IllegalArgumentException(\"Unclosed CSS string\");\n}\n```\n\nAlém disso, também refatorei o método `consumeCssEscapeSequenceInto()`:\n\n```java\nprivate void consumeCssEscapeSequenceInto(StringBuilder out) {\n    if (isEmpty()) {\n        out.append(Replacement);\n        return;\n    }\n\n    char firstEscaped = consume();\n    if (!StringUtil.isHexDigit(firstEscaped)) {\n        out.append(firstEscaped);\n    } else {\n        reader.unconsume(); // put back the first hex digit\n        String hexString = reader.consumeMatching(StringUtil::isHexDigit, 6); // consume up to 6 hex digits\n        int codePoint;\n        try {\n            codePoint = Integer.parseInt(hexString, 16);\n        } catch (NumberFormatException e) {\n            throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexString, e);\n        }\n        if (isValidCodePoint(codePoint)) {\n            out.appendCodePoint(codePoint);\n        } else {\n            out.append(Replacement);\n        }\n    }\n}\n```\n\nE também refatorei o método `consumeCssValue()`:\n\n```java\npublic String consumeCssValue() {\n    if (matches('\\'') || matches('\"')) return consumeCssString();\n    char first = current();\n    Validate.isTrue(first == Unicode_Null || first == '\\\\' || first == '-' || first == '_' || Character.isLetter(first) || first >= 0x80,\n        \"Attribute value must be a CSS identifier or quoted string\");\n    if (first == '-') {\n        reader.mark(); // keep the hyphen available while checking the next character\n        advance();\n        char next = current();\n        boolean valid = !isEmpty() && (next == Unicode_Null || next == '-' || next == '_' || next == Esc || Character.isLetter(next) || next >= 0x80);\n        reader.rewindToMark();\n        Validate.isTrue(valid, \"Attribute value must be a CSS identifier or quoted string\");\n    }\n    return consumeCssIdentifier();\n}\n```"
+}

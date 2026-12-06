@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Node.addChildren@618|generico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Node.addChildren@618",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1148865046,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1148865046,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:18:42",
+ "duracao_s": 2.75,
+ "tokens_prompt_contados": 8631,
+ "tokens_metodo": 371,
+ "n_predict": 2048,
+ "tokens_prompt": 8631,
+ "tokens_resposta": 309,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 8630,
+  "prompt_n": 1,
+  "prompt_ms": 13.665,
+  "prompt_per_token_ms": 13.665,
+  "prompt_per_second": 73.17965605561655,
+  "predicted_n": 309,
+  "predicted_ms": 2700.444,
+  "predicted_per_token_ms": 8.767675324675325,
+  "predicted_per_second": 114.05531831061855
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    protected void addChildren(int index, Node... children) {\n        Validate.notNull(children);\n        if (children.length == 0) return;\n        validateChildren(children);\n\n        final List<Node> nodes = ensureChildNodes();\n        assert this instanceof Element;\n        Element parent = (Element) this;\n\n        // Fast path for wrapping scenarios\n        if (index == 0 && children.length > 0) {\n            Node firstChild = children[0];\n            if (firstChild != null && firstChild.parentNode != null && firstChild.parentNode.childNodeSize() == children.length) {\n                boolean sameList = true;\n                List<Node> firstParentNodes = firstChild.parentNode.ensureChildNodes();\n                for (int i = 0; i < children.length; i++) {\n                    if (children[i] != firstParentNodes.get(i)) {\n                        sameList = false;\n                        break;\n                    }\n                }\n                if (sameList) {\n                    firstChild.parentNode.empty();\n                    nodes.addAll(0, Arrays.asList(children));\n                    for (Node child : children) {\n                        child.setParentNodeUnchecked(parent);\n                    }\n                    if (parent.hasValidChildren()) {\n                        parent.reindexChildren(0);\n                    }\n                    return;\n                }\n            }\n        }\n\n        for (Node child : children) {\n            child.setParentNodeUnchecked(parent);\n        }\n        nodes.addAll(index, Arrays.asList(children));\n        if (parent.hasValidChildren()) {\n            parent.reindexChildren(index);\n        }\n    }\n```"
+}

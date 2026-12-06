@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.shouldIndent@155|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.shouldIndent@155",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 2068993288,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2068993288,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:06:18",
+ "duracao_s": 6.29,
+ "tokens_prompt_contados": 2038,
+ "tokens_metodo": 143,
+ "n_predict": 2048,
+ "tokens_prompt": 2039,
+ "tokens_resposta": 566,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2038,
+  "prompt_n": 1,
+  "prompt_ms": 12.191,
+  "prompt_per_token_ms": 12.191,
+  "prompt_per_second": 82.02772537117545,
+  "predicted_n": 566,
+  "predicted_ms": 6270.353,
+  "predicted_per_token_ms": 11.097969911504425,
+  "predicted_per_second": 90.10656975771539
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean shouldIndent(Node node) {\n    return shouldIndentImpl(node) && !preserveWhitespace;\n}\n\nprivate boolean shouldIndentImpl(Node node) {\n    return shouldIndentImpl(node, root);\n}\n\nprivate boolean shouldIndentImpl(Node node, Node root) {\n    if (node == null || node == root || isBlankText(node))\n        return false;\n\n    if (node instanceof TextNode) {\n        Node prevSib = node.previousSibling();\n        Node nextSib = node.nextSibling();\n        return prevSib != null || nextSib != null;\n    }\n\n    if (isBlockEl(node))\n        return true;\n\n    Node prevSib = previousNonblank(node);\n    if (isBlockEl(prevSib)) return true;\n\n    Element parent = node.parentNode;\n    if (!isBlockEl(parent) || parent.tag().is(Tag.InlineContainer) || !hasNonTextNodes(parent))\n        return false;\n\n    return prevSib == null ||\n        (!(prevSib instanceof TextNode) &&\n            (isBlockEl(prevSib) || !(prevSib instanceof Element)));\n}\n\nprivate boolean isBlockEl(@Nullable Node node) {\n    if (node == null) return false;\n    if (node instanceof Element) {\n        Element el = (Element) node;\n        if (el.nameIs(\"br\")) return true; // give <br> a newline; actually an inline tag\n        return el.isBlock() ||\n            (!el.tag.isKnownTag() && (el.parentNode instanceof Document || hasChildBlocks(el)));\n    }\n\n    return false;\n}\n\nprivate boolean hasChildBlocks(Element el) {\n    Element child = el.firstElementChild();\n    for (int i = 0; i < maxScan && child != null; i++) {\n        if (child.isBlock() || !child.tag.isKnownTag()) return true;\n        child = child.nextElementSibling();\n    }\n    return false;\n}\n\nprivate static final int maxScan = 5;\n\nprivate boolean hasNonTextNodes(Element el) {\n    Node child = el.firstChild();\n    for (int i = 0; i < maxScan && child != null; i++) {\n        if (!(child instanceof TextNode)) return true;\n        child = child.nextSibling();\n    }\n    return false;\n}\n\nprivate @Nullable Node previousNonblank(Node node) {\n    Node prev = node.previousSibling();\n    while (isBlankText(prev)) prev = prev.previousSibling();\n    return prev;\n}\n\nprivate @Nullable Node nextNonBlank(@Nullable Node node) {\n    while (isBlankText(node)) node = node.nextSibling();\n    return node;\n}\n\nprivate boolean isBlankText(@Nullable Node node) {\n    return node instanceof TextNode && ((TextNode) node).isBlank();\n}\n```"
+}

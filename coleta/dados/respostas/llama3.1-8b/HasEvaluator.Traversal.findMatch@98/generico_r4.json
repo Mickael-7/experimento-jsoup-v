@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HasEvaluator.Traversal.findMatch@98|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HasEvaluator.Traversal.findMatch@98",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 701833032,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 701833032,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:05:29",
+ "duracao_s": 4.25,
+ "tokens_prompt_contados": 1061,
+ "tokens_metodo": 122,
+ "n_predict": 2048,
+ "tokens_prompt": 1062,
+ "tokens_resposta": 457,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1061,
+  "prompt_n": 1,
+  "prompt_ms": 8.995,
+  "prompt_per_token_ms": 8.995,
+  "prompt_per_second": 111.17287381878822,
+  "predicted_n": 457,
+  "predicted_ms": 4230.587,
+  "predicted_per_token_ms": 9.27760307017544,
+  "predicted_per_second": 107.78646083864957
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Searches the children, descendants, or following siblings needed by a {@code :has()} query.\n * For example, {@code :has(> a)} checks children, while {@code :has(+ div span)} checks the next sibling and its descendants.\n */\nstatic final class Traversal {\n    // ...\n\n    /**\n     * Finds a match for the given evaluator and subject in the given context, starting from the given node.\n     *\n     * @param context The context to search in.\n     * @param subject The subject to search for.\n     * @param start The node to start searching from.\n     * @param nodes The node iterator to use, or null if not using.\n     * @return True if a match is found, false otherwise.\n     */\n    boolean findMatch(Element context, Element subject, Node start, @Nullable NodeIterator<Node> nodes) {\n        return findMatchImpl(context, subject, start, nodes, false);\n    }\n\n    /**\n     * Finds a match for the given evaluator and subject in the given context, starting from the given node.\n     * If the start node is the subject itself, the search starts from the next sibling.\n     *\n     * @param context The context to search in.\n     * @param subject The subject to search for.\n     * @param start The node to start searching from.\n     * @param nodes The node iterator to use, or null if not using.\n     * @param excludeSubject True if the search should exclude the subject node.\n     * @return True if a match is found, false otherwise.\n     */\n    boolean findMatchImpl(Element context, Element subject, Node start, @Nullable NodeIterator<Node> nodes, boolean excludeSubject) {\n        for (; start != null; start = next(start)) {\n            if (nodes != null) {\n                nodes.restart(start);\n                if (excludeSubject) nodes.next(); // search the whole tree, excluding the subject\n            }\n            do {\n                Node candidate = nodes != null ? nodes.next() : start;\n                if (evaluator.matches(context, candidate, subject)) return true;\n            } while (nodes != null && nodes.hasNext());\n        }\n        return false;\n    }\n\n    // ...\n}\n```"
+}

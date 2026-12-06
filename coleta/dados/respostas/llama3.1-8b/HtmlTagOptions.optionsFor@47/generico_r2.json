@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTagOptions.optionsFor@47|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTagOptions.optionsFor@47",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 2071895456,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2071895456,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:10:04",
+ "duracao_s": 3.73,
+ "tokens_prompt_contados": 1075,
+ "tokens_metodo": 235,
+ "n_predict": 2048,
+ "tokens_prompt": 1076,
+ "tokens_resposta": 328,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1075,
+  "prompt_n": 1,
+  "prompt_ms": 11.774,
+  "prompt_per_token_ms": 11.774,
+  "prompt_per_second": 84.93290300662477,
+  "predicted_n": 328,
+  "predicted_ms": 3710.578,
+  "predicted_per_token_ms": 11.347333333333333,
+  "predicted_per_second": 88.12643205452089
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static final String[] IMPLIED_END_TAGS = ImpliedEndTags;\nprivate static final String[] THOROUGH_IMPLIED_END_TAGS = ThoroughImpliedEndTags;\nprivate static final String[] SCOPE_TAGS = ScopeTags;\nprivate static final String[] LIST_SCOPE_TAGS = ListScopeTags;\nprivate static final String[] BUTTON_SCOPE_TAGS = ButtonScopeTags;\nprivate static final String[] TABLE_SCOPE_TAGS = TableScopeTags;\nprivate static final String[] SPECIAL_TAGS = SpecialTags;\n\nstatic int optionsFor(String normalName, String namespace) {\n    int options = 0;\n\n    switch (namespace) {\n        case NamespaceHtml:\n            options |= checkTags(normalName, IMPLIED_END_TAGS, ImpliedEnd)\n                    | checkTags(normalName, THOROUGH_IMPLIED_END_TAGS, ThoroughImpliedEnd)\n                    | checkTags(normalName, SCOPE_TAGS, Scope)\n                    | checkTags(normalName, LIST_SCOPE_TAGS, ListScope)\n                    | checkTags(normalName, BUTTON_SCOPE_TAGS, ButtonScope)\n                    | checkTags(normalName, TABLE_SCOPE_TAGS, TableScope)\n                    | checkTags(normalName, SPECIAL_TAGS, Special);\n            break;\n        case NamespaceMathml:\n            options |= checkTags(normalName, MathScopeTags, Scope | Special);\n            break;\n        case NamespaceSvg:\n            options |= checkTags(normalName, SvgScopeTags, Scope | Special);\n            break;\n    }\n\n    return options;\n}\n\nprivate static int checkTags(String normalName, String[] tags, int option) {\n    return StringUtil.inSorted(normalName, tags) ? option : 0;\n}\n```"
+}

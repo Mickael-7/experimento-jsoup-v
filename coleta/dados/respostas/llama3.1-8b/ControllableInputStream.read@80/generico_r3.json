@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 513811048,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 513811048,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:47:32",
+ "duracao_s": 6.12,
+ "tokens_prompt_contados": 2760,
+ "tokens_metodo": 372,
+ "n_predict": 2048,
+ "tokens_prompt": 2761,
+ "tokens_resposta": 708,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2760,
+  "prompt_n": 1,
+  "prompt_ms": 11.87,
+  "prompt_per_token_ms": 11.87,
+  "prompt_per_second": 84.24599831508004,
+  "predicted_n": 708,
+  "predicted_ms": 6092.542,
+  "predicted_per_token_ms": 8.617456859971712,
+  "predicted_per_second": 116.0435168112095
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\npublic int read(byte[] b, int off, int len) throws IOException {\n    if (readPos == 0) emitProgress(); // emits a progress\n\n    if (isInterrupted()) {\n        return -1;\n    }\n\n    if (isTruncated()) {\n        return -1;\n    }\n\n    if (hasCap() && len > getRemaining()) {\n        len = getRemaining(); // don't read more than desired, even if available\n    }\n\n    if (hasCap()) {\n        getBuffer().capRemaining(len);\n    } else {\n        getBuffer().uncap();\n    }\n\n    while (true) { // loop trying to read until we get some data or hit the overall timeout, if we have one\n        if (hasExpired()) {\n            throw new SocketTimeoutException(\"Read timeout\");\n        }\n\n        try {\n            final int read = super.read(b, off, len);\n            if (read == -1) { // completed\n                contentLength = readPos;\n            } else {\n                if (hasCap() && read > 0) {\n                    updateRemaining(-read); // track bytes returned to the caller\n                }\n                updateReadPos(read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read);\n            }\n            emitProgress();\n            return read;\n        } catch (SocketTimeoutException e) {\n            if (hasExpired() || getTimeout() == 0) {\n                throw e;\n            }\n        }\n    }\n}\n\npublic boolean isInterrupted() {\n    return interrupted;\n}\n\npublic void setInterrupted(boolean interrupted) {\n    this.interrupted = interrupted;\n}\n\npublic boolean isTruncated() {\n    return truncated;\n}\n\npublic void setTruncated(boolean truncated) {\n    this.truncated = truncated;\n}\n\npublic int getRemaining() {\n    return remaining;\n}\n\npublic void updateRemaining(int remaining) {\n    this.remaining = remaining;\n}\n\npublic void setRemaining(int remaining) {\n    this.remaining = remaining;\n}\n\npublic boolean hasCap() {\n    return maxSize != 0;\n}\n\npublic int getMaxSize() {\n    return maxSize;\n}\n\npublic void setMaxSize(int maxSize) {\n    this.maxSize = maxSize;\n}\n\npublic long getTimeout() {\n    return timeout;\n}\n\npublic void setTimeout(long timeout) {\n    this.timeout = timeout;\n}\n\npublic long getStartTime() {\n    return startTime;\n}\n\npublic void setStartTime(long startTime) {\n    this.startTime = startTime;\n}\n\npublic boolean hasExpired() {\n    return getTimeout() > 0 && System.nanoTime() - getStartTime() > getTimeout();\n}\n\npublic BufferedInputStream getBuffer() {\n    return buff;\n}\n\nprivate void emitProgress() {\n    ProgressState<?> progress = this.progress;\n    if (progress == null) return;\n    // calculate percent complete if contentLength > 0 (and cap to 100.0 if totalRead > contentLength):\n    float percent = contentLength > 0 ? Math.min(100f, getReadPos() * 100f / contentLength) : 0;\n    progress.emit(getReadPos(), contentLength, percent);\n    if (percent == 100.0f) this.progress = null; // detach once we reach 100%, so that any subsequent buffer hits don't report 100 again\n}\n\npublic long getReadPos() {\n    return readPos;\n}\n\npublic void updateReadPos(long readPos) {\n    this.readPos = readPos;\n}\n```"
+}

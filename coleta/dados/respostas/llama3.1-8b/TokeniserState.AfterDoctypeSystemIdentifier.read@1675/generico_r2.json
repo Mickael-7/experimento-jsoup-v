@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.AfterDoctypeSystemIdentifier.read@1675|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.AfterDoctypeSystemIdentifier.read@1675",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 612717891,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 612717891,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:54:43",
+ "duracao_s": 7.7,
+ "tokens_prompt_contados": 12556,
+ "tokens_metodo": 212,
+ "n_predict": 2048,
+ "tokens_prompt": 12557,
+ "tokens_resposta": 797,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12556,
+  "prompt_n": 1,
+  "prompt_ms": 15.48,
+  "prompt_per_token_ms": 15.48,
+  "prompt_per_second": 64.59948320413436,
+  "predicted_n": 797,
+  "predicted_ms": 7636.824,
+  "predicted_per_token_ms": 9.594,
+  "predicted_per_second": 104.23181154888474
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `read(Tokeniser, CharacterReader)` na classe `TokeniserState`:\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.DocumentType;\n\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\n\n/**\n * States and transition activations for the Tokeniser.\n */\nenum TokeniserState {\n    // ... (mantém as demais enum states)\n\n    @Override\n    void read(Tokeniser t, CharacterReader r) {\n        switch (r.current()) {\n            case '&':\n                t.advanceTransition(CharacterReferenceInData);\n                break;\n            case '<':\n                t.advanceTransition(TagOpen);\n                break;\n            case nullChar:\n                t.error(this); // NOT replacement character (oddly?)\n                t.emit(r.consume());\n                break;\n            case eof:\n                t.emit(new Token.EOF());\n                break;\n            default:\n                t.readData(r);\n                break;\n        }\n    }\n\n    // ... (mantém as demais enum states)\n\n    private void readData(CharacterReader r) {\n        switch (this) {\n            case Data:\n                t.emit(r.consumeData());\n                break;\n            case Rcdata:\n                t.emit(r.consumeData());\n                break;\n            case Rawtext:\n                t.readRawData(r, this, RawtextLessthanSign);\n                break;\n            case PLAINTEXT:\n                t.emit(r.consumeTo(nullChar));\n                break;\n            default:\n                throw new IllegalStateException(\"Unexpected value: \" + this);\n        }\n    }\n\n    private void readRawData(CharacterReader r, TokeniserState current, TokeniserState advance) {\n        switch (r.current()) {\n            case '<':\n                t.advanceTransition(advance);\n                break;\n            case nullChar:\n                t.error(current);\n                r.advance();\n                t.emit(replacementChar);\n                break;\n            case eof:\n                t.emit(new Token.EOF());\n                break;\n            default:\n                t.emit(r.consumeRawData());\n                break;\n        }\n    }\n\n    private void readCharRef(Tokeniser t, CharacterReader r) {\n        int[] c = t.consumeCharacterReference(null, false, false);\n        if (c == null)\n            t.emit('&');\n        else\n            t.emit(c);\n    }\n\n    private void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n        if (r.matchesAsciiAlpha()) {\n            String name = r.consumeLetterSequence();\n            t.tagPending.appendTagName(name);\n            return;\n        }\n\n        // ... (mantém as demais lógica)\n    }\n\n    private void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n        // ... (mantém as demais lógica)\n    }\n}\n```\n\nE aqui estão os novos métodos:\n\n```java\n// ... (mantém as demais enum states)\n\nvoid readData(CharacterReader r) {\n    // ... (implementação)\n}\n\nvoid readRawData(CharacterReader r, TokeniserState current, TokeniserState advance) {\n    // ... (implementação)\n}\n\nvoid readCharRef(Tokeniser t, CharacterReader r) {\n    // ... (implementação)\n}\n\nvoid handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n    // ... (implementação)\n}\n\nvoid readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n    // ... (implementação)\n}\n```\n\nEssa refatoração remove a complexidade do método `read` e o torna mais fácil de entender e manter. Além disso, os novos métodos têm nomes mais descritivos e se relacionam diretamente com as operações que estão sendo realizadas."
+}

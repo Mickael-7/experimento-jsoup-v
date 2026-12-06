@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.textTrim@132|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.textTrim@132",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1359306256,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1359306256,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:05:02",
+ "duracao_s": 3.76,
+ "tokens_prompt_contados": 2041,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 2042,
+ "tokens_resposta": 404,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2041,
+  "prompt_n": 1,
+  "prompt_ms": 11.731,
+  "prompt_per_token_ms": 11.731,
+  "prompt_per_second": 85.24422470377633,
+  "predicted_n": 404,
+  "predicted_ms": 3738.492,
+  "predicted_per_token_ms": 9.276655086848635,
+  "predicted_per_second": 107.79747555966416
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static int textTrim(TextNode node, int options) {\n    if (!isBlockEl(node.parentNode)) return options; // don't trim inline, whitespace significant\n\n    Node prev = node.previousSibling();\n    Node next = node.nextSibling();\n\n    // if previous is not an inline element\n    if (!(prev instanceof Element && !isBlockEl(prev))) {\n        // if there is no previous sib; or not a text node and should be indented\n        if (prev == null || !(prev instanceof TextNode) && shouldIndent(prev)) {\n            options |= Entities.TrimLeading;\n        }\n    }\n\n    if (next == null || !(next instanceof TextNode) && shouldIndent(next)) {\n        options |= Entities.TrimTrailing;\n    } else { // trim trailing whitespace if the next non-empty TextNode has leading whitespace\n        next = nextNonBlank(next);\n        if (next instanceof TextNode && StringUtil.isWhitespace(next.nodeValue().codePointAt(0))) {\n            options |= Entities.TrimTrailing;\n        }\n    }\n\n    return options;\n}\n\nprivate static int trimLeading(TextNode node) {\n    return node.previousSibling() == null || !(node.previousSibling() instanceof TextNode) ? Entities.TrimLeading : 0;\n}\n\nprivate static int trimTrailing(TextNode node) {\n    Node next = node.nextSibling();\n    return next == null || !(next instanceof TextNode) || shouldIndent(next) ? Entities.TrimTrailing : 0;\n}\n```\n\nO método `textTrim` foi refatorado para utilizar métodos mais simples e desacoplados para calcular as opções de trim. O método `trimLeading` retorna a opção de trim de leading apenas se o antecessor do texto não for outro texto ou se ele não deve ser indentado. O método `trimTrailing` retorna a opção de trim de trailing apenas se o sucessor do texto não for outro texto ou se ele não deve ser indentado."
+}

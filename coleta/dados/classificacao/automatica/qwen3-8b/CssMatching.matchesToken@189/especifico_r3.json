@@ -1,0 +1,92 @@
+{
+ "id": "qwen3-8b|CssMatching.matchesToken@189|especifico|r3",
+ "modelo": "qwen3-8b",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1318157006,
+ "stop_type": "eos",
+ "tokens_prompt": 2327,
+ "tokens_resposta": 586,
+ "marcas": [
+  "piora_classe"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 3,
+  "novos": [
+   "checkSingleToken(String,String,TokenCase)",
+   "skipWhitespace(String,int)",
+   "findWhitespace(String,int)"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/CssMatching.matchesToken_189/especifico_r3",
+ "commit": "b2c2f4da57ad64594dd3bf877a482e8699687259",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 17,
+   "cog": 29,
+   "ncss": 27
+  },
+  "metodo_depois": {
+   "cc": 11,
+   "cog": 16,
+   "ncss": 22
+  },
+  "criados": [
+   {
+    "assinatura": "checkSingleToken(String,String,TokenCase)",
+    "cc": 5,
+    "cog": 5,
+    "ncss": 9,
+    "alertas": []
+   },
+   {
+    "assinatura": "skipWhitespace(String,int)",
+    "cc": 3,
+    "cog": 2,
+    "ncss": 4,
+    "alertas": []
+   },
+   {
+    "assinatura": "findWhitespace(String,int)",
+    "cc": 3,
+    "cog": 2,
+    "ncss": 4,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 64,
+   "soma_cog": 67,
+   "soma_ncss": 106,
+   "n_metodos": 16,
+   "alertas_projeto": 4,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1,
+    "CyclomaticComplexity": 2,
+    "GodClass": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 69,
+   "soma_cog": 63,
+   "soma_ncss": 118,
+   "n_metodos": 19,
+   "alertas_projeto": 4,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1,
+    "CyclomaticComplexity": 2,
+    "GodClass": 1
+   }
+  }
+ },
+ "classe": "bem_sucedida",
+ "motivo": "",
+ "reduz": [
+  "cc",
+  "cog"
+ ]
+}

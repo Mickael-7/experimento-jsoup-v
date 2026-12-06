@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|LegacyQueryParser.tryCssAttribute@38|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "LegacyQueryParser.tryCssAttribute@38",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 338662704,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 338662704,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:07:13",
+ "duracao_s": 6.1,
+ "tokens_prompt_contados": 1213,
+ "tokens_metodo": 261,
+ "n_predict": 2048,
+ "tokens_prompt": 1214,
+ "tokens_resposta": 691,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1213,
+  "prompt_n": 1,
+  "prompt_ms": 11.47,
+  "prompt_per_token_ms": 11.47,
+  "prompt_per_second": 87.18395815170008,
+  "predicted_n": 691,
+  "predicted_ms": 6084.774,
+  "predicted_per_token_ms": 8.818513043478262,
+  "predicted_per_second": 113.39780244919531
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `tryCssAttribute` e a criação de novos métodos privados para melhorar a complexidade e a manutenibilidade do código:\n\n```java\nprivate static @Nullable Evaluator parseCssCaseFlags(TokenQueue tq, String query) {\n    try {\n        return QueryParser.cssAttribute(QueryParser.peekCssAttribute(query, tq.pos(), false));\n    } catch (Selector.SelectorParseException e) {\n        return null;\n    }\n}\n\nprivate static @Nullable Evaluator parseCssAttributeWithOperator(TokenQueue tq, String query) {\n    String attribute = QueryParser.peekCssAttribute(query, tq.pos(), false);\n    try (TokenQueue probe = new TokenQueue(attribute)) {\n        probe.consumeToAny(AttributeOperators);\n        boolean dashPrefix = probe.matches(\"|=\");\n        if (probe.matches(\"~=\") || !(dashPrefix || LegacyMatching.hasAttributeFlag(attribute))) return null;\n        return parseCssAttribute(probe, query, dashPrefix);\n    }\n}\n\nprivate static @Nullable Evaluator parseCssAttribute(TokenQueue css, String query, boolean dashPrefix) {\n    try {\n        Evaluator eval = QueryParser.cssAttribute(css);\n        if (dashPrefix || eval instanceof Evaluator.AttributeKeyPair &&\n            ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {\n            QueryParser.consumeAttribute(css, query);\n            return eval;\n        }\n        // [attr= i] has no flag; preserve the leading space in its legacy value\n    } catch (IllegalArgumentException e) {\n        if (dashPrefix) throw e;\n        // a trailing i or s may be part of an unquoted legacy value\n    }\n    return null;\n}\n\nprivate static boolean hasCssCaseFlags(String attribute) {\n    return LegacyMatching.hasAttributeFlag(attribute);\n}\n\nprivate static boolean hasMatchingOperator(String attribute) {\n    return attribute.matches(\"~=\");\n}\n\nprivate static boolean hasDashPrefix(String attribute) {\n    return attribute.matches(\"|=\");\n}\n\nprivate static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {\n    String attribute = parseCssAttribute(query, tq);\n    if (attribute != null) {\n        try (TokenQueue css = new TokenQueue(attribute)) {\n            if (hasCssCaseFlags(attribute)) {\n                return parseCssCaseFlags(css, query);\n            } else if (hasMatchingOperator(attribute)) {\n                return null;\n            } else if (hasDashPrefix(attribute)) {\n                return parseCssAttributeWithOperator(css, query);\n            } else {\n                return parseCssAttribute(css, query, false);\n            }\n        }\n    }\n    return null;\n}\n```\n\nOs novos métodos privados são:\n\n* `parseCssCaseFlags`: tenta parsear os flags de caso CSS no atributo.\n* `parseCssAttributeWithOperator`: tenta parsear o atributo com um operador CSS.\n* `parseCssAttribute`: tenta parsear o atributo sem operador CSS.\n* `hasCssCaseFlags`: verifica se o atributo tem flags de caso CSS.\n* `hasMatchingOperator`: verifica se o atributo tem operador de correspondência.\n* `hasDashPrefix`: verifica se o atributo tem prefixo de traço.\n\nEsses métodos foram criados para melhorar a complexidade e a manutenibilidade do código, e também para reduzir a profundidade da recursão."
+}

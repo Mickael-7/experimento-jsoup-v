@@ -1,0 +1,40 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.execute@903|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "alvo": "HttpConnection.Response.execute@903",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 484126444,
+ "stop_type": "eos",
+ "tokens_prompt": 10585,
+ "tokens_resposta": 856,
+ "marcas": [],
+ "extracao": "blocos_markdown:2",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "executeRequest(HttpConnection.Request)",
+   "executeRequestInternal(HttpConnection.Request)",
+   "prepareResponse(Response,Map<String,List<String>>)",
+   "safeClose(Response)"
+  ],
+  "membros_existentes_ignorados": 3,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/HttpConnection.Response.execute_903/especifico_r4",
+ "commit": "694e316c9fc704b6d62ae396196b2645a28ef1b4",
+ "classe": "insegura",
+ "motivo": "compilacao",
+ "detalhe": {
+  "erros": [
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/helper/HttpConnection.java:[869,20] non-static method execute(org.jsoup.helper.HttpConnection.Request,org.jsoup.helper.HttpConnection.Response) cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/helper/HttpConnection.java:[910,12] non-static method response() cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/helper/HttpConnection.java:[910,20] incompatible types: org.jsoup.Connection.Response cannot be converted to org.jsoup.helper.HttpConnection.Response",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/helper/HttpConnection.java:[919,33] cannot find symbol",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/helper/HttpConnection.java:[869,20] non-static method execute(org.jsoup.helper.HttpConnection.Request,org.jsoup.helper.HttpConnection.Response) cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/helper/HttpConnection.java:[910,12] non-static method response() cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/helper/HttpConnection.java:[910,20] incompatible types: org.jsoup.Connection.Response cannot be converted to org.jsoup.helper.HttpConnection.Response",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/helper/HttpConnection.java:[919,33] cannot find symbol"
+  ]
+ }
+}

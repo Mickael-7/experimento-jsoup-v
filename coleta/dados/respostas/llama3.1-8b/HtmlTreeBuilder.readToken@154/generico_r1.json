@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.readToken@154|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.readToken@154",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 447322289,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 447322289,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:14:01",
+ "duracao_s": 6.06,
+ "tokens_prompt_contados": 10832,
+ "tokens_metodo": 135,
+ "n_predict": 2048,
+ "tokens_prompt": 10833,
+ "tokens_resposta": 277,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 10803,
+  "prompt_ms": 1922.65,
+  "prompt_per_token_ms": 0.177973711006202,
+  "prompt_per_second": 5618.807375237303,
+  "predicted_n": 277,
+  "predicted_ms": 3413.308,
+  "predicted_per_token_ms": 12.367057971014493,
+  "predicted_per_second": 80.85997513262794
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Reads a token, separating leading whitespace in insertion modes that handle it separately.\n */\n@Override\nToken readToken() {\n    // the spec processes Data characters individually; return leading whitespace first\n    // so that the current insertion mode handles it, before following text takes another route\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        switch (state) {\n            case Initial:\n            case BeforeHtml:\n            case BeforeHead:\n            case InHead:\n            case AfterHead:\n            case InColumnGroup:\n            case AfterBody:\n            case AfterAfterBody:\n            case AfterAfterFrameset:\n                return tokeniser.readWhitespace();\n        }\n    }\n\n    // Extract leading whitespace from tokeniser, if applicable\n    Token whitespace = tokeniser.extractLeadingWhitespace();\n\n    // If there is leading whitespace, read it and return it as a token\n    if (whitespace != null) {\n        return whitespace;\n    }\n\n    // Read the next token\n    return tokeniser.read();\n}\n```\n\nEsse método foi refatorado para melhorar a qualidade do código. A lógica de processamento de tokens foi separada em duas etapas: extrair o espaço em branco do tokenizador e ler o próximo token. Isso torna o código mais claro e fácil de entender."
+}

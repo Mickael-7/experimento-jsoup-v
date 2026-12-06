@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|StructuralEvaluator.ImmediateParentRun.evaluateMatch@205|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "StructuralEvaluator.ImmediateParentRun.evaluateMatch@205",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1896699985,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1896699985,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:23:56",
+ "duracao_s": 6.84,
+ "tokens_prompt_contados": 2051,
+ "tokens_metodo": 175,
+ "n_predict": 2048,
+ "tokens_prompt": 2052,
+ "tokens_resposta": 792,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2051,
+  "prompt_n": 1,
+  "prompt_ms": 12.376,
+  "prompt_per_token_ms": 12.376,
+  "prompt_per_second": 80.80155138978668,
+  "predicted_n": 792,
+  "predicted_ms": 6824.541,
+  "predicted_per_token_ms": 8.627738305941845,
+  "predicted_per_second": 115.90523084263103
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `evaluateMatch` da classe `ImmediateParentRun`:\n```java\nprivate boolean evaluateImmediateParentMatch(Element root, Node node, @Nullable Element anchor) {\n    if (!web && node == root) return false; // cannot match as the second eval (first parent test) would be above the root\n\n    for (int i = evaluators.size() -1; i >= 0; --i) {\n        if (node == null)\n            return false;\n        Evaluator eval = evaluators.get(i);\n        boolean matches = anchor != null && node instanceof LeafNode ?\n            eval.matchesRelative(root, node, anchor) : eval.matches(root, node, anchor);\n        if (!matches)\n            return false;\n        if (i > 0) {\n            if (anchor != null && !web && node == root) return false;\n            node = node.parent();\n        }\n    }\n    return true;\n}\n\nprivate boolean evaluateParentMatch(Element root, Node node, @Nullable Element anchor) {\n    for (Node parent = node.parent(); parent != null; parent = parent.parent()) {\n        if (memoMatches(root, parent, anchor))\n            return true;\n        if (!web && parent == root)\n            break;\n    }\n    return false;\n}\n\n@Override\nboolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {\n    if (evaluators.size() == 1) {\n        // se apenas um avaliador, então é uma sequência de ancestrais\n        return evaluateParentMatch(root, node, anchor);\n    } else {\n        // se mais de um avaliador, então é uma sequência de ancestrais imediatos\n        return evaluateImmediateParentMatch(root, node, anchor);\n    }\n}\n```\nAqui está a refatoração do método `evaluateParentMatch` para usar cláusulas de guarda:\n```java\nprivate boolean evaluateParentMatch(Element root, Node node, @Nullable Element anchor) {\n    if (web && node == root) return false;\n    Node parent = node.parent();\n    while (parent != null) {\n        if (memoMatches(root, parent, anchor))\n            return true;\n        parent = parent.parent();\n    }\n    return false;\n}\n```\nAqui está a refatoração do método `evaluateImmediateParentMatch` para usar cláusulas de guarda:\n```java\nprivate boolean evaluateImmediateParentMatch(Element root, Node node, @Nullable Element anchor) {\n    if (web && node == root) return false;\n    for (int i = evaluators.size() -1; i >= 0; --i) {\n        if (node == null)\n            return false;\n        Evaluator eval = evaluators.get(i);\n        boolean matches = anchor != null && node instanceof LeafNode ?\n            eval.matchesRelative(root, node, anchor) : eval.matches(root, node, anchor);\n        if (!matches)\n            return false;\n        if (i > 0) {\n            node = node.parent();\n        }\n    }\n    return true;\n}\n```\nAqui está a refatoração do método `evaluateMatch` para usar Extrair Função e Decompor Condicional:\n```java\n@Override\nboolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {\n    if (evaluators.size() == 1) {\n        return isSingleEvaluator(root, node, anchor);\n    } else {\n        return isMultipleEvaluators(root, node, anchor);\n    }\n}\n\nprivate boolean isSingleEvaluator(Element root, Node node, @Nullable Element anchor) {\n    return evaluateParentMatch(root, node, anchor);\n}\n\nprivate boolean isMultipleEvaluators(Element root, Node node, @Nullable Element anchor) {\n    return evaluateImmediateParentMatch(root, node, anchor);\n}\n```"
+}

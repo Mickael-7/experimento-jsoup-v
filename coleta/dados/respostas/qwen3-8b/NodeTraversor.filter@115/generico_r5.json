@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|NodeTraversor.filter@115|generico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.filter@115",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1749893914,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1749893914,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:27:35",
+ "duracao_s": 6.53,
+ "tokens_prompt_contados": 1511,
+ "tokens_metodo": 395,
+ "n_predict": 2048,
+ "tokens_prompt": 1511,
+ "tokens_resposta": 910,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1510,
+  "prompt_n": 1,
+  "prompt_ms": 10.649,
+  "prompt_per_token_ms": 10.649,
+  "prompt_per_second": 93.90553103577801,
+  "predicted_n": 910,
+  "predicted_ms": 6505.306,
+  "predicted_per_token_ms": 7.156552255225522,
+  "predicted_per_second": 139.73208946666
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.select;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.select.NodeFilter.FilterResult;\n\npublic class NodeTraversor {\n    private static final byte VisitHead = 0;\n    private static final byte AfterHead = 1;\n    private static final byte VisitTail = 2;\n\n    public static void traverse(NodeVisitor visitor, Node root) {\n        Validate.notNull(visitor);\n        Validate.notNull(root);\n        Node node = root;\n        final Node rootNext = root.nextSibling();\n        int depth = 0;\n        byte state = VisitHead;\n\n        while (true) {\n            if (state == VisitHead) {\n                Node parent = node.parentNode();\n                Node next = node.nextSibling();\n                int sibIndex = parent != null ? node.siblingIndex() : 0;\n\n                visitor.head(node, depth);\n\n                if (parent != null && node.parentNode() != parent) {\n                    Node occupant = sibIndex < parent.childNodeSize() ? parent.childNode(sibIndex) : null;\n                    Node boundary = depth == 0 ? rootNext : next;\n\n                    if (occupant != null && occupant != boundary) {\n                        node = occupant;\n                        state = AfterHead;\n                    } else if (depth == 0) {\n                        break;\n                    } else if (next != null && next.parentNode() == parent) {\n                        node = next;\n                    } else {\n                        node = parent;\n                        depth--;\n                        state = VisitTail;\n                    }\n                } else {\n                    state = AfterHead;\n                }\n                continue;\n            }\n\n            if (state == AfterHead && node.childNodeSize() > 0) {\n                node = node.childNode(0);\n                depth++;\n                state = VisitHead;\n                continue;\n            }\n\n            visitor.tail(node, depth);\n\n            Node next = node.nextSibling();\n            if (depth == 0) {\n                if (next == null || next == rootNext) break;\n                node = next;\n                state = VisitHead;\n            } else if (next != null) {\n                node = next;\n                state = VisitHead;\n            } else {\n                node = node.parentNode();\n                depth--;\n                state = VisitTail;\n            }\n        }\n    }\n\n    public static void traverse(NodeVisitor visitor, Elements elements) {\n        Validate.notNull(visitor);\n        Validate.notNull(elements);\n        for (Element el : elements) {\n            traverse(visitor, el);\n        }\n    }\n\n    public static FilterResult filter(NodeFilter filter, Node root) {\n        Node node = root;\n        int depth = 0;\n\n        while (node != null) {\n            FilterResult result = filter.head(node, depth);\n            if (result == FilterResult.STOP) {\n                return result;\n            }\n\n            if (result == FilterResult.CONTINUE && node.childNodeSize() > 0) {\n                node = node.childNode(0);\n                ++depth;\n                continue;\n            }\n\n            while (true) {\n                assert node != null : \"Node should not be null when depth > 0\";\n                if (node.nextSibling() == null && depth > 0) {\n                    break;\n                }\n\n                if (result == FilterResult.CONTINUE || result == FilterResult.SKIP_CHILDREN) {\n                    result = filter.tail(node, depth);\n                    if (result == FilterResult.STOP) {\n                        return result;\n                    }\n                }\n\n                Node prev = node;\n                node = node.parentNode();\n                depth--;\n\n                if (result == FilterResult.REMOVE) {\n                    prev.remove();\n                }\n\n                result = FilterResult.CONTINUE;\n            }\n\n            if (result == FilterResult.CONTINUE || result == FilterResult.SKIP_CHILDREN) {\n                result = filter.tail(node, depth);\n                if (result == FilterResult.STOP) {\n                    return result;\n                }\n            }\n\n            if (node == root) {\n                return result;\n            }\n\n            Node prev = node;\n            node = node.nextSibling();\n\n            if (result == FilterResult.REMOVE) {\n                prev.remove();\n            }\n        }\n\n        return FilterResult.CONTINUE;\n    }\n\n    public static void filter(NodeFilter filter, Elements elements) {\n        Validate.notNull(filter);\n        Validate.notNull(elements);\n        for (Element el : elements) {\n            if (filter(filter, el) == FilterResult.STOP) {\n                break;\n            }\n        }\n    }\n}\n```"
+}

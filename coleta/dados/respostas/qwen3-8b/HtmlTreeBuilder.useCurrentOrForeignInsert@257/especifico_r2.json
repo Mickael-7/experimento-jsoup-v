@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.useCurrentOrForeignInsert@257|especifico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.useCurrentOrForeignInsert@257",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1476859612,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1476859612,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:28:23",
+ "duracao_s": 6.47,
+ "tokens_prompt_contados": 11020,
+ "tokens_metodo": 382,
+ "n_predict": 2048,
+ "tokens_prompt": 11020,
+ "tokens_resposta": 708,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11019,
+  "prompt_n": 1,
+  "prompt_ms": 20.81,
+  "prompt_per_token_ms": 20.81,
+  "prompt_per_second": 48.05382027871216,
+  "predicted_n": 708,
+  "predicted_ms": 6388.575,
+  "predicted_per_token_ms": 9.036173974540311,
+  "predicted_per_second": 110.66630664897885
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.CDataNode;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.FormElement;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.ProcessingInstruction;\nimport org.jsoup.nodes.TextNode;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.Reader;\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.List;\n\nimport static org.jsoup.internal.StringUtil.inSorted;\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.Headings;\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.InTableFoster;\nimport static org.jsoup.parser.HtmlTreeBuilderState.ForeignContent;\nimport static org.jsoup.parser.Parser.*;\n\npublic class HtmlTreeBuilder extends TreeBuilder {\n    // ... (other fields and methods remain unchanged)\n\n    /**\n     * Refactored method with extracted functions, decomposed conditionals, and guard clauses.\n     */\n    public boolean useCurrentOrForeignInsert(Token token) {\n        return checkStackEmpty(token)\n                || isHtmlNamespace(token)\n                || isMathmlTextIntegration(token)\n                || isHtmlIntegration(token)\n                || isEndOfFile(token);\n    }\n\n    private boolean checkStackEmpty(Token token) {\n        return stack.isEmpty();\n    }\n\n    private boolean isHtmlNamespace(Token token) {\n        Element el = adjustedCurrentElement();\n        return NamespaceHtml.equals(el.tag().namespace());\n    }\n\n    private boolean isMathmlTextIntegration(Token token) {\n        Element el = adjustedCurrentElement();\n        return isMathmlTextIntegration(el) && (token.isStartTag() && !isExcludedMathmlTag(token.asStartTag())\n                || token.isCharacter());\n    }\n\n    private boolean isExcludedMathmlTag(Token.StartTag startTag) {\n        String name = startTag.normalName();\n        return \"mglyph\".equals(name) || \"malignmark\".equals(name);\n    }\n\n    private boolean isHtmlIntegration(Token token) {\n        Element el = adjustedCurrentElement();\n        return isHtmlIntegration(el) && (token.isStartTag() || token.isCharacter());\n    }\n\n    private boolean isEndOfFile(Token token) {\n        return token.isEOF();\n    }\n\n    static boolean isMathmlTextIntegration(Element el) {\n        return Parser.NamespaceMathml.equals(el.tag().namespace())\n                && StringUtil.inSorted(el.normalName(), TagMathMlTextIntegration);\n    }\n\n    static boolean isHtmlEl(Element el) {\n        return NamespaceHtml.equals(el.tag().namespace());\n    }\n\n    static boolean isHtmlEl(Element el, String normalName) {\n        return isHtmlEl(el) && el.normalName().equals(normalName);\n    }\n\n    static boolean isHtmlEl(Element el, String[] normalNames) {\n        return isHtmlEl(el) && inSorted(el.normalName(), normalNames);\n    }\n\n    static boolean isHtmlIntegration(Element el) {\n        if (Parser.NamespaceMathml.equals(el.tag().namespace())\n                && el.nameIs(\"annotation-xml\")) {\n            String encoding = Normalizer.asciiLowerCase(el.attr(\"encoding\"));\n            return encoding.equals(\"text/html\") || encoding.equals(\"application/xhtml+xml\");\n        }\n        return Parser.NamespaceSvg.equals(el.tag().namespace())\n                && StringUtil.in(el.tagName(), TagSvgHtmlIntegration);\n    }\n}\n```"
+}

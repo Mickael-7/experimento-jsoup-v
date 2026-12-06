@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InColumnGroup.process@1137|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InColumnGroup.process@1137",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1217076863,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1217076863,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:52:38",
+ "duracao_s": 4.98,
+ "tokens_prompt_contados": 15217,
+ "tokens_metodo": 316,
+ "n_predict": 2048,
+ "tokens_prompt": 15218,
+ "tokens_resposta": 487,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15217,
+  "prompt_n": 1,
+  "prompt_ms": 16.603,
+  "prompt_per_token_ms": 16.603,
+  "prompt_per_second": 60.23007890140335,
+  "predicted_n": 487,
+  "predicted_ms": 4939.053,
+  "predicted_per_token_ms": 10.16266049382716,
+  "predicted_per_second": 98.3994300121906
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nenum HtmlTreeBuilderState {\n    // ...\n\n    InColumnGroup {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processTokens(t, tb, new InColumnGroupState());\n        }\n    };\n\n    private interface State {\n        boolean process(Token t, HtmlTreeBuilder tb);\n    }\n\n    private static boolean processTokens(Token t, HtmlTreeBuilder tb, State state) {\n        if (isWhitespace(t)) {\n            tb.insertCharacterNode(t.asCharacter());\n            return true;\n        }\n\n        switch (t.type) {\n            case Comment:\n                tb.insertCommentNode(t.asComment());\n                break;\n            case Doctype:\n                tb.error(this);\n                break;\n            case StartTag:\n                Token.StartTag startTag = t.asStartTag();\n                switch (startTag.normalName()) {\n                    case \"html\":\n                        return tb.process(t, InBody);\n                    case \"col\":\n                        tb.insertEmptyElementFor(startTag);\n                        break;\n                    case \"template\":\n                        tb.process(t, InHead);\n                        break;\n                    default:\n                        return state.process(t, tb);\n                }\n                break;\n            case EndTag:\n                Token.EndTag endTag = t.asEndTag();\n                String name = endTag.normalName();\n                switch (name) {\n                    case \"colgroup\":\n                        if (!tb.currentElementIs(name)) {\n                            tb.error(this);\n                            return false;\n                        } else {\n                            tb.pop();\n                            tb.transition(InTable);\n                        }\n                        break;\n                    case \"col\":\n                        tb.error(this);\n                        return false;\n                    case \"template\":\n                        tb.process(t, InHead);\n                        break;\n                    default:\n                        return state.process(t, tb);\n                }\n                break;\n            case EOF:\n                return tb.process(t, InBody);\n            default:\n                return state.process(t, tb);\n        }\n        return true;\n    }\n\n    static class InColumnGroupState implements State {\n        @Override\n        public boolean process(Token t, HtmlTreeBuilder tb) {\n            return anythingElse(t, tb);\n        }\n\n        private boolean anythingElse(Token t, HtmlTreeBuilder tb) {\n            if (!tb.currentElementIs(\"colgroup\")) {\n                tb.error(this);\n                return false;\n            }\n            tb.pop();\n            tb.transition(InTable);\n            tb.process(t);\n            return true;\n        }\n    }\n}\n```"
+}

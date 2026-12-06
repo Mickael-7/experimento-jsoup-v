@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|SimpleStreamReader.read@36|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "SimpleStreamReader.read@36",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 151977077,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 151977077,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:52:11",
+ "duracao_s": 4.52,
+ "tokens_prompt_contados": 810,
+ "tokens_metodo": 264,
+ "n_predict": 2048,
+ "tokens_prompt": 811,
+ "tokens_resposta": 489,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 810,
+  "prompt_n": 1,
+  "prompt_ms": 11.815,
+  "prompt_per_token_ms": 11.815,
+  "prompt_per_second": 84.63817181548879,
+  "predicted_n": 489,
+  "predicted_ms": 4502.796,
+  "predicted_per_token_ms": 9.227040983606559,
+  "predicted_per_second": 108.37710613583204
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "### Refatoração do método read(char[], int, int)\n\n```java\n@Override\npublic int read(char[] charArray, int off, int len) throws IOException {\n    Validate.notNull(byteBuf); // can't read after close\n\n    CharBuffer charBuf = createCharBuffer(charArray, off, len);\n\n    boolean readFully = false;\n    while (true) {\n        CoderResult result = decoder.decode(byteBuf, charBuf, readFully);\n        if (result.isUnderflow()) {\n            if (readFully || !charBuf.hasRemaining() || (charBuf.position() > 0) && !hasAvailableBytes()) {\n                break;\n            }\n            int read = bufferUp();\n            if (read < 0) {\n                readFully = true;\n                if ((charBuf.position() == 0) && (!byteBuf.hasRemaining())) {\n                    break;\n                }\n            }\n            continue;\n        }\n        if (result.isOverflow()) break;\n        result.throwException();\n    }\n\n    if (readFully) decoder.reset();\n    return getReadPosition(charBuf);\n}\n```\n\n### Novos métodos\n\n```java\nprivate CharBuffer createCharBuffer(char[] charArray, int off, int len) {\n    CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);\n    return charBuf.position() > 0 ? charBuf.slice() : charBuf;\n}\n\nprivate int getReadPosition(CharBuffer charBuf) {\n    if (charBuf.position() == 0) {\n        return readFully() ? -1 : 0; // 0 if there was a surrogate and reader tried to read only 1.\n    }\n    return charBuf.position();\n}\n\nprivate boolean readFully() {\n    return decoderThrowsException() && !byteBuf.hasRemaining();\n}\n\nprivate boolean decoderThrowsException() {\n    return decoder instanceof CharsetDecoder.ThrowsException;\n}\n```\n\nEsses novos métodos foram criados para melhorar a legibilidade e a organização do código. O método `createCharBuffer` cria um `CharBuffer` a partir do array de caracteres, e o método `getReadPosition` retorna a posição do caractere lido. O método `readFully` verifica se a leitura foi feita completamente, e o método `decoderThrowsException` verifica se o codificador de caracteres lança uma exceção em caso de erro."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesToken@189|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 717541931,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 717541931,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:49:37",
+ "duracao_s": 10.62,
+ "tokens_prompt_contados": 2345,
+ "tokens_metodo": 292,
+ "n_predict": 2048,
+ "tokens_prompt": 2346,
+ "tokens_resposta": 1146,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2316,
+  "prompt_ms": 327.035,
+  "prompt_per_token_ms": 0.1412068221070812,
+  "prompt_per_second": 7081.810815356153,
+  "predicted_n": 1146,
+  "predicted_ms": 10083.139,
+  "predicted_per_token_ms": 8.806234934497816,
+  "predicted_per_second": 113.5559075403007
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    if (value.length() == 0 || tokens.length() < value.length()) return false;\n    int len = tokens.length();\n    if (len == value.length()) {\n        if (tokenCase == TokenCase.Sensitive) return value.equals(tokens);\n        if (tokenCase == TokenCase.UnicodeInsensitive) return value.equalsIgnoreCase(tokens);\n        return matchesAsciiRegion(tokens, 0, value);\n    }\n\n    boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;\n    int i = 0;\n    while (i < len && StringUtil.isWhitespace(tokens.charAt(i))) i++;\n    int start = i;\n    if (start == len) return false;\n    while (i < len && !StringUtil.isWhitespace(tokens.charAt(i))) i++;\n    if (i - start == value.length()) {\n        boolean matches = tokenCase == TokenCase.AsciiInsensitive ? matchesAsciiRegion(tokens, start, value) :\n            tokens.regionMatches(unicodeInsensitive, start, value, 0, value.length());\n        if (matches) return true;\n    }\n    return false;\n}\n\nprivate static boolean matchesTokenRegion(String tokens, int start, String value, TokenCase tokenCase) {\n    if (tokenCase == TokenCase.Sensitive) return tokens.regionMatches(false, start, value, 0, value.length());\n    if (tokenCase == TokenCase.UnicodeInsensitive) return tokens.regionMatches(true, start, value, 0, value.length());\n    return matchesAsciiRegion(tokens, start, value);\n}\n\nprivate static boolean isTokenWhitespace(String tokens, int index) {\n    return index < tokens.length() && StringUtil.isWhitespace(tokens.charAt(index));\n}\n\nprivate static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    return matchesToken(tokens, value, tokenCase);\n}\n\nprivate static boolean matchesTokenWithIndex(String tokens, int i, String value, TokenCase tokenCase) {\n    if (i == tokens.length()) return false;\n    if (isTokenWhitespace(tokens, i)) return matchesTokenWithIndex(tokens, i + 1, value, tokenCase);\n    int start = i;\n    while (i < tokens.length() && !isTokenWhitespace(tokens, i)) i++;\n    if (i - start == value.length()) {\n        return matchesTokenRegion(tokens, start, value, tokenCase);\n    }\n    return false;\n}\n\npublic static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    if (value.length() == 0 || tokens.length() < value.length()) return false;\n    if (tokens.length() == value.length()) {\n        if (tokenCase == TokenCase.Sensitive) return value.equals(tokens);\n        if (tokenCase == TokenCase.UnicodeInsensitive) return value.equalsIgnoreCase(tokens);\n        return matchesAsciiRegion(tokens, 0, value);\n    }\n\n    if (tokenCase == TokenCase.Sensitive) {\n        for (int i = 0; i < tokens.length(); i++) {\n            if (i + value.length() > tokens.length()) return false;\n            if (!value.equals(tokens.substring(i, i + value.length()))) return false;\n        }\n        return true;\n    }\n\n    if (tokenCase == TokenCase.UnicodeInsensitive) {\n        for (int i = 0; i < tokens.length(); i++) {\n            if (i + value.length() > tokens.length()) return false;\n            if (!value.equalsIgnoreCase(tokens.substring(i, i + value.length()))) return false;\n        }\n        return true;\n    }\n\n    return matchesTokenWithIndex(tokens, 0, value, tokenCase);\n}\n```\n\nAgora que a função `matchesToken` foi dividida em outras funções menores e mais fáceis de entender, podemos aplicar a técnica de Substituir Condicional Aninhada por Cláusulas de Guarda para melhorar ainda mais a legibilidade do código.\n\n```java\npublic static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    if (value.isEmpty() || tokens.length() < value.length()) return false;\n    if (tokens.length() == value.length()) {\n        return switch (tokenCase) {\n            case Sensitive -> value.equals(tokens);\n            case UnicodeInsensitive -> value.equalsIgnoreCase(tokens);\n            case AsciiInsensitive -> matchesAsciiRegion(tokens, 0, value);\n        };\n    }\n    return switch (tokenCase) {\n        case Sensitive -> matchesTokenWithIndex(tokens, 0, value, tokenCase);\n        case UnicodeInsensitive -> matchesTokenWithIndex(tokens, 0, value, tokenCase);\n        case AsciiInsensitive -> matchesTokenWithIndex(tokens, 0, value, tokenCase);\n    };\n}\n\nprivate static boolean matchesTokenWithIndex(String tokens, int i, String value, TokenCase tokenCase) {\n    if (i == tokens.length()) return false;\n    if (isTokenWhitespace(tokens, i)) return matchesTokenWithIndex(tokens, i + 1, value, tokenCase);\n    int start = i;\n    while (i < tokens.length() && !isTokenWhitespace(tokens, i)) i++;\n    return switch (tokenCase) {\n        case Sensitive -> tokens.regionMatches(false, start, value, 0, value.length());\n        case UnicodeInsensitive -> tokens.regionMatches(true, start, value, 0, value.length());\n        case AsciiInsensitive -> matchesAsciiRegion(tokens, start, value);\n    };\n}\n```\n\nAgora o código é ainda mais fácil de entender e manter."
+}

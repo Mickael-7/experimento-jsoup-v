@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attribute.isValidXmlKey@232|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attribute.isValidXmlKey@232",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1700599969,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1700599969,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:53:34",
+ "duracao_s": 7.22,
+ "tokens_prompt_contados": 3056,
+ "tokens_metodo": 162,
+ "n_predict": 2048,
+ "tokens_prompt": 3057,
+ "tokens_resposta": 770,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3056,
+  "prompt_n": 1,
+  "prompt_ms": 12.296,
+  "prompt_per_token_ms": 12.296,
+  "prompt_per_second": 81.32726089785297,
+  "predicted_n": 770,
+  "predicted_ms": 7201.568,
+  "predicted_per_token_ms": 9.364847854356308,
+  "predicted_per_second": 106.78230074339365
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `getValidKey(String, Syntax)` da classe `Attribute` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static final Pattern xmlKeyReplace = Pattern.compile(\"[^-a-zA-Z0-9_:.]+\");\nprivate static final Pattern htmlKeyReplace = Pattern.compile(\"[\\\\x00-\\\\x1f\\\\x7f-\\\\x9f \\\"'/=]+\");\n\n/**\n * Get a valid key for the output syntax. Invalid character runs are replaced with {@code _}, and XML keys with\n * invalid starts are prefixed with {@code _}.\n *\n * @param key    the input key\n * @param syntax HTML or XML\n * @return a valid key for the output syntax\n */\npublic static String getValidKey(String key, Syntax syntax) {\n    Validate.notNull(key);\n    Validate.notNull(syntax);\n\n    if (syntax == Syntax.xml && !isValidXmlKey(key)) {\n        return replaceInvalidXmlKeyChars(key);\n    } else if (syntax == Syntax.html && !isValidHtmlKey(key)) {\n        return replaceInvalidHtmlKeyChars(key);\n    } else {\n        return key;\n    }\n}\n\nprivate static String replaceInvalidXmlKeyChars(String key) {\n    return xmlKeyReplace.matcher(key).replaceAll(\"_\");\n}\n\nprivate static String replaceInvalidHtmlKeyChars(String key) {\n    return htmlKeyReplace.matcher(key).replaceAll(\"_\");\n}\n\nprivate static String prefixInvalidXmlKey(String key) {\n    if (!isValidXmlKeyStart(key.charAt(0))) {\n        return StringUtil.concat('_', key);\n    } else {\n        return key;\n    }\n}\n\nprivate static boolean isValidXmlKey(String key) {\n    final int length = key.length();\n    if (length == 0) return false;\n    char c = key.charAt(0);\n    if (!isValidXmlKeyStart(c)) return false;\n    for (int i = 1; i < length; i++) {\n        c = key.charAt(i);\n        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == ':' || c == '.')) {\n            return false;\n        }\n    }\n    return true;\n}\n\nprivate static boolean isValidXmlKeyStart(char c) {\n    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == ':';\n}\n\nprivate static boolean isValidHtmlKey(String key) {\n    final int length = key.length();\n    if (length == 0) return false;\n    for (int i = 0; i < length; i++) {\n        char c = key.charAt(i);\n        if ((c <= 0x1f) || (c >= 0x7f && c <= 0x9f) || c == ' ' || c == '\"' || c == '\\'' || c == '/' || c == '=') {\n            return false;\n        }\n    }\n    return true;\n}\n```\n\nE aqui estão os métodos privados adicionados:\n\n```java\nprivate static String replaceInvalidXmlKeyChars(String key) {\n    return xmlKeyReplace.matcher(key).replaceAll(\"_\");\n}\n\nprivate static String replaceInvalidHtmlKeyChars(String key) {\n    return htmlKeyReplace.matcher(key).replaceAll(\"_\");\n}\n\nprivate static String prefixInvalidXmlKey(String key) {\n    if (!isValidXmlKeyStart(key.charAt(0))) {\n        return StringUtil.concat('_', key);\n    } else {\n        return key;\n    }\n}\n```"
+}

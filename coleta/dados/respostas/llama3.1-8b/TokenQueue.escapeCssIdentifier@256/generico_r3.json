@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.escapeCssIdentifier@256|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.escapeCssIdentifier@256",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1403845408,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1403845408,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:58:29",
+ "duracao_s": 7.2,
+ "tokens_prompt_contados": 4649,
+ "tokens_metodo": 595,
+ "n_predict": 2048,
+ "tokens_prompt": 4650,
+ "tokens_resposta": 807,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4649,
+  "prompt_n": 1,
+  "prompt_ms": 12.427,
+  "prompt_per_token_ms": 12.427,
+  "prompt_per_second": 80.46994447573832,
+  "predicted_n": 807,
+  "predicted_ms": 7171.321,
+  "predicted_per_token_ms": 8.897420595533498,
+  "predicted_per_second": 112.3921241288739
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `escapeCssIdentifier(String)` para melhorar a qualidade do código:\n\n```java\nprivate static String escapeCssIdentifier(String in) {\n    if (in.isEmpty()) return in;\n\n    StringBuilder out = StringUtil.borrowBuilder();\n    TokenQueue q = new TokenQueue(in);\n\n    char firstChar = q.current();\n    if (firstChar == Hyphen_Minus) {\n        if (!consumeEscapedHyphen(q, out)) {\n            // If the character is the first character and is a \"-\" (U+002D), and there is no second character, then\n            // the escaped character.\n            appendEscaped(out, Hyphen_Minus);\n        }\n    } else if (StringUtil.isDigit(firstChar)) {\n        // If the character is the first character and is in the range [0-9] (U+0030 to U+0039), then the character\n        // escaped as code point.\n        appendEscapedCodepoint(out, q.consume());\n    }\n\n    while (!q.isEmpty()) {\n        char c = q.consume();\n        if (c == Unicode_Null) {\n            // If the character is NULL (U+0000), then the REPLACEMENT CHARACTER (U+FFFD).\n            appendEscaped(out, Replacement);\n        } else if (c <= '\\u001F' || c == '\\u007F') {\n            // If the character is in the range [\\1-\\1f] (U+0001 to U+001F) or is U+007F, then the character\n            // escaped as code point.\n            appendEscapedCodepoint(out, c);\n        } else if (isIdent(c)) {\n            // If the character is not handled by one of the above rules and is greater than or equal to U+0080,\n            // is \"-\" (U+002D) or \"_\" (U+005F), or is in one of the ranges [0-9] (U+0030 to U+0039),\n            // [A-Z] (U+0041 to U+005A), or [a-z] (U+0061 to U+007A), then the character itself.\n            appendChar(out, c);\n        } else {\n            // Otherwise, the escaped character.\n            appendEscaped(out, c);\n        }\n    }\n\n    q.close();\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate static boolean consumeEscapedHyphen(TokenQueue q, StringBuilder out) {\n    if (q.matchesAny(Hyphen_Minus, Esc)) {\n        if (q.matches(Hyphen_Minus)) {\n            appendEscaped(out, Hyphen_Minus);\n        } else if (q.matches(Esc)) {\n            char c = q.consume();\n            if (c == Hyphen_Minus) {\n                appendEscaped(out, c);\n            } else {\n                out.append(c);\n            }\n        }\n        return true;\n    }\n    return false;\n}\n\nprivate static void appendChar(StringBuilder out, char c) {\n    out.append(c);\n}\n\nprivate static void appendEscapedCodepoint(StringBuilder out, char c) {\n    out.append(Esc).append(Integer.toHexString(c)).append(' ');\n}\n\nprivate static void appendEscaped(StringBuilder out, char c) {\n    out.append(Esc).append(c);\n}\n```\n\nEssa refatoração inclui:\n\n- A criação de métodos auxiliares para melhorar a legibilidade e a manutenção do código.\n- A remoção de condições de null e a utilização de métodos de verificação em vez de chamar `isEmpty()` e `matches()`.\n- A utilização de `appendEscapedCodepoint()` e `appendEscaped()` para evitar repetições de código.\n- A criação de um novo método `appendChar()` para adicionar um caractere ao `StringBuilder` sem escapá-lo."
+}

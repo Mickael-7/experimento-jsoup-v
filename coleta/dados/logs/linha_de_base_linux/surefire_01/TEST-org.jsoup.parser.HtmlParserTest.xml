@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="org.jsoup.parser.HtmlParserTest" time="0.601" tests="341" errors="0" skipped="0" failures="0" flakes="0">
+  <properties>
+    <property name="jsoup.useHttpClient" value="false"/>
+    <property name="java.specification.version" value="17"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/test-classes:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes:/root/.m2/repository/org/junit/jupiter/junit-jupiter/5.14.4/junit-jupiter-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.14.4/junit-jupiter-api-5.14.4.jar:/root/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/root/.m2/repository/org/junit/platform/junit-platform-commons/1.14.4/junit-platform-commons-1.14.4.jar:/root/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.14.4/junit-jupiter-params-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.14.4/junit-jupiter-engine-5.14.4.jar:/root/.m2/repository/org/junit/platform/junit-platform-engine/1.14.4/junit-platform-engine-1.14.4.jar:/root/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/root/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/root/.m2/repository/io/netty/netty-codec-http/4.2.19.Final/netty-codec-http-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-common/4.2.19.Final/netty-common-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-buffer/4.2.19.Final/netty-buffer-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport/4.2.19.Final/netty-transport-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-base/4.2.19.Final/netty-codec-base-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-compression/4.2.19.Final/netty-codec-compression-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-handler/4.2.19.Final/netty-handler-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-resolver/4.2.19.Final/netty-resolver-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport-native-unix-common/4.2.19.Final/netty-transport-native-unix-common-4.2.19.Final.jar:/root/.m2/repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/root/.m2/repository/com/google/re2j/re2j/1.8/re2j-1.8.jar:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes/META-INF/versions/11"/>
+    <property name="java.vm.vendor" value="Ubuntu"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://ubuntu.com/"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="17"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/java-17-openjdk-amd64/lib"/>
+    <property name="sun.java.command" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/surefire/surefirebooter-20261206025127865_3.jar /workspace/experimento-jsoup/ferramentas/jsoup/target/surefire 2026-12-06T02-51-27_779-jvmRun1 surefire-20261206025127865_1tmp surefire_0-20261206025127865_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/test-classes:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes:/root/.m2/repository/org/junit/jupiter/junit-jupiter/5.14.4/junit-jupiter-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.14.4/junit-jupiter-api-5.14.4.jar:/root/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/root/.m2/repository/org/junit/platform/junit-platform-commons/1.14.4/junit-platform-commons-1.14.4.jar:/root/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.14.4/junit-jupiter-params-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.14.4/junit-jupiter-engine-5.14.4.jar:/root/.m2/repository/org/junit/platform/junit-platform-engine/1.14.4/junit-platform-engine-1.14.4.jar:/root/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/root/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/root/.m2/repository/io/netty/netty-codec-http/4.2.19.Final/netty-codec-http-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-common/4.2.19.Final/netty-common-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-buffer/4.2.19.Final/netty-buffer-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport/4.2.19.Final/netty-transport-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-base/4.2.19.Final/netty-codec-base-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-compression/4.2.19.Final/netty-codec-compression-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-handler/4.2.19.Final/netty-handler-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-resolver/4.2.19.Final/netty-resolver-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport-native-unix-common/4.2.19.Final/netty-transport-native-unix-common-4.2.19.Final.jar:/root/.m2/repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/root/.m2/repository/com/google/re2j/re2j/1.8/re2j-1.8.jar:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes/META-INF/versions/11"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/root"/>
+    <property name="user.language" value="en"/>
+    <property name="jdk.http.auth.tunneling.disabledSchemes" value=""/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-11-17"/>
+    <property name="java.home" value="/usr/lib/jvm/java-17-openjdk-amd64"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/workspace/experimento-jsoup/ferramentas/jsoup"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="surefire.real.class.path" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/surefire/surefirebooter-20261206025127865_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="17.0.21.1+2-1-24.04.1-Ubuntu"/>
+    <property name="user.name" value="root"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="6.8.0-149-generic"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="sun.net.http.allowRestrictedHeaders" value="true"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="jsoup.useRe2j" value="true"/>
+    <property name="localRepository" value="/root/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://bugs.launchpad.net/ubuntu/+source/openjdk-17"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="java.version" value="17.0.21.1"/>
+    <property name="user.dir" value="/workspace/experimento-jsoup/ferramentas/jsoup"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/local/cuda/lib64::/usr/java/packages/lib:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="java.vendor" value="Ubuntu"/>
+    <property name="java.vm.version" value="17.0.21.1+2-1-24.04.1-Ubuntu"/>
+    <property name="java.specification.maintenance.version" value="1"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="61.0"/>
+  </properties>
+  <testcase name="tableInPInQuirksMode" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="preservedCaseLinksCantNest" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="normalisesHeadlessBody" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="parsesUnterminatedOption" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="formsInTemplateFragmentIgnoreFormPointer" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesCdataAsBogusCommentInHtml" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesProtocolRelativeUrl" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="dropsUnterminatedTag" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="columnGroupEofProcessesUnclosedTemplate" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersParagraphsAfterImplicitCloseInTableFragment" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="tableRowFragment" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="inputClosesOpenSelect" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="canPreserveAttributeCase" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="templateInHead" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesNullInComments" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptReconstructsFormattingElementsInBody" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="htmlClose" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesTextAfterData" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="popsForeignElementsForHtmlBreakoutTags" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="dropsUnterminatedAttribute(String)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="dropsUnterminatedAttribute(String)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="dropsUnterminatedAttribute(String)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="dropsUnterminatedAttribute(String)[4]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="textareaValue" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testNormalisesIsIndex" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noTableDirectInTable" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handleContentAfterBody" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testSupportsPartiallyNonAsciiTags" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="testSpaceAfterTag" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="svgForeignObjectInParagraph" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesXmlDeclarationAsBogusComment" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="normalisesDocument" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testUnclosedNoscriptInHead" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="foreignNameAdjustmentsRespectCaseSettings" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="createsStructureFromBodySnippet" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="retainsAttributesOfDifferentCaseIfSensitive" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="canPreserveTagCase" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="preservesSpaceInScript" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesXmlDeclAndCommentsBeforeDoctype" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="testHtmlLowerCase" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="closesEmptyDoctypeBeforeBodyText" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="mathSvgStyleTest" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="nestedNoscriptFallbackDoesNotReparseRecursively" classname="org.jsoup.parser.HtmlParserTest" time="0.003"/>
+  <testcase name="handlesEmptyNoFrames" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="ignoresFramesetAfterSpanInFragments" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="parsesSimpleDocument" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="doesNotCreateImplicitLists" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="supportsRuby" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="parsesUnterminatedTextarea" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="adoptionKeepsNestedTableInsideTemplate(boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="adoptionKeepsNestedTableInsideTemplate(boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testSupportsNonAsciiTags" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="dropsDuplicateAttributes(String, String)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="dropsDuplicateAttributes(String, String)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="dropsDuplicateAttributes(String, String)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="largeTextareaContents" classname="org.jsoup.parser.HtmlParserTest" time="0.002"/>
+  <testcase name="handlesWhatWgExpensesTableExample" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="templateFragment" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="nestedAnchorAdoption" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="testH20" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesImplicitCaptionClose" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackDoesNotEnterPlaintextMode" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="dropsNullsFromBody" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesQuotesInCommentsInScripts" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesInputInTable" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesInvalidStartTags" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesEscapedData" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="encodedNoscriptFallbackRemainsText" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fallbackToUtfIfCantEncode" classname="org.jsoup.parser.HtmlParserTest" time="0.003"/>
+  <testcase name="unclosedTextElementUsesHtmlTokenizationInsideNoscript" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackUsesOuterParserBookkeeping" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersCharactersBeforeTable" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackDoesNotLeakFormPointer" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="reconstructFormattingElements" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="preservesAttributeEntitiesBeforeAlphanumeric" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="nestedNoscriptCanCloseWithinFragmentContext" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="createsDocumentStructure" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testFarsi" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesCdataInScript" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="formInTableUsesTemplateRules" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesUnclosedTitle" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="rubyRpRtImplicitClose" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="xmlnsAttributeError" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="caseInsensitiveParseTree" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handleNullContextInParseFragment" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="parsesUnterminatedComments" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="noscriptFragmentContextUsesIslandParsing" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="emptyTdTag" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="parsesNoscriptFallbackAsPlainMarkupIsland" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="caseSensitiveParseTree" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="templateInLi" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="pseudoAttributeComment" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="testFragment" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="replacesNullsInForeign" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="adoptionKeepsBlockInsideNestedTemplate(boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="adoptionKeepsBlockInsideNestedTemplate(boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="adoption" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="selfClosing" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="parsesNoscriptFallbackAsContainedDomInHead" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFragmentContextCannotBeClosedByInput" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackDoesNotResetToOuterInsertionMode" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="customSelfClosingVoidTagsRoundTrip" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesUnclosedScriptAtEof" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="gtAfterTagClose" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="limitsMergedRootAttributesWithinOneTag(String, boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.005"/>
+  <testcase name="limitsMergedRootAttributesWithinOneTag(String, boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.016"/>
+  <testcase name="limitsMergedRootAttributesWithinOneTag(String, boolean)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.002"/>
+  <testcase name="limitsMergedRootAttributesWithinOneTag(String, boolean)[4]" classname="org.jsoup.parser.HtmlParserTest" time="0.007"/>
+  <testcase name="handlesNewlinesAndWhitespaceInTag" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="placesCommentsAroundDocumentElement" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersAdoptedFormattingInFragment(String, String)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersAdoptedFormattingInFragment(String, String)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="fostersAdoptedFormattingInFragment(String, String)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersAdoptedFormattingInFragment(String, String)[4]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersAdoptedFormattingInFragment(String, String)[5]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="fostersAdoptedFormattingInFragment(String, String)[6]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersAdoptedFormattingInFragment(String, String)[7]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="preserveWhitespaceInHead" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesDataOnlyTags" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="adoptionRetainsOlderFormattingHistory(boolean, boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="adoptionRetainsOlderFormattingHistory(boolean, boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="adoptionRetainsOlderFormattingHistory(boolean, boolean)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="adoptionRetainsOlderFormattingHistory(boolean, boolean)[4]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesMisnestedAInDivs" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="reconstructionRetainsOlderHistoryUntilOverflow(boolean, boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.013"/>
+  <testcase name="reconstructionRetainsOlderHistoryUntilOverflow(boolean, boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.027"/>
+  <testcase name="reconstructionRetainsOlderHistoryUntilOverflow(boolean, boolean)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.014"/>
+  <testcase name="reconstructionRetainsOlderHistoryUntilOverflow(boolean, boolean)[4]" classname="org.jsoup.parser.HtmlParserTest" time="0.022"/>
+  <testcase name="testNoSpuriousSpace" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="templateInButton" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="colEndTagDoesNotCloseColumnGroup" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="decodesAttributeEntitiesBeforePunctuation" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="adoptedFormControlsCanBeMovedOutsideForm(boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="adoptedFormControlsCanBeMovedOutsideForm(boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="normalizesDiscordantTags" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesCdataAcrossBuffer" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="cdataParsingDependsOnNamespaceAndParser" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="tableModeEofClosesTemplate" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noImplicitFormForTextAreas" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="commentBeforeHtml" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="htmlOutputCorrectsInvalidAttributeNames" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="errorsBeforeHtml" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackDoesNotMutateOuterFormattingElement" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="optionalPClosersAreNotErrors" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesKnownEmptyBlocks" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="formEndInTemplateFragmentUsesScope" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="parseBodyIsIndexNoAttributes" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="mergeHtmlAttributesFromBody" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="createsFormElements" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noErrorsByDefault" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testHeaderContents" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="testRelaxedTags" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesKnownEmptyStyle" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesKnownEmptyTitle" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="nestedTemplateInBody" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="errorOnEofIfOpen" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="unknownTagsReconstructFormattingElements" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="siblingIndexFromFragment" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="preservesSpaceInTextArea" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesUnexpectedMarkupInTables" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="limitsStaleFormattingHistoryDuringParsing(boolean, boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.037"/>
+  <testcase name="limitsStaleFormattingHistoryDuringParsing(boolean, boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.039"/>
+  <testcase name="limitsStaleFormattingHistoryDuringParsing(boolean, boolean)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.03"/>
+  <testcase name="limitsStaleFormattingHistoryDuringParsing(boolean, boolean)[4]" classname="org.jsoup.parser.HtmlParserTest" time="0.035"/>
+  <testcase name="doesNotFindExtendedPrefixMatchingEntity" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesKnownEmptyIframe" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="characterReaderBuffer" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="allowCustomDataInForeignElements" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="testTemplateInsideTable" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="repeatedFosterInsertionPreservesSiblingOrder(boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.003"/>
+  <testcase name="repeatedFosterInsertionPreservesSiblingOrder(boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.004"/>
+  <testcase name="wholeTextTreatsBRasNewline" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="svgScriptParsedAsScriptData" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="cdataNodesAreTextNodes" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="ignoresContentAfterFrameset" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesBaseTags" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testSpanContents" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="ltInAttrStart" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handles0CharacterAsText" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="adjustedForeignAttributesDedupe" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesFrames" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="nestedPFragments" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesJavadocFont" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testReinsertionModeForThCelss" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesControlCodeInAttributeName" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesInvalidDoctypes" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="preservesAttributeEntitiesBeforeEquals" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesTagsInTextarea" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesCommentsInTable" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesEscapedScript" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="testInvalidTableContents" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesUnknownTags" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="ignoresDupeEndTrTag" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="selfClosingTextAreaDoesntLeaveDroppings" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="associatedFormControlsWithDisjointForms" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesTbodyTable" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="pTagsGetIndented" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="colgroupFragmentIgnoresContextEndTag" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="normalisedBodyAfterContent" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="doesNotTrimControlCharactersFromTagNames" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesSpanInTbody" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="preservesTabs" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesUnclosedTitleAtEof" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackEndTagInsideAttributeIsNotAClose" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesSolidusAtAttributeEnd" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackDoesNotCloseOuterHead" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="deeplyNestedTemplatesCloseAtEof" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="siblingIndexFromParse" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesUnclosedBogusCommentAtEOF" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="scriptInDataNode" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesUnknownNamespaceTags" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fragmentRootReceivesTextCommentsAndReparentedFormatting" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="roundTripsCdata" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackHonoursTagSetVoids" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="templateTableRowFragment" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesManyChildren" classname="org.jsoup.parser.HtmlParserTest" time="0.029"/>
+  <testcase name="placesCommentsAfterFrameset" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="treatsForeignContentAsPlainHtmlInsideNoscript" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesTextArea" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="convertsImageToImg" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="emptyNoscriptFallbackDoesNotBlockFrameset" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="canSetHtmlOnCreatedTableElements" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="limitsAttributesAcrossRepeatedRootTags(String, boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.009"/>
+  <testcase name="limitsAttributesAcrossRepeatedRootTags(String, boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.01"/>
+  <testcase name="limitsAttributesAcrossRepeatedRootTags(String, boolean)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.006"/>
+  <testcase name="limitsAttributesAcrossRepeatedRootTags(String, boolean)[4]" classname="org.jsoup.parser.HtmlParserTest" time="0.007"/>
+  <testcase name="customVoidTagsBehaveLikeHtmlVoids" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="fragmentParsingPreservesHtmlIntegrationPoints" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="preSkipsFirstNewline" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="commentAtEnd" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="selfClosingOnNonvoidIsError" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="mergeHtmlNoAttributesFromBody" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesNestedImplicitTable" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="canDetectAutomaticallyAddedElements" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="parsesRoughAttributes" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testUsingSingleQuotesInQueries" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="fragmentParsingUsesContextNamespace" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesUnclosedDefinitionLists" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesWhitespaceInoDocType" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="reconstructFormattingElementsInTable" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="limitsFormattingMarkersDuringParsing(boolean, boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.014"/>
+  <testcase name="limitsFormattingMarkersDuringParsing(boolean, boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.01"/>
+  <testcase name="limitsFormattingMarkersDuringParsing(boolean, boolean)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.007"/>
+  <testcase name="limitsFormattingMarkersDuringParsing(boolean, boolean)[4]" classname="org.jsoup.parser.HtmlParserTest" time="0.006"/>
+  <testcase name="hrClosesOpenOptionAndOptgroup" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="selfClosingVoidIsNotAnError" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="mathParseText" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="doesNotPopForeignElementsForOtherEndTags" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="retainsWhitespaceFromMixedFramesetText" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesBaseWithoutHref" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesUnclosedRawtextAtEof" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="findsBasePrefixEntity" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="tagsMustStartWithAscii" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="adjustsForeignNameCase" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackUsesTextTokenization" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="afterHeadReAdds" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="tracksLimitedErrorsWhenRequested" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="templateInferredForm" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testUNewlines" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testHtmlLowerCaseAttributesForm" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="tracksErrorsWhenRequested" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="mathAnnotationSvg" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="indentRegardlessOfCase" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackContentBlocksFrameset" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="NoErrorOnEofIfBodyOpen" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesUnclosedAnchors" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="noscriptFallbackTemplateDoesNotTrapParser" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="parsesBodyFragment" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesUnknownInlineTags" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="nestedNoscriptStartDoesNotCreateNestedIsland" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="testSelectWithOption" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="normalisesEmptyDocument" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="relaxedBaseEntityMatchAndStrictExtendedMatch" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesUnclosedFormattingElements" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="rubyScopeError" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesSolidusInA" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="testHgroup" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="parsesImageInNoscriptFallbackInHead" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="discardsNakedTds" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="parseEmojiFromMultipointEncoded" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="parsesComments" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testFontFlowContents" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="mathHtmlIntegrationPoint" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="parseFragmentOnCreatedDocument" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="templateFragmentCanCloseNestedTemplate" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersParagraphsAfterImplicitCloseInDocument" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesMisnestedTagsBI" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesMisnestedTagsBP" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="canPreserveBothCase" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="testHandlesDeepSpans" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="allDashCommentsAreNotParseErrors" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="noscriptFallbackEndTagInsideCommentIsNotAClose" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handleCDataInText" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="sourceTrackingHonorsFormattingElementLimit" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="svgParseTest" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="doesNotEnterTableOrSelectModesInsideNoscript" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fragmentTokeniserStateUsesContextNamespace" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="templateNotInTableRowFragment" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersAdoptedFormattingInDocument(String, String)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="fostersAdoptedFormattingInDocument(String, String)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="fostersAdoptedFormattingInDocument(String, String)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersAdoptedFormattingInDocument(String, String)[4]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersAdoptedFormattingInDocument(String, String)[5]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="fostersAdoptedFormattingInDocument(String, String)[6]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="fostersAdoptedFormattingInDocument(String, String)[7]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="keepsTagWithMissingAttributeValue" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="findsCharsetInMalformedMeta" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="adoptionPreservesChildOrder(int, boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="adoptionPreservesChildOrder(int, boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="adoptionPreservesChildOrder(int, boolean)[3]" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="adoptionPreservesChildOrder(int, boolean)[4]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="adoptionPreservesChildOrder(int, boolean)[5]" classname="org.jsoup.parser.HtmlParserTest" time="0.008"/>
+  <testcase name="adoptionPreservesChildOrder(int, boolean)[6]" classname="org.jsoup.parser.HtmlParserTest" time="0.006"/>
+  <testcase name="handlesMultiClosingBody" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="preservesAdoptionBookmarkAfterRemovingFormattingElement(boolean)[1]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="preservesAdoptionBookmarkAfterRemovingFormattingElement(boolean)[2]" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="handlesBlocksInDefinitions" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testStartOptGroup" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="templateFragmentContextCannotBeClosedByInputAtEof" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testAFlowContents" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="canSelectIntoTemplate" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="handlesNullInData" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="nullStreamReturnsEmptyDoc" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="colgroupFragmentIgnoresRowStart" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="inputColumnGroupsStillClose" classname="org.jsoup.parser.HtmlParserTest" time="0.001"/>
+  <testcase name="queryParametersDecodeEntitiesInTextOnly" classname="org.jsoup.parser.HtmlParserTest" time="0.005"/>
+  <testcase name="parsesSelectContentUsingInBodyRules" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="readerClosedAfterParse" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="nestedTemplatesCloseAtEof" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="canControlSelfClosing" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="testHtmlLowerCaseAttributesOfVoidTags" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="parsesQuiteRoughAttributes" classname="org.jsoup.parser.HtmlParserTest" time="0.0"/>
+  <testcase name="templateModesClearedWhenTrimmed" classname="org.jsoup.parser.HtmlParserTest$DeepHtmlTrees" time="0.0"/>
+  <testcase name="tableRightBeforeDepthLimitWithDirectTd" classname="org.jsoup.parser.HtmlParserTest$DeepHtmlTrees" time="0.003"/>
+  <testcase name="tableAtDepthLimitWithDirectTd" classname="org.jsoup.parser.HtmlParserTest$DeepHtmlTrees" time="0.003"/>
+  <testcase name="nestedDivs" classname="org.jsoup.parser.HtmlParserTest$DeepHtmlTrees" time="0.002"/>
+  <testcase name="closingTagOfTagClosedByDepthLimit" classname="org.jsoup.parser.HtmlParserTest$DeepHtmlTrees" time="0.003"/>
+  <testcase name="customDepthLimit" classname="org.jsoup.parser.HtmlParserTest$DeepHtmlTrees" time="0.0"/>
+  <testcase name="deepBodyResetBeyondMaxDepth" classname="org.jsoup.parser.HtmlParserTest$DeepHtmlTrees" time="0.001"/>
+  <testcase name="formControlsDetachWhenFormTrimmed" classname="org.jsoup.parser.HtmlParserTest$DeepHtmlTrees" time="0.0"/>
+  <testcase name="deepBodyResetWithinMaxDepth" classname="org.jsoup.parser.HtmlParserTest$DeepHtmlTrees" time="0.001"/>
+</testsuite>

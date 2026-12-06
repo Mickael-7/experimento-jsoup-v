@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.implWritePost@1315|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.implWritePost@1315",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1501859502,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1501859502,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:44:16",
+ "duracao_s": 8.82,
+ "tokens_prompt_contados": 10584,
+ "tokens_metodo": 462,
+ "n_predict": 2048,
+ "tokens_prompt": 10585,
+ "tokens_resposta": 870,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10584,
+  "prompt_n": 1,
+  "prompt_ms": 16.808,
+  "prompt_per_token_ms": 16.808,
+  "prompt_per_second": 59.495478343645885,
+  "predicted_n": 870,
+  "predicted_ms": 8764.207,
+  "predicted_per_token_ms": 10.085393555811278,
+  "predicted_per_second": 99.15329475901241
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void implWritePost(HttpConnection.Request req, BufferedWriter w, OutputStream outputStream) throws IOException {\n    final Collection<Connection.KeyVal> data = req.data();\n    final String boundary = req.mimeBoundary;\n\n    if (boundary != null) {\n        writeMultipartPost(req, w, outputStream, boundary);\n    } else if (req.body != null) {\n        writeSingleBodyPost(req, w, outputStream);\n    } else {\n        writeFormUrlEncodedPost(req, w, outputStream);\n    }\n}\n\nprivate void writeMultipartPost(HttpConnection.Request req, BufferedWriter w, OutputStream outputStream, String boundary) throws IOException {\n    for (Connection.KeyVal keyVal : data) {\n        w.write(\"--\");\n        w.write(boundary);\n        w.write(\"\\r\\n\");\n        writeMultipartField(w, keyVal.key(), keyVal.value());\n        if (keyVal.hasInputStream()) {\n            writeMultipartFile(w, keyVal.key(), keyVal.filename(), keyVal.inputStream());\n        }\n        w.write(\"\\r\\n\");\n    }\n    w.write(\"--\");\n    w.write(boundary);\n    w.write(\"--\");\n}\n\nprivate void writeMultipartField(BufferedWriter w, String key, String value) throws IOException {\n    w.write(\"Content-Disposition: form-data; name=\\\"\");\n    w.write(encodeMimeName(key));\n    w.write(\"\\\"\");\n    w.write(\"\\r\\n\");\n    w.write(\"Content-Type: \");\n    String contentType = keyVal.contentType();\n    if (contentType != null) {\n        validateMimeContentType(contentType);\n        w.write(contentType);\n    } else {\n        w.write(DefaultUploadType);\n    }\n    w.write(\"\\r\\n\\r\\n\");\n    w.write(value);\n}\n\nprivate void writeMultipartFile(BufferedWriter w, String key, String filename, InputStream inputStream) throws IOException {\n    w.write(\"Content-Disposition: form-data; name=\\\"\");\n    w.write(encodeMimeName(key));\n    w.write(\"\\\"; filename=\\\"\");\n    w.write(encodeMimeName(filename));\n    w.write(\"\\\"\\r\\n\");\n    w.write(\"Content-Type: \");\n    String contentType = keyVal.contentType();\n    if (contentType != null) {\n        validateMimeContentType(contentType);\n        w.write(contentType);\n    } else {\n        w.write(DefaultUploadType);\n    }\n    w.write(\"\\r\\n\\r\\n\");\n    DataUtil.crossStreams(inputStream, outputStream);\n    outputStream.flush();\n}\n\nprivate void writeSingleBodyPost(HttpConnection.Request req, BufferedWriter w, OutputStream outputStream) throws IOException {\n    if (req.body instanceof String) {\n        w.write((String) req.body);\n    } else if (req.body instanceof InputStream) {\n        DataUtil.crossStreams((InputStream) req.body, outputStream);\n        outputStream.flush();\n    } else {\n        throw new IllegalStateException();\n    }\n}\n\nprivate void writeFormUrlEncodedPost(HttpConnection.Request req, BufferedWriter w, OutputStream outputStream) throws IOException {\n    boolean first = true;\n    for (Connection.KeyVal keyVal : data) {\n        if (!first) {\n            w.append('&');\n        } else {\n            first = false;\n        }\n        w.write(URLEncoder.encode(keyVal.key(), req.postDataCharset()));\n        w.write('=');\n        w.write(URLEncoder.encode(keyVal.value(), req.postDataCharset()));\n    }\n}\n```\n\n```java\nprivate static void serialiseRequestUrl(Connection.Request req) throws IOException {\n    UrlBuilder in = new UrlBuilder(req.url());\n\n    for (Connection.KeyVal keyVal : req.data()) {\n        Validate.isFalse(keyVal.hasInputStream(), \"InputStream data not supported in URL query string.\");\n        in.appendKeyVal(keyVal);\n    }\n    req.url(in.build());\n    req.data().clear(); // moved into url as get params\n}\n```\n\n```java\nstatic void processResponseHeaders(Map<String, List<String>> resHeaders) {\n    for (Map.Entry<String, List<String>> entry : resHeaders.entrySet()) {\n        String name = entry.getKey();\n        if (name == null) {\n            continue; // http/1.1 line\n        }\n\n        List<String> values = entry.getValue();\n        for (String value : values) {\n            addHeader(name, fixHeaderEncoding(value));\n        }\n    }\n}\n```"
+}

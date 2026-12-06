@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.resetInsertionMode@837|especifico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.resetInsertionMode@837",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1856945487,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1856945487,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:31:59",
+ "duracao_s": 6.37,
+ "tokens_prompt_contados": 11022,
+ "tokens_metodo": 459,
+ "n_predict": 2048,
+ "tokens_prompt": 11022,
+ "tokens_resposta": 766,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11021,
+  "prompt_n": 1,
+  "prompt_ms": 15.264,
+  "prompt_per_token_ms": 15.264,
+  "prompt_per_second": 65.51362683438155,
+  "predicted_n": 766,
+  "predicted_ms": 6317.063,
+  "predicted_per_token_ms": 8.257598692810458,
+  "predicted_per_second": 121.10058107699733
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.CDataNode;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.FormElement;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.TextNode;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.List;\n\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.Headings;\nimport static org.jsoup.parser.HtmlTreeBuilderState.ForeignContent;\nimport static org.jsoup.parser.Parser.*;\n\n/**\n * HTML Tree Builder; creates a DOM from Tokens.\n */\npublic class HtmlTreeBuilder extends TreeBuilder {\n    // ... (other existing fields and methods remain unchanged)\n\n    /**\n     * Refactored method with reduced cyclomatic and cognitive complexity.\n     */\n    public void resetInsertionMode() {\n        final HtmlTreeBuilderState origState = this.state;\n        boolean modeChanged = false;\n\n        if (stack.isEmpty()) {\n            transition(HtmlTreeBuilderState.InBody);\n            modeChanged = true;\n        } else {\n            modeChanged = resetInsertionModeInternal();\n        }\n\n        if (modeChanged && state != origState) {\n            // Additional logic if needed\n        }\n\n        return modeChanged;\n    }\n\n    private boolean resetInsertionModeInternal() {\n        boolean modeChanged = false;\n\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            Element node = stack.get(pos);\n            String name = node != null && isHtmlEl(node) ? node.normalName() : \"\";\n\n            switch (name) {\n                case \"td\":\n                case \"th\":\n                    if (pos == 0) {\n                        transition(HtmlTreeBuilderState.InCell);\n                        modeChanged = true;\n                        break;\n                    }\n                    break;\n                case \"tr\":\n                    transition(HtmlTreeBuilderState.InRow);\n                    modeChanged = true;\n                    break;\n                case \"tbody\":\n                case \"thead\":\n                case \"tfoot\":\n                    transition(HtmlTreeBuilderState.InTableBody);\n                    modeChanged = true;\n                    break;\n                case \"caption\":\n                    transition(HtmlTreeBuilderState.InCaption);\n                    modeChanged = true;\n                    break;\n                case \"colgroup\":\n                    transition(HtmlTreeBuilderState.InColumnGroup);\n                    modeChanged = true;\n                    break;\n                case \"table\":\n                    transition(HtmlTreeBuilderState.InTable);\n                    modeChanged = true;\n                    break;\n                case \"template\":\n                    HtmlTreeBuilderState tmplState = currentTemplateMode();\n                    Validate.notNull(tmplState, \"Bug: no template insertion mode on stack!\");\n                    transition(tmplState);\n                    modeChanged = true;\n                    break;\n                case \"head\":\n                    if (pos == 0) {\n                        transition(HtmlTreeBuilderState.InHead);\n                        modeChanged = true;\n                        break;\n                    }\n                    break;\n                case \"body\":\n                    transition(HtmlTreeBuilderState.InBody);\n                    modeChanged = true;\n                    break;\n                case \"frameset\":\n                    transition(HtmlTreeBuilderState.InFrameset);\n                    modeChanged = true;\n                    break;\n                case \"html\":\n                    transition(headElement == null ? HtmlTreeBuilderState.BeforeHead : HtmlTreeBuilderState.AfterHead);\n                    modeChanged = true;\n                    break;\n            }\n\n            if (modeChanged && pos == 0) {\n                break;\n            }\n        }\n\n        if (!modeChanged && stack.size() > 0) {\n            transition(HtmlTreeBuilderState.InBody);\n            modeChanged = true;\n        }\n\n        return modeChanged;\n    }\n}\n```"
+}

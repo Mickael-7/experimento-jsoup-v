@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.consumeCssEscapeSequenceInto@467|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssEscapeSequenceInto@467",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 928910623,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 928910623,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:02:13",
+ "duracao_s": 4.16,
+ "tokens_prompt_contados": 4850,
+ "tokens_metodo": 281,
+ "n_predict": 2048,
+ "tokens_prompt": 4851,
+ "tokens_resposta": 382,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 4821,
+  "prompt_ms": 483.337,
+  "prompt_per_token_ms": 0.100256585770587,
+  "prompt_per_second": 9974.40709070483,
+  "predicted_n": 382,
+  "predicted_ms": 3402.497,
+  "predicted_per_token_ms": 8.930438320209973,
+  "predicted_per_second": 111.97658660683611
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `consumeCssEscapeSequenceInto(StringBuilder)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate boolean isHexDigit(char c) {\n    return StringUtil.isHexDigit(c);\n}\n\nprivate int consumeHexDigits(StringBuilder out) {\n    String hexString = reader.consumeMatching(isHexDigit, 6); // consume up to 6 hex digits\n    int codePoint;\n    try {\n        codePoint = Integer.parseInt(hexString, 16);\n    } catch (NumberFormatException e) {\n        throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexString, e);\n    }\n    if (isValidCodePoint(codePoint)) {\n        out.appendCodePoint(codePoint);\n    } else {\n        out.append(Replacement);\n    }\n    return codePoint;\n}\n\nprivate boolean isValidCodePoint(int codePoint) {\n    return codePoint != 0 && Character.isValidCodePoint(codePoint) && !Character.isSurrogate((char) codePoint);\n}\n\nprivate void consumeCssEscapeSequenceInto(StringBuilder out) {\n    if (isEmpty()) {\n        out.append(Replacement);\n        return;\n    }\n\n    char firstEscaped = consume();\n    if (!isHexDigit(firstEscaped)) {\n        out.append(firstEscaped);\n    } else {\n        reader.unconsume(); // put back the first hex digit\n        consumeHexDigits(out);\n    }\n}\n```\n\nEssa refatoração extrai funções para verificar se um caractere é hexadecimal (`isHexDigit`) e para consumir dígitos hexadecimais (`consumeHexDigits`). Além disso, as condições aninhadas foram substituídas por cláusulas de guarda, tornando o código mais legível e fácil de entender."
+}

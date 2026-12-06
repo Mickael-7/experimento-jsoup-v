@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.BeforeAttributeName.read@511|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.BeforeAttributeName.read@511",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1470133111,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1470133111,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:28:12",
+ "duracao_s": 17.38,
+ "tokens_prompt_contados": 12553,
+ "tokens_metodo": 257,
+ "n_predict": 2048,
+ "tokens_prompt": 12554,
+ "tokens_resposta": 1415,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12553,
+  "prompt_n": 1,
+  "prompt_ms": 16.149,
+  "prompt_per_token_ms": 16.149,
+  "prompt_per_second": 61.923338906433834,
+  "predicted_n": 1415,
+  "predicted_ms": 17336.818,
+  "predicted_per_token_ms": 12.260833097595473,
+  "predicted_per_second": 81.56052627419865
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "### Refatoração do método read(Tokeniser, CharacterReader)\n\n```java\nenum TokeniserState {\n    // ...\n\n    BeforeAttributeName {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readAttributeName(t, r);\n        }\n    },\n\n    AttributeName {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readAttributeName(t, r);\n        }\n    },\n\n    AfterAttributeName {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readWhitespaceOrClosingAngleBracket(t, r);\n        }\n    },\n\n    BeforeAttributeValue {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readBeforeAttributeValue(t, r);\n        }\n    },\n\n    AttributeValue_doubleQuoted {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readAttributeValue(t, r, true);\n        }\n    },\n\n    AttributeValue_singleQuoted {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readAttributeValue(t, r, false);\n        }\n    },\n\n    AttributeValue_unquoted {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readAttributeValue(t, r, null);\n        }\n    },\n}\n\nprivate static void readAttributeName(Tokeniser t, CharacterReader r) {\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n            break;\n        case '/':\n            t.transition(SelfClosingStartTag);\n            break;\n        case '>':\n            t.emitTagPending();\n            t.transition(Data);\n            break;\n        case nullChar:\n            t.error(this);\n            t.tagPending.newAttribute();\n            t.tagPending.appendAttributeName(replacementChar, r.pos() - 1, r.pos());\n            t.transition(AttributeName);\n            break;\n        case eof:\n            t.eofError(this);\n            t.transition(Data);\n            break;\n        case '\"':\n        case '\\'':\n        case '<':\n            t.error(this);\n            t.tagPending.newAttribute();\n            t.tagPending.appendAttributeName(c, r.pos() - 1, r.pos());\n            t.transition(AttributeName);\n            break;\n        default: // A-Z, anything else\n            t.tagPending.newAttribute();\n            r.unconsume();\n            t.transition(AttributeName);\n    }\n}\n\nprivate static void readWhitespaceOrClosingAngleBracket(Tokeniser t, CharacterReader r) {\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n            t.transition(BeforeAttributeName);\n            break;\n        case '/':\n            t.transition(SelfClosingStartTag);\n            break;\n        case '>':\n            t.emitTagPending();\n            t.transition(Data);\n            break;\n        case nullChar:\n            t.error(this);\n            t.tagPending.appendAttributeName(replacementChar, r.pos() - 1, r.pos());\n            t.transition(AttributeName);\n            break;\n        case eof:\n            t.eofError(this);\n            t.transition(Data);\n            break;\n        case '\"':\n        case '\\'':\n        case '<':\n            t.error(this);\n            t.tagPending.newAttribute();\n            t.tagPending.appendAttributeName(c, r.pos() - 1, r.pos());\n            t.transition(AttributeName);\n            break;\n        default: // buffer underrun\n            t.tagPending.newAttribute();\n            r.unconsume();\n            t.transition(AttributeName);\n    }\n}\n\nprivate static void readBeforeAttributeValue(Tokeniser t, CharacterReader r) {\n    char c = r.current();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n            r.advance();\n            // ignore\n            break;\n        case '\"':\n            r.advance();\n            t.transition(AttributeValue_doubleQuoted);\n            break;\n        case '\\'':\n            r.advance();\n            t.transition(AttributeValue_singleQuoted);\n            break;\n        case eof:\n            t.eofError(this);\n            // follow html spec at eof and drop; but in xml we keep:\n            if (t.syntax == xml && !t.attributeFragment)\n                t.emitTagPending();\n            else\n                t.emit(new Token.EOF());\n            t.transition(Data);\n            break;\n        case '>':\n            t.error(this);\n            r.advance();\n            t.emitTagPending();\n            t.transition(Data);\n            break;\n        default:\n            t.transition(AttributeValue_unquoted);\n    }\n}\n\nprivate static void readAttributeValue(Tokeniser t, CharacterReader r, Boolean quoted) {\n    int pos = r.pos();\n    String value = r.consumeAttributeValue(quoted);\n    if (value.length() > 0)\n        t.tagPending.appendAttributeValue(value, pos, r.pos());\n    else\n        t.tagPending.setEmptyAttributeValue();\n\n    pos = r.pos();\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n            t.transition(BeforeAttributeName);\n            break;\n        case '&':\n            int[] ref = t.consumeCharacterReference(c, true, false);\n            if (ref != null)\n                t.tagPending.appendAttributeValue(ref, pos, r.pos());\n            else\n                t.tagPending.appendAttributeValue('&', pos, r.pos());\n            break;\n        case '>':\n            t.emitTagPending();\n            t.transition(Data);\n            break;\n        case nullChar:\n            t.error(this);\n            t.tagPending.appendAttributeValue(replacementChar, pos, r.pos());\n            break;\n        case eof:\n            t.eofError(this);\n            t.transition(Data);\n            break;\n        case '\"':\n        case '\\'':\n        case '<':\n        case '=':\n        case '`':\n            t.error(this);\n            t.tagPending.appendAttributeValue(c, pos, r.pos());\n            break;\n        default: // hit end of buffer in first read, still in attribute\n            t.tagPending.appendAttributeValue(c, pos, r.pos());\n    }\n}\n```\n\n### Novos métodos\n\n```java\nprivate static void readWhitespaceOrClosingAngleBracket(Tokeniser t, CharacterReader r) {\n    // ...\n}\n\nprivate static void readBeforeAttributeValue(Tokeniser t, CharacterReader r) {\n    // ...\n}\n\nprivate static void readAttributeValue(Tokeniser t, CharacterReader r, Boolean quoted) {\n    // ...\n}\n\nprivate static void readAttributeName(Tokeniser t, CharacterReader r) {\n    // ...\n}\n```\n\nEsses métodos foram extraídos do método `read` da classe `TokeniserState` e reorganizados para serem mais legíveis e fáceis de entender. Eles foram nomeados para refletir melhor o que eles fazem e foram organizados em categorias semânticas."
+}

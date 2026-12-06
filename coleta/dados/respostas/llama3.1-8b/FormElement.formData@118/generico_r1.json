@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|FormElement.formData@118|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "FormElement.formData@118",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1427034852,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1427034852,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:00:17",
+ "duracao_s": 4.66,
+ "tokens_prompt_contados": 1404,
+ "tokens_metodo": 349,
+ "n_predict": 2048,
+ "tokens_prompt": 1405,
+ "tokens_resposta": 494,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1375,
+  "prompt_ms": 145.907,
+  "prompt_per_token_ms": 0.10611418181818183,
+  "prompt_per_second": 9423.811057728552,
+  "predicted_n": 494,
+  "predicted_ms": 4176.548,
+  "predicted_per_token_ms": 8.471699797160243,
+  "predicted_per_second": 118.04006562357239
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic List<Connection.KeyVal> formData() {\n    List<Connection.KeyVal> data = new ArrayList<>();\n    Elements formEls = elements();\n    for (Element el : formEls) {\n        if (!el.tag().isFormSubmittable()) continue;\n        if (el.hasAttr(\"disabled\")) continue;\n        String name = el.attr(\"name\");\n        if (name.length() == 0) continue;\n        String type = el.attr(\"type\");\n\n        if (type.equalsIgnoreCase(\"button\") || type.equalsIgnoreCase(\"image\")) continue;\n\n        if (el.nameIs(\"select\")) {\n            populateSelectData(data, el);\n        } else if (\"checkbox\".equalsIgnoreCase(type) || \"radio\".equalsIgnoreCase(type)) {\n            populateCheckboxRadioData(data, el);\n        } else {\n            populateNormalData(data, el);\n        }\n    }\n    return data;\n}\n\nprivate void populateNormalData(List<Connection.KeyVal> data, Element el) {\n    String name = el.attr(\"name\");\n    String value = el.val();\n    if (value.length() > 0) {\n        data.add(HttpConnection.KeyVal.create(name, value));\n    }\n}\n\nprivate void populateCheckboxRadioData(List<Connection.KeyVal> data, Element el) {\n    if (el.hasAttr(\"checked\")) {\n        String name = el.attr(\"name\");\n        String value = el.val().length() > 0 ? el.val() : \"on\";\n        data.add(HttpConnection.KeyVal.create(name, value));\n    }\n}\n\nprivate void populateSelectData(List<Connection.KeyVal> data, Element el) {\n    Elements selectedOptions = el.select(\"option[selected]\");\n    if (!selectedOptions.isEmpty()) {\n        for (Element option : selectedOptions) {\n            data.add(HttpConnection.KeyVal.create(el.attr(\"name\"), option.val()));\n        }\n    } else {\n        Element firstOption = el.selectFirst(\"option\");\n        if (firstOption != null) {\n            data.add(HttpConnection.KeyVal.create(el.attr(\"name\"), firstOption.val()));\n        }\n    }\n}\n```\n\nEssa refatoração visa melhorar a estrutura do método `formData()` e evitar a repetição de código. As novas funções `populateNormalData()`, `populateCheckboxRadioData()` e `populateSelectData()` foram criadas para lidar com cada tipo de elemento de forma mais organizada e reutilizável."
+}

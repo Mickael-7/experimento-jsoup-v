@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.cssAttribute@485|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.cssAttribute@485",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1297255932,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1297255932,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:19:09",
+ "duracao_s": 5.37,
+ "tokens_prompt_contados": 6793,
+ "tokens_metodo": 355,
+ "n_predict": 2048,
+ "tokens_prompt": 6794,
+ "tokens_resposta": 594,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6793,
+  "prompt_n": 1,
+  "prompt_ms": 12.629,
+  "prompt_per_token_ms": 12.629,
+  "prompt_per_second": 79.18283316177053,
+  "predicted_n": 594,
+  "predicted_ms": 5336.793,
+  "predicted_per_token_ms": 8.999650927487352,
+  "predicted_per_second": 111.11542081545979
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `cssAttribute(TokenQueue, boolean)` e os novos métodos necessários:\n\n```java\n// Novo método para consumir o atributo\nprivate static String consumeAttributeName(TokenQueue cq) {\n    Validate.notEmpty(cq.consumeCssIdentifier(), \"Attribute name expected\");\n    return cq.consumeWhitespace() ? cq.consumeCssIdentifier() : \"*\";\n}\n\n// Novo método para consumir o valor do atributo\nprivate static String consumeAttributeValue(TokenQueue cq, boolean extendedValues) {\n    Validate.isTrue(cq.matches('\\'') || cq.matches('\"'), \"Attribute value must be quoted\");\n    return cq.chompBalancedRemainder(cq.matches('\\'') ? '\\'' : '\"', cq.matches('\\'') ? '\\'' : '\"');\n}\n\n// Novo método para criar o atributo\nprivate static AttributeValue createAttributeValue(String key, String value, CaseSensitivity flag) {\n    return new AttributeValue(value, flag);\n}\n\n// Novo método para criar a combinação do atributo\nprivate static Evaluator createAttributeEvaluator(String key, String value, CaseSensitivity flag) {\n    return key.equals(\"*\")\n        ? new Evaluator.AttributeStarting(value)\n        : new Evaluator.Attribute(key, createAttributeValue(key, value, flag));\n}\n\n// Novo método para consumir a combinação do atributo\nprivate static AttributeOperator getAttributeOperator(TokenQueue cq) {\n    Validate.isTrue(cq.matchesAny(AttributeOperator.values()));\n    return AttributeOperator.valueOf(cq.consume().toString());\n}\n\n// Refatorado do método cssAttribute\nstatic Evaluator cssAttribute(TokenQueue cq, boolean extendedValues) {\n    cq.consumeWhitespace();\n    boolean prefix = cq.matchChomp('^');\n    if (prefix && cq.isEmpty()) return new Evaluator.AttributeStarting(\"\");\n\n    String key = consumeAttributeName(cq);\n    cq.consumeWhitespace();\n    if (cq.isEmpty()) return prefix ? new Evaluator.AttributeStarting(key) : key.equals(\"*\")\n        ? new Evaluator.AttributeStarting(\"\")\n        : new Evaluator.Attribute(key);\n\n    AttributeOperator operator = getAttributeOperator(cq);\n    String value = consumeAttributeValue(cq, extendedValues);\n    CaseSensitivity flag = extendedValues ? attributeCase(value) : CaseSensitivity.Default;\n    return createAttributeEvaluator(key, value, flag);\n}\n```\n\nEsses novos métodos foram criados para melhorar a estrutura e a legibilidade do código. O método `consumeAttributeName` é responsável por consumir o nome do atributo, o método `consumeAttributeValue` é responsável por consumir o valor do atributo e o método `createAttributeValue` é responsável por criar a combinação do atributo. Além disso, o método `getAttributeOperator` é responsável por obter o operador do atributo e o método `createAttributeEvaluator` é responsável por criar o evaluador do atributo."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Cleaner.createSafeElement@188|especifico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Cleaner.createSafeElement@188",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1357975709,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1357975709,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:22:35",
+ "duracao_s": 10.18,
+ "tokens_prompt_contados": 2608,
+ "tokens_metodo": 494,
+ "n_predict": 2048,
+ "tokens_prompt": 2608,
+ "tokens_resposta": 1392,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2607,
+  "prompt_n": 1,
+  "prompt_ms": 11.344,
+  "prompt_per_token_ms": 11.344,
+  "prompt_per_second": 88.15232722143865,
+  "predicted_n": 1392,
+  "predicted_ms": 10147.602,
+  "predicted_per_token_ms": 7.295184759166069,
+  "predicted_per_second": 137.07672019458388
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.safety;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.nodes.Range;\nimport org.jsoup.nodes.TextNode;\nimport org.jsoup.parser.ParseErrorList;\nimport org.jsoup.parser.Parser;\nimport org.jsoup.select.NodeVisitor;\n\nimport java.net.MalformedURLException;\nimport java.net.URL;\nimport java.util.List;\n\nimport static org.jsoup.internal.SharedConstants.DummyUri;\n\npublic class Cleaner {\n    private final Safelist safelist;\n\n    public Cleaner(Safelist safelist) {\n        Validate.notNull(safelist);\n        this.safelist = safelist;\n    }\n\n    public Document clean(Document dirtyDocument) {\n        Validate.notNull(dirtyDocument);\n\n        Document clean = Document.createShell(dirtyDocument.baseUri());\n        copySafeNodes(dirtyDocument.body(), clean.body());\n        clean.outputSettings(dirtyDocument.outputSettings().clone());\n\n        return clean;\n    }\n\n    public boolean isValid(Document dirtyDocument) {\n        Validate.notNull(dirtyDocument);\n\n        Document clean = Document.createShell(dirtyDocument.baseUri());\n        int numDiscarded = copySafeNodes(dirtyDocument.body(), clean.body());\n        return numDiscarded == 0\n            && dirtyDocument.head().childNodes().isEmpty();\n    }\n\n    public boolean isValidBodyHtml(String bodyHtml) {\n        String baseUri = (safelist.preserveRelativeLinks()) ? DummyUri : \"\";\n        Document clean = Document.createShell(baseUri);\n        Document dirty = Document.createShell(baseUri);\n        ParseErrorList errorList = ParseErrorList.tracking(1);\n        List<Node> nodes = Parser.parseFragment(bodyHtml, dirty.body(), baseUri, errorList);\n        dirty.body().insertChildren(0, nodes);\n        int numDiscarded = copySafeNodes(dirty.body(), clean.body());\n        return numDiscarded == 0 && errorList.isEmpty();\n    }\n\n    private int copySafeNodes(Element source, Element dest) {\n        CleaningVisitor cleaningVisitor = new CleaningVisitor(source, dest);\n        cleaningVisitor.traverse(source);\n        return cleaningVisitor.numDiscarded;\n    }\n\n    private ElementMeta createSafeElement(Element sourceEl) {\n        Element dest = sourceEl.shallowClone();\n        String sourceTag = sourceEl.tagName();\n        Attributes destAttrs = dest.attributes();\n        dest.clearAttributes();\n\n        int numDiscarded = 0;\n        Attributes sourceAttrs = sourceEl.attributes();\n        for (Attribute sourceAttr : sourceAttrs) {\n            if (safelist.isSafeAttribute(sourceTag, sourceEl, sourceAttr)) {\n                String key = sourceAttr.getKey();\n                String value = sourceAttr.getValue();\n\n                if (safelist.shouldAbsUrl(sourceTag, key)) {\n                    value = sourceEl.absUrl(key);\n                    if (value.isEmpty()) {\n                        value = sourceAttr.getValue();\n                    }\n                }\n                Range.AttributeRange range = sourceAttrs.sourceRange(key);\n                destAttrs.put(key, value);\n                NodeInternals.attributeRange(destAttrs, key, range);\n            } else {\n                numDiscarded++;\n            }\n        }\n\n        applyEnforcedAttributes(dest, sourceTag);\n        return new ElementMeta(dest, numDiscarded);\n    }\n\n    private void applyEnforcedAttributes(Element dest, String sourceTag) {\n        Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceTag);\n        for (Attribute enforcedAttr : enforcedAttrs) {\n            String key = enforcedAttr.getKey();\n            String value = enforcedAttr.getValue();\n            dest.attributes().removeIgnoreCase(key);\n            dest.attributes().put(key, value);\n        }\n    }\n\n    private static class ElementMeta {\n        Element el;\n        int numAttribsDiscarded;\n\n        ElementMeta(Element el, int numAttribsDiscarded) {\n            this.el = el;\n            this.numAttribsDiscarded = numAttribsDiscarded;\n        }\n    }\n\n    private final class CleaningVisitor implements NodeVisitor {\n        private int numDiscarded = 0;\n        private final Element root;\n        private Element destination;\n\n        CleaningVisitor(Element root, Element destination) {\n            this.root = root;\n            this.destination = destination;\n        }\n\n        @Override\n        public void head(Node source, int depth) {\n            if (source instanceof Element) {\n                Element sourceEl = (Element) source;\n                if (safelist.isSafeTag(sourceEl.normalName())) {\n                    ElementMeta meta = processSafeElement(sourceEl);\n                    destination.appendChild(meta.el);\n                    numDiscarded += meta.numAttribsDiscarded;\n                    destination = meta.el;\n                } else if (source != root) {\n                    numDiscarded++;\n                }\n            } else if (source instanceof TextNode) {\n                handleTextNode(source, destination);\n            } else if (source instanceof DataNode && safelist.isSafeTag(source.parent().normalName())) {\n                handleDataNode(source, destination);\n            } else {\n                numDiscarded++;\n            }\n        }\n\n        @Override\n        public void tail(Node source, int depth) {\n            if (source instanceof Element && safelist.isSafeTag(source.normalName())) {\n                destination = destination.parent();\n            }\n        }\n\n        private ElementMeta processSafeElement(Element sourceEl) {\n            Element dest = sourceEl.shallowClone();\n            String sourceTag = sourceEl.tagName();\n            Attributes destAttrs = dest.attributes();\n            dest.clearAttributes();\n\n            int numDiscarded = 0;\n            Attributes sourceAttrs = sourceEl.attributes();\n            for (Attribute sourceAttr : sourceAttrs) {\n                if (safelist.isSafeAttribute(sourceTag, sourceEl, sourceAttr)) {\n                    String key = sourceAttr.getKey();\n                    String value = sourceAttr.getValue();\n\n                    if (safelist.shouldAbsUrl(sourceTag, key)) {\n                        value = sourceEl.absUrl(key);\n                        if (value.isEmpty()) {\n                            value = sourceAttr.getValue();\n                        }\n                    }\n                    Range.AttributeRange range = sourceAttrs.sourceRange(key);\n                    destAttrs.put(key, value);\n                    NodeInternals.attributeRange(destAttrs, key, range);\n                } else {\n                    numDiscarded++;\n                }\n            }\n\n            applyEnforcedAttributes(dest, sourceTag);\n            return new ElementMeta(dest, numDiscarded);\n        }\n\n        private void handleTextNode(Node source, Element destination) {\n            TextNode sourceText = (TextNode) source;\n            TextNode destText = new TextNode(sourceText.getWholeText());\n            destination.appendChild(destText);\n        }\n\n        private void handleDataNode(Node source, Element destination) {\n            DataNode sourceData = (DataNode) source;\n            DataNode destData = new DataNode(sourceData.getWholeData());\n            destination.appendChild(destData);\n        }\n    }\n}\n```"
+}

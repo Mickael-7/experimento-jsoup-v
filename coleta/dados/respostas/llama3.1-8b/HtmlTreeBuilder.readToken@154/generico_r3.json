@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.readToken@154|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.readToken@154",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 980704540,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 980704540,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:14:09",
+ "duracao_s": 2.51,
+ "tokens_prompt_contados": 10832,
+ "tokens_metodo": 135,
+ "n_predict": 2048,
+ "tokens_prompt": 10833,
+ "tokens_resposta": 225,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10832,
+  "prompt_n": 1,
+  "prompt_ms": 12.4,
+  "prompt_per_token_ms": 12.4,
+  "prompt_per_second": 80.64516129032258,
+  "predicted_n": 225,
+  "predicted_ms": 2464.218,
+  "predicted_per_token_ms": 11.000973214285713,
+  "predicted_per_second": 90.90104852736245
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\nToken readToken() {\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        switch (state) {\n            case Initial:\n            case BeforeHtml:\n            case BeforeHead:\n            case InHead:\n            case AfterHead:\n            case InColumnGroup:\n            case AfterBody:\n            case AfterAfterBody:\n            case AfterAfterFrameset:\n                return tokeniser.readWhitespace();\n        }\n    }\n    return readTokenFromStream();\n}\n\nprivate Token readTokenFromStream() {\n    Token token = tokeniser.read();\n    if (token == null) {\n        error(\"Unexpected EOF\");\n    }\n    return token;\n}\n```\n\nO método `readTokenFromStream()` foi criado para encapsular a lógica de leitura de tokens. Esse método chama o método `read()` do objeto `tokeniser` e verifica se o resultado é `null`. Se for, lança uma mensagem de erro, indicando que o fim do arquivo foi alcançado. Em caso de sucesso, retorna o token lido."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InCell.process@1342|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InCell.process@1342",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1234878303,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1234878303,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:01:27",
+ "duracao_s": 9.53,
+ "tokens_prompt_contados": 15216,
+ "tokens_metodo": 326,
+ "n_predict": 2048,
+ "tokens_prompt": 15217,
+ "tokens_resposta": 938,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15216,
+  "prompt_n": 1,
+  "prompt_ms": 15.433,
+  "prompt_per_token_ms": 15.433,
+  "prompt_per_second": 64.79621590099138,
+  "predicted_n": 938,
+  "predicted_ms": 9485.997,
+  "predicted_per_token_ms": 10.123796157950906,
+  "predicted_per_second": 98.77717650553758
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean process(Token t, HtmlTreeBuilder tb) {\n    if (t == null) {\n        throw new NullPointerException(\"Token cannot be null\");\n    }\n\n    if (t.isWhitespace()) {\n        insertWhitespace(t, tb);\n        return true;\n    } else if (t.isComment()) {\n        insertComment(t, tb);\n        return true;\n    } else if (t.isDoctype()) {\n        processDoctype(t, tb);\n        return true;\n    } else if (t.isStartTag()) {\n        processStartTag(t, tb);\n        return true;\n    } else if (t.isEndTag()) {\n        processEndTag(t, tb);\n        return true;\n    } else if (t.isEOF()) {\n        processEOF(t, tb);\n        return true;\n    } else {\n        throw new UnsupportedOperationException(\"Unsupported token type: \" + t.type);\n    }\n}\n\nprivate void insertWhitespace(Token t, HtmlTreeBuilder tb) {\n    if (tb.isInActiveFormattingElements(tb.currentElement())) {\n        tb.insertCharacterNode(t.asCharacter());\n    } else {\n        tb.insertCharacterNode(t.asCharacter(), true);\n    }\n}\n\nprivate void insertComment(Token t, HtmlTreeBuilder tb) {\n    tb.insertCommentNode(t.asComment());\n}\n\nprivate void processDoctype(Token t, HtmlTreeBuilder tb) {\n    tb.error(this);\n}\n\nprivate void processStartTag(Token t, HtmlTreeBuilder tb) {\n    String name = t.asStartTag().normalName();\n    if (isHtmlEl(t.asStartTag())) {\n        processHtmlStartTag(t, tb);\n    } else if (isForeignContent(t.asStartTag())) {\n        processForeignStartTag(t, tb);\n    } else {\n        tb.error(this);\n    }\n}\n\nprivate void processHtmlStartTag(Token t, HtmlTreeBuilder tb) {\n    String name = t.asStartTag().normalName();\n    if (name.equals(\"html\")) {\n        tb.insertElementFor(t.asStartTag());\n    } else {\n        tb.error(this);\n    }\n}\n\nprivate void processForeignStartTag(Token t, HtmlTreeBuilder tb) {\n    String namespace = tb.currentElNs();\n    tb.insertForeignElementFor(t.asStartTag(), namespace);\n    TokeniserState textState = tb.tagFor(t.asStartTag().tagName(), t.asStartTag().normalName, namespace, tb.settings).textState();\n    if (textState != null) {\n        tb.tokeniser.transition(textState);\n    }\n}\n\nprivate void processEndTag(Token t, HtmlTreeBuilder tb) {\n    String name = t.asEndTag().normalName();\n    if (isHtmlEl(t.asEndTag())) {\n        processHtmlEndTag(t, tb);\n    } else {\n        tb.error(this);\n    }\n}\n\nprivate void processHtmlEndTag(Token t, HtmlTreeBuilder tb) {\n    String name = t.asEndTag().normalName();\n    if (name.equals(\"html\")) {\n        tb.clearStackToHtmlContext();\n    } else {\n        tb.error(this);\n    }\n}\n\nprivate void processEOF(Token t, HtmlTreeBuilder tb) {\n    tb.error(this);\n}\n```\n\nNote: `isHtmlEl(Token.StartTag startTag)`, `isForeignContent(Token.StartTag startTag)` and `tb.insertForeignElementFor(Token.StartTag startTag, String namespace)` are not defined in the provided code. You will need to add them to the `HtmlTreeBuilder` class or import them from another class. \n\nAlso, the `tb.error(this)` and `tb.error(HtmlTreeBuilderState.this)` lines are used to report errors, but the actual error handling is not implemented in this code. You will need to add the actual error handling code. \n\nFinally, the `insertCharacterNode(Token.Character character, boolean isForeign)` method is not defined in the provided code. You will need to add it to the `HtmlTreeBuilder` class. \n\n```java\nprivate void insertCharacterNode(Token.Character character, boolean isForeign) {\n    if (isForeign) {\n        tb.insertCharacterNode(character, true);\n    } else {\n        tb.insertCharacterNode(character);\n    }\n}\n```\n\nYou will also need to add the `isInActiveFormattingElements(Element element)` and `isForeignContent(Token.StartTag startTag)` methods to the `HtmlTreeBuilder` class.\n\n```java\nprivate boolean isInActiveFormattingElements(Element element) {\n    return tb.isActiveFormattingElement(element);\n}\n\nprivate boolean isForeignContent(Token.StartTag startTag) {\n    return tb.isInForeignContent();\n}\n```"
+}

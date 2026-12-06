@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HttpConnection.Response.looksLikeUtf8@1241|especifico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.looksLikeUtf8@1241",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1366274145,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1366274145,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:57:03",
+ "duracao_s": 4.91,
+ "tokens_prompt_contados": 10635,
+ "tokens_metodo": 322,
+ "n_predict": 2048,
+ "tokens_prompt": 10635,
+ "tokens_resposta": 361,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 10632,
+  "prompt_ms": 1302.66,
+  "prompt_per_token_ms": 0.12252257336343116,
+  "prompt_per_second": 8161.761319146975,
+  "predicted_n": 361,
+  "predicted_ms": 2943.213,
+  "predicted_per_token_ms": 8.175591666666667,
+  "predicted_per_second": 122.31530643551791
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static boolean looksLikeUtf8(byte[] input) {\n    return detectUtf8Bom(input) || checkUtf8ContinuationBytes(input);\n}\n\nprivate static boolean detectUtf8Bom(byte[] input) {\n    if (input.length >= 3) {\n        return (input[0] & 0xFF) == 0xEF && (input[1] & 0xFF) == 0xBB && (input[2] & 0xFF) == 0xBF;\n    }\n    return false;\n}\n\nprivate static boolean checkUtf8ContinuationBytes(byte[] input) {\n    int i = 0;\n    boolean foundNonAscii = false;\n    int end;\n\n    while (i < input.length) {\n        int o = input[i];\n        if ((o & 0x80) == 0) {\n            i++;\n            continue;\n        }\n        foundNonAscii = true;\n\n        if ((o & 0xE0) == 0xC0) {\n            end = i + 1;\n        } else if ((o & 0xF0) == 0xE0) {\n            end = i + 2;\n        } else if ((o & 0xF8) == 0xF0) {\n            end = i + 3;\n        } else {\n            return false;\n        }\n\n        if (end >= input.length) {\n            return false;\n        }\n\n        for (int j = i + 1; j < end; j++) {\n            if ((input[j] & 0xC0) != 0x80) {\n                return false;\n            }\n        }\n        i = end;\n    }\n    return foundNonAscii;\n}\n```"
+}

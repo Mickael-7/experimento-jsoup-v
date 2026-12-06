@@ -1,0 +1,39 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.looksLikeUtf8@1241|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "alvo": "HttpConnection.Response.looksLikeUtf8@1241",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 494055389,
+ "stop_type": "eos",
+ "tokens_prompt": 10580,
+ "tokens_resposta": 631,
+ "marcas": [],
+ "extracao": "blocos_markdown:2",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "isUtf8Bom(byte[])",
+   "hasNonAscii(byte[])",
+   "hasUtf8Leading(byte[])",
+   "hasUtf8Trailing(byte[])"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/HttpConnection.Response.looksLikeUtf8_1241/especifico_r3",
+ "commit": "c2d26e3c90f5febef9119e79201ec59ff06df0a6",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "3",
+   "0",
+   "0"
+  ],
+  "testes_falhos": [
+   "HttpConnectionTest.fixesHeaderEncodingIfRequired"
+  ]
+ }
+}

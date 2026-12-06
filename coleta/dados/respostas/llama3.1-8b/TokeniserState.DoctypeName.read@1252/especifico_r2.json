@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.DoctypeName.read@1252|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.DoctypeName.read@1252",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 2002779656,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2002779656,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:50:15",
+ "duracao_s": 10.91,
+ "tokens_prompt_contados": 12748,
+ "tokens_metodo": 192,
+ "n_predict": 2048,
+ "tokens_prompt": 12749,
+ "tokens_resposta": 1143,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12748,
+  "prompt_n": 1,
+  "prompt_ms": 15.045,
+  "prompt_per_token_ms": 15.045,
+  "prompt_per_second": 66.46726487205052,
+  "predicted_n": 1143,
+  "predicted_ms": 10853.853,
+  "predicted_per_token_ms": 9.504249562171628,
+  "predicted_per_second": 105.21609238673123
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `read` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda.\n\n```java\nprivate static void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {\n    boolean isLessThan = r.current() == '<';\n    boolean isNullChar = r.current() == nullChar;\n    boolean isEOF = r.current() == eof;\n\n    if (isLessThan) {\n        t.advanceTransition(advance);\n    } else if (isNullChar) {\n        t.error(current);\n        r.advance();\n        t.emit(replacementChar);\n    } else if (isEOF) {\n        t.emit(new Token.EOF());\n    } else {\n        String data = r.consumeRawData();\n        t.emit(data);\n    }\n}\n\nprivate static void readCharRef(Tokeniser t, TokeniserState advance) {\n    int[] c = t.consumeCharacterReference(null, false, false);\n    if (c == null) {\n        t.emit('&');\n    } else {\n        t.emit(c);\n    }\n    t.transition(advance);\n}\n\nprivate static void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {\n    boolean isAlpha = r.matchesAsciiAlpha();\n\n    if (isAlpha) {\n        t.createTagPending(false);\n        t.transition(endTagNameState);\n    } else {\n        t.emit(\"</\");\n        t.transition(textState);\n    }\n}\n\nprivate static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n    boolean isAlpha = r.matchesAsciiAlpha();\n\n    if (isAlpha) {\n        String name = r.consumeLetterSequence();\n        t.tagPending.appendTagName(name);\n        return;\n    }\n\n    char c = r.current();\n\n    if (isCustomEndTagNameChar(c) && t.isAppropriateEndTagPrefix(c)) {\n        r.advance();\n        t.tagPending.appendTagName(c);\n        return;\n    }\n\n    if (t.isAppropriateEndTagToken() && !r.isEmpty()) {\n        switch (r.current()) {\n            case '\\t':\n            case '\\n':\n            case '\\r':\n            case '\\f':\n            case ' ':\n                r.advance();\n                t.transition(BeforeAttributeName);\n                return;\n            case '/':\n                r.advance();\n                t.transition(SelfClosingStartTag);\n                return;\n            case '>':\n                r.advance();\n                t.emitTagPending();\n                t.transition(Data);\n                return;\n        }\n    }\n\n    t.emit(\"</\");\n    t.emit(t.tagPending.name());\n    t.transition(elseTransition);\n}\n\nprivate static boolean isCustomEndTagNameChar(char c) {\n    return c != '<' && c != '/' && c != '>' && !StringUtil.isWhitespace(c);\n}\n\nprivate static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n    boolean isSingleQuote = false;\n    boolean isDoubleQuote = false;\n    boolean isComment = false;\n    boolean isProcessingInstruction = false;\n\n    byte context = 0;\n    TokenData subset = t.doctypePending.internalSubset;\n\n    while (true) {\n        char c = r.consume();\n\n        switch (c) {\n            case '\\'':\n                subset.append(c);\n                if (context == 0) context = 1;\n                else if (context == 1) context = 0;\n                isSingleQuote = true;\n                break;\n            case '\"':\n                subset.append(c);\n                if (context == 0) context = 2;\n                else if (context == 2) context = 0;\n                isDoubleQuote = true;\n                break;\n            case '<':\n                subset.append(c);\n                if (context == 0) {\n                    if (r.matchConsume(\"!--\")) {\n                        subset.append(\"!--\");\n                        context = 3;\n                    } else if (r.matchConsume(\"?\")) {\n                        subset.append('?');\n                        context = 4;\n                    }\n                }\n                break;\n            case '-':\n                subset.append(c);\n                if (context == 3 && r.matchConsume(\"->\")) {\n                    subset.append(\"->\");\n                    context = 0;\n                }\n                break;\n            case '?':\n                subset.append(c);\n                if (context == 4 && r.matches('>')) {\n                    r.advance();\n                    subset.append('>');\n                    context = 0;\n                }\n                break;\n            case ']':\n                if (context == 0) {\n                    String ws = r.consumeMatching(StringUtil::isWhitespace);\n                    if (r.matches('>')) {\n                        r.advance();\n                        t.emitDoctypePending();\n                        t.transition(Data);\n                        return;\n                    }\n                    subset.append(c);\n                    subset.append(ws);\n                    break;\n                }\n                subset.append(c);\n                break;\n            case nullChar:\n                t.error(current);\n                subset.append(replacementChar);\n                break;\n            case eof:\n                t.eofError(current);\n                t.emitDoctypePending();\n                t.transition(Data);\n                return;\n            default:\n                subset.append(c);\n                break;\n        }\n    }\n}\n```\n\nEssa refatoração remove a complexidade ciclomática dos métodos, tornando-os mais fáceis de entender e manter. Além disso, a cláusula de guarda (`if (condição)`) é usada para simplificar as condições e evitar a necessidade de aninhamento de condicionais."
+}

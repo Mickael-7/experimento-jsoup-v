@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.BeforeAttributeName.read@511|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.BeforeAttributeName.read@511",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 2044395263,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2044395263,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:29:29",
+ "duracao_s": 19.17,
+ "tokens_prompt_contados": 12747,
+ "tokens_metodo": 257,
+ "n_predict": 2048,
+ "tokens_prompt": 12748,
+ "tokens_resposta": 1347,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 12718,
+  "prompt_ms": 2521.609,
+  "prompt_per_token_ms": 0.1982708759238874,
+  "prompt_per_second": 5043.605095000851,
+  "predicted_n": 1347,
+  "predicted_ms": 15654.271,
+  "predicted_per_token_ms": 11.630216196136702,
+  "predicted_per_second": 85.98292440446444
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o código refatorado, aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n    if (matchesAsciiAlpha(r)) {\n        t.createTagPending(false);\n        t.transition(elseTransition);\n        return;\n    }\n\n    if (r.isEmpty()) {\n        t.emit(\"</\");\n        t.transition(elseTransition);\n        return;\n    }\n\n    char c = r.current();\n    if (isCustomEndTagNameChar(c) && t.isAppropriateEndTagPrefix(c)) {\n        r.advance();\n        t.tagPending.appendTagName(c);\n        return;\n    }\n\n    if (t.isAppropriateEndTagToken() && !r.isEmpty()) {\n        if (isWhitespace(c)) {\n            r.advance();\n            t.transition(elseTransition);\n            return;\n        }\n\n        if (c == '/') {\n            r.advance();\n            t.transition(SelfClosingStartTag);\n            return;\n        }\n\n        if (c == '>') {\n            r.advance();\n            t.emitTagPending();\n            t.transition(Data);\n            return;\n        }\n    }\n\n    t.emit(\"</\");\n    t.emit(t.tagPending.name());\n    t.transition(elseTransition);\n}\n\nprivate static boolean matchesAsciiAlpha(CharacterReader r) {\n    return r.matchesAsciiAlpha();\n}\n\nprivate static boolean isCustomEndTagNameChar(char c) {\n    return c != '<' && c != '/' && c != '>' && !StringUtil.isWhitespace(c);\n}\n\nprivate static boolean isWhitespace(char c) {\n    return c == '\\t' || c == '\\n' || c == '\\r' || c == ' ';\n}\n\nprivate static void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {\n    switch (r.current()) {\n        case '<':\n            t.advanceTransition(advance);\n            break;\n        case nullChar:\n            t.error(current);\n            r.advance();\n            t.emit(replacementChar);\n            break;\n        case eof:\n            t.emit(new Token.EOF());\n            break;\n        default:\n            String data = r.consumeRawData();\n            t.emit(data);\n            break;\n    }\n}\n\nprivate static void readCharRef(Tokeniser t, TokeniserState advance) {\n    int[] c = t.consumeCharacterReference(null, false, false);\n    if (c == null)\n        t.emit('&');\n    else\n        t.emit(c);\n    t.transition(advance);\n}\n\nprivate static void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {\n    if (matchesAsciiAlpha(r)) {\n        t.createTagPending(false);\n        t.transition(endTagNameState);\n        return;\n    }\n\n    t.emit(\"</\");\n    t.transition(textState);\n}\n\nprivate static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    if (matchesAsciiAlpha(r)) {\n        String name = r.consumeLetterSequence();\n        t.dataBuffer.append(Normalizer.asciiLowerCase(name));\n        t.emit(name);\n        return;\n    }\n\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n        case '/':\n        case '>':\n            if (t.dataBuffer.value().equals(\"script\"))\n                t.transition(primary);\n            else\n                t.transition(fallback);\n            t.emit(c);\n            break;\n        default:\n            r.unconsume();\n            t.transition(fallback);\n    }\n}\n\nprivate static boolean matchesAsciiAlpha(CharacterReader r) {\n    return r.matchesAsciiAlpha();\n}\n\nprivate static boolean isProcessingInstructionWhitespace(Tokeniser tokeniser, char c) {\n    return c == '\\t' || c == '\\n' || c == '\\r' || c == ' ' || tokeniser.syntax != xml && c == '\\f';\n}\n\nprivate static boolean isHtmlProcessingInstructionTarget(char c) {\n    return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '_';\n}\n\nprivate static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n    final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;\n    byte context = None;\n    TokenData subset = t.doctypePending.internalSubset;\n\n    while (true) {\n        char c = r.consume();\n        switch (c) {\n            case '\\'':\n                subset.append(c);\n                if (context == None) context = SingleQuote;\n                else if (context == SingleQuote) context = None;\n                break;\n            case '\"':\n                subset.append(c);\n                if (context == None) context = DoubleQuote;\n                else if (context == DoubleQuote) context = None;\n                break;\n            case '<':\n                subset.append(c);\n                if (context == None) {\n                    if (r.matchConsume(\"!--\")) {\n                        subset.append(\"!--\");\n                        context = Comment;\n                    } else if (r.matchConsume(\"?\")) {\n                        subset.append('?');\n                        context = ProcessingInstruction;\n                    }\n                }\n                break;\n            case '-':\n                subset.append(c);\n                if (context == Comment && r.matchConsume(\"->\")) {\n                    subset.append(\"->\");\n                    context = None;\n                }\n                break;\n            case '?':\n                subset.append(c);\n                if (context == ProcessingInstruction && r.matches('>')) {\n                    r.advance();\n                    subset.append('>');\n                    context = None;\n                }\n                break;\n            case ']':\n                if (context == None) {\n                    String ws = r.consumeMatching(StringUtil::isWhitespace);\n                    if (r.matches('>')) {\n                        r.advance();\n                        t.emitDoctypePending();\n                        t.transition(Data);\n                        return;\n                    }\n                    subset.append(c);\n                    subset.append(ws);\n                    break;\n                }\n                subset.append(c);\n                break;\n            case nullChar:\n                t.error(current);\n                subset.append(replacementChar);\n                break;\n            case eof:\n                t.eofError(current);\n                t.emitDoctypePending();\n                t.transition(Data);\n                return;\n            default:\n                subset.append(c);\n                break;\n        }\n    }\n}\n```"
+}

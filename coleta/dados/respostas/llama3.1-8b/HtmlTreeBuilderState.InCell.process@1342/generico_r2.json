@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InCell.process@1342|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InCell.process@1342",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 49618968,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 49618968,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:00:45",
+ "duracao_s": 6.29,
+ "tokens_prompt_contados": 15216,
+ "tokens_metodo": 326,
+ "n_predict": 2048,
+ "tokens_prompt": 15217,
+ "tokens_resposta": 619,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15216,
+  "prompt_n": 1,
+  "prompt_ms": 15.286,
+  "prompt_per_token_ms": 15.286,
+  "prompt_per_second": 65.41933795629988,
+  "predicted_n": 619,
+  "predicted_ms": 6256.513,
+  "predicted_per_token_ms": 10.123807443365695,
+  "predicted_per_second": 98.77706639465146
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic enum HtmlTreeBuilderState {\n    // ...\n\n    public boolean process(Token t, HtmlTreeBuilder tb) {\n        return processInternal(t, tb, this);\n    }\n\n    // ...\n\n    private boolean processInternal(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        switch (t.type) {\n            case Character:\n                return processCharacter(t, tb);\n            case Comment:\n                return processComment(t, tb);\n            case Doctype:\n                return processDoctype(t, tb, state);\n            case StartTag:\n                return processStartTag(t, tb, state);\n            case EndTag:\n                return processEndTag(t, tb, state);\n            case EOF:\n                return processEof(t, tb);\n            default:\n                Validate.wtf(\"Unexpected state: \" + t.type);\n        }\n        return true;\n    }\n\n    private boolean processCharacter(Token.Character t, HtmlTreeBuilder tb) {\n        // ...\n    }\n\n    private boolean processComment(Token.Comment t, HtmlTreeBuilder tb) {\n        // ...\n    }\n\n    private boolean processDoctype(Token.Doctype t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.error(state);\n        return false;\n    }\n\n    private boolean processStartTag(Token.StartTag t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        // ...\n    }\n\n    private boolean processEndTag(Token.EndTag t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        // ...\n    }\n\n    private boolean processEof(Token t, HtmlTreeBuilder tb) {\n        // ...\n    }\n}\n```\n\n```java\nprivate static boolean processCharacter(Token.Character t, HtmlTreeBuilder tb) {\n    // ...\n}\n\nprivate static boolean processComment(Token.Comment t, HtmlTreeBuilder tb) {\n    // ...\n}\n\nprivate static boolean processDoctype(Token.Doctype t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    tb.error(state);\n    return false;\n}\n\nprivate static boolean processStartTag(Token.StartTag t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    // ...\n}\n\nprivate static boolean processEndTag(Token.EndTag t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    // ...\n}\n\nprivate static boolean processEof(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n```\n\n```java\nprivate static void mergeAttributes(Token.StartTag source, Element dest) {\n    // ...\n}\n```\n\n```java\nprivate static final String nullString = String.valueOf('\\u0000');\n```\n\n```java\nprivate static boolean isWhitespace(Token t) {\n    // ...\n}\n```\n\n```java\nprivate static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    // ...\n}\n```\n\n```java\nprivate static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {\n    // ...\n}\n```\n\n```java\nstatic final class Constants {\n    // ...\n}\n```"
+}

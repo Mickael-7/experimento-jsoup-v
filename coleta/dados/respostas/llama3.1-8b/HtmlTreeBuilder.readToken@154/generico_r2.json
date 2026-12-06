@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.readToken@154|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.readToken@154",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1683142061,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1683142061,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:14:08",
+ "duracao_s": 1.78,
+ "tokens_prompt_contados": 10832,
+ "tokens_metodo": 135,
+ "n_predict": 2048,
+ "tokens_prompt": 10833,
+ "tokens_resposta": 164,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10832,
+  "prompt_n": 1,
+  "prompt_ms": 14.12,
+  "prompt_per_token_ms": 14.12,
+  "prompt_per_second": 70.8215297450425,
+  "predicted_n": 164,
+  "predicted_ms": 1731.367,
+  "predicted_per_token_ms": 10.621883435582822,
+  "predicted_per_second": 94.14526209636662
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\nToken readToken() {\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        switch (state) {\n            case Initial:\n            case BeforeHtml:\n            case BeforeHead:\n            case InHead:\n            case AfterHead:\n            case InColumnGroup:\n            case AfterBody:\n            case AfterAfterBody:\n            case AfterAfterFrameset:\n                return tokeniser.readWhitespace();\n            case Text:\n                return tokeniser.read();\n        }\n    }\n    return tokeniser.read();\n}\n```\n\nEste método foi refatorado para melhorar a legibilidade e manter a assinatura original. Foi removido o método `useCurrentOrForeignInsert` do switch, pois já está sendo chamado anteriormente no método."
+}

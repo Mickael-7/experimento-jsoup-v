@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.handleDataDoubleEscapeTag@1859|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataDoubleEscapeTag@1859",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 86779396,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 86779396,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:24:03",
+ "duracao_s": 9.28,
+ "tokens_prompt_contados": 12752,
+ "tokens_metodo": 166,
+ "n_predict": 2048,
+ "tokens_prompt": 12753,
+ "tokens_resposta": 943,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12752,
+  "prompt_n": 1,
+  "prompt_ms": 16.447,
+  "prompt_per_token_ms": 16.447,
+  "prompt_per_second": 60.8013619505077,
+  "predicted_n": 943,
+  "predicted_ms": 9214.915,
+  "predicted_per_token_ms": 9.782287685774948,
+  "predicted_per_second": 102.22557668735956
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    boolean isScript = r.matchesAsciiAlpha() && equalsIgnoreAsciiCase(r.consumeLetterSequence(), \"script\");\n    if (isScript) {\n        t.dataBuffer.append(Normalizer.asciiLowerCase(\"script\"));\n        t.emit(\"script\");\n    } else {\n        char c = r.current();\n        switch (c) {\n            case '\\t':\n            case '\\n':\n            case '\\r':\n            case '\\f':\n            case ' ':\n            case '/':\n            case '>':\n                if (t.dataBuffer.value().equals(\"script\"))\n                    t.transition(primary);\n                else\n                    t.transition(fallback);\n                t.emit(c);\n                break;\n            default:\n                r.unconsume();\n                t.transition(fallback);\n        }\n    }\n}\n```\n\n```java\nprivate static boolean isCustomEndTagNameChar(char c) {\n    return c != '<' && c != '/' && c != '>' && !StringUtil.isWhitespace(c) && c != '-';\n}\n```\n\n```java\nprivate static void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {\n    if (r.matchesAsciiAlpha()) {\n        t.createTagPending(false);\n        t.transition(endTagNameState);\n    } else if (t.isAppropriateEndTagToken() && !r.isEmpty()) {\n        switch (r.current()) {\n            case '\\t':\n            case '\\n':\n            case '\\r':\n            case '\\f':\n            case ' ':\n                r.advance();\n                t.transition(BeforeAttributeName);\n                return;\n            case '/':\n                r.advance();\n                t.transition(SelfClosingStartTag);\n                return;\n            case '>':\n                r.advance();\n                t.emitTagPending();\n                t.transition(textState);\n                return;\n            default:\n                r.unconsume();\n                t.transition(textState);\n        }\n    } else {\n        t.emit(\"</\");\n        t.transition(textState);\n    }\n}\n```\n\n```java\nprivate static void readCharRef(Tokeniser t, TokeniserState advance) {\n    int[] c = t.consumeCharacterReference(null, false, false);\n    if (c == null)\n        t.emit('&');\n    else\n        t.emit(c);\n    t.transition(advance);\n}\n```\n\n```java\nprivate static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n    final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;\n    byte context = None;\n    TokenData subset = t.doctypePending.internalSubset;\n\n    while (true) {\n        char c = r.consume();\n        switch (c) {\n            case '\\'':\n                subset.append(c);\n                if (context == None) context = SingleQuote;\n                else if (context == SingleQuote) context = None;\n                break;\n            case '\"':\n                subset.append(c);\n                if (context == None) context = DoubleQuote;\n                else if (context == DoubleQuote) context = None;\n                break;\n            case '<':\n                subset.append(c);\n                if (context == None) {\n                    if (r.matchConsume(\"!--\")) {\n                        subset.append(\"!--\");\n                        context = Comment;\n                    } else if (r.matchConsume(\"?\")) {\n                        subset.append('?');\n                        context = ProcessingInstruction;\n                    }\n                }\n                break;\n            case '-':\n                subset.append(c);\n                if (context == Comment && r.matchConsume(\"->\")) {\n                    subset.append(\"->\");\n                    context = None;\n                }\n                break;\n            case '?':\n                subset.append(c);\n                if (context == ProcessingInstruction && r.matches('>')) {\n                    r.advance();\n                    subset.append('>');\n                    context = None;\n                }\n                break;\n            case ']':\n                if (context == None) {\n                    String ws = r.consumeMatching(StringUtil::isWhitespace);\n                    if (r.matches('>')) {\n                        r.advance();\n                        t.emitDoctypePending();\n                        t.transition(Data);\n                        return;\n                    }\n                    subset.append(c);\n                    subset.append(ws);\n                    break;\n                }\n                subset.append(c);\n                break;\n            case nullChar:\n                t.error(current);\n                subset.append(replacementChar);\n                break;\n            case eof:\n                t.eofError(current);\n                t.emitDoctypePending();\n                t.transition(Data);\n                return;\n            default:\n                subset.append(c);\n                break;\n        }\n    }\n}\n```"
+}

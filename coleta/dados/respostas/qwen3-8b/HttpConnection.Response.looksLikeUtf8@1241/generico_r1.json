@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HttpConnection.Response.looksLikeUtf8@1241|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.looksLikeUtf8@1241",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1318247691,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1318247691,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:56:46",
+ "duracao_s": 4.92,
+ "tokens_prompt_contados": 10433,
+ "tokens_metodo": 322,
+ "n_predict": 2048,
+ "tokens_prompt": 10433,
+ "tokens_resposta": 359,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 10430,
+  "prompt_ms": 1172.176,
+  "prompt_per_token_ms": 0.11238504314477468,
+  "prompt_per_second": 8897.98119053794,
+  "predicted_n": 359,
+  "predicted_ms": 2921.314,
+  "predicted_per_token_ms": 8.16009497206704,
+  "predicted_per_second": 122.54759330903833
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static boolean looksLikeUtf8(byte[] input) {\n    if (input == null || input.length == 0) {\n        return false;\n    }\n\n    int i = 0;\n    // Check for BOM (Byte Order Mark)\n    if (input.length >= 3\n        && (input[0] & 0xFF) == 0xEF\n        && (input[1] & 0xFF) == 0xBB\n        && (input[2] & 0xFF) == 0xBF) {\n        i = 3;\n    }\n\n    int end;\n    boolean foundNonAscii = false;\n    for (int j = input.length; i < j; ++i) {\n        int o = input[i];\n        if ((o & 0x80) == 0) {\n            continue; // ASCII\n        }\n        foundNonAscii = true;\n\n        // UTF-8 leading byte\n        if ((o & 0xE0) == 0xC0) {\n            end = i + 1;\n        } else if ((o & 0xF0) == 0xE0) {\n            end = i + 2;\n        } else if ((o & 0xF8) == 0xF0) {\n            end = i + 3;\n        } else {\n            return false;\n        }\n\n        if (end >= input.length) {\n            return false;\n        }\n\n        while (i < end) {\n            i++;\n            o = input[i];\n            if ((o & 0xC0) != 0x80) {\n                return false;\n            }\n        }\n    }\n\n    return foundNonAscii;\n}\n```"
+}

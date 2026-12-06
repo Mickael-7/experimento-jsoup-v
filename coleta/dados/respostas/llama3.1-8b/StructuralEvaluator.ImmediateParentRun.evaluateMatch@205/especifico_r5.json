@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|StructuralEvaluator.ImmediateParentRun.evaluateMatch@205|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "StructuralEvaluator.ImmediateParentRun.evaluateMatch@205",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1719426496,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1719426496,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:24:09",
+ "duracao_s": 4.42,
+ "tokens_prompt_contados": 2051,
+ "tokens_metodo": 175,
+ "n_predict": 2048,
+ "tokens_prompt": 2052,
+ "tokens_resposta": 509,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2051,
+  "prompt_n": 1,
+  "prompt_ms": 12.216,
+  "prompt_per_token_ms": 12.216,
+  "prompt_per_second": 81.85985592665358,
+  "predicted_n": 509,
+  "predicted_ms": 4402.771,
+  "predicted_per_token_ms": 8.666872047244095,
+  "predicted_per_second": 115.3818810926119
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `evaluateMatch` da classe `ImmediateParentRun`:\n\n```java\n/**\n * Holds a list of evaluators for one > two > three immediate parent matches, and the final direct evaluator under\n * test. To match, these are effectively ANDed together, starting from the last, matching up to the first.\n */\nstatic class ImmediateParentRun extends StructuralEvaluator {\n    // ...\n\n    private boolean evaluateSingleMatch(Element root, Node node, @Nullable Element anchor, Evaluator eval) {\n        if (!web && node == root)\n            return false; // cannot match as the second eval (first parent test) would be above the root\n\n        boolean matches = anchor != null && node instanceof LeafNode ?\n            eval.matchesRelative(root, node, anchor) : eval.matches(root, node, anchor);\n        return matches;\n    }\n\n    private boolean evaluateParentMatches(Element root, Node node, @Nullable Element anchor, int i) {\n        if (node == null)\n            return false;\n\n        Evaluator eval = evaluators.get(i);\n        boolean matches = evaluateSingleMatch(root, node, anchor, eval);\n        if (matches) {\n            if (i > 0) {\n                if (anchor != null && !web && node == root) return false;\n                node = node.parent();\n                return evaluateParentMatches(root, node, anchor, i - 1);\n            } else {\n                return true;\n            }\n        }\n\n        return false;\n    }\n\n    @Override boolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {\n        if (!web && node == root)\n            return false; // cannot match as the second eval (first parent test) would be above the root\n\n        for (int i = evaluators.size() -1; i >= 0; --i) {\n            if (node == null)\n                return false;\n            boolean matches = evaluateParentMatches(root, node, anchor, i);\n            if (!matches)\n                return false;\n        }\n        return true;\n    }\n}\n```\n\nEssa refatoração extrai as condições de match de cada avaliador em métodos privados, e então utiliza esses métodos para avaliar as condições de match em um loop. Além disso, foi introduzido um novo método `evaluateParentMatches` que é responsável por avaliar as condições de match de cada avaliador enquanto se move para o pai do nó."
+}

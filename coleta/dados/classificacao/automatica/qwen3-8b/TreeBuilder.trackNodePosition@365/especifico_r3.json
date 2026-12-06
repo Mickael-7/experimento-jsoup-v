@@ -1,0 +1,110 @@
+{
+ "id": "qwen3-8b|TreeBuilder.trackNodePosition@365|especifico|r3",
+ "modelo": "qwen3-8b",
+ "alvo": "TreeBuilder.trackNodePosition@365",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 2069546000,
+ "stop_type": "eos",
+ "tokens_prompt": 3153,
+ "tokens_resposta": 1519,
+ "marcas": [
+  "piora_classe",
+  "novo_alerta_em_metodo_criado"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "trackNodePositionIfNotTracked(Node,boolean)",
+   "handleNodePositionTracking(Node,boolean)",
+   "updateNodePositionRange(Node,boolean)",
+   "trackNodePositionWithGuard(Node,boolean)"
+  ],
+  "membros_existentes_ignorados": 0,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/TreeBuilder.trackNodePosition_365/especifico_r3",
+ "commit": "f3de5762001240d8396315845ac58f29dd084e84",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 18,
+   "cog": 27,
+   "ncss": 27
+  },
+  "metodo_depois": {
+   "cc": 18,
+   "cog": 27,
+   "ncss": 27
+  },
+  "criados": [
+   {
+    "assinatura": "trackNodePositionIfNotTracked(Node,boolean)",
+    "cc": 18,
+    "cog": 27,
+    "ncss": 27,
+    "alertas": [
+     "CognitiveComplexity",
+     "CyclomaticComplexity"
+    ]
+   },
+   {
+    "assinatura": "handleNodePositionTracking(Node,boolean)",
+    "cc": 18,
+    "cog": 27,
+    "ncss": 27,
+    "alertas": [
+     "CognitiveComplexity",
+     "CyclomaticComplexity"
+    ]
+   },
+   {
+    "assinatura": "updateNodePositionRange(Node,boolean)",
+    "cc": 18,
+    "cog": 27,
+    "ncss": 27,
+    "alertas": [
+     "CognitiveComplexity",
+     "CyclomaticComplexity"
+    ]
+   },
+   {
+    "assinatura": "trackNodePositionWithGuard(Node,boolean)",
+    "cc": 18,
+    "cog": 27,
+    "ncss": 27,
+    "alertas": [
+     "CognitiveComplexity",
+     "CyclomaticComplexity"
+    ]
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 77,
+   "soma_cog": 49,
+   "soma_ncss": 193,
+   "n_metodos": 41,
+   "alertas_projeto": 3,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1,
+    "CyclomaticComplexity": 1,
+    "GodClass": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 149,
+   "soma_cog": 157,
+   "soma_ncss": 301,
+   "n_metodos": 45,
+   "alertas_projeto": 11,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 5,
+    "CyclomaticComplexity": 5,
+    "GodClass": 1
+   }
+  }
+ },
+ "classe": "sem_efeito",
+ "motivo": "",
+ "reduz": []
+}

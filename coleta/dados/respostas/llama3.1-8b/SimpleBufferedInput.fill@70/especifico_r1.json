@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|SimpleBufferedInput.fill@70|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "SimpleBufferedInput.fill@70",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 2050599126,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2050599126,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:51:06",
+ "duracao_s": 11.5,
+ "tokens_prompt_contados": 1851,
+ "tokens_metodo": 362,
+ "n_predict": 2048,
+ "tokens_prompt": 1852,
+ "tokens_resposta": 1231,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1822,
+  "prompt_ms": 237.672,
+  "prompt_per_token_ms": 0.1304456641053787,
+  "prompt_per_second": 7666.0271298259795,
+  "predicted_n": 1231,
+  "predicted_ms": 11098.446,
+  "predicted_per_token_ms": 9.023126829268293,
+  "predicted_per_second": 110.82632649652032
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `fill()` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate void fill() throws IOException {\n    if (inReadFully) {\n        return;\n    }\n\n    if (byteBuf == null) {\n        byteBuf = BufferPool.borrow();\n    }\n\n    compact();\n    bufLength = bufPos;\n\n    if (lookahead >= 0) {\n        if (capped && capRemaining <= 0) {\n            return;\n        }\n\n        byteBuf[bufLength++] = (byte) lookahead;\n        lookahead = -1;\n\n        if (capped) {\n            capRemaining--;\n        }\n    }\n\n    int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n    if (toRead <= 0) {\n        return;\n    }\n\n    int read = in.read(byteBuf, bufLength, toRead);\n    if (read > 0) {\n        bufLength += read;\n\n        if (capped) {\n            capRemaining -= read;\n        }\n\n        while (byteBuf.length - bufLength > 0 && (!capped || capRemaining > 0)) {\n            try {\n                if (in.available() < 1) {\n                    break;\n                }\n            } catch (IOException e) {\n                break;\n            }\n\n            toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n            if (toRead <= 0) {\n                break;\n            }\n\n            read = in.read(byteBuf, bufLength, toRead);\n            if (read <= 0) {\n                break;\n            }\n\n            bufLength += read;\n\n            if (capped) {\n                capRemaining -= read;\n            }\n        }\n    }\n\n    if (read == -1) {\n        inReadFully = true;\n    }\n}\n\nprivate void compactIfNotEmpty() {\n    if (byteBuf == null || bufPos == 0) {\n        return;\n    }\n\n    int keepFrom = bufMark >= 0 ? bufMark : bufPos;\n    if (keepFrom <= 0) {\n        return;\n    }\n\n    int remaining = bufLength - keepFrom;\n    if (remaining > 0) {\n        System.arraycopy(byteBuf, keepFrom, byteBuf, 0, remaining);\n    }\n\n    bufLength = remaining;\n    bufPos -= keepFrom;\n\n    if (bufMark >= 0) {\n        bufMark -= keepFrom;\n    }\n}\n\nprivate void refill() throws IOException {\n    if (inReadFully) {\n        return;\n    }\n\n    int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n    if (toRead <= 0) {\n        return;\n    }\n\n    int read = in.read(byteBuf, bufLength, toRead);\n    if (read > 0) {\n        bufLength += read;\n\n        if (capped) {\n            capRemaining -= read;\n        }\n\n        while (byteBuf.length - bufLength > 0 && (!capped || capRemaining > 0)) {\n            try {\n                if (in.available() < 1) {\n                    break;\n                }\n            } catch (IOException e) {\n                break;\n            }\n\n            toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n            if (toRead <= 0) {\n                break;\n            }\n\n            read = in.read(byteBuf, bufLength, toRead);\n            if (read <= 0) {\n                break;\n            }\n\n            bufLength += read;\n\n            if (capped) {\n                capRemaining -= read;\n            }\n        }\n    }\n\n    if (read == -1) {\n        inReadFully = true;\n    }\n}\n\nprivate void refillWithLookahead() throws IOException {\n    if (inReadFully) {\n        return;\n    }\n\n    if (capped && capRemaining <= 0) {\n        return;\n    }\n\n    int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n    if (toRead <= 0) {\n        return;\n    }\n\n    byteBuf[bufLength++] = (byte) lookahead;\n    lookahead = -1;\n\n    if (capped) {\n        capRemaining--;\n    }\n\n    refill();\n}\n\nprivate void fillWithBuffer() throws IOException {\n    if (inReadFully) {\n        return;\n    }\n\n    refill();\n    compactIfNotEmpty();\n    bufLength = bufPos;\n}\n\nprivate void fillWithLookahead() throws IOException {\n    if (inReadFully) {\n        return;\n    }\n\n    if (capped && capRemaining <= 0) {\n        return;\n    }\n\n    byteBuf[bufLength++] = (byte) lookahead;\n    lookahead = -1;\n\n    if (capped) {\n        capRemaining--;\n    }\n\n    fillWithBuffer();\n}\n```\n\nE o método `fill()` agora pode ser chamado com cláusulas de guarda para cada cenário:\n\n```java\nprivate void fill() throws IOException {\n    if (inReadFully) {\n        return;\n    }\n\n    if (byteBuf == null) {\n        byteBuf = BufferPool.borrow();\n    }\n\n    if (lookahead >= 0) {\n        if (capped && capRemaining <= 0) {\n            return;\n        }\n\n        byteBuf[bufLength++] = (byte) lookahead;\n        lookahead = -1;\n\n        if (capped) {\n            capRemaining--;\n        }\n    }\n\n    if (bufLength == bufPos) {\n        fillWithBuffer();\n    } else if (lookahead >= 0) {\n        fillWithLookahead();\n    } else {\n        refill();\n    }\n}\n```"
+}

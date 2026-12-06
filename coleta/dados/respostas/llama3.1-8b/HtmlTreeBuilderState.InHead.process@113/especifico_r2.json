@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InHead.process@113|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InHead.process@113",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1445017996,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1445017996,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:25:37",
+ "duracao_s": 11.26,
+ "tokens_prompt_contados": 15418,
+ "tokens_metodo": 595,
+ "n_predict": 2048,
+ "tokens_prompt": 15419,
+ "tokens_resposta": 1126,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15418,
+  "prompt_n": 1,
+  "prompt_ms": 18.532,
+  "prompt_per_token_ms": 18.532,
+  "prompt_per_second": 53.960716598316424,
+  "predicted_n": 1126,
+  "predicted_ms": 11179.152,
+  "predicted_per_token_ms": 9.937024,
+  "predicted_per_second": 100.63375111099661
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `process(Token, HtmlTreeBuilder)` refatorado para evitar a complexidade ciclomática e cognitiva. O método foi dividido em várias partes, cada uma com uma responsabilidade específica.\n\n```java\nprivate boolean processStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    return processToken(startTag, tb, this);\n}\n\nprivate boolean processEndTag(Token.EndTag endTag, HtmlTreeBuilder tb) {\n    return processToken(endTag, tb, this);\n}\n\nprivate boolean processToken(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    if (t.isCharacter()) {\n        return processCharacter(t, tb, state);\n    } else if (t.isComment()) {\n        return processComment(t, tb, state);\n    } else if (t.isDoctype()) {\n        return processDoctype(t, tb, state);\n    } else if (t.isStartTag()) {\n        return processStartTag(t, tb, state);\n    } else if (t.isEndTag()) {\n        return processEndTag(t, tb, state);\n    } else if (t.isEOF()) {\n        return processEOF(t, tb, state);\n    } else {\n        return false;\n    }\n}\n\nprivate boolean processCharacter(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    if (isWhitespace(character)) {\n        tb.insertCharacterNode(character);\n    } else {\n        tb.error(state);\n        String whitespace = character.getData().replaceAll(\"[^\\\\t\\\\n\\\\f\\\\r ]\", \"\");\n        if (!whitespace.isEmpty()) {\n            character.data(whitespace);\n            tb.insertCharacterNode(character);\n        }\n    }\n    return true;\n}\n\nprivate boolean processComment(Token.Comment comment, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    tb.insertCommentNode(comment);\n    return true;\n}\n\nprivate boolean processDoctype(Token.Doctype doctype, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    tb.error(state);\n    return false;\n}\n\nprivate boolean processStartTag(Token.StartTag startTag, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    if (isHtmlEl(startTag)) {\n        return processHtmlStartTag(startTag, tb, state);\n    } else if (HtmlTreeBuilder.isMathmlTextIntegration(startTag)) {\n        return processMathmlStartTag(startTag, tb, state);\n    } else if (HtmlTreeBuilder.isHtmlIntegration(startTag)) {\n        return processHtmlIntegrationStartTag(startTag, tb, state);\n    } else {\n        return processForeignStartTag(startTag, tb, state);\n    }\n}\n\nprivate boolean processHtmlStartTag(Token.StartTag startTag, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    tb.insertElementFor(startTag);\n    return true;\n}\n\nprivate boolean processMathmlStartTag(Token.StartTag startTag, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    tb.insertForeignElementFor(startTag, Parser.NamespaceMathml);\n    return true;\n}\n\nprivate boolean processHtmlIntegrationStartTag(Token.StartTag startTag, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    tb.insertForeignElementFor(startTag, Parser.NamespaceHtml);\n    return true;\n}\n\nprivate boolean processForeignStartTag(Token.StartTag startTag, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    tb.insertForeignElementFor(startTag, tb.currentElNs());\n    return true;\n}\n\nprivate boolean processEndTag(Token.EndTag endTag, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    if (endTag.normalName.equals(\"br\") || endTag.normalName.equals(\"p\")) {\n        return breakoutToHtml(endTag, tb, state);\n    } else if (endTag.normalName.equals(\"script\") && tb.currentElementIs(\"script\", Parser.NamespaceSvg)) {\n        return processScriptEndTag(endTag, tb, state);\n    } else {\n        return processHtmlEndTag(endTag, tb, state);\n    }\n}\n\nprivate boolean processHtmlEndTag(Token.EndTag endTag, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    tb.popStackToCloseAnyNamespace(endTag.normalName());\n    return true;\n}\n\nprivate boolean processScriptEndTag(Token.EndTag endTag, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    tb.pop();\n    return true;\n}\n\nprivate boolean breakoutToHtml(Token.EndTag endTag, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    while (!tb.getStack().isEmpty()) {\n        Element current = tb.currentElement();\n        if (isHtmlEl(current) || HtmlTreeBuilder.isMathmlTextIntegration(current) || HtmlTreeBuilder.isHtmlIntegration(current)) {\n            break;\n        }\n        tb.pop();\n    }\n    return processHtmlEndTag(endTag, tb, state);\n}\n\nprivate boolean processEOF(Token.EOF eof, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    return true;\n}\n```\n\nE aqui está o método `process(Token, HtmlTreeBuilder)` refatorado:\n\n```java\n@Override\nboolean process(Token t, HtmlTreeBuilder tb) {\n    return processToken(t, tb, this);\n}\n```\n\nEsse método agora chama o método `processToken` que é responsável por processar cada tipo de token. O método `processToken` é mais simples e fácil de entender, pois não contém uma grande lógica condicional."
+}

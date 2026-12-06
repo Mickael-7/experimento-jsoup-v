@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Entities.appendEscaped@231|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Entities.appendEscaped@231",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1638079031,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1638079031,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:00:08",
+ "duracao_s": 8.95,
+ "tokens_prompt_contados": 4155,
+ "tokens_metodo": 511,
+ "n_predict": 2048,
+ "tokens_prompt": 4156,
+ "tokens_resposta": 1021,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4155,
+  "prompt_n": 1,
+  "prompt_ms": 12.297,
+  "prompt_per_token_ms": 12.297,
+  "prompt_per_second": 81.3206473123526,
+  "predicted_n": 1021,
+  "predicted_ms": 8930.512,
+  "predicted_per_token_ms": 8.755403921568629,
+  "predicted_per_second": 114.2151760167838
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `appendEscaped` para melhorar a complexidade ciclomática e cognitiva, sem alterar seu comportamento observável. Foi aplicada a técnica de Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda.\n\n```java\nprivate static void appendEscaped(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode,\n    CoreCharset coreCharset, CharsetEncoder fallback) {\n    if (shouldDrop(codePoint, escapeMode)) return;\n    if (codePoint < Character.MIN_SUPPLEMENTARY_CODE_POINT) {\n        switch (codePoint) {\n            case '&':\n                accum.append(\"&amp;\");\n                break;\n            case 0xA0:\n                appendNbsp(accum, escapeMode);\n                break;\n            case '<':\n                accum.append(\"&lt;\");\n                break;\n            case '>':\n                accum.append(\"&gt;\");\n                break;\n            case '\"':\n                if ((options & ForAttribute) != 0) accum.append(\"&quot;\");\n                else accum.append(codePoint);\n                break;\n            case '\\'':\n                appendApos(accum, options, escapeMode);\n                break;\n            case 0x9:\n            case 0xA:\n            case 0xD:\n                accum.append((char) codePoint);\n                break;\n            default:\n                if (!canEncode(coreCharset, codePoint, fallback)) appendEncoded(accum, escapeMode, codePoint);\n                else accum.append((char) codePoint);\n        }\n    } else {\n        if (!canEncode(coreCharset, codePoint, fallback)) appendEncoded(accum, escapeMode, codePoint);\n        else accum.append(codePoint);\n    }\n}\n\nprivate static boolean shouldDrop(int codePoint, EscapeMode escapeMode) {\n    return escapeMode == EscapeMode.xhtml && !isValidXmlChar(codePoint);\n}\n\nprivate static void appendNbsp(QuietAppendable accum, EscapeMode escapeMode) {\n    if (escapeMode != EscapeMode.xhtml) accum.append(\"&nbsp;\");\n    else accum.append(\"&#xa0;\");\n}\n\nprivate static void appendApos(QuietAppendable accum, int options, EscapeMode escapeMode) {\n    if ((options & ForAttribute) != 0 && (options & ForText) != 0) {\n        if (escapeMode == EscapeMode.xhtml) accum.append(\"&#x27;\");\n        else accum.append(\"&apos;\");\n    } else {\n        accum.append('\\'');\n    }\n}\n\nprivate static void appendEncoded(QuietAppendable accum, EscapeMode escapeMode, int codePoint) {\n    final String name = escapeMode.nameForCodepoint(codePoint);\n    if (!emptyName.equals(name)) // ok for identity check\n        accum.append('&').append(name).append(';');\n    else\n        accum.append(\"&#x\").append(Integer.toHexString(codePoint)).append(';');\n}\n```\n\nAlém disso, foram adicionados novos métodos privados para melhorar a organização e a legibilidade do código:\n\n```java\nprivate static boolean canEncode(final CoreCharset charset, final int codePoint, final CharsetEncoder fallback) {\n    // todo add more charset tests if impacted by Android's bad perf in canEncode\n    switch (charset) {\n        case ascii:\n            return codePoint < 0x80;\n        case utf:\n            // reject unpaired UTF-16 surrogate code units; valid supplementary code points are outside this range\n            return codePoint < Character.MIN_SURROGATE || codePoint > Character.MAX_SURROGATE;\n        default:\n            if (codePoint < Character.MIN_SUPPLEMENTARY_CODE_POINT)\n                return fallback.canEncode((char) codePoint);\n\n            // check the complete UTF-16 pair; checking only the low 16 bits could accept an unencodable code point\n            char[] chars = charBuf.get();\n            int len = Character.toChars(codePoint, chars, 0);\n            return fallback.canEncode(CharBuffer.wrap(chars, 0, len));\n    }\n}\n\nprivate static boolean isValidXmlChar(int codePoint) {\n    // https://www.w3.org/TR/2006/REC-xml-20060816/Overview.html#charsets\n    // Char\t   ::=   \t#x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF]\tany Unicode character, excluding the surrogate blocks, FFFE, and FFFF.\n    return (codePoint == 0x9 || codePoint == 0xA || codePoint == 0xD || (codePoint >= 0x20 && codePoint <= 0xD7FF)\n        || (codePoint >= 0xE000 && codePoint <= 0xFFFD) || (codePoint >= 0x10000 && codePoint <= 0x10FFFF));\n}\n```"
+}

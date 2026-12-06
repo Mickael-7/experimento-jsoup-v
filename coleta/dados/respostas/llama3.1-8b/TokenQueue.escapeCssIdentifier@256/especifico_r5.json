@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.escapeCssIdentifier@256|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.escapeCssIdentifier@256",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 244777552,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 244777552,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:59:41",
+ "duracao_s": 3.55,
+ "tokens_prompt_contados": 4847,
+ "tokens_metodo": 595,
+ "n_predict": 2048,
+ "tokens_prompt": 4848,
+ "tokens_resposta": 400,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4847,
+  "prompt_n": 1,
+  "prompt_ms": 12.922,
+  "prompt_per_token_ms": 12.922,
+  "prompt_per_second": 77.3874013310633,
+  "predicted_n": 400,
+  "predicted_ms": 3520.483,
+  "predicted_per_token_ms": 8.8232656641604,
+  "predicted_per_second": 113.33672112605004
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `escapeCssIdentifier` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n```java\nprivate static String escapeCssHyphenMinus(StringBuilder out, char firstChar) {\n    if (firstChar == Hyphen_Minus) {\n        out.append(Hyphen_Minus);\n        if (!isEmpty() && StringUtil.isDigit(current())) {\n            appendEscapedCodepoint(out, consume());\n        }\n    }\n}\n\nprivate static String escapeCssDigit(StringBuilder out, char firstChar) {\n    if (StringUtil.isDigit(firstChar)) {\n        appendEscapedCodepoint(out, consume());\n    }\n}\n\nprivate static String escapeCssNull(StringBuilder out, char c) {\n    if (c == Unicode_Null) {\n        out.append(Replacement);\n    }\n}\n\nprivate static String escapeCssLowSurrogates(StringBuilder out, char c) {\n    if (c <= '\\u001F' || c == '\\u007F') {\n        appendEscapedCodepoint(out, c);\n    }\n}\n\nprivate static String escapeCssNonAsciiIdentifier(StringBuilder out, char c) {\n    if (isIdent(c)) {\n        out.append(c);\n    } else {\n        appendEscaped(out, c);\n    }\n}\n\nprivate static String escapeCssIdentifier(String in) {\n    if (in.isEmpty()) return in;\n\n    StringBuilder out = StringUtil.borrowBuilder();\n    TokenQueue q = new TokenQueue(in);\n\n    char firstChar = q.current();\n    escapeCssHyphenMinus(out, firstChar);\n    escapeCssDigit(out, firstChar);\n\n    while (!q.isEmpty()) {\n        char c = q.consume();\n        escapeCssNull(out, c);\n        escapeCssLowSurrogates(out, c);\n        escapeCssNonAsciiIdentifier(out, c);\n    }\n\n    q.close();\n    return StringUtil.releaseBuilder(out);\n}\n```"
+}

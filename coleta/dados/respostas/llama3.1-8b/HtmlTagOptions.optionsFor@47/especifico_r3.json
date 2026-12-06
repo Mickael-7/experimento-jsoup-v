@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTagOptions.optionsFor@47|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTagOptions.optionsFor@47",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1357402897,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1357402897,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:11:02",
+ "duracao_s": 6.6,
+ "tokens_prompt_contados": 1273,
+ "tokens_metodo": 235,
+ "n_predict": 2048,
+ "tokens_prompt": 1274,
+ "tokens_resposta": 613,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1273,
+  "prompt_n": 1,
+  "prompt_ms": 12.426,
+  "prompt_per_token_ms": 12.426,
+  "prompt_per_second": 80.47642040882022,
+  "predicted_n": 613,
+  "predicted_ms": 6577.598,
+  "predicted_per_token_ms": 10.747709150326797,
+  "predicted_per_second": 93.04308350859995
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `optionsFor` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nstatic int optionsFor(String normalName, String namespace) {\n    int options = 0;\n    if (isHtmlNamespace(namespace)) {\n        options |= getHtmlOptions(normalName);\n    } else if (isMathmlNamespace(namespace)) {\n        options |= getMathmlOptions(normalName);\n    } else if (isSvgNamespace(namespace)) {\n        options |= getSvgOptions(normalName);\n    }\n    return options;\n}\n\nprivate static int getHtmlOptions(String normalName) {\n    int options = 0;\n    if (isImpliedEnd(normalName))         options |= ImpliedEnd;\n    if (isThoroughImpliedEnd(normalName)) options |= ThoroughImpliedEnd;\n    if (isScope(normalName))              options |= Scope;\n    if (isListScope(normalName))          options |= ListScope;\n    if (isButtonScope(normalName))        options |= ButtonScope;\n    if (isTableScope(normalName))         options |= TableScope;\n    if (isSpecial(normalName))            options |= Special;\n    return options;\n}\n\nprivate static int getMathmlOptions(String normalName) {\n    if (isMathScope(normalName)) {\n        return Scope | Special;\n    }\n    return 0;\n}\n\nprivate static int getSvgOptions(String normalName) {\n    if (isSvgScope(normalName)) {\n        return Scope | Special;\n    }\n    return 0;\n}\n\nprivate static boolean isHtmlNamespace(String namespace) {\n    return NamespaceHtml.equals(namespace);\n}\n\nprivate static boolean isMathmlNamespace(String namespace) {\n    return NamespaceMathml.equals(namespace);\n}\n\nprivate static boolean isSvgNamespace(String namespace) {\n    return NamespaceSvg.equals(namespace);\n}\n\nprivate static boolean isImpliedEnd(String normalName) {\n    return StringUtil.inSorted(normalName, ImpliedEndTags);\n}\n\nprivate static boolean isThoroughImpliedEnd(String normalName) {\n    return StringUtil.inSorted(normalName, ThoroughImpliedEndTags);\n}\n\nprivate static boolean isScope(String normalName) {\n    return StringUtil.inSorted(normalName, ScopeTags);\n}\n\nprivate static boolean isListScope(String normalName) {\n    return StringUtil.inSorted(normalName, ListScopeTags);\n}\n\nprivate static boolean isButtonScope(String normalName) {\n    return StringUtil.inSorted(normalName, ButtonScopeTags);\n}\n\nprivate static boolean isTableScope(String normalName) {\n    return StringUtil.inSorted(normalName, TableScopeTags);\n}\n\nprivate static boolean isSpecial(String normalName) {\n    return StringUtil.inSorted(normalName, SpecialTags);\n}\n\nprivate static boolean isMathScope(String normalName) {\n    return StringUtil.inSorted(normalName, MathScopeTags);\n}\n\nprivate static boolean isSvgScope(String normalName) {\n    return StringUtil.inSorted(normalName, SvgScopeTags);\n}\n```"
+}

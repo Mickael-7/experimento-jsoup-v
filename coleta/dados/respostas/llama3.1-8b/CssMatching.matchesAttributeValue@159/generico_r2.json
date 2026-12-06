@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesAttributeValue@159|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesAttributeValue@159",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 422061938,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 422061938,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:48:32",
+ "duracao_s": 3.14,
+ "tokens_prompt_contados": 2149,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 2150,
+ "tokens_resposta": 358,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2149,
+  "prompt_n": 1,
+  "prompt_ms": 15.732,
+  "prompt_per_token_ms": 15.732,
+  "prompt_per_second": 63.564708873633364,
+  "predicted_n": 358,
+  "predicted_ms": 3116.113,
+  "predicted_per_token_ms": 8.728607843137254,
+  "predicted_per_second": 114.56580682407859
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,\n                                             boolean ignoreCase) {\n    if (operator == AttributeOperator.NotEquals)\n        return !matchesAttributeValue(actual, value, AttributeOperator.Equals, ignoreCase);\n    if (actual == null) return false;\n    if (ignoreCase) {\n        actual = asciiLowerCase(actual);\n        value = asciiLowerCase(value);\n    }\n    return operator.matches(actual, value);\n}\n\npublic static class AttributeOperatorMatcher {\n    private final AttributeOperator operator;\n\n    public AttributeOperatorMatcher(AttributeOperator operator) {\n        this.operator = operator;\n    }\n\n    public boolean matches(@Nullable String actual, String value) {\n        if (operator == AttributeOperator.NotEquals)\n            return !matchesAttributeValue(actual, value, AttributeOperator.Equals, false);\n        switch (operator) {\n            case Equals:\n                return actual.equals(value);\n            case StartsWith:\n                return !value.isEmpty() && actual.startsWith(value);\n            case EndsWith:\n                return !value.isEmpty() && actual.endsWith(value);\n            case Contains:\n                return !value.isEmpty() && actual.contains(value);\n            case DashMatch:\n                return actual.equals(value) || actual.startsWith(value + \"-\");\n            case ContainsToken:\n                return matchesToken(actual, value, TokenCase.Sensitive);\n            default:\n                throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n        }\n    }\n}\n```\n\nO método `matchesAttributeValue` foi refatorado para reduzir a complexidade e aumentar a legibilidade. Foi criada uma classe auxiliar chamada `AttributeOperatorMatcher` que encapsula o comportamento de cada operador de atributo. Isso permite que o método `matchesAttributeValue` seja mais simples e fácil de entender."
+}

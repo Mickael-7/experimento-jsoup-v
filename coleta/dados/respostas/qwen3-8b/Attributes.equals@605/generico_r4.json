@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Attributes.equals@605|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Attributes.equals@605",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 74218620,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 74218620,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:10:21",
+ "duracao_s": 2.41,
+ "tokens_prompt_contados": 5886,
+ "tokens_metodo": 208,
+ "n_predict": 2048,
+ "tokens_prompt": 5886,
+ "tokens_resposta": 210,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5885,
+  "prompt_n": 1,
+  "prompt_ms": 16.495,
+  "prompt_per_token_ms": 16.495,
+  "prompt_per_second": 60.624431645953315,
+  "predicted_n": 210,
+  "predicted_ms": 2362.528,
+  "predicted_per_token_ms": 11.303961722488037,
+  "predicted_per_second": 88.46455999674926
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\npublic boolean equals(@Nullable Object o) {\n    if (this == o) return true;\n    if (o == null || getClass() != o.getClass()) return false;\n\n    Attributes that = (Attributes) o;\n    if (size() != that.size()) return false;\n\n    for (int i = 0; i < size; i++) {\n        String key = keys[i];\n        if (isInternalKey(key)) continue;\n\n        if (!keyExistsInOther(key, that)) return false;\n    }\n\n    return true;\n}\n\nprivate boolean keyExistsInOther(String key, Attributes other) {\n    int indexInOther = other.indexOfKey(key);\n    if (indexInOther == NotFound) return false;\n\n    String valueInThis = (String) vals[indexInOther];\n    String valueInOther = (String) other.vals[indexInOther];\n\n    return valueInThis != null && valueInOther != null && valueInThis.equals(valueInOther);\n}\n```"
+}

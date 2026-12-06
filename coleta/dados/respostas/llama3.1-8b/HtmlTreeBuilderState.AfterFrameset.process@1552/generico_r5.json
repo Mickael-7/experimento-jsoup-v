@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.AfterFrameset.process@1552|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.AfterFrameset.process@1552",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 623617126,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 623617126,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:13:26",
+ "duracao_s": 6.28,
+ "tokens_prompt_contados": 15217,
+ "tokens_metodo": 215,
+ "n_predict": 2048,
+ "tokens_prompt": 15218,
+ "tokens_resposta": 606,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15217,
+  "prompt_n": 1,
+  "prompt_ms": 17.963,
+  "prompt_per_token_ms": 17.963,
+  "prompt_per_second": 55.669988309302454,
+  "predicted_n": 606,
+  "predicted_ms": 6235.097,
+  "predicted_per_token_ms": 10.305945454545455,
+  "predicted_per_second": 97.03136935961061
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic class HtmlTreeBuilder {\n    // ... existing code\n\n    public boolean process(Token t, HtmlTreeBuilderState state) {\n        return state.process(t, this);\n    }\n\n    // ... existing code\n}\n\npublic enum HtmlTreeBuilderState {\n    // ... existing code\n\n    public abstract boolean process(Token t, HtmlTreeBuilder tb);\n}\n\npublic class Token {\n    // ... existing code\n\n    public static final String NULL_STRING = String.valueOf('\\u0000');\n}\n\npublic class HtmlTreeBuilderState {\n    public static void mergeAttributes(Token.StartTag source, Element dest) {\n        if (!source.hasAttributes()) return;\n        Attributes destAttrs = dest.attributes();\n        source.finaliseAttributeRanges(source.treeBuilder.settings);\n        for (Attribute attr : source.attributes) { // only iterates public attributes\n            if (destAttrs.size() >= Token.Tag.MaxAttributes) break; // repeated html and body tags share the same limit as a single start tag\n            if (!destAttrs.hasKey(attr.getKey())) {\n                Range.AttributeRange range = attr.sourceRange(); // grab before its parent changes\n                destAttrs.put(attr);\n                NodeInternals.attributeRange(destAttrs, attr.getKey(), range);\n            }\n        }\n    }\n\n    public static boolean isWhitespace(Token t) {\n        if (t.isCharacter()) {\n            String data = t.asCharacter().getData();\n            return StringUtil.isBlank(data);\n        }\n        return false;\n    }\n\n    public static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        String data = character.getData();\n        if (StringUtil.isBlank(data)) {\n            tb.insertCharacterNode(character); // keep the token and its source range; no filtering needed\n            return;\n        }\n\n        tb.error(state);\n        String whitespace = data.replaceAll(\"[^\\\\t\\\\n\\\\f\\\\r ]\", \"\"); // ignore text, but keep whitespace in the same token\n        if (!whitespace.isEmpty()) {\n            character.data(whitespace); // reuse the token to keep its source range\n            tb.insertCharacterNode(character);\n        }\n    }\n\n    public static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {\n        if (state != null)\n            tb.tokeniser.transition(state);\n        tb.markInsertionMode();\n        tb.transition(Text);\n        tb.insertElementFor(startTag);\n    }\n\n    public static boolean processAsHtml(Token t, HtmlTreeBuilder tb) {\n        return tb.state().process(t, tb);\n    }\n\n    public static boolean breakoutToHtml(Token t, HtmlTreeBuilder tb) {\n        while (!tb.getStack().isEmpty()) {\n            Element current = tb.currentElement();\n            if (isHtmlEl(current)\n                    || HtmlTreeBuilder.isMathmlTextIntegration(current)\n                    || HtmlTreeBuilder.isHtmlIntegration(current))\n                break;\n            tb.pop();\n        }\n        return processAsHtml(t, tb);\n    }\n}\n```"
+}

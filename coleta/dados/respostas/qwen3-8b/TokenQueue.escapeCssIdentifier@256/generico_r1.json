@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokenQueue.escapeCssIdentifier@256|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokenQueue.escapeCssIdentifier@256",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1173996114,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1173996114,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:14:28",
+ "duracao_s": 3.51,
+ "tokens_prompt_contados": 4681,
+ "tokens_metodo": 637,
+ "n_predict": 2048,
+ "tokens_prompt": 4681,
+ "tokens_resposta": 327,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 4678,
+  "prompt_ms": 521.247,
+  "prompt_per_token_ms": 0.11142518170158186,
+  "prompt_per_second": 8974.631988289622,
+  "predicted_n": 327,
+  "predicted_ms": 2439.715,
+  "predicted_per_token_ms": 7.483788343558283,
+  "predicted_per_second": 133.6221648840131
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    public static String escapeCssIdentifier(String in) {\n        if (in.isEmpty()) return in;\n\n        StringBuilder out = StringUtil.borrowBuilder();\n        TokenQueue q = new TokenQueue(in);\n\n        char firstChar = q.current();\n        if (firstChar == Hyphen_Minus) {\n            q.advance();\n            if (q.isEmpty()) {\n                appendEscaped(out, Hyphen_Minus);\n            } else {\n                out.append(Hyphen_Minus);\n                char secondChar = q.current();\n                if (StringUtil.isDigit(secondChar)) {\n                    appendEscapedCodepoint(out, q.consume());\n                }\n            }\n        } else if (StringUtil.isDigit(firstChar)) {\n            appendEscapedCodepoint(out, q.consume());\n        }\n\n        while (!q.isEmpty()) {\n            char c = q.consume();\n            if (c == Unicode_Null) {\n                out.append(Replacement);\n            } else if (c <= '\\u001F' || c == '\\u007F') {\n                appendEscapedCodepoint(out, c);\n            } else if (isIdent(c)) {\n                out.append(c);\n            } else {\n                appendEscaped(out, c);\n            }\n        }\n\n        q.close();\n        return StringUtil.releaseBuilder(out);\n    }\n\n    private static void appendEscaped(StringBuilder out, char c) {\n        out.append(Esc).append(c);\n    }\n\n    private static void appendEscapedCodepoint(StringBuilder out, char c) {\n        out.append(Esc).append(Integer.toHexString(c)).append(' ');\n    }\n```"
+}

@@ -1,0 +1,42 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.textTrim@132|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "alvo": "Printer.Pretty.textTrim@132",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 59999918,
+ "stop_type": "eos",
+ "tokens_prompt": 2236,
+ "tokens_resposta": 937,
+ "marcas": [],
+ "extracao": "blocos_markdown:2",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "trimNode(Node,int,Node,Node)",
+   "shouldIndentInlineText(TextNode)",
+   "trimText(TextNode,int)",
+   "isInlineText(TextNode)"
+  ],
+  "membros_existentes_ignorados": 9,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/Printer.Pretty.textTrim_132/especifico_r3",
+ "commit": "c2d86030ac07ffccd219d038ebef89c91e0a5e76",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "2",
+   "0",
+   "0"
+  ],
+  "testes_falhos": [
+   "PrinterTest.spaceAfterSpanInBlock",
+   "XmlTreeBuilderTest.prettyFormatsTextInline",
+   "org.jsoup.nodes.PrinterTest.spaceAfterSpanInBlock",
+   "org.jsoup.parser.XmlTreeBuilderTest.prettyFormatsTextInline"
+  ]
+ }
+}

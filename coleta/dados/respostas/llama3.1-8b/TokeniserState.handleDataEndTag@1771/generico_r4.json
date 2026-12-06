@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.handleDataEndTag@1771|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataEndTag@1771",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1157658946,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1157658946,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:21:58",
+ "duracao_s": 3.52,
+ "tokens_prompt_contados": 12553,
+ "tokens_metodo": 249,
+ "n_predict": 2048,
+ "tokens_prompt": 12554,
+ "tokens_resposta": 352,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12553,
+  "prompt_n": 1,
+  "prompt_ms": 14.594,
+  "prompt_per_token_ms": 14.594,
+  "prompt_per_second": 68.52131012744964,
+  "predicted_n": 352,
+  "predicted_ms": 3462.19,
+  "predicted_per_token_ms": 9.863789173789174,
+  "predicted_per_second": 101.38091785834978
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n    if (r.matchesAsciiAlpha()) {\n        String name = r.consumeLetterSequence();\n        t.tagPending.appendTagName(name);\n        return;\n    }\n\n    if (!r.isEmpty()) {\n        char c = r.current();\n        if (isCustomEndTagNameChar(c) && t.isAppropriateEndTagPrefix(c)) {\n            r.advance();\n            t.tagPending.appendTagName(c);\n            return;\n        }\n    }\n\n    String endTag = t.tagPending.name();\n    if (t.isAppropriateEndTagToken() && !r.isEmpty()) {\n        switch (r.current()) {\n            case '\\t':\n            case '\\n':\n            case '\\r':\n            case '\\f':\n            case ' ':\n                r.advance();\n                t.transition(BeforeAttributeName);\n                return;\n            case '/':\n                r.advance();\n                t.transition(SelfClosingStartTag);\n                return;\n            case '>':\n                r.advance();\n                t.emitTagPending();\n                t.transition(Data);\n                return;\n            case '<':\n                t.error(this);\n                t.emit(\"</\" + endTag);\n                t.transition(elseTransition);\n                return;\n            default:\n                t.error(this);\n                t.emit(\"</\" + endTag);\n                t.transition(elseTransition);\n                return;\n        }\n    }\n\n    t.emit(\"</\" + endTag);\n    t.transition(elseTransition); // reconsume the current character in the text state\n}\n```\n\n```java\nprivate static boolean isCustomEndTagNameChar(char c) {\n    return c != '<' && c != '/' && c != '>' && !StringUtil.isWhitespace(c);\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.parseSelector@116|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.parseSelector@116",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 12300898,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 12300898,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:12:13",
+ "duracao_s": 9.75,
+ "tokens_prompt_contados": 6789,
+ "tokens_metodo": 205,
+ "n_predict": 2048,
+ "tokens_prompt": 6790,
+ "tokens_resposta": 1064,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6789,
+  "prompt_n": 1,
+  "prompt_ms": 14.107,
+  "prompt_per_token_ms": 14.107,
+  "prompt_per_second": 70.88679379031687,
+  "predicted_n": 1064,
+  "predicted_ms": 9720.678,
+  "predicted_per_token_ms": 9.14457008466604,
+  "predicted_per_second": 109.35451210296237
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate Evaluator parseSelector() {\n    tq.consumeWhitespace();\n    char leading = tq.matchesAny(Combinators) ? tq.consume() : 0;\n    if (leading != 0) consumeStructuralStep();\n    List<Evaluator> compounds = Collections.singletonList(parseSimpleSequence());\n    List<Character> combinators = Collections.emptyList();\n    while (true) {\n        char combinator = tq.consumeWhitespace() ? ' ' : 0;\n        if (tq.matchesAny(Combinators)) combinator = tq.consume();\n        else if (tq.matchesAny(SequenceEnders) || tq.isEmpty()) break;\n        if (combinator == 0) break;\n        consumeStructuralStep();\n        if (combinators.isEmpty()) {\n            compounds = new ArrayList<>(compounds);\n            combinators = new ArrayList<>();\n        }\n        combinators.add(combinator);\n        compounds.add(parseSimpleSequence());\n    }\n    return new ComplexSelector(compounds, combinators, leading);\n}\n\nprivate final class ComplexSelector {\n    final List<Evaluator> compounds;\n    final List<Character> combinators;\n    final char leadingCombinator;\n\n    ComplexSelector(List<Evaluator> compounds, List<Character> combinators, char leading) {\n        this.compounds = compounds;\n        this.combinators = combinators;\n        leadingCombinator = leading;\n    }\n\n    Evaluator evaluator() {\n        return evaluator(leadingCombinator != 0 ? new StructuralEvaluator.QueryRoot() : null);\n    }\n\n    Evaluator relativeEvaluator() {\n        if (compounds.size() == 1 && (leadingCombinator != '+' || !wantsNodes()))\n            return compounds.get(0); // traversal already guarantees the leading relationship\n        return evaluator(leadingCombinator != 0 || web ? new StructuralEvaluator.RelativeAnchor() : null);\n    }\n\n    private Evaluator evaluator(@Nullable Evaluator anchor) {\n        Evaluator left = compounds.get(0);\n        if (anchor != null) left = combinator(anchor, leadingCombinator == 0 ? ' ' : leadingCombinator, left);\n        for (int i = 0; i < combinators.size(); i++)\n            left = combinator(left, combinators.get(i), compounds.get(i + 1));\n        return left;\n    }\n\n    boolean wantsNodes() {\n        for (Evaluator compound : compounds) if (compound.wantsNodes()) return true;\n        return false;\n    }\n\n    @Override\n    public String toString() {\n        StringBuilder out = new StringBuilder();\n        if (leadingCombinator != 0) out.append(leadingCombinator).append(' ');\n        out.append(compounds.get(0));\n        for (int i = 0; i < combinators.size(); i++) {\n            char relation = combinators.get(i);\n            out.append(' ');\n            if (relation != ' ') out.append(relation).append(' ');\n            out.append(compounds.get(i + 1));\n        }\n        return out.toString();\n    }\n}\n\n// new method to build the evaluator\nprivate Evaluator buildEvaluator(List<Evaluator> compounds, List<Character> combinators, char leading) {\n    return new ComplexSelector(compounds, combinators, leading).evaluator();\n}\n\n// new method to build the relative evaluator\nprivate Evaluator buildRelativeEvaluator(List<Evaluator> compounds, List<Character> combinators, char leading) {\n    return new ComplexSelector(compounds, combinators, leading).relativeEvaluator();\n}\n\n// new method to parse the selector group\nprivate List<ComplexSelector> parseSelectorGroup() {\n    List<ComplexSelector> selectors = new ArrayList<>();\n    do {\n        selectors.add(parseSelector());\n    } while (tq.matchChomp(','));\n    return selectors;\n}\n\n// new method to parse the selector\nprivate ComplexSelector parseSelector() {\n    tq.consumeWhitespace();\n    char leading = tq.matchesAny(Combinators) ? tq.consume() : 0;\n    if (leading != 0) consumeStructuralStep();\n    List<Evaluator> compounds = Collections.singletonList(parseSimpleSequence());\n    List<Character> combinators = Collections.emptyList();\n    while (true) {\n        char combinator = tq.consumeWhitespace() ? ' ' : 0;\n        if (tq.matchesAny(Combinators)) combinator = tq.consume();\n        else if (tq.matchesAny(SequenceEnders) || tq.isEmpty()) break;\n        if (combinator == 0) break;\n        consumeStructuralStep();\n        if (combinators.isEmpty()) {\n            compounds = new ArrayList<>(compounds);\n            combinators = new ArrayList<>();\n        }\n        combinators.add(combinator);\n        compounds.add(parseSimpleSequence());\n    }\n    return buildEvaluator(compounds, combinators, leading);\n}\n```\n\nIn this refactored version, I've moved the logic for building the evaluator and the relative evaluator into separate methods. I've also extracted the logic for parsing the selector group into a separate method. This makes the code more modular and easier to understand. The `parseSelector` method now returns a `ComplexSelector` object, which can be used to build the evaluator or the relative evaluator."
+}

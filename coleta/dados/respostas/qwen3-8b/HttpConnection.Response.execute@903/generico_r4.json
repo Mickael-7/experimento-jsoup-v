@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HttpConnection.Response.execute@903|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.execute@903",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1098478597,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1098478597,
+  "n_predict": 2513,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:54:42",
+ "duracao_s": 11.05,
+ "tokens_prompt_contados": 10434,
+ "tokens_metodo": 1005,
+ "n_predict": 2513,
+ "tokens_prompt": 10434,
+ "tokens_resposta": 1017,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10433,
+  "prompt_n": 1,
+  "prompt_ms": 16.299,
+  "prompt_per_token_ms": 16.299,
+  "prompt_per_second": 61.35345726731701,
+  "predicted_n": 1017,
+  "predicted_ms": 10985.625,
+  "predicted_per_token_ms": 10.812623031496063,
+  "predicted_per_second": 92.48449678557206
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\npublic Connection.Response execute(HttpConnection.Request req, Response prevRes) throws IOException {\n    Validate.isTrue(req.executing.tryLock(), \"Multiple threads were detected trying to execute the same request concurrently. Make sure to use Connection#newRequest() and do not share an executing request between threads.\");\n    Validate.notNullParam(req, \"req\");\n    URL url = req.url();\n    Validate.notNull(url, \"URL must be specified to connect\");\n    String protocol = url.getProtocol();\n    if (!protocol.equals(\"http\") && !protocol.equals(\"https\")) {\n        throw new MalformedURLException(\"Only http & https protocols supported\");\n    }\n    final boolean supportsBody = req.method().hasBody();\n    final boolean hasBody = req.body != null;\n    if (!supportsBody) {\n        Validate.isFalse(hasBody, \"Cannot set a request body for HTTP method \" + req.method());\n    }\n\n    // Set up the request for execution\n    if (!req.data().isEmpty() && (!supportsBody || hasBody)) {\n        serialiseRequestUrl(req);\n    } else if (supportsBody) {\n        setOutputContentType(req);\n    }\n\n    long startTime = System.nanoTime();\n    RequestExecutor executor = RequestDispatch.get(req, prevRes);\n    Response res = null;\n    try {\n        res = executor.execute();\n\n        Method nextMethod = redirectMethod(res.statusCode, req.method());\n        if (nextMethod != null && res.hasHeader(LOCATION) && req.followRedirects()) {\n            if (nextMethod == req.method() && (req.body instanceof InputStream || needsMultipart(req))) {\n                throw new IOException(\"Cannot follow redirect with a streamed request body; disable followRedirects and resend with a fresh stream\");\n            }\n\n            if (nextMethod != req.method()) {\n                req.method(nextMethod);\n                req.data().clear();\n                req.requestBody(null);\n                for (String header : REDIRECT_CONTENT_HEADERS) {\n                    req.removeHeader(header);\n                }\n            }\n\n            String location = res.header(LOCATION);\n            Validate.notNull(location);\n            URL redir = StringUtil.resolve(req.url(), location);\n            if (!sameOrigin(req.url(), redir)) {\n                // Remove sensitive headers; defense-in-depth against open redirects\n                req.removeHeader(\"Authorization\");\n                req.removeHeader(\"Cookie\");\n                req.removeHeader(\"Cookie2\");\n                req.cookies().clear();\n            }\n            req.url(redir);\n\n            return execute(req, res);\n        }\n\n        if ((res.statusCode < 200 || res.statusCode >= 400) && !req.ignoreHttpErrors()) {\n            throw new HttpStatusException(\"HTTP error fetching URL\", res.statusCode, req.url().toString());\n        }\n\n        // Check if we can handle the returned content type\n        String contentType = res.contentType();\n        boolean isText = contentType != null && contentType.regionMatches(true, 0, \"text/\", 0, 5);\n        boolean isXml = contentType != null && xmlContentTypeRxp.matcher(contentType).matches();\n\n        if (contentType != null && !req.ignoreContentType() && !isText && !isXml) {\n            throw new UnsupportedMimeTypeException(\"Unhandled content type. Must be a text or XML media type\",\n                    contentType, req.url().toString());\n        }\n\n        // Switch to the XML parser if content type is xml and not parser not explicitly set\n        if (isXml) {\n            if (!req.parserDefined) {\n                req.parser(Parser.xmlParser());\n            }\n        }\n\n        res.charset = DataUtil.getCharsetFromContentType(res.contentType); // may be null, readInputStream deals with it\n        if (res.contentLength != 0 && req.method() != HEAD) { // -1 means unknown, chunked. sun throws an IO exception on 500 response with no content when trying to read body\n            InputStream stream = executor.responseBody();\n            if (res.hasHeaderWithValue(CONTENT_ENCODING, \"gzip\")) {\n                stream = new GZIPInputStream(stream);\n            } else if (res.hasHeaderWithValue(CONTENT_ENCODING, \"deflate\")) {\n                stream = new InflaterInputStream(stream, new Inflater(true));\n            }\n\n            res.bodyStream = ControllableInputStream.wrap(\n                stream, DefaultBufferSize, req.maxBodySize())\n                .timeout(startTime, req.timeout());\n\n            // Set response progress listener\n            if (req.responseProgress != null) {\n                res.bodyStream.onProgress(res.contentLength, req.responseProgress, res);\n            }\n        } else {\n            res.byteData = DataUtil.emptyByteBuffer();\n        }\n    } catch (IOException e) {\n        if (res != null) {\n            res.safeClose(); // will be non-null if got to conn\n        }\n        throw e;\n    } finally {\n        req.executing.unlock();\n\n        // Detach any thread local auth delegate\n        if (req.authenticator != null) {\n            AuthenticationHandler.handler.remove();\n        }\n    }\n\n    res.executed = true;\n    return res;\n}\n```"
+}

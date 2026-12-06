@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|UrlBuilder.appendToAscii@88|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "UrlBuilder.appendToAscii@88",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 83308988,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 83308988,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:45:08",
+ "duracao_s": 7.41,
+ "tokens_prompt_contados": 1256,
+ "tokens_metodo": 267,
+ "n_predict": 2048,
+ "tokens_prompt": 1257,
+ "tokens_resposta": 856,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1256,
+  "prompt_n": 1,
+  "prompt_ms": 12.911,
+  "prompt_per_token_ms": 12.911,
+  "prompt_per_second": 77.45333436604446,
+  "predicted_n": 856,
+  "predicted_ms": 7381.091,
+  "predicted_per_token_ms": 8.632854970760235,
+  "predicted_per_second": 115.83653419257396
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void normalizePath(String s, StringBuilder sb) {\n    for (int i = 0; i < s.length(); i++) {\n        int c = s.codePointAt(i);\n        if (c == ' ') {\n            sb.append(\"%20\");\n        } else if (c < 0x20 || c >= 0x7f || unsafeCharacters.indexOf(c) != -1) {\n            sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));\n            if (Character.charCount(c) == 2) i++;\n        } else {\n            sb.append((char) c);\n        }\n    }\n}\n\nprivate void normalizeKeyVal(Connection.KeyVal kv, StringBuilder sb) throws UnsupportedEncodingException {\n    sb\n        .append(URLEncoder.encode(kv.key(), UTF_8.name()))\n        .append('=')\n        .append(URLEncoder.encode(kv.value(), UTF_8.name()));\n}\n\nprivate void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n    for (int i = 0; i < s.length(); i++) {\n        int c = s.codePointAt(i);\n        if (c == ' ') {\n            sb.append(spaceAsPlus ? '+' : \"%20\");\n        } else if (c == '%') {\n            if (i < s.length() - 2 && isHex(s.charAt(i + 1)) && isHex(s.charAt(i + 2))) {\n                sb.append('%').append(s.charAt(i + 1)).append(s.charAt(i + 2));\n                i += 2;\n            } else {\n                sb.append(\"%25\");\n            }\n        } else {\n            sb.append((char) c);\n        }\n    }\n}\n\nprivate boolean isHex(char c) {\n    return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f');\n}\n```\n\n```java\nURL build() {\n    try {\n        URI uri = new URI(\n            u.getProtocol(),\n            u.getUserInfo(),\n            IDN.toASCII(decodePart(u.getHost())), \n            u.getPort(),\n            null, null, null \n        );\n\n        StringBuilder normUrl = StringUtil.borrowBuilder().append(uri.toASCIIString());\n        appendToPath(u.getPath(), normUrl);\n        if (q != null) {\n            normUrl.append('?');\n            String query = StringUtil.releaseBuilder(q);\n            q = null;\n            appendQuery(query, normUrl);\n        }\n        if (u.getRef() != null) {\n            normUrl.append('#');\n            appendToAscii(u.getRef(), false, normUrl);\n        }\n        u = new URL(StringUtil.releaseBuilder(normUrl));\n        return u;\n    } catch (MalformedURLException | URISyntaxException | UnsupportedEncodingException e) {\n        // we assert here so that any incomplete normalization issues can be caught in devel. but in practise,\n        // the remote end will be able to handle it, so in prod we just pass the original URL.\n        // The UnsupportedEncodingException would never happen as always UTF8\n        assert Validate.assertFail(e.toString());\n        return u;\n    }\n}\n\nvoid appendToPath(String s, StringBuilder sb) {\n    normalizePath(s, sb);\n}\n\nvoid appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n    // implementação remanescente do método original\n}\n\nvoid appendQuery(String s, StringBuilder sb) throws UnsupportedEncodingException {\n    for (Connection.KeyVal kv : q) {\n        normalizeKeyVal(kv, sb);\n        sb.append('&');\n    }\n}\n\nvoid appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n    // implementação remanescente do método original\n}\n```\n\n```java\nvoid appendKeyVal(Connection.KeyVal kv) throws UnsupportedEncodingException {\n    if (q == null)\n        q = StringUtil.borrowBuilder();\n    else\n        q.append('&');\n    appendKeyValHelper(kv, q);\n}\n\nprivate void appendKeyValHelper(Connection.KeyVal kv, StringBuilder sb) throws UnsupportedEncodingException {\n    normalizeKeyVal(kv, sb);\n}\n```"
+}

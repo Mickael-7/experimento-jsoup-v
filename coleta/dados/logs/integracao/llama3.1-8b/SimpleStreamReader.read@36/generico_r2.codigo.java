@@ -1,0 +1,94 @@
+private static final int BUFFER_SIZE = 1024;
+
+private final InputStream in;
+private final CharsetDecoder decoder;
+private @Nullable ByteBuffer byteBuf; // null after close
+
+public SimpleStreamReader(InputStream in, Charset charset) {
+    this.in = in;
+    this.decoder = charset.newDecoder()
+        .onMalformedInput(CodingErrorAction.REPLACE)
+        .onUnmappableCharacter(CodingErrorAction.REPLACE);
+    byte[] buf = BufferPool.borrow(); // shared w/ SimpleBufferedInput, ControllableInput
+    byteBuf = ByteBuffer.wrap(buf);
+    byteBuf.flip(); // limit(0)
+}
+
+/**
+ * Lê caracteres de um fluxo de entrada, decodificando-os em caracteres UTF-8 e armazenando-os em um array de caracteres.
+ * 
+ * @param charArray   o array de caracteres onde os caracteres serão armazenados
+ * @param off         a posição inicial do array de caracteres onde os caracteres serão armazenados
+ * @param len         a quantidade de caracteres a serem lidos
+ * @return a quantidade de caracteres lidos
+ * @throws IOException se ocorrer um erro ao ler os dados do fluxo de entrada
+ */
+@Override
+public int read(char[] charArray, int off, int len) throws IOException {
+    Validate.notNull(byteBuf); // can't read after close
+    CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);
+    if (charBuf.position() != 0) charBuf = charBuf.slice();
+
+    boolean readFully = false;
+    while (true) {
+        CoderResult result = decoder.decode(byteBuf, charBuf, readFully);
+        if (result.isUnderflow()) {
+            if (readFully || !charBuf.hasRemaining() || (charBuf.position() > 0) && !hasAvailableBytes())
+                break;
+            int read = bufferUp(BUFFER_SIZE);
+            if (read < 0) {
+                readFully = true;
+                if ((charBuf.position() == 0) && (!byteBuf.hasRemaining()))
+                    break;
+            }
+            continue;
+        }
+        if (result.isOverflow()) break;
+        result.throwException();
+    }
+
+    if (readFully) decoder.reset();
+    if (charBuf.position() == 0) {
+        return readFully ? -1 : 0; // 0 if there was a surrogate and reader tried to read only 1.
+    }
+    return charBuf.position();
+}
+
+private boolean hasAvailableBytes() {
+    try {
+        return in.available() > 0;
+    } catch (IOException e) {
+        return false; // available() is advisory; a real read can still consume buffered bytes or reach EOF
+    }
+}
+
+/**
+ * Atualiza o buffer de bytes e retorna a quantidade de bytes lidos.
+ * 
+ * @param maxSize a quantidade máxima de bytes a serem lidos
+ * @return a quantidade de bytes lidos
+ * @throws IOException se ocorrer um erro ao ler os dados do fluxo de entrada
+ */
+private int bufferUp(int maxSize) throws IOException {
+    assert byteBuf != null; // already validated ^
+    byteBuf.compact();
+    try {
+        int pos = byteBuf.position();
+        int remaining = (byteBuf.limit() - pos);
+        int read = in.read(byteBuf.array(), byteBuf.arrayOffset() + pos, Math.min(maxSize, remaining));
+        if (read < 0) return read;
+        if (read == 0) throw new IOException("Underlying input stream returned zero bytes");
+        byteBuf.position(pos + read);
+    } finally {
+        byteBuf.flip();
+    }
+    return byteBuf.remaining();
+}
+
+@Override
+public void close() throws IOException {
+    if (byteBuf == null) return;
+    BufferPool.release(byteBuf.array());
+    byteBuf = null;
+    in.close();
+}

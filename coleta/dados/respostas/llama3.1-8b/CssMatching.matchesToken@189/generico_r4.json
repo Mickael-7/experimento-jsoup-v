@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesToken@189|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1996573888,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1996573888,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:49:30",
+ "duracao_s": 2.11,
+ "tokens_prompt_contados": 2147,
+ "tokens_metodo": 292,
+ "n_predict": 2048,
+ "tokens_prompt": 2148,
+ "tokens_resposta": 240,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2147,
+  "prompt_n": 1,
+  "prompt_ms": 11.849,
+  "prompt_per_token_ms": 11.849,
+  "prompt_per_second": 84.39530762089628,
+  "predicted_n": 240,
+  "predicted_ms": 2083.127,
+  "predicted_per_token_ms": 8.716012552301255,
+  "predicted_per_second": 114.73136299419095
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    if (value.isEmpty() || tokens.isEmpty()) return false;\n    if (tokens.equals(value)) {\n        if (tokenCase == TokenCase.Sensitive) return true;\n        return tokenCase == TokenCase.UnicodeInsensitive ? value.equalsIgnoreCase(tokens) : matchesAsciiRegion(tokens, 0, value);\n    }\n\n    boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;\n    int tokensIndex = 0;\n    while (tokensIndex < tokens.length()) {\n        if (StringUtil.isWhitespace(tokens.charAt(tokensIndex))) {\n            tokensIndex++;\n            continue;\n        }\n\n        int start = tokensIndex;\n        while (tokensIndex < tokens.length() && !StringUtil.isWhitespace(tokens.charAt(tokensIndex))) {\n            tokensIndex++;\n        }\n\n        if (tokensIndex - start == value.length()) {\n            if (tokenCase == TokenCase.AsciiInsensitive) {\n                return matchesAsciiRegion(tokens, start, value);\n            } else {\n                return tokens.regionMatches(unicodeInsensitive, start, value, 0, value.length());\n            }\n        }\n    }\n\n    return false;\n}\n```"
+}

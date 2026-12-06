@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeIterator.findNextNode@91|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeIterator.findNextNode@91",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1244776592,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1244776592,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:04:35",
+ "duracao_s": 5.18,
+ "tokens_prompt_contados": 1196,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 1197,
+ "tokens_resposta": 459,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1196,
+  "prompt_n": 1,
+  "prompt_ms": 11.641,
+  "prompt_per_token_ms": 11.641,
+  "prompt_per_second": 85.90327291469805,
+  "predicted_n": 459,
+  "predicted_ms": 5147.328,
+  "predicted_per_token_ms": 11.238707423580786,
+  "predicted_per_second": 88.9782038370199
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `findNextNode()` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate boolean isNextSibling(Node node) {\n    return node != null && node.parent().equals(current) && node.nextSibling() != null;\n}\n\nprivate boolean isCurrentNode(Node node) {\n    return node != null && node.equals(current);\n}\n\nprivate boolean isRootNode(Node node) {\n    return node != null && root.equals(node);\n}\n\nprivate boolean hasChildNodes(Node node) {\n    return node != null && node.childNodeSize() > 0;\n}\n\nprivate boolean isParentless(Node node) {\n    return node != null && !node.hasParent();\n}\n\nprivate @Nullable T findNextNode() {\n    Node node = current;\n    while (true) {\n        if (hasChildNodes(node)) {\n            node = node.childNode(0); // descend children\n        } else if (isRootNode(node)) {\n            node = null; // complete when all children of root are fully visited\n        } else if (isNextSibling(node)) {\n            node = node.nextSibling(); // in a descendant with no more children; traverse\n        } else if (isParentless(node)) {\n            node = node.parent(); // pop out of descendants\n            if (node == null || isRootNode(node)) {\n                return null; // got back to root; complete\n            } else if (isNextSibling(node)) {\n                node = node.nextSibling(); // traverse\n                break;\n            }\n        } else {\n            return null; // reached the end\n        }\n        if (node == null) {\n            return null; // reached the end\n        }\n\n        if (type.isInstance(node)) {\n            return type.cast(node);\n        }\n    }\n}\n```\n\nNeste refatorado, cada condição foi substituída por uma função mais específica, tornando o código mais fácil de entender e manter. Além disso, o método `findNextNode()` foi dividido em condições mais simples, o que facilita a sua compreensão e manutenção."
+}

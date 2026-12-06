@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ForeignNames.normalizeAttributes@52|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ForeignNames.normalizeAttributes@52",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 187498341,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 187498341,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:09:40",
+ "duracao_s": 3.71,
+ "tokens_prompt_contados": 1120,
+ "tokens_metodo": 140,
+ "n_predict": 2048,
+ "tokens_prompt": 1121,
+ "tokens_resposta": 360,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1120,
+  "prompt_n": 1,
+  "prompt_ms": 13.533,
+  "prompt_per_token_ms": 13.533,
+  "prompt_per_second": 73.89344565137073,
+  "predicted_n": 360,
+  "predicted_ms": 3683.962,
+  "predicted_per_token_ms": 10.261732590529247,
+  "predicted_per_second": 97.44943080303216
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `normalizeAttributes(Attributes, String)` da classe `ForeignNames`:\n\n```java\nprivate void normalizeAttributesCore(Attributes attributes, String namespace) {\n    for (Attribute attribute : attributes) {\n        String orig = attribute.getKey();\n        String adjusted = adjustAttributeName(orig, namespace);\n        if (!adjusted.equals(orig)) attribute.setKey(adjusted);\n    }\n}\n\nprivate String adjustAttributeName(String orig, String namespace) {\n    if (NamespaceSvg.equals(namespace)) {\n        return adjustSvgAttributeName(orig);\n    } else if (NamespaceMathml.equals(namespace) && equalsIgnoreAsciiCase(orig, \"definitionURL\")) {\n        return \"definitionURL\";\n    } else {\n        return asciiLowerCase(orig);\n    }\n}\n\nprivate String adjustSvgAttributeName(String orig) {\n    for (String name : SvgAttributes) {\n        if (equalsIgnoreAsciiCase(name, orig)) {\n            return name;\n        }\n    }\n    return asciiLowerCase(orig);\n}\n```\n\nNessa refatoração, o método `normalizeAttributes(Attributes, String)` foi dividido em três métodos: `normalizeAttributesCore(Attributes, String)`, `adjustAttributeName(String, String)` e `adjustSvgAttributeName(String)`. O método `normalizeAttributesCore(Attributes, String)` é responsável por iterar sobre os atributos e chamar o método `adjustAttributeName(String, String)` para cada um deles. O método `adjustAttributeName(String, String)` é responsável por ajustar o nome do atributo com base no namespace e chamar o método `adjustSvgAttributeName(String)` se necessário. Por fim, o método `adjustSvgAttributeName(String)` é responsável por ajustar o nome do atributo para o caso correto se for um atributo SVG."
+}

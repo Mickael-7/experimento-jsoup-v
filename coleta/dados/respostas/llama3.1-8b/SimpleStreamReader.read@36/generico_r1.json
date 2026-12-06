@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|SimpleStreamReader.read@36|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "SimpleStreamReader.read@36",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1687133274,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1687133274,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:52:00",
+ "duracao_s": 3.71,
+ "tokens_prompt_contados": 810,
+ "tokens_metodo": 264,
+ "n_predict": 2048,
+ "tokens_prompt": 811,
+ "tokens_resposta": 415,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 781,
+  "prompt_ms": 80.774,
+  "prompt_per_token_ms": 0.10342381562099873,
+  "prompt_per_second": 9668.95288087751,
+  "predicted_n": 415,
+  "predicted_ms": 3470.677,
+  "predicted_per_token_ms": 8.383277777777778,
+  "predicted_per_second": 119.2850847255449
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate int readFully(CharBuffer charBuf, ByteBuffer byteBuf, CharsetDecoder decoder) throws IOException {\n    CoderResult result = decoder.decode(byteBuf, charBuf, true);\n    if (result.isUnderflow()) {\n        if (!charBuf.hasRemaining() || (charBuf.position() > 0) && !hasAvailableBytes())\n            return -1;\n        int read = bufferUp();\n        if (read < 0) return -1;\n        return readFully(charBuf, byteBuf, decoder);\n    }\n    if (result.isOverflow()) return 0;\n    result.throwException();\n    return 0;\n}\n\nprivate int readSome(CharBuffer charBuf, ByteBuffer byteBuf, CharsetDecoder decoder) throws IOException {\n    CoderResult result = decoder.decode(byteBuf, charBuf, false);\n    if (result.isUnderflow()) {\n        int read = bufferUp();\n        if (read < 0) return -1;\n        return readSome(charBuf, byteBuf, decoder);\n    }\n    if (result.isOverflow()) return charBuf.position();\n    result.throwException();\n    return charBuf.position();\n}\n\n@Override\npublic int read(char[] charArray, int off, int len) throws IOException {\n    Validate.notNull(byteBuf); // can't read after close\n    CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);\n    if (charBuf.position() != 0) charBuf = charBuf.slice();\n\n    int bytesRead = 0;\n    while (bytesRead < len) {\n        int read = readSome(charBuf, byteBuf, decoder);\n        if (read == -1) break;\n        bytesRead += read;\n        if (bytesRead >= len) break;\n        charBuf.position(len - bytesRead);\n    }\n\n    if (charBuf.position() == 0) {\n        return bytesRead == len ? -1 : 0; // 0 if there was a surrogate and reader tried to read only 1.\n    }\n    return bytesRead;\n}\n```"
+}

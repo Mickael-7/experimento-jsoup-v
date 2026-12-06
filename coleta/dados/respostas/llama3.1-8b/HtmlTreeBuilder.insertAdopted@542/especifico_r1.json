@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.insertAdopted@542|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@542",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1445698411,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1445698411,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:18:00",
+ "duracao_s": 11.6,
+ "tokens_prompt_contados": 11030,
+ "tokens_metodo": 188,
+ "n_predict": 2048,
+ "tokens_prompt": 11031,
+ "tokens_resposta": 975,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 11001,
+  "prompt_ms": 1696.509,
+  "prompt_per_token_ms": 0.1542140714480502,
+  "prompt_per_second": 6484.492566794517,
+  "predicted_n": 975,
+  "predicted_ms": 9208.591,
+  "predicted_per_token_ms": 9.454405544147845,
+  "predicted_per_second": 105.77079598822448
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "O método `insertAdopted(Node, Element)` pode ser refatorado aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda. Abaixo, está o código refatorado:\n\n```java\n/**\n * Moves a node for adoption agency recovery to its adjusted insertion location.\n */\nvoid insertAdopted(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        insertAdoptedInTable(node, target);\n    } else {\n        insertAdoptedInGeneral(node, target);\n    }\n}\n\n/**\n * Moves a node for adoption agency recovery to its adjusted insertion location in a table foster parent.\n */\nvoid insertAdoptedInTable(Node node, Element target) {\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        Element el = stack.get(pos);\n        if (isHtmlEl(el, \"template\")) {\n            insertAdopted(node, el, null); // template contents are stored on the element\n            return;\n        }\n        if (isHtmlEl(el, \"table\")) {\n            Element parent = el.parent();\n            if (parent != null) {\n                insertAdopted(node, parent, el);\n            } else {\n                insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);\n            }\n            return;\n        }\n    }\n    target = stack.get(0);\n}\n\n/**\n * Moves a node to a resolved parent and position, subject to the DOM insertion validity rules.\n *\n * @param node the node to remove and reinsert\n * @param parent the element to insert the node into\n * @param before a child of {@code parent} to insert the node before, or {@code null} to append the node\n */\nstatic void insertAdopted(Node node, Element parent, @Nullable Node before) {\n    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm\n    // 4.15: If lastNode's parent is non-null, then remove lastNode.\n    if (node.parent() != null) node.remove();\n    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.\n    if (node.parent() != null || (before != null && before.parent() != parent)) return;\n    if (parent instanceof Document && parent.childrenSize() != 0) return;\n    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) return;\n    }\n    if (before == null)\n        parent.appendChild(node);\n    else\n        before.before(node);\n}\n\n/**\n * Inserts a node at the foster parenting location.\n */\nvoid insertInFosterParent(Node node) {\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        Element el = stack.get(pos);\n        if (isHtmlEl(el, \"template\")) {\n            el.appendChild(node); // template contents are stored on the element\n            return;\n        }\n        if (isHtmlEl(el, \"table\")) {\n            Element parent = el.parent();\n            if (parent != null)\n                el.before(node);\n            else\n                insertionTarget(stack.get(pos - 1)).appendChild(node);\n            return;\n        }\n    }\n    // https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node\n    // fragment case: insert into the first element on the stack (the html element)\n    insertionTarget(stack.get(0)).appendChild(node);\n}\n\n/**\n * Inserts a node into the target, applying foster parenting when required.\n */\nvoid insertNode(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster))\n        insertInFosterParent(node);\n    else\n        insertionTarget(target).appendChild(node);\n}\n```\n\nO método `insertAdopted(Node, Element)` foi dividido em três métodos menores: `insertAdoptedInTable`, `insertAdoptedInGeneral` e `insertAdopted`. O método `insertAdopted` é o ponto de entrada e decide se o node deve ser inserido em uma tabela ou em um elemento geral. O método `insertAdoptedInTable` é responsável por inserir o node em uma tabela, enquanto o método `insertAdoptedInGeneral` é responsável por inserir o node em um elemento geral. O método `insertAdopted` utiliza as cláusulas de guarda para decidir qual método chamar."
+}

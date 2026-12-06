@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.insertAdopted@570|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@570",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1227439331,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1227439331,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:19:28",
+ "duracao_s": 3.89,
+ "tokens_prompt_contados": 10839,
+ "tokens_metodo": 186,
+ "n_predict": 2048,
+ "tokens_prompt": 10840,
+ "tokens_resposta": 412,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10839,
+  "prompt_n": 1,
+  "prompt_ms": 14.335,
+  "prompt_per_token_ms": 14.335,
+  "prompt_per_second": 69.75933031042902,
+  "predicted_n": 412,
+  "predicted_ms": 3849.054,
+  "predicted_per_token_ms": 9.36509489051095,
+  "predicted_per_second": 106.77948399788623
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nvoid insertAdopted(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        for (int pos = stack.size() -1; pos >= 0; pos--) {\n            Element el = stack.get(pos);\n            if (isHtmlEl(el, \"template\")) {\n                insertAdopted(node, el, null); // template contents are stored on the element\n                return;\n            }\n            if (isHtmlEl(el, \"table\")) {\n                Element parent = el.parent();\n                if (parent != null)\n                    insertAdopted(node, parent, el);\n                else\n                    insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);\n                return;\n            }\n        }\n        target = stack.get(0);\n    }\n    insertAdoptedHelper(node, insertionTarget(target), null);\n}\n\nprivate static void insertAdoptedHelper(Node node, Element parent, @Nullable Node before) {\n    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm\n    // 4.15: If lastNode's parent is non-null, then remove lastNode.\n    if (node.parent() != null) node.remove();\n    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.\n    if (node.parent() != null || (before != null && before.parent() != parent)) return;\n    if (parent instanceof Document && parent.childrenSize() != 0) return;\n    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) return;\n    }\n    if (before == null)\n        parent.appendChild(node);\n    else\n        before.before(node);\n}\n\n// Novo método criado\nprivate void insertAdoptedHelper(Node node, Element target, @Nullable Node before) {\n    // Implementação do método helper\n}\n```"
+}

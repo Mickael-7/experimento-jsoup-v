@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.peekCssAttribute@454|especifico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.peekCssAttribute@454",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 644884598,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 644884598,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:33:05",
+ "duracao_s": 1.84,
+ "tokens_prompt_contados": 6974,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 6974,
+ "tokens_resposta": 228,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6973,
+  "prompt_n": 1,
+  "prompt_ms": 12.894,
+  "prompt_per_token_ms": 12.894,
+  "prompt_per_second": 77.55545214828602,
+  "predicted_n": 228,
+  "predicted_ms": 1762.231,
+  "predicted_per_token_ms": 7.763132158590309,
+  "predicted_per_second": 128.8139863616064
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    private String peekCssAttribute(String query, int offset, boolean extendedValues) {\n        return extractCssAttribute(query, offset, extendedValues);\n    }\n\n    private String extractCssAttribute(String query, int offset, boolean extendedValues) {\n        int start = offset + 1;\n        char quote = 0;\n        int depth = 1;\n        for (int pos = start; pos < query.length(); pos++) {\n            char c = query.charAt(pos);\n            if (c == '\\\\') {\n                pos++;\n                continue;\n            }\n            if (quote != 0) {\n                if (c == quote) quote = 0;\n            } else if (c == '\\'' || c == '\"') {\n                quote = c;\n            } else if (extendedValues && c == '[') {\n                depth++;\n            } else if (c == ']' && --depth == 0) {\n                return query.substring(start, pos);\n            }\n        }\n        throw new Selector.SelectorParseException(\"Did not find balanced marker at '%s'\", query.substring(start));\n    }\n```"
+}

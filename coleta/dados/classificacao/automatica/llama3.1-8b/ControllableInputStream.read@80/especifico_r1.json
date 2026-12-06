@@ -1,0 +1,44 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 294070892,
+ "stop_type": "eos",
+ "tokens_prompt": 2959,
+ "tokens_resposta": 802,
+ "marcas": [],
+ "extracao": "blocos_markdown:4",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "readSingleByte()",
+   "readBytes(byte[],int,int)",
+   "capRemaining()",
+   "capAndTruncate()"
+  ],
+  "membros_existentes_ignorados": 4,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/ControllableInputStream.read_80/especifico_r1",
+ "commit": "dd36d96189a282405b6e812c94c5ec22e7f7d360",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "0",
+   "3",
+   "0"
+  ],
+  "testes_falhos": [
+   "ControllableInputStreamTest.readAndSkipRespectLimit",
+   "ControllableInputStreamTest.retainsLookaheadWhenLimitIsRaised",
+   "DataUtilTest.parseSequenceInputStream",
+   "org.jsoup.helper.DataUtilTest.parseSequenceInputStream",
+   "org.jsoup.internal.ControllableInputStreamTest.readAndSkipRespectLimit",
+   "org.jsoup.internal.ControllableInputStreamTest.retainsLookaheadWhenLimitIsRaised"
+  ]
+ }
+}

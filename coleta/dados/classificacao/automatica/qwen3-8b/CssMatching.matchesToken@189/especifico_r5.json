@@ -1,0 +1,107 @@
+{
+ "id": "qwen3-8b|CssMatching.matchesToken@189|especifico|r5",
+ "modelo": "qwen3-8b",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1096987406,
+ "stop_type": "eos",
+ "tokens_prompt": 2327,
+ "tokens_resposta": 1839,
+ "marcas": [
+  "piora_classe"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 5,
+  "novos": [
+   "matchAttributeValue(String,String,AttributeOperator)",
+   "matchesSingleToken(String,String,TokenCase)",
+   "matchesMultipleTokens(String,String,TokenCase)",
+   "skipWhitespace(String,int)",
+   "skipNonWhitespace(String,int)"
+  ],
+  "membros_existentes_ignorados": 13,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/CssMatching.matchesToken_189/especifico_r5",
+ "commit": "b1ed9c13e8676643eca2630ce7b64ba4b47b2933",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 17,
+   "cog": 29,
+   "ncss": 27
+  },
+  "metodo_depois": {
+   "cc": 4,
+   "cog": 3,
+   "ncss": 8
+  },
+  "criados": [
+   {
+    "assinatura": "matchAttributeValue(String,String,AttributeOperator)",
+    "cc": 8,
+    "cog": 5,
+    "ncss": 16,
+    "alertas": []
+   },
+   {
+    "assinatura": "matchesSingleToken(String,String,TokenCase)",
+    "cc": 5,
+    "cog": 5,
+    "ncss": 9,
+    "alertas": []
+   },
+   {
+    "assinatura": "matchesMultipleTokens(String,String,TokenCase)",
+    "cc": 6,
+    "cog": 11,
+    "ncss": 16,
+    "alertas": []
+   },
+   {
+    "assinatura": "skipWhitespace(String,int)",
+    "cc": 3,
+    "cog": 2,
+    "ncss": 4,
+    "alertas": []
+   },
+   {
+    "assinatura": "skipNonWhitespace(String,int)",
+    "cc": 3,
+    "cog": 2,
+    "ncss": 4,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 64,
+   "soma_cog": 67,
+   "soma_ncss": 106,
+   "n_metodos": 16,
+   "alertas_projeto": 4,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1,
+    "CyclomaticComplexity": 2,
+    "GodClass": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 76,
+   "soma_cog": 66,
+   "soma_ncss": 136,
+   "n_metodos": 21,
+   "alertas_projeto": 2,
+   "alertas_por_regra": {
+    "CyclomaticComplexity": 1,
+    "GodClass": 1
+   }
+  }
+ },
+ "classe": "bem_sucedida",
+ "motivo": "",
+ "reduz": [
+  "cc",
+  "cog"
+ ]
+}

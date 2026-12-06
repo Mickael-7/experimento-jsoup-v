@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.TagName.read@170|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.TagName.read@170",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 146078941,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 146078941,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:24:16",
+ "duracao_s": 12.05,
+ "tokens_prompt_contados": 12553,
+ "tokens_metodo": 196,
+ "n_predict": 2048,
+ "tokens_prompt": 12554,
+ "tokens_resposta": 916,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 12524,
+  "prompt_ms": 2277.581,
+  "prompt_per_token_ms": 0.18185731395720217,
+  "prompt_per_second": 5498.816507513893,
+  "predicted_n": 916,
+  "predicted_ms": 8930.51,
+  "predicted_per_token_ms": 9.760120218579235,
+  "predicted_per_second": 102.45775437237067
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.DocumentType;\n\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\n\n/**\n * States and transition activations for the Tokeniser.\n */\nenum TokeniserState {\n    // ...\n\n    private static final char replacementChar = Tokeniser.replacementChar;\n    private static final String replacementStr = String.valueOf(Tokeniser.replacementChar);\n    private static final char eof = CharacterReader.EOF;\n\n    // ...\n\n    private static void readCharRef(Tokeniser t, TokeniserState advance) {\n        // ...\n    }\n\n    private static void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {\n        // ...\n    }\n\n    private static void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {\n        // ...\n    }\n\n    private static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n        // ...\n    }\n\n    private static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n        // ...\n    }\n\n    private static boolean isProcessingInstructionWhitespace(Tokeniser tokeniser, char c) {\n        // ...\n    }\n\n    private static boolean isHtmlProcessingInstructionTarget(char c) {\n        // ...\n    }\n\n    private static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n        // ...\n    }\n}\n\npublic class TagName {\n    public void read(Tokeniser tokeniser, CharacterReader reader) {\n        TokeniserState state = tokeniser.state;\n        if (state == null) {\n            tokeniser.state = TokeniserState.Data;\n        }\n\n        while (true) {\n            state.read(tokeniser, reader);\n            if (tokeniser.error) {\n                break;\n            }\n            if (tokeniser.eof) {\n                break;\n            }\n            if (tokeniser.tagPending != null) {\n                tokeniser.tagPending.emit();\n            }\n            if (tokeniser.commentPending != null) {\n                tokeniser.commentPending.emit();\n            }\n            if (tokeniser.doctypePending != null) {\n                tokeniser.doctypePending.emit();\n            }\n            if (tokeniser.piPending != null) {\n                tokeniser.piPending.emit();\n            }\n            if (tokeniser.dataBuffer != null) {\n                tokeniser.dataBuffer.emit();\n            }\n            if (tokeniser.bogusCommentPending != null) {\n                tokeniser.bogusCommentPending.emit();\n            }\n            if (tokeniser.tempBuffer != null) {\n                tokeniser.tempBuffer.emit();\n            }\n            if (tokeniser.attributeBuffer != null) {\n                tokeniser.attributeBuffer.emit();\n            }\n            if (tokeniser.xmlDeclPending != null) {\n                tokeniser.xmlDeclPending.emit();\n            }\n            if (tokeniser.cdataPending != null) {\n                tokeniser.cdataPending.emit();\n            }\n            if (tokeniser.htmlCommentPending != null) {\n                tokeniser.htmlCommentPending.emit();\n            }\n            if (tokeniser.bogusComment != null) {\n                tokeniser.bogusComment.emit();\n            }\n            if (tokeniser.pi != null) {\n                tokeniser.pi.emit();\n            }\n            if (tokeniser.doctype != null) {\n                tokeniser.doctype.emit();\n            }\n            if (tokeniser.tag != null) {\n                tokeniser.tag.emit();\n            }\n            if (tokeniser.tagPending == null && tokeniser.commentPending == null && tokeniser.doctypePending == null && tokeniser.piPending == null && tokeniser.dataBuffer == null && tokeniser.bogusCommentPending == null && tokeniser.tempBuffer == null && tokeniser.attributeBuffer == null && tokeniser.xmlDeclPending == null && tokeniser.cdataPending == null && tokeniser.htmlCommentPending == null && tokeniser.bogusComment == null && tokeniser.pi == null && tokeniser.doctype == null && tokeniser.tag == null) {\n                tokeniser.state = null;\n                break;\n            }\n        }\n    }\n}\n```\n\n```java\npublic class Tokeniser {\n    private TagName tagName;\n\n    public void read(TagName tagName, CharacterReader reader) {\n        this.tagName = tagName;\n        tagName.read(this, reader);\n    }\n}\n```"
+}

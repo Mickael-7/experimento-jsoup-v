@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TreeBuilder.trackNodePosition@365|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TreeBuilder.trackNodePosition@365",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 2052927140,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2052927140,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:03:10",
+ "duracao_s": 8.48,
+ "tokens_prompt_contados": 2970,
+ "tokens_metodo": 318,
+ "n_predict": 2048,
+ "tokens_prompt": 2971,
+ "tokens_resposta": 983,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2970,
+  "prompt_n": 1,
+  "prompt_ms": 13.501,
+  "prompt_per_token_ms": 13.501,
+  "prompt_per_second": 74.06858751203615,
+  "predicted_n": 983,
+  "predicted_ms": 8458.872,
+  "predicted_per_token_ms": 8.613922606924643,
+  "predicted_per_second": 116.0911289353947
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nvoid trackNodePosition(Node node, boolean isStart) {\n    if (!trackSourceRange) return;\n\n    if (isStart && node.sourceRange().isTracked())\n        return; // recreated nodes retain the position of their originating token\n    if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked())\n        return; // an element's first close is its source close\n\n    Token token = currentToken;\n    int startPos = token.startPos();\n    int endPos = token.endPos();\n\n    // handle implicit element open / closes.\n    if (node instanceof Element) {\n        Element el = (Element) node;\n        if (token.isEOF()) {\n            startPos = endPos = reader.pos();\n        } else if (isStart) { // opening tag\n            if  (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {\n                endPos = startPos;\n            }\n        } else { // closing tag\n            if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n                if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {\n                    endPos = startPos;\n                }\n            }\n        }\n    }\n\n    if (isStart)\n        NodeInternals.sourceRange(node, lineMap(), startPos, endPos);\n    else if (node instanceof Element)\n        NodeInternals.endSourceRange((Element) node, lineMap(), startPos, endPos);\n}\n```\n\n```java\nvoid trackNodePosition(Node node, boolean isStart) {\n    if (!trackSourceRange) return;\n\n    if (isStart && node.sourceRange().isTracked())\n        return; // recreated nodes retain the position of their originating token\n    if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked())\n        return; // an element's first close is its source close\n\n    LineMap lineMap = lineMap();\n    Token token = currentToken;\n    int startPos = token.startPos();\n    int endPos = token.endPos();\n\n    // handle implicit element open / closes.\n    if (node instanceof Element) {\n        Element el = (Element) node;\n        if (token.isEOF()) {\n            startPos = endPos = reader.pos();\n        } else if (isStart) { // opening tag\n            if  (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {\n                endPos = startPos;\n            }\n        } else { // closing tag\n            if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n                if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {\n                    endPos = startPos;\n                }\n            }\n        }\n    }\n\n    if (isStart)\n        NodeInternals.sourceRange(node, lineMap, startPos, endPos);\n    else if (node instanceof Element)\n        NodeInternals.endSourceRange((Element) node, lineMap, startPos, endPos);\n}\n```\n\n```java\nvoid trackNodePosition(Node node, boolean isStart) {\n    if (!trackSourceRange) return;\n\n    if (isStart && node.sourceRange().isTracked())\n        return; // recreated nodes retain the position of their originating token\n    if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked())\n        return; // an element's first close is its source close\n\n    int startPos, endPos;\n    if (node instanceof Element) {\n        Element el = (Element) node;\n        if (currentToken.isEOF()) {\n            startPos = endPos = reader.pos();\n        } else {\n            startPos = currentToken.startPos();\n            endPos = currentToken.endPos();\n\n            if (isStart) {\n                if  (!currentToken.isStartTag() || !el.normalName().equals(currentToken.asStartTag().normalName)) {\n                    endPos = startPos;\n                }\n            } else { // closing tag\n                if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n                    if (!currentToken.isEndTag() || !el.normalName().equals(currentToken.asEndTag().normalName)) {\n                        endPos = startPos;\n                    }\n                }\n            }\n        }\n    } else {\n        startPos = currentToken.startPos();\n        endPos = currentToken.endPos();\n    }\n\n    if (isStart)\n        NodeInternals.sourceRange(node, lineMap(), startPos, endPos);\n    else if (node instanceof Element)\n        NodeInternals.endSourceRange((Element) node, lineMap(), startPos, endPos);\n}\n```"
+}

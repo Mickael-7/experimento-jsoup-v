@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesAttributeValue@159|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesAttributeValue@159",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 2048316050,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2048316050,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:48:43",
+ "duracao_s": 2.36,
+ "tokens_prompt_contados": 2149,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 2150,
+ "tokens_resposta": 273,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2149,
+  "prompt_n": 1,
+  "prompt_ms": 12.647,
+  "prompt_per_token_ms": 12.647,
+  "prompt_per_second": 79.07013520993121,
+  "predicted_n": 273,
+  "predicted_ms": 2333.51,
+  "predicted_per_token_ms": 8.579080882352942,
+  "predicted_per_second": 116.56260311719254
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator, boolean ignoreCase) {\n    if (operator == AttributeOperator.NotEquals) {\n        return !matchesAttributeValue(actual, value, AttributeOperator.Equals, ignoreCase);\n    }\n\n    if (actual == null) {\n        return false;\n    }\n\n    if (ignoreCase) {\n        actual = asciiLowerCase(actual);\n        value = asciiLowerCase(value);\n    }\n\n    return switch (operator) {\n        case Equals -> actual.equals(value);\n        case StartsWith -> !value.isEmpty() && actual.startsWith(value);\n        case EndsWith -> !value.isEmpty() && actual.endsWith(value);\n        case Contains -> !value.isEmpty() && actual.contains(value);\n        case ContainsToken -> matchesToken(actual, value, ignoreCase ? TokenCase.AsciiInsensitive : TokenCase.Sensitive);\n        case DashMatch -> actual.equals(value) || actual.startsWith(value + \"-\");\n        case NotEquals -> !actual.equals(value);\n        default -> throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n    };\n}\n```\n\nFoi adicionado um caso para o operador NotEquals, que foi faltando na implementação original.\n\nO método `matchesToken` também foi modificado para que o `TokenCase` seja calculado com base no parâmetro `ignoreCase`."
+}

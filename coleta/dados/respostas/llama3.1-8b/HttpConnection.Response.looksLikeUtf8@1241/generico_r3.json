@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.looksLikeUtf8@1241|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.looksLikeUtf8@1241",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 2026611393,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2026611393,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:42:18",
+ "duracao_s": 10.8,
+ "tokens_prompt_contados": 10381,
+ "tokens_metodo": 320,
+ "n_predict": 2048,
+ "tokens_prompt": 10382,
+ "tokens_resposta": 1085,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10381,
+  "prompt_n": 1,
+  "prompt_ms": 15.261,
+  "prompt_per_token_ms": 15.261,
+  "prompt_per_second": 65.52650547146321,
+  "predicted_n": 1085,
+  "predicted_ms": 10744.778,
+  "predicted_per_token_ms": 9.912156826568266,
+  "predicted_per_second": 100.886216541654
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static boolean looksLikeUtf8(byte[] input) {\n    int i = 0;\n    // BOM:\n    if (input.length >= 3\n        && (input[0] & 0xFF) == 0xEF\n        && (input[1] & 0xFF) == 0xBB\n        && (input[2] & 0xFF) == 0xBF) {\n        i = 3;\n    }\n\n    int end;\n    boolean foundNonAscii = false;\n    for (int j = input.length; i < j; ++i) {\n        int o = input[i];\n        if ((o & 0x80) == 0) {\n            continue; // ASCII\n        }\n        foundNonAscii = true;\n\n        // UTF-8 leading:\n        if ((o & 0xE0) == 0xC0) {\n            end = i + 1;\n        } else if ((o & 0xF0) == 0xE0) {\n            end = i + 2;\n        } else if ((o & 0xF8) == 0xF0) {\n            end = i + 3;\n        } else {\n            return false;\n        }\n\n        if (end >= input.length)\n            return false;\n\n        while (i < end) {\n            i++;\n            o = input[i];\n            if ((o & 0xC0) != 0x80) {\n                return false;\n            }\n        }\n    }\n    return foundNonAscii;\n}\n\n/**\n * Tests if a byte array appears to be a valid UTF-8 encoded string.\n * <p>\n * UTF-8 is a variable-length encoding that can encode all Unicode characters in a single byte, two bytes, three bytes,\n * or four bytes. This method checks for the presence of the UTF-8 BOM (byte order mark) and verifies that the encoded\n * bytes match the UTF-8 encoding rules. If the bytes appear to be a valid UTF-8 encoded string, this method returns\n * true; otherwise, it returns false.\n * <p>\n * Note that this method does not attempt to decode the bytes as a UTF-8 encoded string. It only checks whether the\n * bytes appear to be a valid UTF-8 encoded string.\n * @param input the byte array to check\n * @return true if the byte array appears to be a valid UTF-8 encoded string; false otherwise\n */\npublic static boolean looksLikeUtf8(byte[] input) {\n    return looksLikeUtf8(input, 0, input.length);\n}\n\n/**\n * Tests if a byte array appears to be a valid UTF-8 encoded string, starting from the specified offset and ending at\n * the specified limit.\n * <p>\n * UTF-8 is a variable-length encoding that can encode all Unicode characters in a single byte, two bytes, three bytes,\n * or four bytes. This method checks for the presence of the UTF-8 BOM (byte order mark) and verifies that the encoded\n * bytes match the UTF-8 encoding rules. If the bytes appear to be a valid UTF-8 encoded string, this method returns\n * true; otherwise, it returns false.\n * <p>\n * Note that this method does not attempt to decode the bytes as a UTF-8 encoded string. It only checks whether the\n * bytes appear to be a valid UTF-8 encoded string.\n * @param input the byte array to check\n * @param offset the starting offset\n * @param limit the ending limit\n * @return true if the byte array appears to be a valid UTF-8 encoded string; false otherwise\n */\npublic static boolean looksLikeUtf8(byte[] input, int offset, int limit) {\n    int i = offset;\n    // BOM:\n    if (limit >= offset + 3\n        && (input[i] & 0xFF) == 0xEF\n        && (input[i + 1] & 0xFF) == 0xBB\n        && (input[i + 2] & 0xFF) == 0xBF) {\n        i += 3;\n    }\n\n    int end;\n    boolean foundNonAscii = false;\n    for (int j = limit; i < j; ++i) {\n        int o = input[i];\n        if ((o & 0x80) == 0) {\n            continue; // ASCII\n        }\n        foundNonAscii = true;\n\n        // UTF-8 leading:\n        if ((o & 0xE0) == 0xC0) {\n            end = i + 1;\n        } else if ((o & 0xF0) == 0xE0) {\n            end = i + 2;\n        } else if ((o & 0xF8) == 0xF0) {\n            end = i + 3;\n        } else {\n            return false;\n        }\n\n        if (end >= limit)\n            return false;\n\n        while (i < end) {\n            i++;\n            o = input[i];\n            if ((o & 0xC0) != 0x80) {\n                return false;\n            }\n        }\n    }\n    return foundNonAscii;\n}\n```"
+}

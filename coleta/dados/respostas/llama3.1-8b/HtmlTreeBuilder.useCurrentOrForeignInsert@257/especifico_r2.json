@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.useCurrentOrForeignInsert@257|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.useCurrentOrForeignInsert@257",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 807360104,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 807360104,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:16:11",
+ "duracao_s": 7.64,
+ "tokens_prompt_contados": 11030,
+ "tokens_metodo": 382,
+ "n_predict": 2048,
+ "tokens_prompt": 11031,
+ "tokens_resposta": 751,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11030,
+  "prompt_n": 1,
+  "prompt_ms": 17.89,
+  "prompt_per_token_ms": 17.89,
+  "prompt_per_second": 55.89714924538848,
+  "predicted_n": 751,
+  "predicted_ms": 7581.132,
+  "predicted_per_token_ms": 10.108176,
+  "predicted_per_second": 98.9298168136368
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "### Refatoração do método useCurrentOrForeignInsert(Token)\n\n```java\nprivate boolean useCurrentOrForeignInsert(Token token) {\n    if (isInEmptyStack()) return true;\n\n    final Element adjustedCurrentElement = adjustedCurrentElement();\n    final String ns = adjustedCurrentElement.tag().namespace();\n\n    if (isHtmlElement(adjustedCurrentElement)) return true;\n\n    if (isMathmlTextIntegration(adjustedCurrentElement)) {\n        if (token.isStartTag() && !\"mglyph\".equals(token.asStartTag().normalName) && !\"malignmark\".equals(token.asStartTag().normalName)) return true;\n        if (token.isCharacter()) return true;\n    }\n\n    if (isMathmlAnnotationXml(adjustedCurrentElement) && token.isStartTag() && \"svg\".equals(token.asStartTag().normalName)) return true;\n\n    if (isHtmlIntegration(adjustedCurrentElement) && (token.isStartTag() || token.isCharacter())) return true;\n\n    if (token.isEOF()) return true;\n\n    return false;\n}\n\nprivate boolean isInEmptyStack() {\n    return stack.isEmpty();\n}\n\nprivate boolean isHtmlElement(Element element) {\n    return NamespaceHtml.equals(element.tag().namespace());\n}\n\nprivate boolean isMathmlTextIntegration(Element element) {\n    return Parser.NamespaceMathml.equals(element.tag().namespace()) && StringUtil.inSorted(element.normalName(), TagMathMlTextIntegration);\n}\n\nprivate boolean isMathmlAnnotationXml(Element element) {\n    return Parser.NamespaceMathml.equals(element.tag().namespace()) && element.nameIs(\"annotation-xml\");\n}\n\nprivate boolean isHtmlIntegration(Element element) {\n    return Parser.NamespaceMathml.equals(element.tag().namespace()) && element.nameIs(\"annotation-xml\") ||\n           Parser.NamespaceSvg.equals(element.tag().namespace()) && StringUtil.inSorted(element.tagName(), TagSvgHtmlIntegration);\n}\n```\n\n### Método isInEmptyStack()\n\nEste método verifica se a pilha está vazia.\n\n### Método isHtmlElement()\n\nEste método verifica se o elemento está no namespace HTML.\n\n### Método isMathmlTextIntegration()\n\nEste método verifica se o elemento é um ponto de integração de texto MathML.\n\n### Método isMathmlAnnotationXml()\n\nEste método verifica se o elemento é um elemento de anotação MathML.\n\n### Método isHtmlIntegration()\n\nEste método verifica se o elemento é um ponto de integração HTML.\n\n### Método adjustedCurrentElement()\n\nEste método obtem o elemento atual ajustado, considerando a fragmentação.\n\n```java\nprivate Element adjustedCurrentElement() {\n    return fragmentParsing && stack.size() == 1 && contextElement != null ? contextElement : currentElement();\n}\n```\n\n### Método isHtmlIntegration()\n\nEste método foi movido para um método separado.\n\n```java\nprivate boolean isHtmlIntegration(Element element) {\n    return Parser.NamespaceMathml.equals(element.tag().namespace()) && element.nameIs(\"annotation-xml\") ||\n           Parser.NamespaceSvg.equals(element.tag().namespace()) && StringUtil.inSorted(element.tagName(), TagSvgHtmlIntegration);\n}\n```\n\n### Novos métodos\n\n- `isInEmptyStack()`: Verifica se a pilha está vazia.\n- `isHtmlElement()`: Verifica se o elemento está no namespace HTML.\n- `isMathmlTextIntegration()`: Verifica se o elemento é um ponto de integração de texto MathML.\n- `isMathmlAnnotationXml()`: Verifica se o elemento é um elemento de anotação MathML.\n- `isHtmlIntegration()`: Verifica se o elemento é um ponto de integração HTML.\n- `adjustedCurrentElement()`: Obtem o elemento atual ajustado, considerando a fragmentação."
+}

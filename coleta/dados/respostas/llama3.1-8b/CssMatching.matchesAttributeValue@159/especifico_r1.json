@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesAttributeValue@159|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesAttributeValue@159",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1863932720,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1863932720,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:48:45",
+ "duracao_s": 6.28,
+ "tokens_prompt_contados": 2343,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 2344,
+ "tokens_resposta": 680,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2314,
+  "prompt_ms": 291.542,
+  "prompt_per_token_ms": 0.125990492653414,
+  "prompt_per_second": 7937.106831948742,
+  "predicted_n": 680,
+  "predicted_ms": 5829.716,
+  "predicted_per_token_ms": 8.585737849779088,
+  "predicted_per_second": 116.47222609128815
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `matchesAttributeValue`:\n\n```java\n/**\n * Matches an attribute value, optionally ignoring ASCII case.\n */\npublic static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator, boolean ignoreCase) {\n    if (operator == AttributeOperator.NotEquals)\n        return !matchesAttributeValue(actual, value, AttributeOperator.Equals, ignoreCase);\n\n    if (actual == null) return false;\n    if (ignoreCase) {\n        actual = asciiLowerCase(actual);\n        value = asciiLowerCase(value);\n    }\n\n    return matchOperator(actual, value, operator);\n}\n\nprivate static boolean matchOperator(@Nullable String actual, String value, AttributeOperator operator) {\n    switch (operator) {\n        case Equals:\n            return actual.equals(value);\n        case StartsWith:\n            return !value.isEmpty() && actual.startsWith(value);\n        case EndsWith:\n            return !value.isEmpty() && actual.endsWith(value);\n        case Contains:\n            return !value.isEmpty() && actual.contains(value);\n        case DashMatch:\n            return actual.equals(value) || actual.startsWith(value + \"-\");\n        case ContainsToken:\n            return matchesToken(actual, value, TokenCase.Sensitive);\n        default:\n            throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n    }\n}\n\nprivate static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    int len = tokens.length(), wantLen = value.length();\n    if (wantLen == 0 || len < wantLen) return false;\n    if (len == wantLen) {\n        // the whole-string shortcut must still require a single token\n        for (int i = 0; i < wantLen; i++) if (StringUtil.isWhitespace(value.charAt(i))) return false;\n        if (tokenCase == TokenCase.Sensitive) return value.equals(tokens);\n        if (tokenCase == TokenCase.UnicodeInsensitive) return value.equalsIgnoreCase(tokens);\n        return matchesAsciiRegion(tokens, 0, value);\n    }\n\n    boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;\n    for (int i = 0; i < len; ) {\n        while (i < len && StringUtil.isWhitespace(tokens.charAt(i))) i++;\n        int start = i;\n        if (start == len) return false;\n        while (i < len && !StringUtil.isWhitespace(tokens.charAt(i))) i++;\n        if (i - start == wantLen) {\n            boolean matches = tokenCase == TokenCase.AsciiInsensitive ? matchesAsciiRegion(tokens, start, value) :\n                tokens.regionMatches(unicodeInsensitive, start, value, 0, wantLen);\n            if (matches) return true;\n        }\n    }\n    return false;\n}\n\nprivate static boolean matchesAsciiRegion(String tokens, int start, String value) {\n    for (int i = 0; i < value.length(); i++) {\n        if (Normalizer.asciiLowerCase(tokens.charAt(start + i)) != Normalizer.asciiLowerCase(value.charAt(i)))\n            return false;\n    }\n    return true;\n}\n```\n\nEssa refatoração extrai a lógica do operador em um método separado (`matchOperator`) e remove a condição de ignorar caso de letra ASCII do método `matchesAttributeValue`. A condição de ignorar caso de letra ASCII agora é gerenciada apenas no método `matchOperator`."
+}

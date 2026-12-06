@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.shouldIndent@155|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.shouldIndent@155",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1318769252,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1318769252,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:06:16",
+ "duracao_s": 1.92,
+ "tokens_prompt_contados": 2038,
+ "tokens_metodo": 143,
+ "n_predict": 2048,
+ "tokens_prompt": 2039,
+ "tokens_resposta": 127,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2009,
+  "prompt_ms": 319.162,
+  "prompt_per_token_ms": 0.1588661025385764,
+  "prompt_per_second": 6294.609007337966,
+  "predicted_n": 127,
+  "predicted_ms": 1310.87,
+  "predicted_per_token_ms": 10.403730158730157,
+  "predicted_per_second": 96.11937110468621
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nvoid shouldIndent(Node node) {\n    if (node == null || node == root || preserveWhitespace || isBlankText(node))\n        return false;\n\n    return isBlockEl(node) || (node instanceof Element && node.tag().is(Tag.InlineContainer));\n}\n```\n\ne os novos métodos:\n\n```java\nstatic boolean isBlockEl(@Nullable Node node) {\n    return node instanceof Element && ((Element) node).isBlock();\n}\n\nstatic boolean isInlineContainer(@Nullable Node node) {\n    return node instanceof Element && ((Element) node).tag().is(Tag.InlineContainer);\n}\n```"
+}

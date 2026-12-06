@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1130884687,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1130884687,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:47:21",
+ "duracao_s": 6.83,
+ "tokens_prompt_contados": 2760,
+ "tokens_metodo": 372,
+ "n_predict": 2048,
+ "tokens_prompt": 2761,
+ "tokens_resposta": 711,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2731,
+  "prompt_ms": 339.479,
+  "prompt_per_token_ms": 0.12430574880995972,
+  "prompt_per_second": 8044.680230588638,
+  "predicted_n": 711,
+  "predicted_ms": 6085.168,
+  "predicted_per_token_ms": 8.570659154929578,
+  "predicted_per_second": 116.67714022028645
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\npublic int read(byte[] b, int off, int len) throws IOException {\n    if (readPos == 0) {\n        emitProgress(); // emits a progress\n    }\n\n    boolean capped = maxSize != 0;\n    if (interrupted) {\n        return -1;\n    }\n    if (Thread.currentThread().isInterrupted()) {\n        // interrupted latches, because parse() may call twice\n        interrupted = true;\n        return -1;\n    }\n    if (capped && remaining <= 0) {\n        if (checkTruncated()) return -1;\n        contentLength = readPos;\n        emitProgress();\n        return -1;\n    }\n\n    if (capped && len > remaining) {\n        len = remaining; // don't read more than desired, even if available\n    }\n    if (capped) {\n        buff.capRemaining(remaining);\n    } else {\n        buff.uncap();\n    }\n\n    while (true) { // loop trying to read until we get some data or hit the overall timeout, if we have one\n        if (expired()) {\n            throw new SocketTimeoutException(\"Read timeout\");\n        }\n\n        try {\n            final int read = super.read(b, off, len);\n            if (read == -1) { // completed\n                contentLength = readPos;\n            } else {\n                if (capped && read > 0) {\n                    remaining -= read; // track bytes returned to the caller\n                }\n                // todo: use long progress values in the public API; saturate until that is available\n                readPos = read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read;\n            }\n            emitProgress();\n            return read;\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0) {\n                throw e;\n            }\n        }\n    }\n}\n```\n\nAgora, refatore os métodos `emitProgress()` e `expired()` para melhorar a qualidade do código.\n\n```java\nprivate void emitProgress() {\n    ProgressState<?> progress = this.progress;\n    if (progress != null) {\n        // calculate percent complete if contentLength > 0 (and cap to 100.0 if totalRead > contentLength):\n        float percent = contentLength > 0 ? Math.min(100f, readPos * 100f / contentLength) : 0;\n        progress.emit(readPos, contentLength, percent);\n        if (percent == 100.0f) {\n            this.progress = null; // detach once we reach 100%, so that any subsequent buffer hits don't report 100 again\n        }\n    }\n}\n\nprivate boolean expired() {\n    return timeout > 0 && System.nanoTime() - startTime > timeout;\n}\n```\n\nE, cria um novo método `checkTruncated()` para melhorar a legibilidade do método `read(byte[] b, int off, int len)`.\n\n```java\nprivate boolean checkTruncated() throws IOException {\n    while (!truncated && maxSize != 0 && remaining <= 0) {\n        if (expired()) {\n            throw new SocketTimeoutException(\"Read timeout\");\n        }\n        try {\n            truncated = buff.hasMore();\n            break;\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0) {\n                throw e;\n            }\n        }\n    }\n    return truncated;\n}\n```"
+}

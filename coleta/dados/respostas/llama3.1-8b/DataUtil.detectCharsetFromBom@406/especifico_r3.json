@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DataUtil.detectCharsetFromBom@406|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DataUtil.detectCharsetFromBom@406",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1132283204,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1132283204,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:39:47",
+ "duracao_s": 6.79,
+ "tokens_prompt_contados": 4594,
+ "tokens_metodo": 366,
+ "n_predict": 2048,
+ "tokens_prompt": 4595,
+ "tokens_resposta": 768,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4594,
+  "prompt_n": 1,
+  "prompt_ms": 13.331,
+  "prompt_per_token_ms": 13.331,
+  "prompt_per_second": 75.01312729727702,
+  "predicted_n": 768,
+  "predicted_ms": 6765.378,
+  "predicted_per_token_ms": 8.820571056062581,
+  "predicted_per_second": 113.37134451319645
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static @Nullable String detectCharsetFromBom(ControllableInputStream input) throws IOException {\n    return detectCharsetFromBom(input, false);\n}\n\nprivate static @Nullable String detectCharsetFromBom(ControllableInputStream input, boolean consume) throws IOException {\n    byte[] bom = new byte[4];\n    if (consume) {\n        input.mark(bom.length);\n        //noinspection ResultOfMethodCallIgnored\n        input.read(bom, 0, 4);\n        input.reset();\n    }\n\n    // 16 and 32 decoders consume the BOM to determine be/le; utf-8 should be consumed here\n    if (bom[0] == 0x00 && bom[1] == 0x00 && bom[2] == (byte) 0xFE && bom[3] == (byte) 0xFF || // BE\n        bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE && bom[2] == 0x00 && bom[3] == 0x00) { // LE\n        return \"UTF-32\"; // and I hope it's on your system\n    } else if (bom[0] == (byte) 0xFE && bom[1] == (byte) 0xFF || // BE\n        bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE) {\n        return \"UTF-16\"; // in all Javas\n    } else if (bom[0] == (byte) 0xEF && bom[1] == (byte) 0xBB && bom[2] == (byte) 0xBF) {\n        if (consume) {\n            input.read(bom, 0, 3); // consume the UTF-8 BOM\n        }\n        return \"UTF-8\"; // in all Javas\n    }\n    return null;\n}\n```\n\n```java\nprivate static final Pattern bomPattern = Pattern.compile(\"(?i)^\\\\x00\\\\x00\\\\xfe\\\\xff|^\\\\xff\\\\xfe\\\\x00\\\\x00|^\\\\xef\\\\xbb\\\\xbf\");\n\nprivate static @Nullable String detectCharsetFromBom(ControllableInputStream input) throws IOException {\n    final ByteBuffer buffer = ControllableInputStream.fillBuffer(input, 4);\n    if (buffer == null) return null;\n    final byte[] bom = new byte[4];\n    buffer.get(bom);\n    buffer.flip();\n    return validateCharsetFromBom(bom);\n}\n\nprivate static @Nullable String validateCharsetFromBom(byte[] bom) {\n    String bomStr = StringUtil.charsetString(bom);\n    Matcher m = bomPattern.matcher(bomStr);\n    if (m.matches()) {\n        if (m.group(0).equals(bomStr)) {\n            return \"UTF-32\";\n        } else if (m.group(1).equals(bomStr)) {\n            return \"UTF-16\";\n        } else {\n            return \"UTF-8\";\n        }\n    }\n    return null;\n}\n```\n\nO código acima refatorou a função `detectCharsetFromBom` para melhorar sua complexidade e leitura. A função foi dividida em duas partes: a primeira lê o BOM do fluxo de entrada e a segunda verifica se o BOM corresponde a uma das codificações UTF-32, UTF-16 ou UTF-8. A função `validateCharsetFromBom` verifica se o BOM corresponde a uma das codificações UTF-32, UTF-16 ou UTF-8, e retorna a codificação correspondente."
+}

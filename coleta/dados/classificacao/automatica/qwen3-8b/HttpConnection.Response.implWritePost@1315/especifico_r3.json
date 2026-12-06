@@ -1,0 +1,42 @@
+{
+ "id": "qwen3-8b|HttpConnection.Response.implWritePost@1315|especifico|r3",
+ "modelo": "qwen3-8b",
+ "alvo": "HttpConnection.Response.implWritePost@1315",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 91069421,
+ "stop_type": "eos",
+ "tokens_prompt": 10640,
+ "tokens_resposta": 1035,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "writeMultipartPost(HttpConnection.Request,BufferedWriter,OutputStream)",
+   "writeBodyPost(HttpConnection.Request,BufferedWriter,OutputStream)",
+   "writeFormDataPost(HttpConnection.Request,BufferedWriter)",
+   "needsMultipart(Connection.Request)"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/HttpConnection.Response.implWritePost_1315/especifico_r3",
+ "commit": "60c5b35b8f04250dac1b7e313e5d04b7c8d081b9",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "2",
+   "4",
+   "0"
+  ],
+  "testes_falhos": [
+   "ConnectTest.doesPostMultipartWithoutInputstream",
+   "ConnectTest.preservesMultipartEncodingForRedirect",
+   "org.jsoup.integration.ConnectTest.doesPostMultipartWithoutInputstream",
+   "org.jsoup.integration.HttpClientConnectTest.doesPostMultipartWithoutInputstream"
+  ]
+ }
+}

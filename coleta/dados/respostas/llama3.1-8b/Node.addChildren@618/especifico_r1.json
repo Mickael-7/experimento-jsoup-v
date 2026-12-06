@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Node.addChildren@618|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Node.addChildren@618",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 766055484,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 766055484,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:03:04",
+ "duracao_s": 6.27,
+ "tokens_prompt_contados": 8837,
+ "tokens_metodo": 371,
+ "n_predict": 2048,
+ "tokens_prompt": 8838,
+ "tokens_resposta": 516,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 8808,
+  "prompt_ms": 972.981,
+  "prompt_per_token_ms": 0.11046559945504088,
+  "prompt_per_second": 9052.591982782807,
+  "predicted_n": 516,
+  "predicted_ms": 4724.125,
+  "predicted_per_token_ms": 9.173058252427184,
+  "predicted_per_second": 109.01489693858652
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprotected void addChildren(int index, Node... children) {\n    Validate.notNull(children);\n    if (children.length == 0) return;\n    validateChildren(children);\n\n    final List<Node> nodes = ensureChildNodes();\n    assert this instanceof Element;\n    Element parent = (Element) this;\n\n    // fast path - if used as a wrap (index=0, children = child[0].parent.children - do inplace\n    final Node firstParent = children[0].parent();\n    if (firstParent != null && firstParent.childNodeSize() == children.length) {\n        boolean sameList = true;\n        final List<Node> firstParentNodes = firstParent.ensureChildNodes();\n        // identity check contents to see if same\n        int i = children.length;\n        while (i-- > 0) {\n            if (children[i] != firstParentNodes.get(i)) {\n                sameList = false;\n                break;\n            }\n        }\n        if (sameList) { // moving, so OK to empty firstParent and short-circuit\n            firstParent.empty();\n            nodes.addAll(index, Arrays.asList(children));\n            i = children.length;\n            while (i-- > 0) {\n                children[i].setParentNodeUnchecked(parent);\n            }\n            if (parent.hasValidChildren())\n                parent.reindexChildren(index);\n            return;\n        }\n    }\n\n    // Introduce a private method to handle the common logic of adding children\n    addChildrenAtIndex(index, children);\n}\n\nprivate void addChildrenAtIndex(int index, Node... children) {\n    for (Node child : children) {\n        child.setParentNodeUnchecked(parent);\n    }\n    nodes.addAll(index, Arrays.asList(children));\n    // detaching incoming siblings may have invalidated the unchanged prefix\n    if (parent.hasValidChildren())\n        parent.reindexChildren(index);\n}\n\nprotected void addChildren(Node... children) {\n    // appending only assigns new indexes; existing siblings do not move\n    validateChildren(children);\n\n    final List<Node> nodes = ensureChildNodes();\n    assert this instanceof Element;\n    Element parent = (Element) this;\n\n    addChildrenAtIndex(nodes.size(), children);\n}\n```\n\nO código acima refatora o método `addChildren(int, Node...)` da classe `Node` para remover a complexidade ciclomática e cognitiva. Além disso, é criado um método privado `addChildrenAtIndex(int, Node...)` para centralizar a lógica de adicionar filhos em diferentes índices."
+}

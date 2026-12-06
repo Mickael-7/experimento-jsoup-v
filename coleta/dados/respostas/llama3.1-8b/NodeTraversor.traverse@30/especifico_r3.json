@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.traverse@30|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.traverse@30",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1501293607,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1501293607,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:10:14",
+ "duracao_s": 6.93,
+ "tokens_prompt_contados": 1731,
+ "tokens_metodo": 543,
+ "n_predict": 2048,
+ "tokens_prompt": 1732,
+ "tokens_resposta": 758,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1731,
+  "prompt_n": 1,
+  "prompt_ms": 11.551,
+  "prompt_per_token_ms": 11.551,
+  "prompt_per_second": 86.57259111765215,
+  "predicted_n": 758,
+  "predicted_ms": 6914.147,
+  "predicted_per_token_ms": 9.133615587846764,
+  "predicted_per_second": 109.48566757403336
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "O método `traverse(NodeVisitor, Node)` foi refatorado aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda. Abaixo, você encontrará o código refatorado e os novos métodos criados:\n\n```java\npublic class NodeTraversor {\n    // cursor state\n    private static final byte VisitHead = 0;\n    private static final byte AfterHead = 1;\n    private static final byte VisitTail = 2;\n\n    private NodeTraversor() {\n        // Não é permitido criar instâncias da classe.\n    }\n\n    private static void traverseChildren(NodeVisitor visitor, Node node, int depth) {\n        if (node.childNodeSize() > 0) {\n            node = node.childNode(0);\n            depth++;\n            traverse(visitor, node, depth);\n        }\n    }\n\n    private static void visitHead(NodeVisitor visitor, Node node, int depth) {\n        visitor.head(node, depth);\n        traverseChildren(visitor, node, depth);\n    }\n\n    private static void visitTail(NodeVisitor visitor, Node node, int depth) {\n        Node next = node.nextSibling();\n        if (depth == 0) {\n            if (next == null || next == node.parentNode().nextSibling()) {\n                return;\n            }\n            node = next;\n        } else if (next != null) {\n            node = next;\n        } else {\n            node = node.parentNode();\n            depth--;\n        }\n        visitor.tail(node, depth);\n        traverseChildren(visitor, node, depth);\n    }\n\n    private static void doVisit(NodeVisitor visitor, Node node, int depth, byte state) {\n        if (state == VisitHead) {\n            visitHead(visitor, node, depth);\n        } else if (state == AfterHead && depth > 0) {\n            visitTail(visitor, node, depth);\n        } else if (state == VisitTail) {\n            Node next = node.nextSibling();\n            if (depth == 0) {\n                if (next == null || next == node.parentNode().nextSibling()) {\n                    return;\n                }\n                node = next;\n                state = VisitHead;\n            } else if (next != null) {\n                node = next;\n                state = VisitHead;\n            } else {\n                node = node.parentNode();\n                depth--;\n                state = VisitTail;\n            }\n            doVisit(visitor, node, depth, state);\n        }\n    }\n\n    public static void traverse(NodeVisitor visitor, Node root) {\n        Validate.notNull(visitor);\n        Validate.notNull(root);\n        Node node = root;\n        final Node rootNext = root.nextSibling();\n        int depth = 0;\n        byte state = VisitHead;\n\n        while (true) {\n            if (node.parentNode() != null && node.parentNode().childNode(node.siblingIndex()) != node) {\n                Node occupant = node.siblingIndex() < node.parentNode().childNodeSize() ? node.parentNode().childNode(node.siblingIndex()) : null;\n                Node boundary = depth == 0 ? rootNext : node.nextSibling();\n                if (occupant != null && occupant != boundary) {\n                    node = occupant;\n                    state = AfterHead;\n                } else if (depth == 0) {\n                    break;\n                } else if (node.nextSibling() != null && node.nextSibling().parentNode() == node.parentNode()) {\n                    node = node.nextSibling();\n                } else {\n                    node = node.parentNode();\n                    depth--;\n                    state = VisitTail;\n                }\n            } else {\n                state = AfterHead;\n            }\n            doVisit(visitor, node, depth, state);\n        }\n    }\n}\n```"
+}

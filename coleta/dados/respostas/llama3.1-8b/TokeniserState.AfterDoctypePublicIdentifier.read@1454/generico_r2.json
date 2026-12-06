@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.AfterDoctypePublicIdentifier.read@1454|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.AfterDoctypePublicIdentifier.read@1454",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1844267194,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1844267194,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:51:44",
+ "duracao_s": 10.67,
+ "tokens_prompt_contados": 12556,
+ "tokens_metodo": 222,
+ "n_predict": 2048,
+ "tokens_prompt": 12557,
+ "tokens_resposta": 1105,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12556,
+  "prompt_n": 1,
+  "prompt_ms": 17.896,
+  "prompt_per_token_ms": 17.896,
+  "prompt_per_second": 55.878408582923555,
+  "predicted_n": 1105,
+  "predicted_ms": 10608.598,
+  "predicted_per_token_ms": 9.609237318840579,
+  "predicted_per_second": 104.066531694386
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.DocumentType;\n\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\n\n/**\n * States and transition activations for the Tokeniser.\n */\nenum TokeniserState {\n    // ... (rest of the enum remains the same)\n\n    Data {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readState(t, r, this, CharacterReferenceInData);\n        }\n    },\n    DataWhitespace {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readWhitespaceState(t, r, this, CharacterReferenceInData);\n        }\n    },\n    // ... (rest of the enum remains the same)\n\n    private static void readState(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {\n        switch (r.current()) {\n            case '&':\n                t.advanceTransition(advance);\n                break;\n            case '<':\n                t.advanceTransition(TagOpen);\n                break;\n            case nullChar:\n                t.error(current);\n                t.emit(r.consume());\n                break;\n            case eof:\n                t.emit(new Token.EOF());\n                break;\n            default:\n                String data = r.consumeData();\n                t.emit(data);\n                break;\n        }\n    }\n\n    private static void readWhitespaceState(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {\n        char c = r.current();\n        if (StringUtil.isWhitespace(c)) {\n            t.emit(r.consumeWhitespace());\n        } else {\n            t.transition(advance);\n            // splitting before a null could leave a stray space before a later frameset\n            if (c != nullChar && t.charPending.data.hasData()) t.emitCharacters();\n        }\n    }\n\n    // ... (rest of the enum remains the same)\n}\n\nclass Tokeniser {\n    // ... (rest of the class remains the same)\n\n    private void advanceTransition(TokeniserState state) {\n        this.currentState = state;\n        state.read(this, reader);\n    }\n\n    private void emit(String data) {\n        // ... (emit logic remains the same)\n    }\n\n    private void emit(char c) {\n        emit(String.valueOf(c));\n    }\n\n    // ... (rest of the class remains the same)\n}\n\nclass CharacterReader {\n    // ... (rest of the class remains the same)\n\n    private String consumeData() {\n        return consume(r -> r.matchesAny('<', '&', nullChar));\n    }\n\n    private String consumeWhitespace() {\n        return consume(r -> r.matchesAny('\\t', '\\n', '\\r', '\\f', ' '));\n    }\n\n    private String consumeTagName() {\n        return consume(r -> r.matchesAsciiAlpha());\n    }\n\n    private String consumeTo(char c) {\n        return consume(r -> r.matches(c));\n    }\n\n    private String consumeToAny(char... chars) {\n        return consume(r -> r.matchesAny(chars));\n    }\n\n    private String consumeAttributeQuoted(boolean isSingleQuoted) {\n        return consume(r -> r.matches(isSingleQuoted ? '\\'' : '\"'));\n    }\n\n    private String consumeRawData() {\n        return consume(r -> r.matchesAny('<', '&', nullChar));\n    }\n\n    private String consumeLetterSequence() {\n        return consume(r -> r.matchesAsciiAlpha());\n    }\n\n    private String consumeMatching(Predicate<Character> predicate) {\n        return consume(r -> r.matchesAny(predicate));\n    }\n\n    private String consumeData() {\n        return consume(r -> r.matchesAny('<', '&', nullChar));\n    }\n\n    private String consume(String predicate) {\n        int start = reader.pos();\n        while (true) {\n            char c = reader.current();\n            if (predicate.test(c)) {\n                reader.advance();\n            } else if (c == nullChar || c == eof) {\n                return reader.consumeToAny(start);\n            } else {\n                return reader.consumeToAny(start, c);\n            }\n        }\n    }\n\n    private String consumeToAny(int start, char c) {\n        return reader.consumeToAny(start, c);\n    }\n\n    private String consumeToAny(int start) {\n        return reader.consumeToAny(start);\n    }\n}\n```\n\nO código acima refatorou a classe `TokeniserState` e a classe `CharacterReader` para melhorar a qualidade do código.\n\nA classe `TokeniserState` agora tem métodos `readState` e `readWhitespaceState` que são chamados pela classe `Tokeniser` para realizar a leitura do caractere atual.\n\nA classe `CharacterReader` agora tem métodos `consumeData`, `consumeWhitespace`, `consumeTagName`, `consumeTo`, `consumeToAny`, `consumeAttributeQuoted`, `consumeRawData`, `consumeLetterSequence`, `consumeMatching` e `consume` que são usados para realizar a leitura de dados.\n\nA classe `Tokeniser` agora tem um método `advanceTransition` que é usado para avançar para o próximo estado e realizar a leitura do caractere atual.\n\nA classe `Tokeniser` também tem um método `emit` que é usado para emitir os dados lidos.\n\nA classe `CharacterReader` agora tem um método `consume` que é usado para realizar a leitura de dados de acordo com um predicado."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|StreamParser.selectFirst@250|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "StreamParser.selectFirst@250",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 924674410,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 924674410,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:18:59",
+ "duracao_s": 4.44,
+ "tokens_prompt_contados": 4159,
+ "tokens_metodo": 197,
+ "n_predict": 2048,
+ "tokens_prompt": 4160,
+ "tokens_resposta": 494,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4159,
+  "prompt_n": 1,
+  "prompt_ms": 12.143,
+  "prompt_per_token_ms": 12.143,
+  "prompt_per_second": 82.3519723297373,
+  "predicted_n": 494,
+  "predicted_ms": 4419.574,
+  "predicted_per_token_ms": 8.964653144016227,
+  "predicted_per_second": 111.54921266167283
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate Element selectFirst(Evaluator eval) throws IOException {\n    final Document doc = document();\n\n    // a ready match can be returned without advancing the iterator\n    Element first = doc.selectFirst(eval);\n    if (first != null && it.isPending(first)) {\n        if (!it.awaitReady(first)) return null;\n        first = doc.selectFirst(eval);\n    }\n    if (first != null && !it.isPending(first)) return first;\n\n    // use the iterator for linear progress\n    Element emitted = selectNext(eval);\n    if (emitted == null) {\n        if (!treeBuilder.isComplete()) return null;\n        return doc.selectFirst(eval);\n    }\n\n    // reconcile the iterator's child-first emission order with document order\n    while ((first = doc.selectFirst(eval)) != null && it.isPending(first)) {\n        if (!it.awaitReady(first)) return null;\n    }\n    return first != null ? first : emitted;\n}\n\nprivate Element selectNext(Evaluator eval) throws IOException {\n    try {\n        final Document doc = document(); // validates the parse was initialized, keeps stack trace out of stream\n        return EvaluatorInternals.stream(eval, doc, stream())\n            .findFirst()\n            .orElse(null);\n    } catch (UncheckedIOException e) {\n        // Reader threw an IO exception emitted via Iterator's next()\n        throw e.getCause();\n    }\n}\n```\n\nNovos métodos:\n\n```java\nprivate Stream<Element> stream() {\n    return StreamSupport.stream(\n        Spliterators.spliteratorUnknownSize(\n            it, Spliterator.DISTINCT | Spliterator.NONNULL | Spliterator.ORDERED),\n        false);\n}\n\nprivate Document document() {\n    Validate.notNull(document, \"Must run parse() before calling.\");\n    return document;\n}\n\nprivate Element selectFirst(String query) throws IOException {\n    return selectFirst(Selector.evaluatorOf(query));\n}\n\nprivate Element selectNext(String query) throws IOException {\n    return selectNext(Selector.evaluatorOf(query));\n}\n\nprivate Element expectFirst(String query) throws IOException {\n    return Validate.expectNotNull(\n        selectFirst(query),\n        \"No elements matched the query '%s' in the document.\"\n        , query\n    );\n}\n\nprivate Element expectNext(String query) throws IOException {\n    return Validate.expectNotNull(\n        selectNext(query),\n        \"No elements matched the query '%s' in the document.\"\n        , query\n    );\n}\n```"
+}

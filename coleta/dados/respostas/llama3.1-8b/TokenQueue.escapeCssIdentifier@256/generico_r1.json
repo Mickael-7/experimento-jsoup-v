@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.escapeCssIdentifier@256|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.escapeCssIdentifier@256",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 2086178425,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2086178425,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:58:13",
+ "duracao_s": 12.25,
+ "tokens_prompt_contados": 4649,
+ "tokens_metodo": 595,
+ "n_predict": 2048,
+ "tokens_prompt": 4650,
+ "tokens_resposta": 1280,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 4620,
+  "prompt_ms": 508.43,
+  "prompt_per_token_ms": 0.11004978354978355,
+  "prompt_per_second": 9086.796609169403,
+  "predicted_n": 1280,
+  "predicted_ms": 11313.269,
+  "predicted_per_token_ms": 8.845401876465989,
+  "predicted_per_second": 113.05308836906467
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static String escapeCssIdentifier(String in) {\n    if (in.isEmpty()) return in;\n\n    StringBuilder out = StringUtil.borrowBuilder();\n    TokenQueue q = new TokenQueue(in);\n\n    char firstChar = q.current();\n    if (firstChar == Hyphen_Minus) {\n        q.advance();\n        if (q.isEmpty()) {\n            // If the character is the first character and is a \"-\" (U+002D), and there is no second character, then\n            // the escaped character.\n            appendEscaped(out, Hyphen_Minus);\n        } else {\n            out.append(Hyphen_Minus);\n\n            char secondChar = q.current();\n            if (StringUtil.isDigit(secondChar)) {\n                // If the character is the second character and is in the range [0-9] (U+0030 to U+0039) and the\n                // first character is a \"-\" (U+002D), then the character escaped as code point.\n                appendEscapedCodepoint(out, q.consume());\n            }\n        }\n    } else if (StringUtil.isDigit(firstChar)) {\n        // If the character is the first character and is in the range [0-9] (U+0030 to U+0039), then the character\n        // escaped as code point.\n        appendEscapedCodepoint(out, q.consume());\n    }\n\n    while (!q.isEmpty()) {\n        // Note: It's fine to iterate on chars because non-ASCII characters are never escaped. So surrogate pairs\n        // are kept intact.\n        char c = q.consume();\n        if (c == Unicode_Null) {\n            // If the character is NULL (U+0000), then the REPLACEMENT CHARACTER (U+FFFD).\n            out.append(Replacement);\n        } else if (c <= '\\u001F' || c == '\\u007F') {\n            // If the character is in the range [\\1-\\1f] (U+0001 to U+001F) or is U+007F, then the character\n            // escaped as code point.\n            appendEscapedCodepoint(out, c);\n        } else if (isIdent(c)) {\n            // If the character is not handled by one of the above rules and is greater than or equal to U+0080,\n            // is \"-\" (U+002D) or \"_\" (U+005F), or is in one of the ranges [0-9] (U+0030 to U+0039),\n            // [A-Z] (U+0041 to U+005A), or [a-z] (U+0061 to U+007A), then the character itself.\n            out.append(c);\n        } else {\n            // Otherwise, the escaped character.\n            appendEscaped(out, c);\n        }\n    }\n\n    q.close();\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate static void appendEscaped(StringBuilder out, char c) {\n    out.append(Esc).append(c);\n}\n\nprivate static void appendEscapedCodepoint(StringBuilder out, char c) {\n    out.append(Esc).append(Integer.toHexString(c)).append(' ');\n}\n\nprivate static final char[] CssIdentifierChars = {'-', '_'};\n\nprivate String consumeEscapedCssIdentifier(char... matches) {\n    StringBuilder sb = StringUtil.borrowBuilder();\n    while (!isEmpty()) {\n        char c = current();\n        if (c == Esc) {\n            advance();\n            if (!isEmpty()) sb.append(consume());\n            else break;\n        } else if (matchesCssIdentifier(matches)) {\n            sb.append(c);\n            advance();\n        } else {\n            break;\n        }\n    }\n    return StringUtil.releaseBuilder(sb);\n}\n\nprivate boolean matchesCssIdentifier(char... matches) {\n    return matchesWord() || reader.matchesAny(matches);\n}\n\n/**\n * Given a CSS identifier (such as a tag, ID, or class), escape any CSS special characters that would otherwise not be\n * valid in a selector.\n *\n * @see <a href=\"https://www.w3.org/TR/cssom-1/#serialize-an-identifier\">CSS Object Model, serialize an identifier</a>\n */\npublic static String escapeCssIdentifier(String in) {\n    return escapeCssIdentifierHelper(in);\n}\n\nprivate static String escapeCssIdentifierHelper(String in) {\n    if (in.isEmpty()) return in;\n\n    StringBuilder out = new StringBuilder();\n    TokenQueue q = new TokenQueue(in);\n\n    while (!q.isEmpty()) {\n        char c = q.consume();\n        if (c == Esc) {\n            if (!isEmpty() && isNewline(current())) {\n                break;\n            } else {\n                consumeCssEscapeSequenceInto(out);\n            }\n        } else if (matchesCssIdentifier(CssIdentifierChars)) {\n            out.append(c);\n        } else {\n            appendEscaped(out, c);\n        }\n    }\n    return out.toString();\n}\n\nprivate static void consumeCssEscapeSequenceInto(StringBuilder out) {\n    if (isEmpty()) {\n        out.append(Replacement);\n        return;\n    }\n\n    char firstEscaped = current();\n    if (!StringUtil.isHexDigit(firstEscaped)) {\n        out.append(firstEscaped);\n    } else {\n        q.unconsume(); // put back the first hex digit\n        String hexString = q.consumeMatching(StringUtil::isHexDigit, 6); // consume up to 6 hex digits\n        int codePoint;\n        try {\n            codePoint = Integer.parseInt(hexString, 16);\n        } catch (NumberFormatException e) {\n            throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexString, e);\n        }\n        if (isValidCodePoint(codePoint)) {\n            out.appendCodePoint(codePoint);\n        } else {\n            out.append(Replacement);\n        }\n\n        if (!isEmpty()) {\n            char c = current();\n            if (c == '\\r') {\n                // Since there's currently no input preprocessing, check for CRLF here.\n                // https://www.w3.org/TR/css-syntax-3/#input-preprocessing\n                advance();\n                if (!isEmpty() && current() == '\\n') advance();\n            } else if (c == ' ' || c == '\\t' || isNewline(c)) {\n                advance();\n            }\n        }\n    }\n}\n```"
+}

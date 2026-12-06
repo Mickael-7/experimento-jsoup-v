@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 484135481,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 484135481,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:48:00",
+ "duracao_s": 5.08,
+ "tokens_prompt_contados": 2958,
+ "tokens_metodo": 372,
+ "n_predict": 2048,
+ "tokens_prompt": 2959,
+ "tokens_resposta": 591,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2958,
+  "prompt_n": 1,
+  "prompt_ms": 12.097,
+  "prompt_per_token_ms": 12.097,
+  "prompt_per_second": 82.66512358435976,
+  "predicted_n": 591,
+  "predicted_ms": 5055.457,
+  "predicted_per_token_ms": 8.568571186440678,
+  "predicted_per_second": 116.70557182070779
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `read(byte[], int, int)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\n@Override\npublic int read(byte[] b, int off, int len) throws IOException {\n    if (readPos == 0) {\n        emitProgress();\n    }\n\n    return readCappedOrUncapped(b, off, len);\n}\n\nprivate int readCappedOrUncapped(byte[] b, int off, int len) throws IOException {\n    if (interrupted) {\n        return -1;\n    }\n\n    if (Thread.currentThread().isInterrupted()) {\n        // interrupted latches, because parse() may call twice\n        interrupted = true;\n        return -1;\n    }\n\n    return readWithTimeout(b, off, len);\n}\n\nprivate int readWithTimeout(byte[] b, int off, int len) throws IOException {\n    if (maxSize == 0) {\n        return readUncapped(b, off, len);\n    } else {\n        return readCapped(b, off, len);\n    }\n}\n\nprivate int readUncapped(byte[] b, int off, int len) throws IOException {\n    boolean interrupted = Thread.currentThread().isInterrupted();\n    if (interrupted) {\n        return -1;\n    }\n\n    return super.read(b, off, len);\n}\n\nprivate int readCapped(byte[] b, int off, int len) throws IOException {\n    if (remaining <= 0) {\n        if (checkTruncated()) {\n            return -1;\n        }\n        contentLength = readPos;\n        emitProgress();\n        return -1;\n    }\n\n    if (len > remaining) {\n        len = remaining;\n    }\n\n    buff.capRemaining(remaining);\n    try {\n        final int read = super.read(b, off, len);\n        if (read == -1) {\n            contentLength = readPos;\n        } else {\n            if (read > 0) {\n                remaining -= read;\n            }\n            readPos = read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read;\n        }\n        emitProgress();\n        return read;\n    } catch (SocketTimeoutException e) {\n        if (expired() || timeout == 0) {\n            throw e;\n        }\n    }\n\n    return -1;\n}\n\nprivate boolean checkTruncated() throws IOException {\n    while (!truncated && maxSize != 0 && remaining <= 0) {\n        if (expired()) {\n            throw new SocketTimeoutException(\"Read timeout\");\n        }\n\n        try {\n            truncated = buff.hasMore();\n            break;\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0) {\n                throw e;\n            }\n        }\n    }\n    return truncated;\n}\n```"
+}

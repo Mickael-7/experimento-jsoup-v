@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|NodeTraversor.traverse@30|generico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.traverse@30",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 627853055,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 627853055,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:26:28",
+ "duracao_s": 2.89,
+ "tokens_prompt_contados": 1511,
+ "tokens_metodo": 543,
+ "n_predict": 2048,
+ "tokens_prompt": 1511,
+ "tokens_resposta": 405,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1510,
+  "prompt_n": 1,
+  "prompt_ms": 10.694,
+  "prompt_per_token_ms": 10.694,
+  "prompt_per_second": 93.51037965214138,
+  "predicted_n": 405,
+  "predicted_ms": 2867.148,
+  "predicted_per_token_ms": 7.0969009900990105,
+  "predicted_per_second": 140.90657336140305
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npublic static void traverse(NodeVisitor visitor, Node root) {\n    Validate.notNull(visitor);\n    Validate.notNull(root);\n    traverseInternal(visitor, root, 0, VisitHead);\n}\n\nprivate static void traverseInternal(NodeVisitor visitor, Node node, int depth, byte state) {\n    while (true) {\n        if (state == VisitHead) {\n            Node parent = node.parentNode();\n            Node next = node.nextSibling();\n            int sibIndex = parent != null ? node.siblingIndex() : 0;\n\n            visitor.head(node, depth);\n\n            if (parent != null && node.parentNode() != parent) {\n                Node occupant = sibIndex < parent.childNodeSize() ? parent.childNode(sibIndex) : null;\n                Node boundary = depth == 0 ? node.nextSibling() : next;\n\n                if (occupant != null && occupant != boundary) {\n                    node = occupant;\n                    state = AfterHead;\n                } else if (depth == 0) {\n                    break;\n                } else if (next != null && next.parentNode() == parent) {\n                    node = next;\n                } else {\n                    node = parent;\n                    depth--;\n                    state = VisitTail;\n                }\n            } else {\n                state = AfterHead;\n            }\n            continue;\n        }\n\n        if (state == AfterHead && node.childNodeSize() > 0) {\n            node = node.childNode(0);\n            depth++;\n            state = VisitHead;\n            continue;\n        }\n\n        visitor.tail(node, depth);\n\n        Node next = node.nextSibling();\n        if (depth == 0) {\n            if (next == null || next == node.nextSibling()) break;\n            node = next;\n            state = VisitHead;\n        } else if (next != null) {\n            node = next;\n            state = VisitHead;\n        } else {\n            node = node.parentNode();\n            depth--;\n            state = VisitTail;\n        }\n    }\n}\n```"
+}

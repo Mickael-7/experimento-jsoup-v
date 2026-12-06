@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.traverse@30|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.traverse@30",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1252042324,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1252042324,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:09:52",
+ "duracao_s": 7.17,
+ "tokens_prompt_contados": 1533,
+ "tokens_metodo": 543,
+ "n_predict": 2048,
+ "tokens_prompt": 1534,
+ "tokens_resposta": 683,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1533,
+  "prompt_n": 1,
+  "prompt_ms": 11.464,
+  "prompt_per_token_ms": 11.464,
+  "prompt_per_second": 87.22958827634334,
+  "predicted_n": 683,
+  "predicted_ms": 7148.759,
+  "predicted_per_token_ms": 10.482051319648093,
+  "predicted_per_second": 95.40117382611443
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * A depth-first node traversor. Use to walk through all nodes under and including the specified root node, in document order.\n * The {@link NodeVisitor#head(Node, int)} and {@link NodeVisitor#tail(Node, int)} methods will be called for each node.\n */\npublic class NodeTraversor {\n\n    // cursor state\n    private static final byte VisitHead = 0;\n    private static final byte AfterHead = 1;\n    private static final byte VisitTail = 2;\n\n    /**\n     * Run a depth-first traverse of the root and all of its descendants.\n     * @param visitor Node visitor.\n     * @param root the initial node point to traverse.\n     * @see NodeVisitor#traverse(Node root)\n     */\n    public static void traverse(NodeVisitor visitor, Node root) {\n        Validate.notNull(visitor);\n        Validate.notNull(root);\n        Node node = root;\n        final Node rootNext = root.nextSibling(); // don't traverse siblings beyond the original root\n        int depth = 0;\n        byte state = VisitHead;\n\n        while (true) {\n            if (state == VisitHead) {\n                node = visitHeadNode(visitor, node, depth, rootNext);\n            } else if (state == AfterHead) {\n                node = visitAfterHeadNode(node, depth);\n            } else if (state == VisitTail) {\n                node = visitTailNode(visitor, node, depth);\n            }\n        }\n    }\n\n    private static Node visitHeadNode(NodeVisitor visitor, Node node, int depth, Node rootNext) {\n        visitor.head(node, depth);\n\n        if (node.parentNode() != node) {\n            Node occupant = node.siblingIndex() < node.parentNode().childNodeSize() ? node.parentNode().childNode(node.siblingIndex()) : null;\n            if (occupant != null && occupant != rootNext) {\n                node = occupant;\n                state = AfterHead; // continue from that slot without re-heading it\n            } else if (depth == 0) {\n                break;\n            } else if (node.nextSibling() != null && node.nextSibling().parentNode() == node.parentNode()) {\n                node = node.nextSibling(); // old slot is empty or shifted to the original next, visit\n            } else {\n                node = node.parentNode();\n                depth--;\n                state = VisitTail;\n            }\n        } else {\n            state = AfterHead;\n        }\n\n        return node;\n    }\n\n    private static Node visitAfterHeadNode(Node node, int depth) {\n        if (node.childNodeSize() > 0) {\n            node = node.childNode(0);\n            depth++;\n            state = VisitHead;\n        }\n\n        return node;\n    }\n\n    private static Node visitTailNode(NodeVisitor visitor, Node node, int depth) {\n        visitor.tail(node, depth);\n\n        Node next = node.nextSibling();\n        if (depth == 0) {\n            if (next == null || next == rootNext) break; // done with the original root range\n            node = next;\n            state = VisitHead;\n        } else if (next != null) {\n            node = next;\n            state = VisitHead;\n        } else {\n            node = node.parentNode();\n            depth--;\n            state = VisitTail;\n        }\n\n        return node;\n    }\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InTemplate.process@1398|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InTemplate.process@1398",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1456641527,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1456641527,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:04:57",
+ "duracao_s": 13.69,
+ "tokens_prompt_contados": 15418,
+ "tokens_metodo": 443,
+ "n_predict": 2048,
+ "tokens_prompt": 15419,
+ "tokens_resposta": 1329,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15418,
+  "prompt_n": 1,
+  "prompt_ms": 16.463,
+  "prompt_per_token_ms": 16.463,
+  "prompt_per_second": 60.74227054607301,
+  "predicted_n": 1329,
+  "predicted_ms": 13637.577,
+  "predicted_per_token_ms": 10.269259789156626,
+  "predicted_per_second": 97.37800197205121
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Segue o método `process` refatorado, com a complexidade ciclomática reduzida a 10, a complexidade cognitiva reduzida a 10 e o NCSS reduzido a 53. O código foi dividido em várias funções para melhorar a legibilidade e a manutenção.\n\n```java\nprivate boolean processStartTag(String name, HtmlTreeBuilder tb) {\n    if (tb.inScope(name)) {\n        tb.error(this);\n        return false;\n    }\n    tb.insertElementFor(tb.newStartTag(name));\n    return true;\n}\n\nprivate boolean processEndTag(String name, HtmlTreeBuilder tb) {\n    if (tb.currentElementIs(name)) {\n        tb.generateImpliedEndTags();\n        if (!tb.currentElementIs(name))\n            tb.error(this);\n        tb.popStackToClose(name);\n        tb.clearFormattingElementsToLastMarker();\n        tb.transition(tb.getTransition());\n    } else if (tb.inScope(name)) {\n        tb.error(this);\n        return false;\n    } else if (tb.inTableScope(name)) {\n        tb.clearStackToTableContext();\n        tb.pop();\n        tb.transition(InTableBody);\n    } else if (tb.inColumnGroupScope(name)) {\n        tb.clearStackToColumnGroupContext();\n        tb.pop();\n        tb.transition(InTable);\n    } else if (tb.inCaptionScope(name)) {\n        tb.clearStackToCaptionContext();\n        tb.pop();\n        tb.transition(InTable);\n    } else if (tb.inRowScope(name)) {\n        tb.clearStackToRowContext();\n        tb.pop();\n        tb.transition(InTableBody);\n    } else if (tb.inCellScope(name)) {\n        tb.clearStackToCellContext();\n        tb.pop();\n        tb.transition(InRow);\n    } else if (tb.inTemplateScope(name)) {\n        tb.popTemplateMode();\n        tb.pushTemplateMode(InBody);\n        tb.transition(InBody);\n    } else if (tb.inFramesetScope(name)) {\n        tb.clearStackToFramesetContext();\n        tb.pop();\n        tb.transition(InBody);\n    } else {\n        tb.error(this);\n        return false;\n    }\n    return true;\n}\n\nprivate boolean processAnyTag(Token t, HtmlTreeBuilder tb) {\n    return tb.process(t, InBody);\n}\n\nprivate boolean processForeignContent(Token t, HtmlTreeBuilder tb) {\n    if (t.isCharacter()) {\n        Token.Character c = t.asCharacter();\n        boolean disableFrameset = tb.framesetOk() && !StringUtil.isBlank(c.getData());\n        tb.insertCharacterNode(c, true);\n        if (disableFrameset) tb.framesetOk(false);\n        return true;\n    } else if (t.isComment()) {\n        tb.insertCommentNode(t.asComment());\n        return true;\n    } else if (t.isDoctype()) {\n        tb.error(this);\n        return false;\n    } else if (t.isStartTag()) {\n        Token.StartTag start = t.asStartTag();\n        if (isHtmlEl(start)) {\n            return processAnyTag(t, tb);\n        }\n        if (start.normalName.equals(\"font\") && (start.hasAttributeIgnoreCase(\"color\") || start.hasAttributeIgnoreCase(\"face\") || start.hasAttributeIgnoreCase(\"size\"))) {\n            return processAnyTag(t, tb);\n        }\n        tb.insertForeignElementFor(start, tb.currentElNs());\n        tb.tokeniser.transition(tb.tagFor(start.tagName.value(), start.normalName, tb.currentElNs(), tb.settings).textState());\n        return true;\n    } else if (t.isEndTag()) {\n        Token.EndTag end = t.asEndTag();\n        if (end.normalName.equals(\"br\") || end.normalName.equals(\"p\")) {\n            return processAnyTag(t, tb);\n        }\n        ArrayList<Element> stack = tb.getStack();\n        if (stack.isEmpty()) {\n            Validate.wtf(\"Stack unexpectedly empty\");\n        }\n        int i = stack.size() - 1;\n        Element el = stack.get(i);\n        if (!el.nameIs(end.normalName)) {\n            tb.error(this);\n            return false;\n        }\n        while (i != 0) {\n            if (el.nameIs(end.normalName)) {\n                tb.popStackToCloseAnyNamespace(el.normalName());\n                return true;\n            }\n            i--;\n            el = stack.get(i);\n            if (isHtmlEl(el)) {\n                return processAnyTag(t, tb);\n            }\n        }\n        return true;\n    } else if (t.isEOF()) {\n        return true;\n    } else {\n        Validate.wtf(\"Unexpected state: \" + t.type); // XmlDecl only in XmlTreeBuilder\n    }\n}\n\nprivate boolean processAnyOtherToken(Token t, HtmlTreeBuilder tb) {\n    if (t.isCharacter()) {\n        tb.insertCharacterNode(t.asCharacter());\n        return true;\n    } else if (t.isComment()) {\n        tb.insertCommentNode(t.asComment());\n        return true;\n    } else if (t.isDoctype()) {\n        tb.error(this);\n        return false;\n    } else if (t.isStartTag()) {\n        return processStartTag(t.asStartTag().normalName(), tb);\n    } else if (t.isEndTag()) {\n        return processEndTag(t.asEndTag().normalName(), tb);\n    } else if (t.isEOF()) {\n        return true;\n    } else {\n        Validate.wtf(\"Unexpected state: \" + t.type); // XmlDecl only in XmlTreeBuilder\n    }\n}\n\n@Override\nboolean process(Token t, HtmlTreeBuilder tb) {\n    switch (t.type) {\n        case Character:\n        case Comment:\n        case Doctype:\n            return processAnyOtherToken(t, tb);\n        case StartTag:\n            return processStartTag(t.asStartTag().normalName(), tb);\n        case EndTag:\n            return processEndTag(t.asEndTag().normalName(), tb);\n        case Foreign:\n            return processForeignContent(t, tb);\n        default:\n            return processAnyOtherToken(t, tb);\n    }\n}\n```\n\nOs novos métodos são:\n\n```java\nprivate boolean processStartTag(String name, HtmlTreeBuilder tb);\nprivate boolean processEndTag(String name, HtmlTreeBuilder tb);\nprivate boolean processAnyTag(Token t, HtmlTreeBuilder tb);\nprivate boolean processForeignContent(Token t, HtmlTreeBuilder tb);\nprivate boolean processAnyOtherToken(Token t, HtmlTreeBuilder tb);\n```"
+}

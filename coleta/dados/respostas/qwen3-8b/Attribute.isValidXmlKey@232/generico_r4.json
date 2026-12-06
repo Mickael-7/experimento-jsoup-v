@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Attribute.isValidXmlKey@232|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Attribute.isValidXmlKey@232",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 469449185,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 469449185,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:07:57",
+ "duracao_s": 1.68,
+ "tokens_prompt_contados": 2846,
+ "tokens_metodo": 162,
+ "n_predict": 2048,
+ "tokens_prompt": 2846,
+ "tokens_resposta": 225,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2845,
+  "prompt_n": 1,
+  "prompt_ms": 11.815,
+  "prompt_per_token_ms": 11.815,
+  "prompt_per_second": 84.63817181548879,
+  "predicted_n": 225,
+  "predicted_ms": 1659.617,
+  "predicted_per_token_ms": 7.409004464285714,
+  "predicted_per_second": 134.97089991244968
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static boolean isValidXmlKey(String key) {\n    if (key == null || key.isEmpty()) {\n        return false;\n    }\n    char firstChar = key.charAt(0);\n    if (!isValidXmlKeyStart(firstChar)) {\n        return false;\n    }\n    for (int i = 1; i < key.length(); i++) {\n        char c = key.charAt(i);\n        if (!isValidXmlChar(c)) {\n            return false;\n        }\n    }\n    return true;\n}\n\nprivate static boolean isValidXmlChar(char c) {\n    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == ':' || c == '.';\n}\n\nprivate static boolean isValidXmlKeyStart(char c) {\n    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == ':';\n}\n```"
+}

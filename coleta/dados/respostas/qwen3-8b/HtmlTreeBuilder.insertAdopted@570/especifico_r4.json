@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.insertAdopted@570|especifico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@570",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1463330520,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1463330520,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:31:08",
+ "duracao_s": 4.08,
+ "tokens_prompt_contados": 11023,
+ "tokens_metodo": 188,
+ "n_predict": 2048,
+ "tokens_prompt": 11023,
+ "tokens_resposta": 487,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11022,
+  "prompt_n": 1,
+  "prompt_ms": 14.627,
+  "prompt_per_token_ms": 14.627,
+  "prompt_per_second": 68.36671908115129,
+  "predicted_n": 487,
+  "predicted_ms": 4006.492,
+  "predicted_per_token_ms": 8.243810699588478,
+  "predicted_per_second": 121.30312502807942
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.FormElement;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.TextNode;\nimport org.jsoup.parser.HtmlTreeBuilderState;\nimport org.jsoup.parser.Token;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class HtmlTreeBuilder {\n    // ... (rest of the class remains unchanged except for the refactored method)\n\n    void insertAdopted(Node node, Element target) {\n        handleFosterInsertion(node, target);\n        insertAdoptedInternal(node, target);\n    }\n\n    private void handleFosterInsertion(Node node, Element target) {\n        if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n            for (int pos = stack.size() - 1; pos >= 0; pos--) {\n                Element el = stack.get(pos);\n                if (isHtmlEl(el, \"template\")) {\n                    insertAdopted(node, el, null);\n                    return;\n                }\n                if (isHtmlEl(el, \"table\")) {\n                    Element parent = el.parent();\n                    if (parent != null) {\n                        insertAdopted(node, parent, el);\n                    } else {\n                        insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);\n                    }\n                    return;\n                }\n            }\n            target = stack.get(0);\n        }\n    }\n\n    private void insertAdoptedInternal(Node node, Element target) {\n        insertAdopted(node, insertionTarget(target), null);\n    }\n\n    static void insertAdopted(Node node, Element parent, @Nullable Node before) {\n        if (node.parent() != null) {\n            node.remove();\n        }\n        if (node.parent() != null || (before != null && before.parent() != parent)) {\n            return;\n        }\n        if (parent instanceof Document && parent.childrenSize() != 0) {\n            return;\n        }\n        for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n            if (ancestor == node) {\n                return;\n            }\n        }\n        if (before == null) {\n            parent.appendChild(node);\n        } else {\n            before.before(node);\n        }\n    }\n}\n```"
+}

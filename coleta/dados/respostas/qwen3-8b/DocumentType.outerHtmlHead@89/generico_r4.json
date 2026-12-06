@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|DocumentType.outerHtmlHead@89|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 686308259,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 686308259,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:11:42",
+ "duracao_s": 2.47,
+ "tokens_prompt_contados": 950,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 950,
+ "tokens_resposta": 260,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 949,
+  "prompt_n": 1,
+  "prompt_ms": 10.526,
+  "prompt_per_token_ms": 10.526,
+  "prompt_per_second": 95.00285008550257,
+  "predicted_n": 260,
+  "predicted_ms": 2451.335,
+  "predicted_per_token_ms": 9.4646138996139,
+  "predicted_per_second": 105.65671358667828
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    appendDoctypeDeclaration(accum, out);\n}\n\nprivate void appendDoctypeDeclaration(QuietAppendable accum, Document.OutputSettings out) {\n    if (out.syntax() == Syntax.html && !has(PublicId) && !has(SystemId)) {\n        accum.append(\"<!doctype\");\n    } else {\n        accum.append(\"<!DOCTYPE\");\n    }\n\n    if (has(NameKey)) {\n        accum.append(\" \").append(attr(NameKey));\n    }\n\n    if (has(PubSysKey)) {\n        accum.append(\" \").append(attr(PubSysKey));\n    }\n\n    if (has(PublicId)) {\n        accum.append(\" \\\"\").append(attr(PublicId)).append('\"');\n    }\n\n    if (has(SystemId)) {\n        String systemId = attr(SystemId);\n        char quote = systemId.indexOf('\"') >= 0 ? '\\'' : '\"';\n        accum.append(' ').append(quote).append(systemId).append(quote);\n    }\n\n    if (attributes().hasKey(InternalSubsetKey)) {\n        accum.append(\" [\").append(attr(InternalSubsetKey)).append(']');\n    }\n\n    accum.append('>');\n}\n```"
+}

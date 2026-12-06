@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|CssMatching.matchesAttributeValue@159|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesAttributeValue@159",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1765930518,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1765930518,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:03:07",
+ "duracao_s": 4.51,
+ "tokens_prompt_contados": 2127,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 2127,
+ "tokens_resposta": 596,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2126,
+  "prompt_n": 1,
+  "prompt_ms": 10.812,
+  "prompt_per_token_ms": 10.812,
+  "prompt_per_second": 92.4898261191269,
+  "predicted_n": 596,
+  "predicted_ms": 4483.816,
+  "predicted_per_token_ms": 7.535825210084034,
+  "predicted_per_second": 132.69946848844825
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    public static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,\n                                                boolean ignoreCase) {\n        switch (operator) {\n            case Equals:\n                return matchesAttributeValueEquals(actual, value, ignoreCase);\n            case NotEquals:\n                return !matchesAttributeValueEquals(actual, value, ignoreCase);\n            case StartsWith:\n                return matchesAttributeValueStartsWith(actual, value, ignoreCase);\n            case EndsWith:\n                return matchesAttributeValueEndsWith(actual, value, ignoreCase);\n            case Contains:\n                return matchesAttributeValueContains(actual, value, ignoreCase);\n            case DashMatch:\n                return matchesAttributeValueDashMatch(actual, value, ignoreCase);\n            case ContainsToken:\n                return matchesAttributeValueContainsToken(actual, value, ignoreCase);\n            default:\n                throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n        }\n    }\n\n    private static boolean matchesAttributeValueEquals(@Nullable String actual, String value, boolean ignoreCase) {\n        if (actual == null) return false;\n        if (ignoreCase) {\n            return asciiLowerCase(actual).equals(asciiLowerCase(value));\n        }\n        return actual.equals(value);\n    }\n\n    private static boolean matchesAttributeValueStartsWith(@Nullable String actual, String value, boolean ignoreCase) {\n        if (actual == null || value.isEmpty()) return false;\n        if (ignoreCase) {\n            return asciiLowerCase(actual).startsWith(asciiLowerCase(value));\n        }\n        return actual.startsWith(value);\n    }\n\n    private static boolean matchesAttributeValueEndsWith(@Nullable String actual, String value, boolean ignoreCase) {\n        if (actual == null || value.isEmpty()) return false;\n        if (ignoreCase) {\n            return asciiLowerCase(actual).endsWith(asciiLowerCase(value));\n        }\n        return actual.endsWith(value);\n    }\n\n    private static boolean matchesAttributeValueContains(@Nullable String actual, String value, boolean ignoreCase) {\n        if (actual == null || value.isEmpty()) return false;\n        if (ignoreCase) {\n            return asciiLowerCase(actual).contains(asciiLowerCase(value));\n        }\n        return actual.contains(value);\n    }\n\n    private static boolean matchesAttributeValueDashMatch(@Nullable String actual, String value, boolean ignoreCase) {\n        if (actual == null) return false;\n        if (ignoreCase) {\n            String lowerActual = asciiLowerCase(actual);\n            String lowerValue = asciiLowerCase(value);\n            return lowerActual.equals(lowerValue) || lowerActual.startsWith(lowerValue + \"-\");\n        }\n        return actual.equals(value) || actual.startsWith(value + \"-\");\n    }\n\n    private static boolean matchesAttributeValueContainsToken(@Nullable String actual, String value, boolean ignoreCase) {\n        if (actual == null || value.isEmpty()) return false;\n        if (ignoreCase) {\n            return matchesToken(asciiLowerCase(actual), asciiLowerCase(value), TokenCase.AsciiInsensitive);\n        }\n        return matchesToken(actual, value, TokenCase.Sensitive);\n    }\n```"
+}

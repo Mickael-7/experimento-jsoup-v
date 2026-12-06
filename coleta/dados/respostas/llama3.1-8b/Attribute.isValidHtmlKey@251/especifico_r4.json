@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attribute.isValidHtmlKey@251|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attribute.isValidHtmlKey@251",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 936506832,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 936506832,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:54:49",
+ "duracao_s": 2.78,
+ "tokens_prompt_contados": 3056,
+ "tokens_metodo": 138,
+ "n_predict": 2048,
+ "tokens_prompt": 3057,
+ "tokens_resposta": 318,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3056,
+  "prompt_n": 1,
+  "prompt_ms": 12.247,
+  "prompt_per_token_ms": 12.247,
+  "prompt_per_second": 81.65264962848045,
+  "predicted_n": 318,
+  "predicted_ms": 2756.737,
+  "predicted_per_token_ms": 8.696331230283912,
+  "predicted_per_second": 114.99102018074267
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `isValidHtmlKey(String)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static boolean isValidHtmlKey(String key) {\n    return isValidHtmlKeyStart(key.charAt(0)) && isValidHtmlKeyBody(key);\n}\n\nprivate static boolean isValidHtmlKeyStart(char c) {\n    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == ':';\n}\n\nprivate static boolean isValidHtmlKeyBody(String key) {\n    for (int i = 0; i < key.length(); i++) {\n        char c = key.charAt(i);\n        if ((c <= 0x1f) || (c >= 0x7f && c <= 0x9f) || c == ' ' || c == '\"' || c == '\\'' || c == '/' || c == '=')\n            return false;\n    }\n    return true;\n}\n```\n\nEssa refatoração descompôs a condição de `isValidHtmlKey` em duas condições separadas: `isValidHtmlKeyStart` e `isValidHtmlKeyBody`. A condição `isValidHtmlKeyStart` verifica se o caractere inicial do nome é válido, e a condição `isValidHtmlKeyBody` verifica se o resto do nome é válido. Isso torna o código mais fácil de entender e manter."
+}

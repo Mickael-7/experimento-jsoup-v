@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.reconstructFormattingElements@1208|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.reconstructFormattingElements@1208",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 611154009,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 611154009,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:23:51",
+ "duracao_s": 7.7,
+ "tokens_prompt_contados": 11027,
+ "tokens_metodo": 331,
+ "n_predict": 2048,
+ "tokens_prompt": 11028,
+ "tokens_resposta": 805,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11027,
+  "prompt_n": 1,
+  "prompt_ms": 13.988,
+  "prompt_per_token_ms": 13.988,
+  "prompt_per_second": 71.4898484415213,
+  "predicted_n": 805,
+  "predicted_ms": 7652.331,
+  "predicted_per_token_ms": 9.517824626865671,
+  "predicted_per_second": 105.06602497983948
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nvoid reconstructFormattingElements() {\n    Element last = lastFormattingElement();\n    if (last == null || onStack(last))\n        return;\n\n    Element entry = last;\n    int size = formattingElements.size();\n    int ceil = size - MaxUsedFormattingElements; if (ceil <0) ceil = 0;\n    int pos = size - 1;\n    boolean skip = false;\n    while (true) {\n        if (pos == ceil) { // step 4. if none before, skip to 8\n            skip = true;\n            break;\n        }\n        entry = formattingElements.get(--pos); // step 5. one earlier than entry\n        if (entry == null || onStack(entry)) // step 6 - neither marker nor on stack\n            break; // jump to 8, else continue back to 4\n    }\n    while(true) {\n        if (!skip) // step 7: on later than entry\n            entry = formattingElements.get(++pos);\n        entry = Validate.expectNotNull(entry); // should not occur, as we break at last element\n\n        // 8. create new element from element, 9 insert into current node, onto stack\n        skip = false; // can only skip increment from 4.\n        Element newEl = recreateElement(entry);\n        doInsertElement(newEl);\n\n        // 10. replace entry with new entry\n        formattingElements.set(pos, newEl);\n\n        // 11\n        if (pos == size-1) // if not last entry in list, jump to 7\n            break;\n    }\n    // 12. Restore last marker to end of list\n    if (size > 0) {\n        Element marker = new Element(null, null, null);\n        addFormattingElement(size, marker);\n    }\n}\n```\n\n```java\nElement recreateElement(Element source) {\n    Element element = new Element(source.tag(), null, source.attributes().clone());\n    NodeInternals.clearEndSourceRange(element);\n    return element;\n}\n\nvoid restoreLastMarker() {\n    if (formattingElements.size() > 0) {\n        Element marker = new Element(null, null, null);\n        addFormattingElement(formattingElements.size(), marker);\n    }\n}\n```\n\n```java\nvoid reconstructFormattingElements() {\n    Element last = lastFormattingElement();\n    if (last == null || onStack(last))\n        return;\n\n    Element entry = last;\n    int size = formattingElements.size();\n    int ceil = size - MaxUsedFormattingElements; if (ceil <0) ceil = 0;\n    int pos = size - 1;\n    boolean skip = false;\n    while (true) {\n        if (pos == ceil) { // step 4. if none before, skip to 8\n            skip = true;\n            break;\n        }\n        entry = formattingElements.get(--pos); // step 5. one earlier than entry\n        if (entry == null || onStack(entry)) // step 6 - neither marker nor on stack\n            break; // jump to 8, else continue back to 4\n    }\n    while(true) {\n        if (!skip) // step 7: on later than entry\n            entry = formattingElements.get(++pos);\n        entry = Validate.expectNotNull(entry); // should not occur, as we break at last element\n\n        // 8. create new element from element, 9 insert into current node, onto stack\n        skip = false; // can only skip increment from 4.\n        Element newEl = recreateElement(entry);\n        doInsertElement(newEl);\n\n        // 10. replace entry with new entry\n        formattingElements.set(pos, newEl);\n\n        // 11\n        if (pos == size-1) // if not last entry in list, jump to 7\n            break;\n    }\n    restoreLastMarker();\n}\n```"
+}

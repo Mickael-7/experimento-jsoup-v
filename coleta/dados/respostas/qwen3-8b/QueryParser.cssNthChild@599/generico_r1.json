@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.cssNthChild@599|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.cssNthChild@599",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 536375026,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 536375026,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:36:01",
+ "duracao_s": 4.29,
+ "tokens_prompt_contados": 6775,
+ "tokens_metodo": 394,
+ "n_predict": 2048,
+ "tokens_prompt": 6775,
+ "tokens_resposta": 368,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 6772,
+  "prompt_ms": 836.059,
+  "prompt_per_token_ms": 0.1234582102776137,
+  "prompt_per_second": 8099.906824757583,
+  "predicted_n": 368,
+  "predicted_ms": 2826.072,
+  "predicted_per_token_ms": 7.700468664850137,
+  "predicted_per_second": 129.86222573239465
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    private Evaluator cssNthChild(boolean last, boolean ofType) {\n        String arg = asciiLowerCase(trimAsciiWhitespace(consumeParens())); // arg is like \"odd\", or \"-n+2\", within nth-child(odd)\n        int step = 0;\n        int offset = 0;\n\n        if (\"odd\".equals(arg)) {\n            step = 2;\n            offset = 1;\n        } else if (\"even\".equals(arg)) {\n            step = 2;\n            offset = 0;\n        } else {\n            Matcher stepOffsetM = NthStepOffset.matcher(arg);\n            if (stepOffsetM.matches()) {\n                String stepStr = stepOffsetM.group(3);\n                if (stepStr != null) {\n                    step = Integer.parseInt(stepStr.replaceFirst(\"^\\\\+\", \"\"));\n                } else {\n                    step = \"-\".equals(stepOffsetM.group(2)) ? -1 : 1;\n                }\n                offset = stepOffsetM.group(4) != null ? Integer.parseInt(stepOffsetM.group(4).replaceFirst(\"^\\\\+\", \"\")) : 0;\n            } else {\n                Matcher stepM = NthOffset.matcher(arg);\n                if (stepM.matches()) {\n                    offset = Integer.parseInt(stepM.group().replaceFirst(\"^\\\\+\", \"\"));\n                } else {\n                    throw new Selector.SelectorParseException(\"Could not parse nth-index '%s': unexpected format\", arg);\n                }\n            }\n        }\n\n        return ofType\n            ? (last ? new Evaluator.IsNthLastOfType(step, offset) : new Evaluator.IsNthOfType(step, offset))\n            : (last ? new Evaluator.IsNthLastChild(step, offset) : new Evaluator.IsNthChild(step, offset));\n    }\n```"
+}

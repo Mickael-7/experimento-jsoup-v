@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Node.addChildren@618|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Node.addChildren@618",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1522519575,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1522519575,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:03:40",
+ "duracao_s": 5.82,
+ "tokens_prompt_contados": 8837,
+ "tokens_metodo": 371,
+ "n_predict": 2048,
+ "tokens_prompt": 8838,
+ "tokens_resposta": 631,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 8837,
+  "prompt_n": 1,
+  "prompt_ms": 11.482,
+  "prompt_per_token_ms": 11.482,
+  "prompt_per_second": 87.0928409684724,
+  "predicted_n": 631,
+  "predicted_ms": 5788.546,
+  "predicted_per_token_ms": 9.188168253968254,
+  "predicted_per_second": 108.83562124236379
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void addChildren(int index, Node... children) {\n    Validate.notNull(children);\n    if (children.length == 0) return;\n    validateChildren(children);\n\n    final List<Node> nodes = ensureChildNodes();\n    assert this instanceof Element;\n    Element parent = (Element) this;\n\n    if (children.length > 1) {\n        // fast path - if used as a wrap (index=0, children = child[0].parent.children - do inplace\n        final Node firstParent = children[0].parent();\n        if (firstParent != null && firstParent.childNodeSize() == children.length) {\n            boolean sameList = true;\n            final List<Node> firstParentNodes = firstParent.ensureChildNodes();\n            // identity check contents to see if same\n            int i = children.length;\n            while (i-- > 0) {\n                if (children[i] != firstParentNodes.get(i)) {\n                    sameList = false;\n                    break;\n                }\n            }\n            if (sameList) { // moving, so OK to empty firstParent and short-circuit\n                firstParent.empty();\n                nodes.addAll(index, Arrays.asList(children));\n                i = children.length;\n                while (i-- > 0) {\n                    children[i].setParentNodeUnchecked(parent);\n                }\n                if (parent.hasValidChildren())\n                    parent.reindexChildren(index);\n                return;\n            }\n        }\n    }\n\n    for (Node child : children) {\n        child.setParentNodeUnchecked(parent);\n    }\n    nodes.addAll(index, Arrays.asList(children));\n    // detaching incoming siblings may have invalidated the unchanged prefix\n    if (parent.hasValidChildren())\n        parent.reindexChildren(index);\n}\n\nprivate void addChildren(Node... children) {\n    // appending only assigns new indexes; existing siblings do not move\n    validateChildren(children);\n\n    final List<Node> nodes = ensureChildNodes();\n    assert this instanceof Element;\n    Element parent = (Element) this;\n\n    addChildren(parent.childNodeSize(), children);\n}\n```\n\n```java\nprivate void validateChildren(Node[] children) {\n    Validate.notNull(children);\n    for (Node child : children) {\n        Validate.notNull(child, \"Array must not contain any null objects\");\n        if (child.parentNode != null)\n            child.parentNode.removeChild(child);\n        validateChild(child);\n    }\n}\n\nprivate void validateChild(Node child) {\n    Validate.isFalse(child == this, CycleError);\n    if (child.childNodeSize() == 0) return;\n\n    for (Node ancestor = parentNode; ancestor != null; ancestor = ancestor.parentNode)\n        Validate.isFalse(ancestor == child, CycleError);\n}\n\nprivate void reindexChildren(int index) {\n    ensureChildNodes().subList(index, childNodeSize()).forEach(child -> child.setSiblingIndex(child.siblingIndex - index));\n}\n```\n\n```java\npublic Node addChildren(int index, Node... children) {\n    addChildren(index, children);\n    return this;\n}\n\npublic Node addChildren(Node... children) {\n    addChildren(0, children);\n    return this;\n}\n```"
+}

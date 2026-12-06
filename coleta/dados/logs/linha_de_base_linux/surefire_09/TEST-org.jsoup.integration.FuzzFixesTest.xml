@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="org.jsoup.integration.FuzzFixesTest" time="3.789" tests="159" errors="0" skipped="0" failures="0" flakes="0">
+  <properties>
+    <property name="jsoup.useHttpClient" value="false"/>
+    <property name="java.specification.version" value="17"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/test-classes:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes:/root/.m2/repository/org/junit/jupiter/junit-jupiter/5.14.4/junit-jupiter-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.14.4/junit-jupiter-api-5.14.4.jar:/root/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/root/.m2/repository/org/junit/platform/junit-platform-commons/1.14.4/junit-platform-commons-1.14.4.jar:/root/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.14.4/junit-jupiter-params-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.14.4/junit-jupiter-engine-5.14.4.jar:/root/.m2/repository/org/junit/platform/junit-platform-engine/1.14.4/junit-platform-engine-1.14.4.jar:/root/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/root/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/root/.m2/repository/io/netty/netty-codec-http/4.2.19.Final/netty-codec-http-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-common/4.2.19.Final/netty-common-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-buffer/4.2.19.Final/netty-buffer-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport/4.2.19.Final/netty-transport-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-base/4.2.19.Final/netty-codec-base-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-compression/4.2.19.Final/netty-codec-compression-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-handler/4.2.19.Final/netty-handler-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-resolver/4.2.19.Final/netty-resolver-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport-native-unix-common/4.2.19.Final/netty-transport-native-unix-common-4.2.19.Final.jar:/root/.m2/repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/root/.m2/repository/com/google/re2j/re2j/1.8/re2j-1.8.jar:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes/META-INF/versions/11"/>
+    <property name="java.vm.vendor" value="Ubuntu"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://ubuntu.com/"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="17"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/java-17-openjdk-amd64/lib"/>
+    <property name="sun.java.command" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/surefire/surefirebooter-20261206025405767_3.jar /workspace/experimento-jsoup/ferramentas/jsoup/target/surefire 2026-12-06T02-54-05_684-jvmRun1 surefire-20261206025405767_1tmp surefire_0-20261206025405767_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/test-classes:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes:/root/.m2/repository/org/junit/jupiter/junit-jupiter/5.14.4/junit-jupiter-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.14.4/junit-jupiter-api-5.14.4.jar:/root/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/root/.m2/repository/org/junit/platform/junit-platform-commons/1.14.4/junit-platform-commons-1.14.4.jar:/root/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.14.4/junit-jupiter-params-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.14.4/junit-jupiter-engine-5.14.4.jar:/root/.m2/repository/org/junit/platform/junit-platform-engine/1.14.4/junit-platform-engine-1.14.4.jar:/root/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/root/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/root/.m2/repository/io/netty/netty-codec-http/4.2.19.Final/netty-codec-http-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-common/4.2.19.Final/netty-common-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-buffer/4.2.19.Final/netty-buffer-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport/4.2.19.Final/netty-transport-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-base/4.2.19.Final/netty-codec-base-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-compression/4.2.19.Final/netty-codec-compression-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-handler/4.2.19.Final/netty-handler-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-resolver/4.2.19.Final/netty-resolver-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport-native-unix-common/4.2.19.Final/netty-transport-native-unix-common-4.2.19.Final.jar:/root/.m2/repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/root/.m2/repository/com/google/re2j/re2j/1.8/re2j-1.8.jar:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes/META-INF/versions/11"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/root"/>
+    <property name="user.language" value="en"/>
+    <property name="jdk.http.auth.tunneling.disabledSchemes" value=""/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-11-17"/>
+    <property name="java.home" value="/usr/lib/jvm/java-17-openjdk-amd64"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/workspace/experimento-jsoup/ferramentas/jsoup"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="surefire.real.class.path" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/surefire/surefirebooter-20261206025405767_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="17.0.21.1+2-1-24.04.1-Ubuntu"/>
+    <property name="user.name" value="root"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="6.8.0-149-generic"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="sun.net.http.allowRestrictedHeaders" value="true"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="jsoup.useRe2j" value="true"/>
+    <property name="localRepository" value="/root/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://bugs.launchpad.net/ubuntu/+source/openjdk-17"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="java.version" value="17.0.21.1"/>
+    <property name="user.dir" value="/workspace/experimento-jsoup/ferramentas/jsoup"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/local/cuda/lib64::/usr/java/packages/lib:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="java.vendor" value="Ubuntu"/>
+    <property name="java.vm.version" value="17.0.21.1+2-1-24.04.1-Ubuntu"/>
+    <property name="java.specification.maintenance.version" value="1"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="61.0"/>
+  </properties>
+  <testcase name="blankAbsAttr" classname="org.jsoup.integration.FuzzFixesTest" time="0.005"/>
+  <testcase name="fragment" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlParse(File)[1]" classname="org.jsoup.integration.FuzzFixesTest" time="0.006"/>
+  <testcase name="testHtmlParse(File)[2]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlParse(File)[3]" classname="org.jsoup.integration.FuzzFixesTest" time="0.026"/>
+  <testcase name="testHtmlParse(File)[4]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlParse(File)[5]" classname="org.jsoup.integration.FuzzFixesTest" time="0.312"/>
+  <testcase name="testHtmlParse(File)[6]" classname="org.jsoup.integration.FuzzFixesTest" time="0.022"/>
+  <testcase name="testHtmlParse(File)[7]" classname="org.jsoup.integration.FuzzFixesTest" time="0.026"/>
+  <testcase name="testHtmlParse(File)[8]" classname="org.jsoup.integration.FuzzFixesTest" time="0.143"/>
+  <testcase name="testHtmlParse(File)[9]" classname="org.jsoup.integration.FuzzFixesTest" time="0.037"/>
+  <testcase name="testHtmlParse(File)[10]" classname="org.jsoup.integration.FuzzFixesTest" time="0.015"/>
+  <testcase name="testHtmlParse(File)[11]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlParse(File)[12]" classname="org.jsoup.integration.FuzzFixesTest" time="0.013"/>
+  <testcase name="testHtmlParse(File)[13]" classname="org.jsoup.integration.FuzzFixesTest" time="0.101"/>
+  <testcase name="testHtmlParse(File)[14]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlParse(File)[15]" classname="org.jsoup.integration.FuzzFixesTest" time="0.004"/>
+  <testcase name="testHtmlParse(File)[16]" classname="org.jsoup.integration.FuzzFixesTest" time="0.006"/>
+  <testcase name="testHtmlParse(File)[17]" classname="org.jsoup.integration.FuzzFixesTest" time="0.009"/>
+  <testcase name="testHtmlParse(File)[18]" classname="org.jsoup.integration.FuzzFixesTest" time="0.042"/>
+  <testcase name="testHtmlParse(File)[19]" classname="org.jsoup.integration.FuzzFixesTest" time="0.006"/>
+  <testcase name="testHtmlParse(File)[20]" classname="org.jsoup.integration.FuzzFixesTest" time="0.007"/>
+  <testcase name="testHtmlParse(File)[21]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlParse(File)[22]" classname="org.jsoup.integration.FuzzFixesTest" time="0.657"/>
+  <testcase name="testHtmlParse(File)[23]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlParse(File)[24]" classname="org.jsoup.integration.FuzzFixesTest" time="0.022"/>
+  <testcase name="testHtmlParse(File)[25]" classname="org.jsoup.integration.FuzzFixesTest" time="0.011"/>
+  <testcase name="testHtmlParse(File)[26]" classname="org.jsoup.integration.FuzzFixesTest" time="0.095"/>
+  <testcase name="testHtmlParse(File)[27]" classname="org.jsoup.integration.FuzzFixesTest" time="0.013"/>
+  <testcase name="testHtmlParse(File)[28]" classname="org.jsoup.integration.FuzzFixesTest" time="0.084"/>
+  <testcase name="testHtmlParse(File)[29]" classname="org.jsoup.integration.FuzzFixesTest" time="0.005"/>
+  <testcase name="testHtmlParse(File)[30]" classname="org.jsoup.integration.FuzzFixesTest" time="0.023"/>
+  <testcase name="testHtmlParse(File)[31]" classname="org.jsoup.integration.FuzzFixesTest" time="0.006"/>
+  <testcase name="testHtmlParse(File)[32]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlParse(File)[33]" classname="org.jsoup.integration.FuzzFixesTest" time="0.036"/>
+  <testcase name="testHtmlParse(File)[34]" classname="org.jsoup.integration.FuzzFixesTest" time="0.008"/>
+  <testcase name="testHtmlParse(File)[35]" classname="org.jsoup.integration.FuzzFixesTest" time="0.006"/>
+  <testcase name="testHtmlParse(File)[36]" classname="org.jsoup.integration.FuzzFixesTest" time="0.07"/>
+  <testcase name="testHtmlParse(File)[37]" classname="org.jsoup.integration.FuzzFixesTest" time="0.003"/>
+  <testcase name="testHtmlParse(File)[38]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlParse(File)[39]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlParse(File)[40]" classname="org.jsoup.integration.FuzzFixesTest" time="0.0"/>
+  <testcase name="testHtmlParse(File)[41]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlParse(File)[42]" classname="org.jsoup.integration.FuzzFixesTest" time="0.005"/>
+  <testcase name="testHtmlParse(File)[43]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlParse(File)[44]" classname="org.jsoup.integration.FuzzFixesTest" time="0.006"/>
+  <testcase name="testHtmlParse(File)[45]" classname="org.jsoup.integration.FuzzFixesTest" time="0.004"/>
+  <testcase name="testHtmlParse(File)[46]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlParse(File)[47]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlParse(File)[48]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlParse(File)[49]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlParse(File)[50]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlParse(File)[51]" classname="org.jsoup.integration.FuzzFixesTest" time="0.004"/>
+  <testcase name="testHtmlParse(File)[52]" classname="org.jsoup.integration.FuzzFixesTest" time="0.017"/>
+  <testcase name="testHtmlFragmentParse(File)[1]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[2]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[3]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[4]" classname="org.jsoup.integration.FuzzFixesTest" time="0.0"/>
+  <testcase name="testHtmlFragmentParse(File)[5]" classname="org.jsoup.integration.FuzzFixesTest" time="0.076"/>
+  <testcase name="testHtmlFragmentParse(File)[6]" classname="org.jsoup.integration.FuzzFixesTest" time="0.003"/>
+  <testcase name="testHtmlFragmentParse(File)[7]" classname="org.jsoup.integration.FuzzFixesTest" time="0.007"/>
+  <testcase name="testHtmlFragmentParse(File)[8]" classname="org.jsoup.integration.FuzzFixesTest" time="0.031"/>
+  <testcase name="testHtmlFragmentParse(File)[9]" classname="org.jsoup.integration.FuzzFixesTest" time="0.014"/>
+  <testcase name="testHtmlFragmentParse(File)[10]" classname="org.jsoup.integration.FuzzFixesTest" time="0.009"/>
+  <testcase name="testHtmlFragmentParse(File)[11]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[12]" classname="org.jsoup.integration.FuzzFixesTest" time="0.004"/>
+  <testcase name="testHtmlFragmentParse(File)[13]" classname="org.jsoup.integration.FuzzFixesTest" time="0.028"/>
+  <testcase name="testHtmlFragmentParse(File)[14]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlFragmentParse(File)[15]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlFragmentParse(File)[16]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlFragmentParse(File)[17]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlFragmentParse(File)[18]" classname="org.jsoup.integration.FuzzFixesTest" time="0.011"/>
+  <testcase name="testHtmlFragmentParse(File)[19]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[20]" classname="org.jsoup.integration.FuzzFixesTest" time="0.003"/>
+  <testcase name="testHtmlFragmentParse(File)[21]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[22]" classname="org.jsoup.integration.FuzzFixesTest" time="0.163"/>
+  <testcase name="testHtmlFragmentParse(File)[23]" classname="org.jsoup.integration.FuzzFixesTest" time="0.0"/>
+  <testcase name="testHtmlFragmentParse(File)[24]" classname="org.jsoup.integration.FuzzFixesTest" time="0.011"/>
+  <testcase name="testHtmlFragmentParse(File)[25]" classname="org.jsoup.integration.FuzzFixesTest" time="0.006"/>
+  <testcase name="testHtmlFragmentParse(File)[26]" classname="org.jsoup.integration.FuzzFixesTest" time="0.058"/>
+  <testcase name="testHtmlFragmentParse(File)[27]" classname="org.jsoup.integration.FuzzFixesTest" time="0.007"/>
+  <testcase name="testHtmlFragmentParse(File)[28]" classname="org.jsoup.integration.FuzzFixesTest" time="0.04"/>
+  <testcase name="testHtmlFragmentParse(File)[29]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlFragmentParse(File)[30]" classname="org.jsoup.integration.FuzzFixesTest" time="0.007"/>
+  <testcase name="testHtmlFragmentParse(File)[31]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[32]" classname="org.jsoup.integration.FuzzFixesTest" time="0.0"/>
+  <testcase name="testHtmlFragmentParse(File)[33]" classname="org.jsoup.integration.FuzzFixesTest" time="0.011"/>
+  <testcase name="testHtmlFragmentParse(File)[34]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlFragmentParse(File)[35]" classname="org.jsoup.integration.FuzzFixesTest" time="0.003"/>
+  <testcase name="testHtmlFragmentParse(File)[36]" classname="org.jsoup.integration.FuzzFixesTest" time="0.024"/>
+  <testcase name="testHtmlFragmentParse(File)[37]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlFragmentParse(File)[38]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[39]" classname="org.jsoup.integration.FuzzFixesTest" time="0.0"/>
+  <testcase name="testHtmlFragmentParse(File)[40]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[41]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[42]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testHtmlFragmentParse(File)[43]" classname="org.jsoup.integration.FuzzFixesTest" time="0.0"/>
+  <testcase name="testHtmlFragmentParse(File)[44]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[45]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[46]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[47]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[48]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[49]" classname="org.jsoup.integration.FuzzFixesTest" time="0.0"/>
+  <testcase name="testHtmlFragmentParse(File)[50]" classname="org.jsoup.integration.FuzzFixesTest" time="0.0"/>
+  <testcase name="testHtmlFragmentParse(File)[51]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testHtmlFragmentParse(File)[52]" classname="org.jsoup.integration.FuzzFixesTest" time="0.008"/>
+  <testcase name="testXmlParse(File)[1]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[2]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[3]" classname="org.jsoup.integration.FuzzFixesTest" time="0.012"/>
+  <testcase name="testXmlParse(File)[4]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[5]" classname="org.jsoup.integration.FuzzFixesTest" time="0.16"/>
+  <testcase name="testXmlParse(File)[6]" classname="org.jsoup.integration.FuzzFixesTest" time="0.154"/>
+  <testcase name="testXmlParse(File)[7]" classname="org.jsoup.integration.FuzzFixesTest" time="0.007"/>
+  <testcase name="testXmlParse(File)[8]" classname="org.jsoup.integration.FuzzFixesTest" time="0.044"/>
+  <testcase name="testXmlParse(File)[9]" classname="org.jsoup.integration.FuzzFixesTest" time="0.02"/>
+  <testcase name="testXmlParse(File)[10]" classname="org.jsoup.integration.FuzzFixesTest" time="0.007"/>
+  <testcase name="testXmlParse(File)[11]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testXmlParse(File)[12]" classname="org.jsoup.integration.FuzzFixesTest" time="0.047"/>
+  <testcase name="testXmlParse(File)[13]" classname="org.jsoup.integration.FuzzFixesTest" time="0.057"/>
+  <testcase name="testXmlParse(File)[14]" classname="org.jsoup.integration.FuzzFixesTest" time="0.02"/>
+  <testcase name="testXmlParse(File)[15]" classname="org.jsoup.integration.FuzzFixesTest" time="0.004"/>
+  <testcase name="testXmlParse(File)[16]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testXmlParse(File)[17]" classname="org.jsoup.integration.FuzzFixesTest" time="0.006"/>
+  <testcase name="testXmlParse(File)[18]" classname="org.jsoup.integration.FuzzFixesTest" time="0.02"/>
+  <testcase name="testXmlParse(File)[19]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testXmlParse(File)[20]" classname="org.jsoup.integration.FuzzFixesTest" time="0.005"/>
+  <testcase name="testXmlParse(File)[21]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[22]" classname="org.jsoup.integration.FuzzFixesTest" time="0.326"/>
+  <testcase name="testXmlParse(File)[23]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[24]" classname="org.jsoup.integration.FuzzFixesTest" time="0.02"/>
+  <testcase name="testXmlParse(File)[25]" classname="org.jsoup.integration.FuzzFixesTest" time="0.037"/>
+  <testcase name="testXmlParse(File)[26]" classname="org.jsoup.integration.FuzzFixesTest" time="0.105"/>
+  <testcase name="testXmlParse(File)[27]" classname="org.jsoup.integration.FuzzFixesTest" time="0.023"/>
+  <testcase name="testXmlParse(File)[28]" classname="org.jsoup.integration.FuzzFixesTest" time="0.104"/>
+  <testcase name="testXmlParse(File)[29]" classname="org.jsoup.integration.FuzzFixesTest" time="0.004"/>
+  <testcase name="testXmlParse(File)[30]" classname="org.jsoup.integration.FuzzFixesTest" time="0.01"/>
+  <testcase name="testXmlParse(File)[31]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[32]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[33]" classname="org.jsoup.integration.FuzzFixesTest" time="0.016"/>
+  <testcase name="testXmlParse(File)[34]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testXmlParse(File)[35]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testXmlParse(File)[36]" classname="org.jsoup.integration.FuzzFixesTest" time="0.009"/>
+  <testcase name="testXmlParse(File)[37]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testXmlParse(File)[38]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[39]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[40]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[41]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[42]" classname="org.jsoup.integration.FuzzFixesTest" time="0.005"/>
+  <testcase name="testXmlParse(File)[43]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[44]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[45]" classname="org.jsoup.integration.FuzzFixesTest" time="0.002"/>
+  <testcase name="testXmlParse(File)[46]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[47]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[48]" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+  <testcase name="testXmlParse(File)[49]" classname="org.jsoup.integration.FuzzFixesTest" time="0.0"/>
+  <testcase name="testXmlParse(File)[50]" classname="org.jsoup.integration.FuzzFixesTest" time="0.0"/>
+  <testcase name="testXmlParse(File)[51]" classname="org.jsoup.integration.FuzzFixesTest" time="0.003"/>
+  <testcase name="testXmlParse(File)[52]" classname="org.jsoup.integration.FuzzFixesTest" time="0.015"/>
+  <testcase name="bookmark" classname="org.jsoup.integration.FuzzFixesTest" time="0.001"/>
+</testsuite>

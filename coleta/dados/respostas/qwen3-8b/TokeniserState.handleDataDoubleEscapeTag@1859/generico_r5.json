@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokeniserState.handleDataDoubleEscapeTag@1859|generico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataDoubleEscapeTag@1859",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1457581577,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1457581577,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T04:38:12",
+ "duracao_s": 1.57,
+ "tokens_prompt_contados": 12539,
+ "tokens_metodo": 166,
+ "n_predict": 2048,
+ "tokens_prompt": 12539,
+ "tokens_resposta": 177,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12538,
+  "prompt_n": 1,
+  "prompt_ms": 14.356,
+  "prompt_per_token_ms": 14.356,
+  "prompt_per_second": 69.65728615213152,
+  "predicted_n": 177,
+  "predicted_ms": 1497.152,
+  "predicted_per_token_ms": 8.506545454545455,
+  "predicted_per_second": 117.55653400589918
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    if (r.matchesAsciiAlpha()) {\n        String name = r.consumeLetterSequence();\n        t.dataBuffer.append(Normalizer.asciiLowerCase(name));\n        t.emit(name);\n        return;\n    }\n\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n        case '/':\n        case '>':\n            if (t.dataBuffer.value().equals(\"script\")) {\n                t.transition(primary);\n            } else {\n                t.transition(fallback);\n            }\n            t.emit(c);\n            break;\n        default:\n            r.unconsume();\n            t.transition(fallback);\n    }\n}\n```"
+}

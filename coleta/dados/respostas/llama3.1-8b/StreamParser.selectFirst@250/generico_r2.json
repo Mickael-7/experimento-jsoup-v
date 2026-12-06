@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|StreamParser.selectFirst@250|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "StreamParser.selectFirst@250",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1378320997,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1378320997,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:18:45",
+ "duracao_s": 7.92,
+ "tokens_prompt_contados": 4159,
+ "tokens_metodo": 197,
+ "n_predict": 2048,
+ "tokens_prompt": 4160,
+ "tokens_resposta": 881,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4159,
+  "prompt_n": 1,
+  "prompt_ms": 17.722,
+  "prompt_per_token_ms": 17.722,
+  "prompt_per_second": 56.42703983749012,
+  "predicted_n": 881,
+  "predicted_ms": 7893.09,
+  "predicted_per_token_ms": 8.969420454545455,
+  "predicted_per_second": 111.4899234647014
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Finds the first Element that matches the provided query. If the parsed Document does not already have a match, the\n * input will be parsed until the first match is ready for stream emission, or the input is completely read.\n * <p>By providing a compiled evaluator vs a CSS selector, this method may be more efficient when executing the same\n * query against multiple documents.</p>\n * @param eval the {@link org.jsoup.select.Selector} evaluator.\n * @return the first matching {@link Element}, or {@code null} if there's no match\n * @throws IOException if an I/O error occurs\n * @see Selector#evaluatorOf(String css)\n */\npublic @Nullable Element selectFirst(Evaluator eval) throws IOException {\n    final Document doc = document();\n\n    // a ready match can be returned without advancing the iterator\n    Element first = doc.selectFirst(eval);\n    if (first != null && isPending(first)) {\n        if (!awaitReady(first)) return null;\n        first = doc.selectFirst(eval);\n    }\n    if (first != null && !isPending(first)) return first;\n\n    // use the iterator for linear progress\n    Element emitted = selectNext(eval);\n    if (emitted == null) {\n        if (!treeBuilder.isComplete()) return null;\n        return doc.selectFirst(eval);\n    }\n\n    // reconcile the iterator's child-first emission order with document order\n    while ((first = doc.selectFirst(eval)) != null && isPending(first)) {\n        if (!awaitReady(first)) return null;\n    }\n    return first != null ? first : emitted;\n}\n\nprivate boolean isPending(Element element) {\n    // the document is pending until EOF; other pending elements are open or explicitly deferred\n    return !treeBuilder.isComplete() &&\n        (element == treeBuilder.doc || treeBuilder.isOpen(element) || deferredEls.contains(element));\n}\n\nprivate boolean awaitReady(Element element) throws IOException {\n    try {\n        while (isPending(element) && !stopped) {\n            if (!hasNext()) break;\n            if (isPending(element)) next(); // hasNext may have buffered the target itself\n        }\n        return !isPending(element);\n    } catch (UncheckedIOException e) {\n        // preserve the checked I/O contract when iterator advancement reads input\n        throw e.getCause();\n    }\n}\n```\n\nNovos métodos:\n\n```java\n// Iterator Interface:\n/**\n * {@inheritDoc}\n * @throws UncheckedIOException if the underlying Reader errors during a read\n */\n@Override public boolean hasNext() {\n    maybeFindNext();\n    return next != null;\n}\n\n// NodeVisitor Interface:\n@Override public void head(Node node, int depth) {\n    if (node instanceof Element) {\n        Element prev = node.previousElementSibling();\n        // We prefer to wait until an element has a next sibling before emitting it; otherwise, get it in tail\n        if (prev != null) {\n            queueForEmission(prev);\n            if (tail == prev) tail = null; // queueing marks it ready\n        }\n    }\n}\n\n@Override public void tail(Node node, int depth) {\n    if (node instanceof Element) {\n        tail = (Element) node; // kept for final hit\n        if (!isReady(tail)) deferredEls.add(tail);\n        Element lastChild = tail.lastElementChild(); // won't get a nextsib, so emit that:\n        if (lastChild != null) queueForEmission(lastChild);\n        if (tail == treeBuilder.doc) deferredEls.clear(); // completed document makes stale recovery state irrelevant\n    }\n}\n\nprivate void maybeFindNext() {\n    if (stopped || next != null) return;\n\n    // drain the current queue before stepping to get more\n    if (!emitQueue.isEmpty()) {\n        next = emitQueue.remove();\n        return;\n    }\n\n    // step the parser, which will hit the node listeners to add to the queue:\n    while (treeBuilder.stepParser()) {\n        if (!emitQueue.isEmpty()) {\n            next = emitQueue.remove();\n            return;\n        }\n    }\n    close();\n\n    // send the final element out:\n    if (tail != null) {\n        deferredEls.remove(tail);\n        next = tail;\n        tail = null;\n    }\n}\n```"
+}

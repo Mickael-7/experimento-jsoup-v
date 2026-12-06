@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.consumeCssIdentifier@353|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssIdentifier@353",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1175209628,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1175209628,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:00:15",
+ "duracao_s": 5.18,
+ "tokens_prompt_contados": 4648,
+ "tokens_metodo": 325,
+ "n_predict": 2048,
+ "tokens_prompt": 4649,
+ "tokens_resposta": 589,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4648,
+  "prompt_n": 1,
+  "prompt_ms": 12.412,
+  "prompt_per_token_ms": 12.412,
+  "prompt_per_second": 80.56719303899452,
+  "predicted_n": 589,
+  "predicted_ms": 5156.088,
+  "predicted_per_token_ms": 8.768857142857142,
+  "predicted_per_second": 114.03994656413933
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Given a CSS identifier (such as a tag, ID, or class), escape any CSS special characters that would otherwise not be\n * valid in a selector.\n *\n * @see <a href=\"https://www.w3.org/TR/cssom-1/#serialize-an-identifier\">CSS Object Model, serialize an identifier</a>\n */\npublic static String escapeCssIdentifier(String in) {\n    if (in.isEmpty()) {\n        return in;\n    }\n\n    StringBuilder out = StringUtil.borrowBuilder();\n    TokenQueue q = new TokenQueue(in);\n\n    char firstChar = q.current();\n    if (firstChar == Hyphen_Minus) {\n        q.advance();\n        if (q.isEmpty()) {\n            // If the character is the first character and is a \"-\" (U+002D), and there is no second character, then\n            // the escaped character.\n            appendEscaped(out, Hyphen_Minus);\n        } else {\n            out.append(Hyphen_Minus);\n\n            char secondChar = q.current();\n            if (StringUtil.isDigit(secondChar)) {\n                // If the character is the second character and is in the range [0-9] (U+0030 to U+0039) and the\n                // first character is a \"-\" (U+002D), then the character escaped as code point.\n                appendEscapedCodepoint(out, q.consume());\n            }\n        }\n    } else if (StringUtil.isDigit(firstChar)) {\n        // If the character is the first character and is in the range [0-9] (U+0030 to U+0039), then the character\n        // escaped as code point.\n        appendEscapedCodepoint(out, q.consume());\n    }\n\n    // Consume and escape the rest of the identifier\n    consumeEscapedCssIdentifier(q, out, CssIdentifierChars);\n\n    q.close();\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate static void consumeEscapedCssIdentifier(TokenQueue q, StringBuilder out, char... matches) {\n    while (!q.isEmpty()) {\n        char c = q.current();\n        if (c == Esc) {\n            q.advance();\n            if (!q.isEmpty()) {\n                out.append(q.consume());\n            } else {\n                break;\n            }\n        } else if (matchesCssIdentifier(matches)) {\n            out.append(c);\n            q.advance();\n        } else {\n            break;\n        }\n    }\n}\n\nprivate static boolean matchesCssIdentifier(char... matches) {\n    return matchesWord() || q.matchesAny(matches);\n}\n\nprivate static TokenQueue q = new TokenQueue(in);\n```\n\nEsse código adiciona um método `consumeEscapedCssIdentifier` que realiza a lógica de consumo e escape do restante do identificador CSS. O método `matchesCssIdentifier` é também movido para o escopo dos métodos relacionados a identificadores CSS."
+}

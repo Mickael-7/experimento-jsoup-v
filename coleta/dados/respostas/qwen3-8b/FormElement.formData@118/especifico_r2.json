@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|FormElement.formData@118|especifico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "FormElement.formData@118",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1813536723,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1813536723,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:16:59",
+ "duracao_s": 6.87,
+ "tokens_prompt_contados": 1584,
+ "tokens_metodo": 349,
+ "n_predict": 2048,
+ "tokens_prompt": 1584,
+ "tokens_resposta": 926,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1583,
+  "prompt_n": 1,
+  "prompt_ms": 11.795,
+  "prompt_per_token_ms": 11.795,
+  "prompt_per_second": 84.7816871555744,
+  "predicted_n": 926,
+  "predicted_ms": 6844.678,
+  "predicted_per_token_ms": 7.399651891891891,
+  "predicted_per_second": 135.14149241206087
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.nodes;\n\nimport org.jsoup.Connection;\nimport org.jsoup.Jsoup;\nimport org.jsoup.helper.HttpConnection;\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.SharedConstants;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.parser.Tag;\nimport org.jsoup.select.Elements;\nimport org.jsoup.select.Evaluator;\nimport org.jsoup.select.Selector;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class FormElement extends Element {\n    private final ArrayList<Element> linkedEls = new ArrayList<>();\n    private static final Evaluator submittable = Selector.evaluatorOf(StringUtil.join(SharedConstants.FormSubmitTags, \", \"));\n\n    public FormElement(Tag tag, @Nullable String baseUri, @Nullable Attributes attributes) {\n        super(tag, baseUri, attributes);\n    }\n\n    public Elements elements() {\n        Elements els = select(submittable);\n        addLinkedElements(els);\n        return els;\n    }\n\n    public FormElement addElement(Element element) {\n        linkedEls.add(element);\n        return this;\n    }\n\n    protected void removeChild(Node out) {\n        super.removeChild(out);\n        linkedEls.remove(out);\n    }\n\n    public Element empty() {\n        linkedEls.removeIf(this::isDescendant);\n        return super.empty();\n    }\n\n    private boolean isDescendant(Element element) {\n        Element parent = element.parent();\n        while (parent != null) {\n            if (parent == this) return true;\n            parent = parent.parent();\n        }\n        return false;\n    }\n\n    public Connection submit() {\n        String action = hasAttr(\"action\") ? absUrl(\"action\") : baseUri();\n        Validate.notEmpty(action, \"Could not determine a form action URL for submit. Ensure you set a base URI when parsing.\");\n        Connection.Method method = attr(\"method\").equalsIgnoreCase(\"POST\") ? Connection.Method.POST : Connection.Method.GET;\n\n        Document owner = ownerDocument();\n        Connection connection = owner != null ? owner.connection().newRequest() : Jsoup.newSession();\n        return connection.url(action)\n                .data(formData())\n                .method(method);\n    }\n\n    public List<Connection.KeyVal> formData() {\n        ArrayList<Connection.KeyVal> data = new ArrayList<>();\n        Elements formEls = elements();\n\n        for (Element el : formEls) {\n            if (!el.tag().isFormSubmittable()) continue;\n            if (el.hasAttr(\"disabled\")) continue;\n            String name = el.attr(\"name\");\n            if (name.length() == 0) continue;\n            String type = el.attr(\"type\");\n\n            if (isNonSubmitInput(type)) continue;\n\n            if (el.nameIs(\"select\")) {\n                handleSelectElement(el, name, data);\n            } else if (isRadioOrCheckbox(type)) {\n                handleRadioOrCheckbox(el, name, data);\n            } else {\n                data.add(HttpConnection.KeyVal.create(name, el.val()));\n            }\n        }\n        return data;\n    }\n\n    private boolean isNonSubmitInput(String type) {\n        return type.equalsIgnoreCase(\"button\") || type.equalsIgnoreCase(\"image\");\n    }\n\n    private boolean isRadioOrCheckbox(String type) {\n        return \"checkbox\".equalsIgnoreCase(type) || \"radio\".equalsIgnoreCase(type);\n    }\n\n    private void handleSelectElement(Element el, String name, ArrayList<Connection.KeyVal> data) {\n        Elements options = el.select(\"option[selected]\");\n        boolean set = false;\n\n        for (Element option : options) {\n            data.add(HttpConnection.KeyVal.create(name, option.val()));\n            set = true;\n        }\n\n        if (!set) {\n            Element option = el.selectFirst(\"option\");\n            if (option != null) {\n                data.add(HttpConnection.KeyVal.create(name, option.val()));\n            }\n        }\n    }\n\n    private void handleRadioOrCheckbox(Element el, String name, ArrayList<Connection.KeyVal> data) {\n        if (el.hasAttr(\"checked\")) {\n            String val = el.val().length() > 0 ? el.val() : \"on\";\n            data.add(HttpConnection.KeyVal.create(name, val));\n        }\n    }\n\n    private void addLinkedElements(Elements els) {\n        for (Element linkedEl : linkedEls) {\n            if (linkedEl.ownerDocument() != null && !els.contains(linkedEl)) {\n                els.add(linkedEl);\n            }\n        }\n    }\n\n    @Override\n    public FormElement clone() {\n        return (FormElement) super.clone();\n    }\n}\n```"
+}

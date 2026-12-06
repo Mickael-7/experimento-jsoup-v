@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.consumeCssString@446|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssString@446",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1214101176,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1214101176,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:01:29",
+ "duracao_s": 5.05,
+ "tokens_prompt_contados": 4846,
+ "tokens_metodo": 170,
+ "n_predict": 2048,
+ "tokens_prompt": 4847,
+ "tokens_resposta": 463,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 4817,
+  "prompt_ms": 570.946,
+  "prompt_per_token_ms": 0.11852729914884784,
+  "prompt_per_second": 8436.87494088758,
+  "predicted_n": 463,
+  "predicted_ms": 4102.269,
+  "predicted_per_token_ms": 8.87937012987013,
+  "predicted_per_second": 112.6206009406014
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate String consumeCssString() {\n    return consumeCssStringHelper(quote, quote);\n}\n\nprivate String consumeCssStringHelper(char quote, char endQuote) {\n    Validate.isTrue(quote == '\\'' || quote == '\"', \"CSS string must start with a quote\");\n    StringBuilder out = new StringBuilder();\n    consumeUntil(out, quote);\n    if (isEmpty()) {\n        throw new IllegalArgumentException(\"Unclosed CSS string\");\n    }\n    advance();\n    return out.toString();\n}\n\nprivate void consumeUntil(StringBuilder out, char end) {\n    while (!isEmpty() && current() != end) {\n        char c = consume();\n        if (c == '\\\\') {\n            consumeCssEscapeSequenceInto(out);\n        } else {\n            Validate.isFalse(isNewline(c), \"Unescaped newline in CSS string\");\n            out.append(c == Unicode_Null ? Replacement : c);\n        }\n    }\n}\n\nprivate void consumeCssEscapeSequenceInto(StringBuilder out) {\n    if (isEmpty()) {\n        out.append(Replacement);\n        return;\n    }\n\n    char firstEscaped = consume();\n    if (!StringUtil.isHexDigit(firstEscaped)) {\n        out.append(firstEscaped);\n    } else {\n        reader.unconsume(); // put back the first hex digit\n        String hexString = reader.consumeMatching(StringUtil::isHexDigit, 6); // consume up to 6 hex digits\n        int codePoint;\n        try {\n            codePoint = Integer.parseInt(hexString, 16);\n        } catch (NumberFormatException e) {\n            throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexString, e);\n        }\n        if (isValidCodePoint(codePoint)) {\n            out.appendCodePoint(codePoint);\n        } else {\n            out.append(Replacement);\n        }\n\n        if (!isEmpty()) {\n            char c = current();\n            if (c == '\\r') {\n                // Since there's currently no input preprocessing, check for CRLF here.\n                // https://www.w3.org/TR/css-syntax-3/#input-preprocessing\n                advance();\n                if (!isEmpty() && current() == '\\n') advance();\n            } else if (c == ' ' || c == '\\t' || isNewline(c)) {\n                advance();\n            }\n        }\n    }\n}\n```"
+}

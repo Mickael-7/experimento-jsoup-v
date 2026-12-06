@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.resetInsertionMode@837|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.resetInsertionMode@837",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1545955365,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1545955365,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:31:53",
+ "duracao_s": 5.59,
+ "tokens_prompt_contados": 11022,
+ "tokens_metodo": 459,
+ "n_predict": 2048,
+ "tokens_prompt": 11022,
+ "tokens_resposta": 671,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11021,
+  "prompt_n": 1,
+  "prompt_ms": 16.318,
+  "prompt_per_token_ms": 16.318,
+  "prompt_per_second": 61.28201985537443,
+  "predicted_n": 671,
+  "predicted_ms": 5534.903,
+  "predicted_per_token_ms": 8.261049253731343,
+  "predicted_per_second": 121.04999852752613
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.CDataNode;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.FormElement;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.TextNode;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.List;\n\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.Headings;\nimport static org.jsoup.parser.HtmlTreeBuilderState.ForeignContent;\nimport static org.jsoup.parser.Parser.*;\n\n/**\n * HTML Tree Builder; creates a DOM from Tokens.\n */\npublic class HtmlTreeBuilder extends TreeBuilder {\n    // ... (rest of the class remains unchanged except for the refactored method)\n\n    /**\n     * Reset the insertion mode by searching up the stack for an appropriate insertion mode.\n     */\n    boolean resetInsertionMode() {\n        return determineInsertionModeBasedOnStack();\n    }\n\n    private boolean determineInsertionModeBasedOnStack() {\n        final HtmlTreeBuilderState origState = this.state;\n\n        if (stack.isEmpty()) {\n            transition(HtmlTreeBuilderState.InBody);\n        }\n\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            boolean last = pos == 0;\n            Element node = last && fragmentParsing ? contextElement : stack.get(pos);\n            String name = node != null && isHtmlEl(node) ? node.normalName() : \"\";\n\n            if (name.equals(\"td\") || name.equals(\"th\")) {\n                if (!last) {\n                    transition(HtmlTreeBuilderState.InCell);\n                    break;\n                }\n            } else if (name.equals(\"tr\")) {\n                transition(HtmlTreeBuilderState.InRow);\n                break;\n            } else if (name.equals(\"tbody\") || name.equals(\"thead\") || name.equals(\"tfoot\")) {\n                transition(HtmlTreeBuilderState.InTableBody);\n                break;\n            } else if (name.equals(\"caption\")) {\n                transition(HtmlTreeBuilderState.InCaption);\n                break;\n            } else if (name.equals(\"colgroup\")) {\n                transition(HtmlTreeBuilderState.InColumnGroup);\n                break;\n            } else if (name.equals(\"table\")) {\n                transition(HtmlTreeBuilderState.InTable);\n                break;\n            } else if (name.equals(\"template\")) {\n                transition(currentTemplateMode());\n                break;\n            } else if (name.equals(\"head\")) {\n                if (!last) {\n                    transition(HtmlTreeBuilderState.InHead);\n                    break;\n                }\n            } else if (name.equals(\"body\")) {\n                transition(HtmlTreeBuilderState.InBody);\n                break;\n            } else if (name.equals(\"frameset\")) {\n                transition(HtmlTreeBuilderState.InFrameset);\n                break;\n            } else if (name.equals(\"html\")) {\n                transition(headElement == null ? HtmlTreeBuilderState.BeforeHead : HtmlTreeBuilderState.AfterHead);\n                break;\n            }\n\n            if (last) {\n                transition(HtmlTreeBuilderState.InBody);\n                break;\n            }\n        }\n\n        return state != origState;\n    }\n}\n```"
+}

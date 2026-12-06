@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.parseSelector@116|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.parseSelector@116",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 888486283,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 888486283,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:11:42",
+ "duracao_s": 8.04,
+ "tokens_prompt_contados": 6789,
+ "tokens_metodo": 205,
+ "n_predict": 2048,
+ "tokens_prompt": 6790,
+ "tokens_resposta": 780,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 6760,
+  "prompt_ms": 765.875,
+  "prompt_per_token_ms": 0.11329511834319526,
+  "prompt_per_second": 8826.505630814429,
+  "predicted_n": 780,
+  "predicted_ms": 7110.279,
+  "predicted_per_token_ms": 9.127444159178435,
+  "predicted_per_second": 109.55969519620818
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `parseSelector()` refatorado para melhorar a qualidade do código:\n\n```java\nprivate ComplexSelector parseSelector() {\n    consumeWhitespace();\n    char leading = consumeCombinator();\n    List<Evaluator> compounds = Collections.singletonList(parseSimpleSequence());\n    List<Character> combinators = Collections.emptyList();\n    do {\n        char combinator = consumeWhitespace() ? ' ' : 0;\n        if (combinator != 0) {\n            consumeCombinator();\n            if (combinators.isEmpty()) {\n                compounds = new ArrayList<>(compounds);\n                combinators = new ArrayList<>();\n            }\n            combinators.add(combinator);\n            compounds.add(parseSimpleSequence());\n        } else {\n            break;\n        }\n    } while (true);\n    return new ComplexSelector(compounds, combinators, leading);\n}\n\nprivate char consumeCombinator() {\n    char combinator = tq.matchesAny(Combinators) ? tq.consume() : 0;\n    if (combinator != 0) {\n        consumeStructuralStep();\n    }\n    return combinator;\n}\n\nprivate Evaluator parseSimpleSequence() {\n    // SimpleSequence ::= TypeSelector? ( Hash | Class | Attribute | Pseudo )*\n    Evaluator first = null;\n    consumeWhitespace();\n    if (tq.matchesWord() || tq.matches(\"*|\")) {\n        first = byTag();\n    } else if (tq.matchChomp('*')) {\n        first = new Evaluator.AllElements();\n    } else {\n        first = parseSubclass();\n    }\n    if (first == null) {\n        throw new Selector.SelectorParseException(\"Could not parse query '%s': unexpected token at '%s'\", query, tq.remainder());\n    }\n    return parseRemainingSubclasses(first);\n}\n\nprivate Evaluator parseRemainingSubclasses(Evaluator first) {\n    Evaluator next = parseSubclass();\n    if (next == null) {\n        return first;\n    }\n    ArrayList<Evaluator> evaluators = new ArrayList<>(4);\n    evaluators.add(first);\n    do {\n        evaluators.add(next);\n    } while ((next = parseSubclass()) != null);\n    return new CombiningEvaluator.And(evaluators);\n}\n\nprivate Evaluator parseSubclass() {\n    // Subclass: ID | Class | Attribute | Pseudo\n    if (tq.matchChomp('#')) {\n        return byId();\n    } else if (tq.matchChomp('.')) {\n        return byClass();\n    } else if (tq.matches('[')) {\n        return byAttribute();\n    } else if (tq.matchChomp(\"::\")) {\n        return parseNodeSelector();\n    } else if (tq.matchChomp(':')) {\n        return parsePseudoSelector();\n    } else {\n        return null;\n    }\n}\n```\n\nTambém foi criado um novo método `consumeCombinator()` para melhorar a legibilidade do código:\n\n```java\nprivate char consumeCombinator() {\n    char combinator = tq.matchesAny(Combinators) ? tq.consume() : 0;\n    if (combinator != 0) {\n        consumeStructuralStep();\n    }\n    return combinator;\n}\n```\n\nE também foi criado um novo método `parseRemainingSubclasses()` para melhorar a legibilidade do código:\n\n```java\nprivate Evaluator parseRemainingSubclasses(Evaluator first) {\n    Evaluator next = parseSubclass();\n    if (next == null) {\n        return first;\n    }\n    ArrayList<Evaluator> evaluators = new ArrayList<>(4);\n    evaluators.add(first);\n    do {\n        evaluators.add(next);\n    } while ((next = parseSubclass()) != null);\n    return new CombiningEvaluator.And(evaluators);\n}\n```"
+}

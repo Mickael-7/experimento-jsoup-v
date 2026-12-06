@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|SimpleBufferedInput.fill@70|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "SimpleBufferedInput.fill@70",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 175937677,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 175937677,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:51:53",
+ "duracao_s": 7.03,
+ "tokens_prompt_contados": 1851,
+ "tokens_metodo": 362,
+ "n_predict": 2048,
+ "tokens_prompt": 1852,
+ "tokens_resposta": 824,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1851,
+  "prompt_n": 1,
+  "prompt_ms": 11.641,
+  "prompt_per_token_ms": 11.641,
+  "prompt_per_second": 85.90327291469805,
+  "predicted_n": 824,
+  "predicted_ms": 7011.478,
+  "predicted_per_token_ms": 8.519414337788579,
+  "predicted_per_second": 117.37896061286936
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `fill()` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate void fill() throws IOException {\n    if (inReadFully) {\n        return;\n    }\n\n    if (byteBuf == null) {\n        byteBuf = BufferPool.borrow();\n    }\n\n    compact();\n\n    if (lookahead >= 0) {\n        if (capped && capRemaining <= 0) {\n            return;\n        }\n        byteBuf[bufLength++] = (byte) lookahead;\n        lookahead = -1;\n        if (capped) {\n            capRemaining--;\n        }\n    }\n\n    int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n    if (toRead <= 0) {\n        return;\n    }\n\n    fillFromStream(toRead);\n}\n\nprivate void fillFromStream(int toRead) throws IOException {\n    int read = in.read(byteBuf, bufLength, toRead);\n    if (read > 0) {\n        bufLength += read;\n        if (capped) {\n            capRemaining -= read;\n        }\n        while (byteBuf.length - bufLength > 0 && (!capped || capRemaining > 0)) {\n            try {\n                if (in.available() < 1) {\n                    break;\n                }\n            } catch (IOException e) {\n                break; // available() is advisory; keep the bytes we've already buffered\n            }\n            int remaining = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n            if (remaining <= 0) {\n                break;\n            }\n            read = in.read(byteBuf, bufLength, remaining);\n            if (read <= 0) {\n                break;\n            }\n            bufLength += read;\n            if (capped) {\n                capRemaining -= read;\n            }\n        }\n    }\n\n    if (read == -1) {\n        inReadFully = true;\n    }\n}\n```\n\nAqui estão os novos métodos privados da classe:\n\n```java\nprivate void compact() {\n    if (byteBuf == null || bufPos == 0) {\n        return;\n    }\n\n    int keepFrom = bufMark >= 0 ? bufMark : bufPos;\n    if (keepFrom <= 0) {\n        return;\n    }\n\n    int remaining = bufLength - keepFrom;\n    if (remaining > 0) {\n        System.arraycopy(byteBuf, keepFrom, byteBuf, 0, remaining);\n    }\n    bufLength = remaining;\n    bufPos -= keepFrom;\n    if (bufMark >= 0) {\n        bufMark -= keepFrom;\n    }\n}\n\nprivate void fillFromStream(int toRead) throws IOException {\n    int read = in.read(byteBuf, bufLength, toRead);\n    if (read > 0) {\n        bufLength += read;\n        if (capped) {\n            capRemaining -= read;\n        }\n        while (byteBuf.length - bufLength > 0 && (!capped || capRemaining > 0)) {\n            try {\n                if (in.available() < 1) {\n                    break;\n                }\n            } catch (IOException e) {\n                break; // available() is advisory; keep the bytes we've already buffered\n            }\n            int remaining = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n            if (remaining <= 0) {\n                break;\n            }\n            read = in.read(byteBuf, bufLength, remaining);\n            if (read <= 0) {\n                break;\n            }\n            bufLength += read;\n            if (capped) {\n                capRemaining -= read;\n            }\n        }\n    }\n\n    if (read == -1) {\n        inReadFully = true;\n    }\n}\n```"
+}

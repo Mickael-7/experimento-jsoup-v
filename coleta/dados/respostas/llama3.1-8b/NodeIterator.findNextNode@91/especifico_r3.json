@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeIterator.findNextNode@91|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeIterator.findNextNode@91",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 585127478,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 585127478,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:04:23",
+ "duracao_s": 9.24,
+ "tokens_prompt_contados": 1196,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 1197,
+ "tokens_resposta": 935,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1196,
+  "prompt_n": 1,
+  "prompt_ms": 12.761,
+  "prompt_per_token_ms": 12.761,
+  "prompt_per_second": 78.36376459525115,
+  "predicted_n": 935,
+  "predicted_ms": 9217.723,
+  "predicted_per_token_ms": 9.869082441113491,
+  "predicted_per_second": 101.32654235758658
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate @Nullable T findNextNode() {\n    Node node = current;\n    while (true) {\n        if (node == null) return null; // reached the end\n\n        if (node.hasChildNodes()) {\n            Node child = node.childNode(0);\n            if (type.isInstance(child)) {\n                return type.cast(child);\n            }\n            node = child; // descend children\n        } else if (node.nextSibling() != null) {\n            node = node.nextSibling(); // in a descendant with no more children; traverse\n        } else {\n            Node parent = node.parent();\n            if (parent == null || root.equals(parent)) {\n                return null; // got back to root; complete\n            }\n            if (parent.nextSibling() != null) {\n                node = parent.nextSibling(); // traverse\n                break;\n            } else {\n                node = parent; // pop out of descendants\n            }\n        }\n    }\n}\n```\n\n```java\nprivate boolean hasChildren(Node node) {\n    return node.hasChildNodes() || node.nextSibling() != null;\n}\n\nprivate boolean hasNextSibling(Node node) {\n    return node.nextSibling() != null;\n}\n\nprivate boolean hasNextParent(Node node) {\n    Node parent = node.parent();\n    return parent != null && !root.equals(parent) && parent.nextSibling() != null;\n}\n\nprivate @Nullable Node findChild(Node node) {\n    if (hasChildren(node)) {\n        return type.isInstance(node.childNode(0)) ? type.cast(node.childNode(0)) : null;\n    }\n    return null;\n}\n\nprivate @Nullable Node findSibling(Node node) {\n    if (hasNextSibling(node)) {\n        return type.isInstance(node.nextSibling()) ? type.cast(node.nextSibling()) : null;\n    }\n    return null;\n}\n\nprivate @Nullable Node findParent(Node node) {\n    Node parent = node.parent();\n    if (parent == null || root.equals(parent)) return null;\n    return hasNextParent(parent) ? findSibling(parent) : null;\n}\n\nprivate @Nullable T findNextNode() {\n    Node node = current;\n    while (true) {\n        if (node == null) return null; // reached the end\n\n        if (type.isInstance(node)) return type.cast(node);\n\n        if (hasChild(node)) {\n            return findChild(node); // descend children\n        } else if (hasNextSibling(node)) {\n            return findSibling(node); // in a descendant with no more children; traverse\n        } else {\n            Node parent = node.parent();\n            if (parent == null || root.equals(parent)) {\n                return null; // got back to root; complete\n            }\n            return findParent(parent); // pop out of descendants\n        }\n    }\n}\n```\n\n```java\nprivate boolean hasChild(Node node) {\n    return node.hasChildNodes();\n}\n\nprivate boolean hasChild(Node node) {\n    return node.hasChildNodes();\n}\n\nprivate boolean hasNextSibling(Node node) {\n    return node.nextSibling() != null;\n}\n\nprivate boolean hasNextParent(Node node) {\n    Node parent = node.parent();\n    return parent != null && !root.equals(parent) && parent.nextSibling() != null;\n}\n\nprivate @Nullable Node findChild(Node node) {\n    if (hasChildren(node)) {\n        return type.isInstance(node.childNode(0)) ? type.cast(node.childNode(0)) : null;\n    }\n    return null;\n}\n\nprivate @Nullable Node findSibling(Node node) {\n    if (hasNextSibling(node)) {\n        return type.isInstance(node.nextSibling()) ? type.cast(node.nextSibling()) : null;\n    }\n    return null;\n}\n\nprivate @Nullable Node findParent(Node node) {\n    Node parent = node.parent();\n    if (parent == null || root.equals(parent)) return null;\n    return hasNextParent(parent) ? findSibling(parent) : null;\n}\n\nprivate @Nullable T findNextNode() {\n    Node node = current;\n    while (true) {\n        if (node == null) return null; // reached the end\n\n        if (type.isInstance(node)) return type.cast(node);\n\n        if (hasChild(node)) {\n            return findChild(node); // descend children\n        } else if (hasNextSibling(node)) {\n            return findSibling(node); // in a descendant with no more children; traverse\n        } else {\n            Node parent = node.parent();\n            if (parent == null || root.equals(parent)) {\n                return null; // got back to root; complete\n            }\n            return findParent(parent); // pop out of descendants\n        }\n    }\n}\n```"
+}

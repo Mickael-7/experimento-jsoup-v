@@ -1,0 +1,30 @@
+    private Evaluator parseSelector() {
+        tq.consumeWhitespace();
+        char leading = tq.matchesAny(Combinators) ? tq.consume() : 0;
+        if (leading != 0) {
+            consumeStructuralStep();
+            return parseSelectorWithCombinator(leading);
+        }
+        return parseSimpleSequence();
+    }
+
+    private Evaluator parseSelectorWithCombinator(char leading) {
+        List<Evaluator> compounds = new ArrayList<>();
+        List<Character> combinators = new ArrayList<>();
+        compounds.add(parseSimpleSequence());
+        while (true) {
+            char combinator = tq.consumeWhitespace() ? ' ' : 0;
+            if (tq.matchesAny(Combinators)) {
+                combinator = tq.consume();
+            } else if (tq.matchesAny(SequenceEnders) || tq.isEmpty()) {
+                break;
+            }
+            if (combinator == 0) {
+                break;
+            }
+            consumeStructuralStep();
+            combinators.add(combinator);
+            compounds.add(parseSimpleSequence());
+        }
+        return new ComplexSelector(compounds, combinators, leading).evaluator();
+    }

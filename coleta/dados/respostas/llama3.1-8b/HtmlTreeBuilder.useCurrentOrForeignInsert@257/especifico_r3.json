@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.useCurrentOrForeignInsert@257|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.useCurrentOrForeignInsert@257",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 2107481802,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2107481802,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:16:19",
+ "duracao_s": 11.64,
+ "tokens_prompt_contados": 11030,
+ "tokens_metodo": 382,
+ "n_predict": 2048,
+ "tokens_prompt": 11031,
+ "tokens_resposta": 1125,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11030,
+  "prompt_n": 1,
+  "prompt_ms": 14.113,
+  "prompt_per_token_ms": 14.113,
+  "prompt_per_second": 70.85665698292355,
+  "predicted_n": 1125,
+  "predicted_ms": 11604.798,
+  "predicted_per_token_ms": 10.324553380782918,
+  "predicted_per_second": 96.85648987599782
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean useCurrentOrForeignInsert(Token token) {\n    if (stack.isEmpty())\n        return true;\n    final Element el = adjustedCurrentElement();\n    final String ns = el.tag().namespace();\n\n    // If the adjusted current node is an element in the HTML namespace\n    if (NamespaceHtml.equals(ns))\n        return true;\n\n    // If the adjusted current node is a MathML text integration point and the token is a start tag whose tag name is neither \"mglyph\" nor \"malignmark\"\n    // If the adjusted current node is a MathML text integration point and the token is a character token\n    if (isMathmlTextIntegration(el)) {\n        if (token.isStartTag()\n                && !\"mglyph\".equals(token.asStartTag().normalName)\n                && !\"malignmark\".equals(token.asStartTag().normalName))\n                return true;\n        if (token.isCharacter())\n                return true;\n    }\n    // If the adjusted current node is a MathML annotation-xml element and the token is a start tag whose tag name is \"svg\"\n    if (Parser.NamespaceMathml.equals(ns)\n        && el.nameIs(\"annotation-xml\")\n        && token.isStartTag()\n        && \"svg\".equals(token.asStartTag().normalName))\n        return true;\n\n    // If the adjusted current node is an HTML integration point and the token is a start tag\n    // If the adjusted current node is an HTML integration point and the token is a character token\n    if (isHtmlIntegration(el)\n        && (token.isStartTag() || token.isCharacter()))\n        return true;\n\n    // If the token is an end-of-file token\n    return token.isEOF();\n}\n\nprivate boolean isMathmlTextIntegration(Element el) {\n    return (Parser.NamespaceMathml.equals(el.tag().namespace())\n            && StringUtil.inSorted(el.normalName(), TagMathMlTextIntegration));\n}\n\nprivate boolean isHtmlIntegration(Element el) {\n    return Parser.NamespaceSvg.equals(el.tag().namespace()) \n            && StringUtil.in(el.tagName(), TagSvgHtmlIntegration);\n}\n\nprivate boolean isMathmlTextIntegrationOrHtmlIntegration(Element el) {\n    return (Parser.NamespaceMathml.equals(el.tag().namespace())\n            && StringUtil.inSorted(el.normalName(), TagMathMlTextIntegration))\n        || (Parser.NamespaceSvg.equals(el.tag().namespace()) \n            && StringUtil.in(el.tagName(), TagSvgHtmlIntegration));\n}\n\nprivate boolean isHtmlElement(Element el) {\n    return NamespaceHtml.equals(el.tag().namespace());\n}\n\nprivate boolean isHtmlEl(Element el, String[] allowedTags) {\n    return isHtmlElement(el) && StringUtil.inSorted(el.normalName(), allowedTags);\n}\n\nprivate boolean useCurrentOrForeignInsert(Token token) {\n    if (stack.isEmpty())\n        return true;\n    final Element el = adjustedCurrentElement();\n    final String ns = el.tag().namespace();\n\n    if (isHtmlElement(el)) {\n        // HTML element\n        return true;\n    } else if (isMathmlTextIntegrationOrHtmlIntegration(el)) {\n        // MathML text integration point or HTML integration point\n        if (token.isStartTag()) {\n            return true;\n        } else if (token.isCharacter()) {\n            return true;\n        }\n    }\n\n    return token.isEOF();\n}\n```\n\n```java\nprivate boolean useCurrentOrForeignInsert(Token token) {\n    if (stack.isEmpty())\n        return true;\n    final Element el = adjustedCurrentElement();\n    final String ns = el.tag().namespace();\n\n    if (isHtmlElement(el)) {\n        // HTML element\n        return true;\n    } else if (isMathmlTextIntegrationOrHtmlIntegration(el)) {\n        // MathML text integration point or HTML integration point\n        return true;\n    }\n\n    return token.isEOF();\n}\n```\n\n```java\nprivate void doInsertElement(Element el) {\n    if (isHtmlElement(el)) {\n        // HTML element\n        enforceStackDepthLimit();\n\n        if (formElement != null && isHtmlEl(el, TagFormListed))\n            formElement.addElement(el); // connect form controls to their form element\n\n        // in HTML, the xmlns attribute if set must match what the parser set the tag's namespace to\n        if (parser.getErrors().canAddError() && el.hasAttr(\"xmlns\") && !el.attr(\"xmlns\").equals(el.tag().namespace()))\n            error(\"Invalid xmlns attribute [%s] on tag [%s]\", el.attr(\"xmlns\"), el.tagName());\n\n        insertNode(el, currentElOrDoc());\n        push(el);\n    } else {\n        // Not an HTML element\n        if (isHtmlEl(el, TagSvgHtmlIntegration)) {\n            insertNode(el, currentElOrDoc());\n            push(el);\n        } else {\n            // Foreign element\n            insertNode(el, currentElOrDoc());\n            push(el);\n        }\n    }\n}\n```\n\n```java\nprivate void insertNode(Node node, Element target) {\n    if (isHtmlElement(target)) {\n        // HTML element\n        if (fosterInserts && isHtmlEl(target, InTableFoster))\n            insertInFosterParent(node);\n        else\n            insertionTarget(target).appendChild(node);\n    } else {\n        // Not an HTML element\n        if (isHtmlEl(target, TagSvgHtmlIntegration)) {\n            insertionTarget(target).appendChild(node);\n        } else {\n            // Foreign element\n            insertionTarget(target).appendChild(node);\n        }\n    }\n}\n```"
+}

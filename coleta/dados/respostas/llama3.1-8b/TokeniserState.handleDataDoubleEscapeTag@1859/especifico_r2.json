@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.handleDataDoubleEscapeTag@1859|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataDoubleEscapeTag@1859",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 273521056,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 273521056,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:23:40",
+ "duracao_s": 3.04,
+ "tokens_prompt_contados": 12752,
+ "tokens_metodo": 166,
+ "n_predict": 2048,
+ "tokens_prompt": 12753,
+ "tokens_resposta": 314,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12752,
+  "prompt_n": 1,
+  "prompt_ms": 14.718,
+  "prompt_per_token_ms": 14.718,
+  "prompt_per_second": 67.94401413235494,
+  "predicted_n": 314,
+  "predicted_ms": 2986.85,
+  "predicted_per_token_ms": 9.542651757188498,
+  "predicted_per_second": 104.79267455680734
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `handleDataDoubleEscapeTag` aplicando as técnicas de refatoração solicitadas:\n\n```java\nprivate static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    if (r.matchesAsciiAlpha()) {\n        handleDataDoubleEscapeTagAlpha(t, r, primary);\n    } else {\n        handleDataDoubleEscapeTagNonAlpha(t, r, fallback);\n    }\n}\n\nprivate static void handleDataDoubleEscapeTagAlpha(Tokeniser t, CharacterReader r, TokeniserState primary) {\n    String name = r.consumeLetterSequence();\n    t.dataBuffer.append(Normalizer.asciiLowerCase(name));\n    t.emit(name);\n}\n\nprivate static void handleDataDoubleEscapeTagNonAlpha(Tokeniser t, CharacterReader r, TokeniserState fallback) {\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n        case '/':\n        case '>':\n            if (t.dataBuffer.value().equals(\"script\"))\n                t.transition(primary);\n            else\n                t.transition(fallback);\n            t.emit(c);\n            break;\n        default:\n            r.unconsume();\n            t.transition(fallback);\n    }\n}\n```\n\nNesse exemplo, extraímos a lógica para lidar com caracteres alfa e não alfa em duas funções separadas, reduzindo a complexidade do método original."
+}

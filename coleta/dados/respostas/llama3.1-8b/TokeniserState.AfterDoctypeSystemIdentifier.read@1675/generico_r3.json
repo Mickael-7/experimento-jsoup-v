@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.AfterDoctypeSystemIdentifier.read@1675|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.AfterDoctypeSystemIdentifier.read@1675",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1738522254,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1738522254,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:54:51",
+ "duracao_s": 10.23,
+ "tokens_prompt_contados": 12556,
+ "tokens_metodo": 212,
+ "n_predict": 2048,
+ "tokens_prompt": 12557,
+ "tokens_resposta": 1050,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12556,
+  "prompt_n": 1,
+  "prompt_ms": 14.895,
+  "prompt_per_token_ms": 14.895,
+  "prompt_per_second": 67.1366230278617,
+  "predicted_n": 1050,
+  "predicted_ms": 10188.725,
+  "predicted_per_token_ms": 9.712797902764539,
+  "predicted_per_second": 102.95694505445971
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic enum TokeniserState {\n    // ... (rest of the enum remains the same)\n\n    private void read(Tokeniser t, CharacterReader r) {\n        // ... (rest of the method remains the same)\n    }\n\n    public static class ReaderHelper {\n        public static void ignoreWhitespace(CharacterReader r) {\n            while (true) {\n                char c = r.current();\n                if (c == '\\t' || c == '\\n' || c == '\\r' || c == '\\f' || c == ' ') {\n                    r.advance();\n                } else {\n                    return;\n                }\n            }\n        }\n\n        public static void ignoreNullChar(CharacterReader r) {\n            if (r.current() == nullChar) {\n                r.advance();\n            }\n        }\n\n        public static void ignoreEof(CharacterReader r) {\n            if (r.current() == eof) {\n                r.advance();\n            }\n        }\n    }\n}\n\n// ... (rest of the class remains the same)\n\npublic class Tokeniser {\n    // ... (rest of the class remains the same)\n\n    public void transition(TokeniserState state) {\n        this.state = state;\n    }\n\n    public void advanceTransition(TokeniserState state) {\n        this.state = state;\n    }\n\n    public void error(TokeniserState state) {\n        this.state = state;\n        this.errors.add(state);\n    }\n\n    public void emit(String data) {\n        this.dataBuffer.append(data);\n    }\n\n    public void emitCommentPending() {\n        this.emitCommentPending();\n    }\n\n    public void emitDoctypePending() {\n        this.emitDoctypePending();\n    }\n\n    public void emitPiPending() {\n        this.emitPiPending();\n    }\n\n    public void emitTagPending() {\n        this.emitTagPending();\n    }\n\n    public void emitCharacters() {\n        this.emitCharacters();\n    }\n}\n\npublic class CharacterReader {\n    // ... (rest of the class remains the same)\n\n    public char consume() {\n        if (this.pos >= this.buffer.length) {\n            return eof;\n        }\n        return this.buffer[this.pos++];\n    }\n\n    public char current() {\n        return this.pos < this.buffer.length ? this.buffer[this.pos] : eof;\n    }\n\n    public void advance() {\n        this.pos++;\n    }\n\n    public void advance(int count) {\n        this.pos += count;\n    }\n\n    public void consume(int count) {\n        this.pos += count;\n    }\n}\n```\n\n```java\n// Refactored read method for each state\npublic enum TokeniserState {\n    Data {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            switch (r.current()) {\n                case '&':\n                    t.advanceTransition(CharacterReferenceInData);\n                    break;\n                case '<':\n                    t.advanceTransition(TagOpen);\n                    break;\n                case nullChar:\n                    t.error(this); // NOT replacement character (oddly?)\n                    t.emit(r.consume());\n                    break;\n                case eof:\n                    t.emit(new Token.EOF());\n                    break;\n                default:\n                    String data = r.consumeData();\n                    t.emit(data);\n                    break;\n            }\n        }\n    },\n\n    // ... (rest of the enum remains the same)\n\n    CharacterReferenceInData {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readCharRef(t, Data);\n        }\n    },\n\n    // ... (rest of the enum remains the same)\n}\n\n// New methods for handling common tasks\npublic enum TokeniserState {\n    // ... (rest of the enum remains the same)\n\n    private static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n        if (r.matchesAsciiAlpha()) {\n            String name = r.consumeLetterSequence();\n            t.tagPending.appendTagName(name);\n            return;\n        }\n\n        if (!r.isEmpty()) {\n            char c = r.current();\n            if (isCustomEndTagNameChar(c) && t.isAppropriateEndTagPrefix(c)) {\n                r.advance();\n                t.tagPending.appendTagName(c);\n                return;\n            }\n        }\n\n        if (t.isAppropriateEndTagToken() && !r.isEmpty()) {\n            switch (r.current()) {\n                case '\\t':\n                case '\\n':\n                case '\\r':\n                case '\\f':\n                case ' ':\n                    r.advance();\n                    t.transition(BeforeAttributeName);\n                    return;\n                case '/':\n                    r.advance();\n                    t.transition(SelfClosingStartTag);\n                    return;\n                case '>':\n                    r.advance();\n                    t.emitTagPending();\n                    t.transition(Data);\n                    return;\n            }\n        }\n\n        t.emit(\"</\");\n        t.emit(t.tagPending.name());\n        t.transition(elseTransition); // reconsume the current character in the text state\n    }\n\n    private static void readCharRef(Tokeniser t, TokeniserState advance) {\n        int[] c = t.consumeCharacterReference(null, false, false);\n        if (c == null)\n            t.emit('&');\n        else\n            t.emit(c);\n        t.transition(advance);\n    }\n\n    // ... (rest of the enum remains the same)\n}\n```"
+}

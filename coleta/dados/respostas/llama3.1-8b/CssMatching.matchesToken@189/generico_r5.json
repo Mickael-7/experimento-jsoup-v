@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesToken@189|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1669523789,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1669523789,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:49:32",
+ "duracao_s": 5.64,
+ "tokens_prompt_contados": 2147,
+ "tokens_metodo": 292,
+ "n_predict": 2048,
+ "tokens_prompt": 2148,
+ "tokens_resposta": 651,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2147,
+  "prompt_n": 1,
+  "prompt_ms": 12.511,
+  "prompt_per_token_ms": 12.511,
+  "prompt_per_second": 79.92966189753018,
+  "predicted_n": 651,
+  "predicted_ms": 5623.427,
+  "predicted_per_token_ms": 8.651426153846153,
+  "predicted_per_second": 115.58787906378086
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `matchesToken` para melhorar a qualidade do código:\n\n```java\n/**\n * Matches a complete token separated by ASCII whitespace.\n */\npublic static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    if (value.isEmpty() || tokens.isEmpty() || tokens.length() < value.length()) {\n        return false;\n    }\n\n    if (tokens.length() == value.length()) {\n        return matchesWholeString(tokens, value, tokenCase);\n    }\n\n    return matchesTokenRegion(tokens, value, tokenCase);\n}\n\n/**\n * Matches a whole string token, considering the specified token case.\n */\nprivate static boolean matchesWholeString(String tokens, String value, TokenCase tokenCase) {\n    if (tokenCase == TokenCase.Sensitive) {\n        return value.equals(tokens);\n    }\n\n    if (tokenCase == TokenCase.UnicodeInsensitive) {\n        return value.equalsIgnoreCase(tokens);\n    }\n\n    return matchesAsciiRegion(tokens, 0, value);\n}\n\n/**\n * Matches a token region, considering the specified token case.\n */\nprivate static boolean matchesTokenRegion(String tokens, String value, TokenCase tokenCase) {\n    for (int i = 0; i < tokens.length(); ) {\n        while (i < tokens.length() && StringUtil.isWhitespace(tokens.charAt(i))) {\n            i++;\n        }\n\n        int start = i;\n        if (start == tokens.length()) {\n            return false;\n        }\n\n        while (i < tokens.length() && !StringUtil.isWhitespace(tokens.charAt(i))) {\n            i++;\n        }\n\n        if (i - start == value.length()) {\n            return matchesTokenRegion(tokens, start, value, tokenCase);\n        }\n    }\n\n    return false;\n}\n\n/**\n * Matches a token region ignoring ASCII case, without folding Unicode letters.\n */\nprivate static boolean matchesTokenRegion(String tokens, int start, String value, TokenCase tokenCase) {\n    for (int i = 0; i < value.length(); i++) {\n        if (tokenCase == TokenCase.AsciiInsensitive) {\n            if (Normalizer.asciiLowerCase(tokens.charAt(start + i)) != Normalizer.asciiLowerCase(value.charAt(i))) {\n                return false;\n            }\n        } else {\n            if (!tokens.regionMatches(start, value, i, value.length())) {\n                return false;\n            }\n        }\n    }\n\n    return true;\n}\n```\n\nEssa refatoração separou o método `matchesToken` em três métodos menores e mais específicos: `matchesWholeString`, `matchesTokenRegion` e `matchesTokenRegion` (com um parâmetro adicional para o `start` index). Além disso, foi criado um método `matchesTokenRegion` para lidar com a comparação de tokens regionais, que é mais simples e fácil de entender.\n\nEssa refatoração melhora a qualidade do código ao:\n\n1. Reduzir a complexidade do método `matchesToken`;\n2. Aumentar a legibilidade do código, tornando-o mais fácil de entender;\n3. Separar funções específicas para lidar com casos específicos, tornando o código mais modular e fácil de manter."
+}

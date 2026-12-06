@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.initialiseParseFragment@89|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.initialiseParseFragment@89",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1099359955,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1099359955,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:13:52",
+ "duracao_s": 9.52,
+ "tokens_prompt_contados": 11032,
+ "tokens_metodo": 463,
+ "n_predict": 2048,
+ "tokens_prompt": 11033,
+ "tokens_resposta": 775,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11032,
+  "prompt_n": 1,
+  "prompt_ms": 16.917,
+  "prompt_per_token_ms": 16.917,
+  "prompt_per_second": 59.11213572146361,
+  "predicted_n": 775,
+  "predicted_ms": 9477.407,
+  "predicted_per_token_ms": 12.24471188630491,
+  "predicted_per_second": 81.66790768825271
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `initialiseParseFragment(Element)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate void configureContext(Element context) {\n    if (context != null) {\n        String contextName = context.normalName();\n        contextElement = new Element(context.tag(), baseUri);\n        contextElement.attributes().addAll(context.attributes());\n        if (context.ownerDocument() != null)\n            doc.quirksMode(context.ownerDocument().quirksMode());\n\n        // normal names\n        switch (contextName) {\n            case \"script\":\n                configureScriptElement(context);\n                break;\n            case \"plaintext\":\n                configurePlaintextElement(context);\n                break;\n            case \"template\":\n                configureTemplateElement(context);\n                break;\n        }\n    }\n}\n\nprivate void configureScriptElement(Element context) {\n    if (context.tag().namespace().equals(NamespaceHtml)) {\n        configureScriptHtmlElement(context);\n    } else if (context.tag().namespace().equals(NamespaceSvg)) {\n        configureScriptSvgElement(context);\n    }\n}\n\nprivate void configureScriptHtmlElement(Element context) {\n    Tag contextTag = context.tag();\n    TokeniserState contextState = contextTag.textState();\n    if (contextState == null) contextState = TokeniserState.Data;\n\n    tokeniser.transition(contextState);\n    fragmentRoot = new Element(tagFor(\"html\", \"html\", NamespaceHtml, settings), baseUri);\n    doc.appendChild(contextElement);\n    push(fragmentRoot);\n    resetInsertionMode();\n}\n\nprivate void configureScriptSvgElement(Element context) {\n    // svg script enters script data during document parsing, but fragments start in data so markup creates svg children\n    tokeniser.transition(TokeniserState.Data);\n}\n\nprivate void configurePlaintextElement(Element context) {\n    if (context.tag().namespace().equals(NamespaceHtml)) {\n        tokeniser.transition(TokeniserState.PLAINTEXT);\n    }\n}\n\nprivate void configureTemplateElement(Element context) {\n    if (context.tag().namespace().equals(NamespaceHtml)) {\n        TokeniserState contextState = context.tag().textState();\n        if (contextState == null) contextState = TokeniserState.Data;\n\n        tokeniser.transition(contextState);\n        fragmentRoot = new Element(tagFor(\"html\", \"html\", NamespaceHtml, settings), baseUri);\n        doc.appendChild(contextElement);\n        push(fragmentRoot);\n        pushTemplateMode(HtmlTreeBuilderState.InTemplate);\n        resetInsertionMode();\n    }\n}\n\n@Override\nvoid initialiseParseFragment(@Nullable Element context) {\n    state = HtmlTreeBuilderState.Initial;\n    fragmentParsing = true;\n\n    configureContext(context);\n\n    if (context != null) {\n        final String contextName = context.normalName();\n\n        // setup form element to nearest form on context (up ancestor chain). ensures form controls are associated\n        // with form correctly\n        Element formSearch = context;\n        while (formSearch != null) {\n            if (formSearch instanceof FormElement) {\n                formElement = (FormElement) formSearch;\n                break;\n            }\n            formSearch = formSearch.parent();\n        }\n\n        if (context.tag().namespace().equals(NamespaceHtml) && contextName.equals(\"noscript\")) {\n            enterNoscript(fragmentRoot);\n        }\n    }\n}\n```\n\nEssa refatoração separou o método `initialiseParseFragment(Element)` em várias funções menores e mais responsáveis, que são chamadas de acordo com a condição do contexto. Isso torna o código mais fácil de entender e manter. Além disso, a refatoração também removeu a condição complexa do método original, tornando-o mais fácil de entender e manter."
+}

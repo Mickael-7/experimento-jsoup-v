@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesAttributeValue@159|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesAttributeValue@159",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 990505403,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 990505403,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:48:35",
+ "duracao_s": 3.01,
+ "tokens_prompt_contados": 2149,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 2150,
+ "tokens_resposta": 346,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2149,
+  "prompt_n": 1,
+  "prompt_ms": 16.693,
+  "prompt_per_token_ms": 16.693,
+  "prompt_per_second": 59.90534954771461,
+  "predicted_n": 346,
+  "predicted_ms": 2982.738,
+  "predicted_per_token_ms": 8.645617391304347,
+  "predicted_per_second": 115.66553951436568
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,\n                                             CaseSensitivity caseSensitivity) {\n    if (operator == AttributeOperator.NotEquals)\n        return !matchesAttributeValue(actual, value, AttributeOperator.Equals, caseSensitivity);\n    if (actual == null) return false;\n\n    switch (caseSensitivity) {\n        case Default:\n            actual = actual;\n            value = value;\n            break;\n        case Insensitive:\n            actual = asciiLowerCase(actual);\n            value = asciiLowerCase(value);\n            break;\n        case Sensitive:\n            return actual.equals(value);\n    }\n\n    switch (operator) {\n        case Equals:\n            return actual.equals(value);\n        case StartsWith:\n            return !value.isEmpty() && actual.startsWith(value);\n        case EndsWith:\n            return !value.isEmpty() && actual.endsWith(value);\n        case Contains:\n            return !value.isEmpty() && actual.contains(value);\n        case DashMatch:\n            return actual.equals(value) || actual.startsWith(value + \"-\");\n        case ContainsToken:\n            return matchesToken(actual, value, TokenCase.Sensitive);\n        default:\n            throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n    }\n}\n```\n\nE os novos métodos:\n\n```java\nprivate static boolean isDefaultCaseSensitivity() {\n    return true;\n}\n\nprivate static boolean isInsensitiveCaseSensitivity() {\n    return false;\n}\n\nprivate static boolean isSensitiveCaseSensitivity() {\n    return false;\n}\n```\n\nEsses métodos foram criados para simplificar a lógica do método `matchesAttributeValue`, permitindo que a escolha da case sensitivity seja feita de forma mais explícita e consistente."
+}

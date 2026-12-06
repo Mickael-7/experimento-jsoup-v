@@ -1,0 +1,110 @@
+{
+ "id": "qwen3-8b|HttpConnection.Response.implWritePost@1315|especifico|r5",
+ "modelo": "qwen3-8b",
+ "alvo": "HttpConnection.Response.implWritePost@1315",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1210740739,
+ "stop_type": "eos",
+ "tokens_prompt": 10640,
+ "tokens_resposta": 1089,
+ "marcas": [
+  "piora_classe"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 5,
+  "novos": [
+   "handleMultipartPost(HttpConnection.Request,BufferedWriter,OutputStream)",
+   "writeMultipartFormData(HttpConnection.Request,BufferedWriter,OutputStream,Collection<Connection.KeyVal>,String)",
+   "writeMultipartPart(BufferedWriter,OutputStream,String,Connection.KeyVal)",
+   "writeRequestBody(HttpConnection.Request,BufferedWriter,OutputStream)",
+   "writeUrlEncodedFormData(HttpConnection.Request,BufferedWriter)"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/HttpConnection.Response.implWritePost_1315/especifico_r5",
+ "commit": "27ef2e76ae39e687eb22b51fee4d7b7175219168",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 12,
+   "cog": 29,
+   "ncss": 51
+  },
+  "metodo_depois": {
+   "cc": 1,
+   "cog": 0,
+   "ncss": 2
+  },
+  "criados": [
+   {
+    "assinatura": "handleMultipartPost(HttpConnection.Request,BufferedWriter,OutputStream)",
+    "cc": 3,
+    "cog": 3,
+    "ncss": 10,
+    "alertas": []
+   },
+   {
+    "assinatura": "writeMultipartFormData(HttpConnection.Request,BufferedWriter,OutputStream,Collection<Connection.KeyVal>,String)",
+    "cc": 2,
+    "cog": 1,
+    "ncss": 7,
+    "alertas": []
+   },
+   {
+    "assinatura": "writeMultipartPart(BufferedWriter,OutputStream,String,Connection.KeyVal)",
+    "cc": 4,
+    "cog": 6,
+    "ncss": 24,
+    "alertas": []
+   },
+   {
+    "assinatura": "writeRequestBody(HttpConnection.Request,BufferedWriter,OutputStream)",
+    "cc": 4,
+    "cog": 3,
+    "ncss": 9,
+    "alertas": []
+   },
+   {
+    "assinatura": "writeUrlEncodedFormData(HttpConnection.Request,BufferedWriter)",
+    "cc": 3,
+    "cog": 4,
+    "ncss": 10,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 276,
+   "soma_cog": 173,
+   "soma_ncss": 749,
+   "n_metodos": 144,
+   "alertas_projeto": 8,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 3,
+    "CyclomaticComplexity": 3,
+    "GodClass": 1,
+    "NcssCount": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 281,
+   "soma_cog": 161,
+   "soma_ncss": 760,
+   "n_metodos": 149,
+   "alertas_projeto": 6,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 2,
+    "CyclomaticComplexity": 2,
+    "GodClass": 1,
+    "NcssCount": 1
+   }
+  }
+ },
+ "classe": "bem_sucedida",
+ "motivo": "",
+ "reduz": [
+  "cc",
+  "cog"
+ ]
+}

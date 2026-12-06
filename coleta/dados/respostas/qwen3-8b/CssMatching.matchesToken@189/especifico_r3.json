@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|CssMatching.matchesToken@189|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1318157006,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1318157006,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:05:04",
+ "duracao_s": 5.86,
+ "tokens_prompt_contados": 2327,
+ "tokens_metodo": 292,
+ "n_predict": 2048,
+ "tokens_prompt": 2327,
+ "tokens_resposta": 586,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2326,
+  "prompt_n": 1,
+  "prompt_ms": 12.982,
+  "prompt_per_token_ms": 12.982,
+  "prompt_per_second": 77.02973347712218,
+  "predicted_n": 586,
+  "predicted_ms": 5836.251,
+  "predicted_per_token_ms": 9.976497435897436,
+  "predicted_per_second": 100.2355793128157
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.internal;\n\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.parser.HtmlTreeBuilder;\nimport org.jsoup.parser.Parser;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.concurrent.atomic.AtomicReference;\nimport java.util.function.Predicate;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\n\npublic final class CssMatching {\n    // ... rest of the class remains unchanged ...\n\n    public static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n        if (tokens == null || value == null) return false;\n\n        int len = tokens.length();\n        int wantLen = value.length();\n\n        if (wantLen == 0 || len < wantLen) return false;\n\n        if (len == wantLen) {\n            return checkSingleToken(tokens, value, tokenCase);\n        }\n\n        boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;\n        int i = 0;\n\n        while (i < len) {\n            i = skipWhitespace(tokens, i);\n            if (i == len) return false;\n\n            int start = i;\n            i = findWhitespace(tokens, start);\n\n            if (i - start == wantLen) {\n                boolean matches = tokenCase == TokenCase.AsciiInsensitive\n                        ? matchesAsciiRegion(tokens, start, value)\n                        : tokens.regionMatches(unicodeInsensitive, start, value, 0, wantLen);\n\n                if (matches) return true;\n            }\n        }\n\n        return false;\n    }\n\n    private static boolean checkSingleToken(String tokens, String value, TokenCase tokenCase) {\n        for (int i = 0; i < value.length(); i++) {\n            if (StringUtil.isWhitespace(value.charAt(i))) return false;\n        }\n\n        if (tokenCase == TokenCase.Sensitive) return value.equals(tokens);\n        if (tokenCase == TokenCase.UnicodeInsensitive) return value.equalsIgnoreCase(tokens);\n        return matchesAsciiRegion(tokens, 0, value);\n    }\n\n    private static int skipWhitespace(String tokens, int start) {\n        while (start < tokens.length() && StringUtil.isWhitespace(tokens.charAt(start))) {\n            start++;\n        }\n        return start;\n    }\n\n    private static int findWhitespace(String tokens, int start) {\n        while (start < tokens.length() && !StringUtil.isWhitespace(tokens.charAt(start))) {\n            start++;\n        }\n        return start;\n    }\n\n    private static boolean matchesAsciiRegion(String tokens, int start, String value) {\n        for (int i = 0; i < value.length(); i++) {\n            if (Normalizer.asciiLowerCase(tokens.charAt(start + i)) != Normalizer.asciiLowerCase(value.charAt(i))) {\n                return false;\n            }\n        }\n        return true;\n    }\n}\n```"
+}

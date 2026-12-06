@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|CssMatching.matchesAttributeValue@159|generico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesAttributeValue@159",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 381460684,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 381460684,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:03:05",
+ "duracao_s": 1.89,
+ "tokens_prompt_contados": 2127,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 2127,
+ "tokens_resposta": 249,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2126,
+  "prompt_n": 1,
+  "prompt_ms": 11.205,
+  "prompt_per_token_ms": 11.205,
+  "prompt_per_second": 89.2458723784025,
+  "predicted_n": 249,
+  "predicted_ms": 1863.952,
+  "predicted_per_token_ms": 7.515935483870968,
+  "predicted_per_second": 133.05063649707716
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    public static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,\n                                                boolean ignoreCase) {\n        if (operator == AttributeOperator.NotEquals) {\n            return !matchesAttributeValue(actual, value, AttributeOperator.Equals, ignoreCase);\n        }\n        if (actual == null) {\n            return false;\n        }\n\n        String normalizedActual = ignoreCase ? asciiLowerCase(actual) : actual;\n        String normalizedValue = ignoreCase ? asciiLowerCase(value) : value;\n\n        switch (operator) {\n            case Equals:\n                return normalizedActual.equals(normalizedValue);\n            case StartsWith:\n                return !normalizedValue.isEmpty() && normalizedActual.startsWith(normalizedValue);\n            case EndsWith:\n                return !normalizedValue.isEmpty() && normalizedActual.endsWith(normalizedValue);\n            case Contains:\n                return !normalizedValue.isEmpty() && normalizedActual.contains(normalizedValue);\n            case DashMatch:\n                return normalizedActual.equals(normalizedValue) || normalizedActual.startsWith(normalizedValue + \"-\");\n            case ContainsToken:\n                return matchesToken(normalizedActual, normalizedValue, TokenCase.Sensitive);\n            default:\n                throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n        }\n    }\n```"
+}

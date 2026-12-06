@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.reconstructFormattingElements@1208|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.reconstructFormattingElements@1208",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1061026607,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1061026607,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:23:13",
+ "duracao_s": 2.09,
+ "tokens_prompt_contados": 10833,
+ "tokens_metodo": 331,
+ "n_predict": 2048,
+ "tokens_prompt": 10834,
+ "tokens_resposta": 219,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10833,
+  "prompt_n": 1,
+  "prompt_ms": 13.994,
+  "prompt_per_token_ms": 13.994,
+  "prompt_per_second": 71.45919679862799,
+  "predicted_n": 219,
+  "predicted_ms": 2056.772,
+  "predicted_per_token_ms": 9.434733944954129,
+  "predicted_per_second": 105.99133010367703
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nvoid reconstructFormattingElements() {\n    int size = formattingElements.size();\n    int ceil = size - MaxUsedFormattingElements; if (ceil <0) ceil = 0;\n    for (int pos = size - 1; pos >= ceil; pos--) {\n        Element entry = formattingElements.get(pos);\n        if (entry == null || onStack(entry)) {\n            break;\n        }\n        Element newEl = recreateElement(entry);\n        doInsertElement(newEl);\n        formattingElements.set(pos, newEl);\n    }\n}\n\nElement recreateElement(Element source) {\n    Element element = new Element(source.tag(), null, source.attributes().clone());\n    NodeInternals.clearEndSourceRange(element);\n    return element;\n}\n```\n\nEssa refatoração simplificou a lógica do método `reconstructFormattingElements()` e eliminou a variável `skip`. Além disso, foi criado um novo método `recreateElement()` para encapsular a lógica de criação de um novo elemento baseado no elemento de origem."
+}

@@ -1,0 +1,80 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.resetInsertionMode@837|especifico|r3",
+ "modelo": "qwen3-8b",
+ "alvo": "HtmlTreeBuilder.resetInsertionMode@837",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1545955365,
+ "stop_type": "eos",
+ "tokens_prompt": 11022,
+ "tokens_resposta": 671,
+ "marcas": [
+  "piora_classe",
+  "novo_alerta_em_metodo_criado"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 1,
+  "novos": [
+   "determineInsertionModeBasedOnStack()"
+  ],
+  "membros_existentes_ignorados": 0,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/HtmlTreeBuilder.resetInsertionMode_837/especifico_r3",
+ "commit": "aa1b3e951761d4558740187a48db325240d46ff2",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 25,
+   "cog": 32,
+   "ncss": 56
+  },
+  "metodo_depois": {
+   "cc": 1,
+   "cog": 0,
+   "ncss": 2
+  },
+  "criados": [
+   {
+    "assinatura": "determineInsertionModeBasedOnStack()",
+    "cc": 25,
+    "cog": 48,
+    "ncss": 57,
+    "alertas": [
+     "CognitiveComplexity",
+     "CyclomaticComplexity"
+    ]
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 351,
+   "soma_cog": 308,
+   "soma_ncss": 749,
+   "n_metodos": 119,
+   "alertas_projeto": 10,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 3,
+    "CyclomaticComplexity": 6,
+    "GodClass": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 352,
+   "soma_cog": 324,
+   "soma_ncss": 752,
+   "n_metodos": 120,
+   "alertas_projeto": 10,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 3,
+    "CyclomaticComplexity": 6,
+    "GodClass": 1
+   }
+  }
+ },
+ "classe": "sem_efeito",
+ "motivo": "",
+ "reduz": [
+  "cc",
+  "cog"
+ ]
+}

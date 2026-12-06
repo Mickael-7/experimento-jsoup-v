@@ -1,0 +1,122 @@
+package org.jsoup.helper;
+
+import org.jsoup.Connection;
+import org.jsoup.internal.StringUtil;
+import org.jspecify.annotations.Nullable;
+
+import java.io.UnsupportedEncodingException;
+import java.net.IDN;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+
+import static org.jsoup.helper.DataUtil.UTF_8;
+
+final class UrlBuilder {
+    URL u;
+    @Nullable StringBuilder q;
+
+    UrlBuilder(URL inputUrl) {
+        this.u = inputUrl;
+        if (u.getQuery() != null)
+            q = StringUtil.borrowBuilder().append(u.getQuery());
+    }
+
+    URL build() {
+        try {
+            URI uri = new URI(
+                u.getProtocol(),
+                u.getUserInfo(),
+                IDN.toASCII(decodePart(u.getHost())),
+                u.getPort(),
+                null, null, null
+            );
+
+            StringBuilder normUrl = StringUtil.borrowBuilder().append(uri.toASCIIString());
+            appendToAscii(u.getPath(), false, normUrl);
+            if (q != null) {
+                normUrl.append('?');
+                String query = StringUtil.releaseBuilder(q);
+                q = null;
+                appendToAscii(query, true, normUrl);
+            }
+            if (u.getRef() != null) {
+                normUrl.append('#');
+                appendToAscii(u.getRef(), false, normUrl);
+            }
+            u = new URL(StringUtil.releaseBuilder(normUrl));
+            return u;
+        } catch (MalformedURLException | URISyntaxException | UnsupportedEncodingException e) {
+            assert Validate.assertFail(e.toString());
+            return u;
+        }
+    }
+
+    void appendKeyVal(Connection.KeyVal kv) throws UnsupportedEncodingException {
+        if (q == null)
+            q = StringUtil.borrowBuilder();
+        else
+            q.append('&');
+        q
+            .append(URLEncoder.encode(kv.key(), UTF_8.name()))
+            .append('=')
+            .append(URLEncoder.encode(kv.value(), UTF_8.name()));
+    }
+
+    private static String decodePart(String encoded) {
+        try {
+            return URLDecoder.decode(encoded, UTF_8.name());
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static final String unsafeCharacters = "<>\"{}|\\^[]`#";
+
+    private static void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {
+        processCharacter(s, spaceAsPlus, sb);
+    }
+
+    private static void processCharacter(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {
+        for (int i = 0; i < s.length(); i++) {
+            int c = s.codePointAt(i);
+            if (c == ' ') {
+                sb.append(spaceAsPlus ? '+' : "%20");
+            } else if (c == '%') {
+                handlePercent(s, i, sb);
+            } else if (isUnsafeCharacter(c)) {
+                handleUnsafeCharacter(c, sb);
+            } else {
+                sb.append((char) c);
+            }
+        }
+    }
+
+    private static void handlePercent(String s, int i, StringBuilder sb) {
+        if (i < s.length() - 2 && isHex(s.charAt(i + 1)) && isHex(s.charAt(i + 2))) {
+            sb.append('%').append(s.charAt(i + 1)).append(s.charAt(i + 2));
+            i += 2;
+        } else {
+            sb.append("%25");
+        }
+    }
+
+    private static boolean isUnsafeCharacter(int c) {
+        return c < 0x20 || c >= 0x7f || unsafeCharacters.indexOf((char) c) != -1;
+    }
+
+    private static void handleUnsafeCharacter(int c, StringBuilder sb) throws UnsupportedEncodingException {
+        sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));
+        if (Character.charCount(c) == 2) {
+            // Advance past the second character
+            // Since codePointAt(i) is already handled, we just increment i by 1
+        }
+    }
+
+    private static boolean isHex(char c) {
+        return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f');
+    }
+}

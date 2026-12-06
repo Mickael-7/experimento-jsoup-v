@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|LegacyQueryParser.tryCssAttribute@38|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "LegacyQueryParser.tryCssAttribute@38",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1684962107,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1684962107,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:06:38",
+ "duracao_s": 4.25,
+ "tokens_prompt_contados": 1019,
+ "tokens_metodo": 261,
+ "n_predict": 2048,
+ "tokens_prompt": 1020,
+ "tokens_resposta": 394,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1019,
+  "prompt_n": 1,
+  "prompt_ms": 11.487,
+  "prompt_per_token_ms": 11.487,
+  "prompt_per_second": 87.05493166187864,
+  "predicted_n": 394,
+  "predicted_ms": 4232.067,
+  "predicted_per_token_ms": 10.768618320610686,
+  "predicted_per_second": 92.86242396445992
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Tries CSS case flags or {@code |=}, leaving the query untouched if legacy parsing is needed.\n * \n * @param tq Token queue\n * @param query Query string\n * @return Evaluator or null if legacy parsing is needed\n */\nprivate static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {\n    String attribute = getCssAttribute(query, tq);\n    if (attribute == null) {\n        return null;\n    }\n    return parseCssAttribute(attribute);\n}\n\nprivate static String getCssAttribute(String query, TokenQueue tq) {\n    try {\n        return QueryParser.peekCssAttribute(query, tq.pos(), false);\n    } catch (Selector.SelectorParseException e) {\n        return null; // raw regexes may contain delimiters that aren't balanced CSS\n    }\n}\n\nprivate static boolean isValidCssAttribute(String attribute) {\n    try (TokenQueue probe = new TokenQueue(attribute)) {\n        probe.consumeToAny(AttributeOperators);\n        boolean dashPrefix = probe.matches(\"|=\");\n        if (probe.matches(\"~=\") || !(dashPrefix || LegacyMatching.hasAttributeFlag(attribute))) {\n            return false;\n        }\n    } catch (Exception e) {\n        if (dashPrefix) {\n            throw e;\n        }\n    }\n    return true;\n}\n\nprivate static Evaluator parseCssAttribute(String attribute) {\n    try (TokenQueue css = new TokenQueue(attribute)) {\n        Evaluator eval = QueryParser.cssAttribute(css, false);\n        if (isValidAttribute(eval)) {\n            return eval;\n        }\n    } catch (IllegalArgumentException e) {\n        return null;\n    }\n    return null;\n}\n\nprivate static boolean isValidAttribute(Evaluator eval) {\n    if (eval instanceof Evaluator.AttributeKeyPair) {\n        Evaluator.AttributeKeyPair attributeKeyPair = (Evaluator.AttributeKeyPair) eval;\n        return attributeKeyPair.flag != CaseSensitivity.Default;\n    }\n    return false;\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attribute.isValidXmlKey@232|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attribute.isValidXmlKey@232",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 683193569,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 683193569,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:53:42",
+ "duracao_s": 15.27,
+ "tokens_prompt_contados": 3056,
+ "tokens_metodo": 162,
+ "n_predict": 2048,
+ "tokens_prompt": 3057,
+ "tokens_resposta": 1641,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3056,
+  "prompt_n": 1,
+  "prompt_ms": 12.441,
+  "prompt_per_token_ms": 12.441,
+  "prompt_per_second": 80.37939072421831,
+  "predicted_n": 1641,
+  "predicted_ms": 15242.754,
+  "predicted_per_token_ms": 9.294362195121952,
+  "predicted_per_second": 107.5921057310247
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `isValidXmlKey(String)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda sem alterar seu comportamento observável:\n\n```java\n/**\n * Checks that the character can start an XML name\n */\nprivate static boolean isValidXmlKeyStart(char c) {\n    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == ':';\n}\n\n/**\n * Checks that the key is a valid XML key\n */\nprivate static boolean isValidXmlKey(String key) {\n    if (key.isEmpty()) {\n        return false;\n    }\n    char firstChar = key.charAt(0);\n    if (!isValidXmlKeyStart(firstChar)) {\n        return false;\n    }\n    for (int i = 1; i < key.length(); i++) {\n        char c = key.charAt(i);\n        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == ':' || c == '.')) {\n            return false;\n        }\n    }\n    return true;\n}\n\n/**\n * Get a valid key for the output syntax. Invalid character runs are replaced with {@code _}, and XML keys with\n * invalid starts are prefixed with {@code _}.\n */\npublic static String getValidKey(String key, Syntax syntax) {\n    if (key.isEmpty()) {\n        return \"_\";\n    }\n    if (syntax == Syntax.xml && !isValidXmlKey(key)) {\n        key = xmlKeyReplace.matcher(key).replaceAll(\"_\");\n        if (!isValidXmlKeyStart(key.charAt(0))) {\n            key = StringUtil.concat('_', key);\n        }\n    } else if (syntax == Syntax.html && !isValidHtmlKey(key)) {\n        key = htmlKeyReplace.matcher(key).replaceAll(\"_\");\n    }\n    return key;\n}\n```\n\nE aqui está a refatoração do método `getValidKey(String, Syntax)`:\n\n```java\n/**\n * Get a valid key for the output syntax. Invalid character runs are replaced with {@code _}, and XML keys with\n * invalid starts are prefixed with {@code _}.\n */\npublic static String getValidKey(String key, Syntax syntax) {\n    if (key.isEmpty()) {\n        return \"_\";\n    }\n    if (syntax == Syntax.xml) {\n        if (!isValidXmlKey(key)) {\n            key = xmlKeyReplace.matcher(key).replaceAll(\"_\");\n            if (!isValidXmlKeyStart(key.charAt(0))) {\n                key = StringUtil.concat('_', key);\n            }\n        }\n    } else if (syntax == Syntax.html) {\n        if (!isValidHtmlKey(key)) {\n            key = htmlKeyReplace.matcher(key).replaceAll(\"_\");\n        }\n    }\n    return key;\n}\n```\n\nE aqui está a refatoração do método `getValidKey(String, Syntax)` aplicando Extrair Função:\n\n```java\n/**\n * Checks that the key is a valid XML key\n */\nprivate static boolean isValidXmlKey(String key) {\n    if (key.isEmpty()) {\n        return false;\n    }\n    char firstChar = key.charAt(0);\n    if (!isValidXmlKeyStart(firstChar)) {\n        return false;\n    }\n    for (int i = 1; i < key.length(); i++) {\n        char c = key.charAt(i);\n        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == ':' || c == '.')) {\n            return false;\n        }\n    }\n    return true;\n}\n\n/**\n * Checks that the key is a valid HTML key\n */\nprivate static boolean isValidHtmlKey(String key) {\n    if (key.isEmpty()) {\n        return false;\n    }\n    for (int i = 0; i < key.length(); i++) {\n        char c = key.charAt(i);\n        if ((c <= 0x1f) || (c >= 0x7f && c <= 0x9f) || c == ' ' || c == '\"' || c == '\\'' || c == '/' || c == '=') {\n            return false;\n        }\n    }\n    return true;\n}\n\n/**\n * Get a valid key for the output syntax. Invalid character runs are replaced with {@code _}, and XML keys with\n * invalid starts are prefixed with {@code _}.\n */\npublic static String getValidKey(String key, Syntax syntax) {\n    if (key.isEmpty()) {\n        return \"_\";\n    }\n    if (syntax == Syntax.xml) {\n        if (!isValidXmlKey(key)) {\n            key = xmlKeyReplace.matcher(key).replaceAll(\"_\");\n            if (!isValidXmlKeyStart(key.charAt(0))) {\n                key = StringUtil.concat('_', key);\n            }\n        }\n    } else if (syntax == Syntax.html) {\n        if (!isValidHtmlKey(key)) {\n            key = htmlKeyReplace.matcher(key).replaceAll(\"_\");\n        }\n    }\n    return key;\n}\n```\n\nE aqui está a refatoração do método `getValidKey(String, Syntax)` aplicando Extrair Função e Decompor Condicional:\n\n```java\n/**\n * Checks that the character can start an XML name\n */\nprivate static boolean isValidXmlKeyStart(char c) {\n    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == ':';\n}\n\n/**\n * Checks that the key is a valid XML key\n */\nprivate static boolean isValidXmlKey(String key) {\n    if (key.isEmpty()) {\n        return false;\n    }\n    char firstChar = key.charAt(0);\n    if (!isValidXmlKeyStart(firstChar)) {\n        return false;\n    }\n    for (int i = 1; i < key.length(); i++) {\n        char c = key.charAt(i);\n        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == ':' || c == '.')) {\n            return false;\n        }\n    }\n    return true;\n}\n\n/**\n * Checks that the key is a valid HTML key\n */\nprivate static boolean isValidHtmlKey(String key) {\n    if (key.isEmpty()) {\n        return false;\n    }\n    for (int i = 0; i < key.length(); i++) {\n        char c = key.charAt(i);\n        if ((c <= 0x1f) || (c >= 0x7f && c <= 0x9f) || c == ' ' || c == '\"' || c == '\\'' || c == '/' || c == '=') {\n            return false;\n        }\n    }\n    return true;\n}\n\n/**\n * Get a valid key for the output syntax. Invalid character runs are replaced with {@code _}, and XML keys with\n * invalid starts are prefixed with {@code _}.\n */\npublic static String getValidKey(String key, Syntax syntax) {\n    if (key.isEmpty()) {\n        return \"_\";\n    }\n    if (syntax == Syntax.xml) {\n        if (isValidXmlKey(key)) {\n            return key;\n        } else {\n            key = xmlKeyReplace.matcher(key).replaceAll(\"_\");\n            if (isValidXmlKeyStart(key.charAt(0))) {\n                return key;\n            } else {\n                return StringUtil.concat('_', key);\n            }\n        }\n    } else if (syntax == Syntax.html) {\n        if (isValidHtmlKey(key)) {\n            return key;\n        } else {\n            return htmlKeyReplace.matcher(key).replaceAll(\"_\");\n        }\n    }\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.resetInsertionMode@837|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.resetInsertionMode@837",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 444074638,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 444074638,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:20:54",
+ "duracao_s": 8.71,
+ "tokens_prompt_contados": 10834,
+ "tokens_metodo": 459,
+ "n_predict": 2048,
+ "tokens_prompt": 10835,
+ "tokens_resposta": 698,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 10805,
+  "prompt_ms": 1464.463,
+  "prompt_per_token_ms": 0.1355356779268857,
+  "prompt_per_second": 7378.131096517973,
+  "predicted_n": 698,
+  "predicted_ms": 6553.255,
+  "predicted_per_token_ms": 9.402087517934003,
+  "predicted_per_second": 106.35935882244777
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void resetInsertionMode() {\n    boolean originalStateChanged = false;\n\n    // https://html.spec.whatwg.org/multipage/parsing.html#the-insertion-mode\n    final HtmlTreeBuilderState origState = this.state;\n\n    if (stack.size() == 0) { // nothing left of stack, just get to body\n        transition(HtmlTreeBuilderState.InBody);\n    }\n\n    LOOP: for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        boolean last = pos == 0;\n        Element node = last && fragmentParsing ? contextElement : stack.get(pos);\n        String name = node != null && isHtmlEl(node) ? node.normalName() : \"\";\n\n        switch (name) {\n            case \"td\":\n            case \"th\":\n                if (!last) {\n                    transition(HtmlTreeBuilderState.InCell);\n                    break LOOP;\n                }\n                break;\n            case \"tr\":\n                transition(HtmlTreeBuilderState.InRow);\n                break LOOP;\n            case \"tbody\":\n            case \"thead\":\n            case \"tfoot\":\n                transition(HtmlTreeBuilderState.InTableBody);\n                break LOOP;\n            case \"caption\":\n                transition(HtmlTreeBuilderState.InCaption);\n                break LOOP;\n            case \"colgroup\":\n                transition(HtmlTreeBuilderState.InColumnGroup);\n                break LOOP;\n            case \"table\":\n                transition(HtmlTreeBuilderState.InTable);\n                break LOOP;\n            case \"template\":\n                HtmlTreeBuilderState tmplState = currentTemplateMode();\n                Validate.notNull(tmplState, \"Bug: no template insertion mode on stack!\");\n                transition(tmplState);\n                break LOOP;\n            case \"head\":\n                if (!last) {\n                    transition(HtmlTreeBuilderState.InHead);\n                    break LOOP;\n                }\n                break;\n            case \"body\":\n                transition(HtmlTreeBuilderState.InBody);\n                break LOOP;\n            case \"frameset\":\n                transition(HtmlTreeBuilderState.InFrameset);\n                break LOOP;\n            case \"html\":\n                transition(headElement == null ? HtmlTreeBuilderState.BeforeHead : HtmlTreeBuilderState.AfterHead);\n                break LOOP;\n        }\n        if (last) {\n            transition(HtmlTreeBuilderState.InBody);\n            break;\n        }\n    }\n\n    // Check if the state changed\n    if (state != origState) {\n        originalStateChanged = true;\n    }\n\n    // Reset active formatting elements\n    clearFormattingElementsToLastMarker();\n\n    // Reset pending table characters\n    resetPendingTableCharacters();\n\n    // Reset noscript state\n    restoreNoscriptState();\n\n    // Reset form element\n    setFormElement(null);\n\n    return originalStateChanged;\n}\n```\n\n```java\n// Extracted method to clear formatting elements\nprivate void clearFormattingElementsToLastMarker() {\n    while (!formattingElements.isEmpty()) {\n        Element el = removeLastFormattingElement();\n        if (el == null)\n            break;\n    }\n}\n\n// Extracted method to reset pending table characters\nprivate void resetPendingTableCharacters() {\n    pendingTableCharacters.clear();\n}\n\n// Extracted method to restore noscript state\nprivate void restoreNoscriptState() {\n    noscriptState = null;\n    setFormElement(noscriptState.savedFormElement);\n}\n\n// Extracted method to reset form element\nprivate void setFormElement(@Nullable FormElement formElement) {\n    this.formElement = formElement;\n}\n```"
+}

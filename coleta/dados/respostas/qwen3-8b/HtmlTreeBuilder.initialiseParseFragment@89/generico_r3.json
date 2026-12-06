@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.initialiseParseFragment@89|generico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.initialiseParseFragment@89",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 491274438,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 491274438,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:27:05",
+ "duracao_s": 3.83,
+ "tokens_prompt_contados": 10820,
+ "tokens_metodo": 463,
+ "n_predict": 2048,
+ "tokens_prompt": 10820,
+ "tokens_resposta": 431,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10819,
+  "prompt_n": 1,
+  "prompt_ms": 23.091,
+  "prompt_per_token_ms": 23.091,
+  "prompt_per_second": 43.30691611450349,
+  "predicted_n": 431,
+  "predicted_ms": 3753.392,
+  "predicted_per_token_ms": 8.728818604651162,
+  "predicted_per_second": 114.56304057769613
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\nvoid initialiseParseFragment(@Nullable Element context) {\n    state = HtmlTreeBuilderState.Initial;\n    fragmentParsing = true;\n\n    if (context != null) {\n        final String contextName = context.normalName();\n        contextElement = new Element(context.tag(), baseUri);\n        contextElement.attributes().addAll(context.attributes());\n        if (context.ownerDocument() != null) {\n            doc.quirksMode(context.ownerDocument().quirksMode());\n        }\n\n        Tag contextTag = contextElement.tag();\n        boolean htmlContext = NamespaceHtml.equals(contextTag.namespace());\n        TokeniserState contextState = contextTag.textState(); // style, xmp, title, textarea, etc; or custom\n        if (contextState == null) {\n            contextState = TokeniserState.Data;\n        }\n\n        switch (contextName) {\n            case \"script\":\n                if (htmlContext) {\n                    contextState = TokeniserState.ScriptData;\n                } else if (NamespaceSvg.equals(contextTag.namespace())) {\n                    contextState = TokeniserState.Data;\n                }\n                break;\n            case \"plaintext\":\n                if (htmlContext) {\n                    contextState = TokeniserState.PLAINTEXT;\n                }\n                break;\n            case \"template\":\n                if (htmlContext) {\n                    contextState = TokeniserState.Data;\n                    pushTemplateMode(HtmlTreeBuilderState.InTemplate);\n                }\n                break;\n        }\n        tokeniser.transition(contextState);\n        fragmentRoot = new Element(tagFor(\"html\", \"html\", NamespaceHtml, settings), baseUri);\n        doc.appendChild(contextElement);\n        push(fragmentRoot);\n        resetInsertionMode();\n\n        // Setup form element to nearest form on context (up ancestor chain)\n        Element formSearch = context;\n        while (formSearch != null) {\n            if (formSearch instanceof FormElement) {\n                formElement = (FormElement) formSearch;\n                break;\n            }\n            formSearch = formSearch.parent();\n        }\n\n        if (htmlContext && contextName.equals(\"noscript\")) {\n            enterNoscript(fragmentRoot);\n        }\n    }\n}\n```"
+}

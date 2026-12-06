@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.reconstructFormattingElements@1208|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.reconstructFormattingElements@1208",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 532511853,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 532511853,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:23:07",
+ "duracao_s": 5.55,
+ "tokens_prompt_contados": 10833,
+ "tokens_metodo": 331,
+ "n_predict": 2048,
+ "tokens_prompt": 10834,
+ "tokens_resposta": 347,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 10804,
+  "prompt_ms": 1418.106,
+  "prompt_per_token_ms": 0.13125749722325064,
+  "prompt_per_second": 7618.6124309466295,
+  "predicted_n": 347,
+  "predicted_ms": 3303.495,
+  "predicted_per_token_ms": 9.547673410404624,
+  "predicted_per_second": 104.73755825269903
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nvoid reconstructFormattingElements() {\n    // Check if the last formatting element is on the stack\n    Element last = lastFormattingElement();\n    if (last != null && onStack(last)) {\n        // If it's on the stack, remove it and continue\n        removeLastFormattingElement();\n    }\n\n    int size = formattingElements.size();\n    int ceil = size - MaxUsedFormattingElements; if (ceil <0) ceil = 0;\n    for (int pos = size - 1; pos >= ceil; pos--) {\n        Element entry = formattingElements.get(pos);\n        if (entry == null) {\n            // If the entry is a marker, skip it\n            continue;\n        }\n\n        // Create a new element from the entry\n        Element newEl = recreateElement(entry);\n\n        // Insert the new element into the current node and onto the stack\n        doInsertElement(newEl);\n\n        // Replace the entry with the new element\n        formattingElements.set(pos, newEl);\n    }\n}\n\nElement recreateElement(Element source) {\n    // Create a new element with the same tag and attributes as the source\n    Element element = new Element(source.tag(), null, source.attributes().clone());\n    // Clear the end source range of the new element\n    NodeInternals.clearEndSourceRange(element);\n    return element;\n}\n```\n\nThis refactored version of the `reconstructFormattingElements` method simplifies the logic and removes unnecessary checks. It iterates through the `formattingElements` list in reverse order, skipping markers and creating new elements from the remaining entries. The new elements are then inserted into the current node and onto the stack, replacing the original entries."
+}

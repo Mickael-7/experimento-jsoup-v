@@ -1,0 +1,99 @@
+{
+ "id": "qwen3-8b|DataUtil.detectCharsetFromBom@406|especifico|r1",
+ "modelo": "qwen3-8b",
+ "alvo": "DataUtil.detectCharsetFromBom@406",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1632021799,
+ "stop_type": "eos",
+ "tokens_prompt": 4603,
+ "tokens_resposta": 851,
+ "marcas": [
+  "piora_classe"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "detectCharsetFromBomInternal(ControllableInputStream)",
+   "isUtf32Bom(byte[])",
+   "isUtf16Bom(byte[])",
+   "isUtf8Bom(byte[])"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/DataUtil.detectCharsetFromBom_406/especifico_r1",
+ "commit": "e60b40f2aa714ed706e33d62dae11bf1269fd215",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 16,
+   "cog": 8,
+   "ncss": 15
+  },
+  "metodo_depois": {
+   "cc": 1,
+   "cog": 0,
+   "ncss": 2
+  },
+  "criados": [
+   {
+    "assinatura": "detectCharsetFromBomInternal(ControllableInputStream)",
+    "cc": 4,
+    "cog": 3,
+    "ncss": 15,
+    "alertas": []
+   },
+   {
+    "assinatura": "isUtf32Bom(byte[])",
+    "cc": 1,
+    "cog": 2,
+    "ncss": 2,
+    "alertas": []
+   },
+   {
+    "assinatura": "isUtf16Bom(byte[])",
+    "cc": 1,
+    "cog": 2,
+    "ncss": 2,
+    "alertas": []
+   },
+   {
+    "assinatura": "isUtf8Bom(byte[])",
+    "cc": 1,
+    "cog": 1,
+    "ncss": 2,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 82,
+   "soma_cog": 71,
+   "soma_ncss": 176,
+   "n_metodos": 22,
+   "alertas_projeto": 4,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1,
+    "CyclomaticComplexity": 2,
+    "GodClass": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 74,
+   "soma_cog": 71,
+   "soma_ncss": 184,
+   "n_metodos": 26,
+   "alertas_projeto": 3,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1,
+    "CyclomaticComplexity": 1,
+    "GodClass": 1
+   }
+  }
+ },
+ "classe": "bem_sucedida",
+ "motivo": "",
+ "reduz": [
+  "cc"
+ ]
+}

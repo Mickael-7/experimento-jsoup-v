@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.AfterFrameset.process@1552|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.AfterFrameset.process@1552",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1084102467,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1084102467,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:12:54",
+ "duracao_s": 10.53,
+ "tokens_prompt_contados": 15217,
+ "tokens_metodo": 215,
+ "n_predict": 2048,
+ "tokens_prompt": 15218,
+ "tokens_resposta": 1015,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15217,
+  "prompt_n": 1,
+  "prompt_ms": 17.241,
+  "prompt_per_token_ms": 17.241,
+  "prompt_per_second": 58.00127602807262,
+  "predicted_n": 1015,
+  "predicted_ms": 10486.654,
+  "predicted_per_token_ms": 10.34186785009862,
+  "predicted_per_second": 96.694331671475
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.nodes.Range;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.DocumentType;\nimport org.jsoup.nodes.Element;\n\nimport java.util.ArrayList;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.internal.StringUtil.inSorted;\n\npublic enum HtmlTreeBuilderState {\n\n    // ...\n\n    Initial {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processHelper(t, tb, Initial.class);\n        }\n    },\n\n    // ...\n\n    BeforeHtml {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processHelper(t, tb, BeforeHtml.class);\n        }\n    },\n\n    // ...\n\n    AfterFrameset {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processHelper(t, tb, AfterFrameset.class);\n        }\n    },\n\n    // ...\n\n    private boolean processHelper(Token t, HtmlTreeBuilder tb, Class<? extends HtmlTreeBuilderState> stateClass) {\n        if (t.isWhitespace()) {\n            tb.insertCharacterNode(t.asCharacter());\n        } else if (t.isComment()) {\n            tb.insertCommentNode(t.asComment());\n        } else if (t.isDoctype()) {\n            tb.error(stateClass);\n            return false;\n        } else if (t.isStartTag()) {\n            Token.StartTag startTag = t.asStartTag();\n            String name = startTag.normalName();\n            switch (name) {\n                case \"html\":\n                    // ...\n                case \"frameset\":\n                    // ...\n                default:\n                    return anythingElse(t, tb);\n            }\n        } else if (t.isEndTag()) {\n            Token.EndTag endTag = t.asEndTag();\n            String name = endTag.normalName();\n            switch (name) {\n                case \"body\":\n                    // ...\n                case \"html\":\n                    // ...\n                default:\n                    return anythingElse(t, tb);\n            }\n        } else {\n            return anythingElse(t, tb);\n        }\n        return true;\n    }\n\n    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {\n        tb.error(this);\n        return false;\n    }\n}\n```\n\n```java\nprivate boolean processHelper(Token t, HtmlTreeBuilder tb, Class<? extends HtmlTreeBuilderState> stateClass) {\n    // ...\n}\n\nprivate void mergeAttributes(Token.StartTag source, Element dest) {\n    // ...\n}\n\nprivate static final String nullString = String.valueOf('\\u0000');\n```\n\n```java\nprivate static boolean isWhitespace(Token t) {\n    if (t.isCharacter()) {\n        String data = t.asCharacter().getData();\n        return StringUtil.isBlank(data);\n    }\n    return false;\n}\n\nprivate static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    // ...\n}\n\nprivate static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {\n    // ...\n}\n\nprivate static final class Constants {\n    // ...\n}\n```\n\n```java\npublic enum HtmlTreeBuilderState {\n    // ...\n\n    public abstract boolean process(Token t, HtmlTreeBuilder tb);\n\n    private static boolean isWhitespace(Token t) {\n        // ...\n    }\n\n    private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        // ...\n    }\n\n    private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {\n        // ...\n    }\n\n    private static final class Constants {\n        // ...\n    }\n\n    private static boolean processHelper(Token t, HtmlTreeBuilder tb, Class<? extends HtmlTreeBuilderState> stateClass) {\n        // ...\n    }\n\n    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {\n        // ...\n    }\n}\n```\n\n```java\npublic enum HtmlTreeBuilderState {\n    // ...\n\n    public abstract boolean process(Token t, HtmlTreeBuilder tb);\n\n    private static boolean isWhitespace(Token t) {\n        // ...\n    }\n\n    private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        // ...\n    }\n\n    private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {\n        // ...\n    }\n\n    private static final class Constants {\n        // ...\n    }\n\n    private static boolean processHelper(Token t, HtmlTreeBuilder tb, Class<? extends HtmlTreeBuilderState> stateClass) {\n        // ...\n    }\n\n    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {\n        // ...\n    }\n\n    private static void mergeAttributes(Token.StartTag source, Element dest) {\n        // ...\n    }\n}\n```"
+}

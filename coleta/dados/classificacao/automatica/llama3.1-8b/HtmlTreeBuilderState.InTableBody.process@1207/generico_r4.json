@@ -1,0 +1,40 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InTableBody.process@1207|generico|r4",
+ "modelo": "llama3.1-8b",
+ "alvo": "HtmlTreeBuilderState.InTableBody.process@1207",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 703430138,
+ "stop_type": "eos",
+ "tokens_prompt": 15218,
+ "tokens_resposta": 888,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 6,
+  "novos": [
+   "processStartTag(Token,HtmlTreeBuilder)",
+   "processEndTag(Token,HtmlTreeBuilder)",
+   "processCharacter(Token,HtmlTreeBuilder)",
+   "processEof(Token,HtmlTreeBuilder)",
+   "processOtherStartTag(Token,HtmlTreeBuilder)",
+   "processOtherEndTag(Token,HtmlTreeBuilder)"
+  ],
+  "membros_existentes_ignorados": 0,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/HtmlTreeBuilderState.InTableBody.process_1207/generico_r4",
+ "commit": "7a6308cc5fa6c094560c0a65b127d7b21ec8c992",
+ "classe": "insegura",
+ "motivo": "compilacao",
+ "detalhe": {
+  "erros": [
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java:[1207,25] process(org.jsoup.parser.Token,org.jsoup.parser.HtmlTreeBuilder) in <anonymous org.jsoup.parser.HtmlTreeBuilderState$12> cannot override process(org.jsoup.parser.Token,org.jsoup.parser.HtmlTreeBuilder) in org.jsoup.parser.HtmlTreeBuilderState",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java:[1325,18] incompatible types: org.jsoup.parser.Token.StartTag cannot be converted to org.jsoup.nodes.Element",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java:[1337,18] incompatible types: org.jsoup.parser.Token.EndTag cannot be converted to org.jsoup.nodes.Element",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java:[1207,25] process(org.jsoup.parser.Token,org.jsoup.parser.HtmlTreeBuilder) in <anonymous org.jsoup.parser.HtmlTreeBuilderState$12> cannot override process(org.jsoup.parser.Token,org.jsoup.parser.HtmlTreeBuilder) in org.jsoup.parser.HtmlTreeBuilderState",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java:[1325,18] incompatible types: org.jsoup.parser.Token.StartTag cannot be converted to org.jsoup.nodes.Element",
+   "/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java:[1337,18] incompatible types: org.jsoup.parser.Token.EndTag cannot be converted to org.jsoup.nodes.Element"
+  ]
+ }
+}

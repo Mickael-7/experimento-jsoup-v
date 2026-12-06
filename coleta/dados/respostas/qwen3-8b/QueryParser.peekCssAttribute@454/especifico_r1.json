@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.peekCssAttribute@454|especifico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.peekCssAttribute@454",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1325080295,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1325080295,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:32:36",
+ "duracao_s": 4.61,
+ "tokens_prompt_contados": 6974,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 6974,
+ "tokens_resposta": 413,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 6971,
+  "prompt_ms": 883.034,
+  "prompt_per_token_ms": 0.1266725003586286,
+  "prompt_per_second": 7894.373263090662,
+  "predicted_n": 413,
+  "predicted_ms": 3203.673,
+  "predicted_per_token_ms": 7.775905339805825,
+  "predicted_per_second": 128.6023885708685
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.select;\n\nimport org.jsoup.helper.Regex;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.CDataNode;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.LeafNode;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.ProcessingInstruction;\nimport org.jsoup.nodes.TextNode;\nimport org.jsoup.parser.TokenQueue;\nimport org.jsoup.select.HasEvaluator.Traversal;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.List;\nimport java.util.function.Function;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.StringUtil.trimAsciiWhitespace;\nimport static org.jsoup.select.StructuralEvaluator.ImmediateParentRun;\n\npublic class QueryParser implements AutoCloseable {\n    // ... rest of the class remains the same ...\n\n    public String peekCssAttribute(String query, int offset, boolean extendedValues) {\n        return extractAttributeContent(query, offset, extendedValues);\n    }\n\n    private String extractAttributeContent(String query, int offset, boolean extendedValues) {\n        int start = offset + 1;\n        char quote = 0;\n        int depth = 1;\n        for (int pos = start; pos < query.length(); pos++) {\n            char c = query.charAt(pos);\n            if (c == '\\\\') {\n                pos++;\n                continue;\n            }\n            if (quote != 0) {\n                if (c == quote) {\n                    quote = 0;\n                }\n            } else if (c == '\\'' || c == '\"') {\n                quote = c;\n            } else if (extendedValues && c == '[') {\n                depth++;\n            } else if (c == ']' && --depth == 0) {\n                return query.substring(start, pos);\n            }\n        }\n        throw new Selector.SelectorParseException(\"Did not find balanced marker at '%s'\", query.substring(start));\n    }\n}\n```"
+}

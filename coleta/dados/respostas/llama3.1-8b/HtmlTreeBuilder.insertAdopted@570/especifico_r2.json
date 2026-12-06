@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.insertAdopted@570|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@570",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1923064010,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1923064010,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:20:18",
+ "duracao_s": 13.82,
+ "tokens_prompt_contados": 11033,
+ "tokens_metodo": 186,
+ "n_predict": 2048,
+ "tokens_prompt": 11034,
+ "tokens_resposta": 1457,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11033,
+  "prompt_n": 1,
+  "prompt_ms": 14.505,
+  "prompt_per_token_ms": 14.505,
+  "prompt_per_second": 68.94174422612892,
+  "predicted_n": 1457,
+  "predicted_ms": 13764.395,
+  "predicted_per_token_ms": 9.453567994505494,
+  "predicted_per_second": 105.78016687257231
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n// Extrair Função\nprivate boolean insertAdopted(Node node, Element target) {\n    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm\n    // 4.15: If lastNode's parent is non-null, then remove lastNode.\n    if (node.parent() != null) node.remove();\n    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.\n    if (node.parent() != null || (before != null && before.parent() != parent)) return;\n    if (parent instanceof Document && parent.childrenSize() != 0) return;\n    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) return;\n    }\n    if (before == null)\n        parent.appendChild(node);\n    else\n        before.before(node);\n}\n\n// Decompor Condicional\nprivate void insertAdopted(Node node, Element target, @Nullable Node before) {\n    insertAdopted(node, target, before);\n}\n\n// Substituir Condicional Aninhada por Cláusulas de Guarda\nvoid insertAdopted(Node node, Element target) {\n    insertAdopted(node, target, null);\n}\n\n// Extrair Função\nvoid insertNode(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster))\n        insertInFosterParent(node);\n    else\n        insertionTarget(target).appendChild(node);\n}\n\n// Decompor Condicional\nvoid insertNode(Node node, Element target, boolean fosterInserts) {\n    insertNode(node, target);\n}\n\n// Substituir Condicional Aninhada por Cláusulas de Guarda\nvoid insertNode(Node node, Element target, boolean foster) {\n    insertNode(node, target);\n}\n\n// Extrair Função\nprivate void insertInFosterParent(Node node) {\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        Element el = stack.get(pos);\n        if (isHtmlEl(el, \"template\")) {\n            el.appendChild(node); // template contents are stored on the element\n            return;\n        }\n        if (isHtmlEl(el, \"table\")) {\n            Element parent = el.parent();\n            if (parent != null)\n                el.before(node);\n            else\n                insertionTarget(stack.get(pos - 1)).appendChild(node);\n            return;\n        }\n    }\n    // https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node\n    // fragment case: insert into the first element on the stack (the html element)\n    insertionTarget(stack.get(0)).appendChild(node);\n}\n\n// Decompor Condicional\nprivate void insertInFosterParent(Node node, boolean isHtmlEl) {\n    insertInFosterParent(node);\n}\n\n// Substituir Condicional Aninhada por Cláusulas de Guarda\nvoid insertInFosterParent(Node node) {\n    insertInFosterParent(node);\n}\n\n// Extrair Função\nprivate void insertAdopted(Node node, Element parent, @Nullable Node before) {\n    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm\n    // 4.15: If lastNode's parent is non-null, then remove lastNode.\n    if (node.parent() != null) node.remove();\n    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.\n    if (node.parent() != null || (before != null && before.parent() != parent)) return;\n    if (parent instanceof Document && parent.childrenSize() != 0) return;\n    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) return;\n    }\n    if (before == null)\n        parent.appendChild(node);\n    else\n        before.before(node);\n}\n\n// Decompor Condicional\nprivate void insertAdopted(Node node, Element parent, @Nullable Node before, boolean fosterInserts) {\n    insertAdopted(node, parent, before);\n}\n\n// Substituir Condicional Aninhada por Cláusulas de Guarda\nvoid insertAdopted(Node node, Element parent, @Nullable Node before) {\n    insertAdopted(node, parent, before);\n}\n\n// Extrair Função\nprivate void insertAdopted(Node node, @Nullable Node before, Element target) {\n    insertAdopted(node, target, before);\n}\n\n// Decompor Condicional\nprivate void insertAdopted(Node node, @Nullable Node before, Element target, boolean fosterInserts) {\n    insertAdopted(node, before, target);\n}\n\n// Substituir Condicional Aninhada por Cláusulas de Guarda\nvoid insertAdopted(Node node, @Nullable Node before, Element target) {\n    insertAdopted(node, before, target);\n}\n\n// Extrair Função\nprivate void insertAdopted(Node node, Element target, boolean fosterInserts) {\n    insertAdopted(node, target);\n}\n\n// Decompor Condicional\nprivate void insertAdopted(Node node, Element target, boolean fosterInserts, boolean foster) {\n    insertAdopted(node, target, fosterInserts);\n}\n\n// Substituir Condicional Aninhada por Cláusulas de Guarda\nvoid insertAdopted(Node node, Element target) {\n    insertAdopted(node, target, false);\n}\n\n// Extrair Função\nprivate void insertAdopted(Node node, Element parent, @Nullable Node before, boolean fosterInserts) {\n    insertAdopted(node, parent, before);\n}\n\n// Decompor Condicional\nprivate void insertAdopted(Node node, Element parent, @Nullable Node before, boolean fosterInserts, boolean foster) {\n    insertAdopted(node, parent, before, fosterInserts);\n}\n\n// Substituir Condicional Aninhada por Cláusulas de Guarda\nvoid insertAdopted(Node node, Element parent, @Nullable Node before) {\n    insertAdopted(node, parent, before);\n}\n\n// Extrair Função\nprivate void insertAdopted(Node node, Element target, boolean fosterInserts, boolean foster, boolean before) {\n    insertAdopted(node, target, fosterInserts, foster);\n}\n\n// Decompor Condicional\nprivate void insertAdopted(Node node, Element target, boolean fosterInserts, boolean foster, boolean before, boolean parent) {\n    insertAdopted(node, target, fosterInserts, foster, before);\n}\n\n// Substituir Condicional Aninhada por Cláusulas de Guarda\nvoid insertAdopted(Node node, Element target) {\n    insertAdopted(node, target, false, false, false);\n}\n```"
+}

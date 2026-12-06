@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.textTrim@132|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.textTrim@132",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1813492460,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1813492460,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:05:49",
+ "duracao_s": 7.05,
+ "tokens_prompt_contados": 2235,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 2236,
+ "tokens_resposta": 665,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2235,
+  "prompt_n": 1,
+  "prompt_ms": 12.192,
+  "prompt_per_token_ms": 12.192,
+  "prompt_per_second": 82.02099737532808,
+  "predicted_n": 665,
+  "predicted_ms": 7010.341,
+  "predicted_per_token_ms": 10.55774246987952,
+  "predicted_per_second": 94.71721846340998
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nvoid addText(TextNode textNode, int textOptions, int depth) {\n    if (!preserveWhitespace) {\n        textOptions = entitiesForText(textNode, textOptions);\n        if (shouldIndent(textNode))\n            indent(depth);\n    }\n\n    super.addText(textNode, textOptions, depth);\n}\n\nint entitiesForText(TextNode node, int options) {\n    if (!isBlockEl(node.parentNode)) return options; // don't trim inline, whitespace significant\n    Node prev = node.previousSibling();\n    Node next = node.nextSibling();\n\n    if (!isInline(prev)) {\n        if (prev == null || !isText(prev)) {\n            options |= Entities.TrimLeading;\n        }\n    }\n\n    if (!isInline(next)) {\n        options |= Entities.TrimTrailing;\n    } else {\n        if (isText(next) && StringUtil.isWhitespace(next.nodeValue().codePointAt(0)))\n            options |= Entities.TrimTrailing;\n    }\n\n    return options;\n}\n\nboolean isInline(@Nullable Node node) {\n    return node != null && (isBlockEl(node) || isInlineContainer(node));\n}\n\nboolean isText(@Nullable Node node) {\n    return node != null && node instanceof TextNode;\n}\n\nboolean isInlineContainer(@Nullable Node node) {\n    if (node == null) return false;\n    if (node instanceof Element) {\n        Element el = (Element) node;\n        return el.tag().isKnownTag() && el.tag().isInlineContainer();\n    }\n\n    return false;\n}\n```\n```java\nint textTrim(TextNode node, int options) {\n    return entitiesForText(node, options);\n}\n```\n```java\nboolean shouldIndent(@Nullable Node node) {\n    if (node == null || node == root || preserveWhitespace || isBlankText(node))\n        return false;\n    if (isBlockEl(node))\n        return true;\n\n    Node prevSib = previousNonblank(node);\n    if (isBlockEl(prevSib)) return true;\n\n    Element parent = node.parentNode;\n    if (!isBlockEl(parent) || parent.tag().isInlineContainer() || !hasNonTextNodes(parent))\n        return false;\n\n    return prevSib == null ||\n        (!isText(prevSib) &&\n            (isBlockEl(prevSib) || !(prevSib instanceof Element)));\n}\n```\n```java\nboolean isBlockEl(@Nullable Node node) {\n    return node != null && (isBlockElement(node) || isTagPreserveWhitespace(node));\n}\n```\n```java\nboolean isBlockElement(@Nullable Node node) {\n    if (node == null) return false;\n    if (node instanceof Element) {\n        Element el = (Element) node;\n        if (el.nameIs(\"br\")) return true; // give <br> a newline; actually an inline tag\n        return el.isBlock() || !el.tag().isKnownTag();\n    }\n\n    return false;\n}\n\nboolean isTagPreserveWhitespace(@Nullable Node node) {\n    if (node == null) return false;\n    if (node instanceof Element) {\n        Element el = (Element) node;\n        return el.tag().is(Tag.PreserveWhitespace);\n    }\n\n    return false;\n}\n```"
+}

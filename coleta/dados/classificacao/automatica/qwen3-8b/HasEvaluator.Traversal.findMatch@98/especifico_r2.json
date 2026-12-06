@@ -1,0 +1,98 @@
+{
+ "id": "qwen3-8b|HasEvaluator.Traversal.findMatch@98|especifico|r2",
+ "modelo": "qwen3-8b",
+ "alvo": "HasEvaluator.Traversal.findMatch@98",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1163107789,
+ "stop_type": "eos",
+ "tokens_prompt": 1236,
+ "tokens_resposta": 1106,
+ "marcas": [
+  "piora_classe",
+  "novo_alerta_em_metodo_criado"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "traverseNodes(Element,Element,Node,NodeIterator<Node>)",
+   "determineFirstNode(Element)",
+   "determineSiblingNode(Element)",
+   "determineNextNode(Node)"
+  ],
+  "membros_existentes_ignorados": 4,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/HasEvaluator.Traversal.findMatch_98/especifico_r2",
+ "commit": "cc4f5b065f186ab4a742b5efd717be0128210407",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 8,
+   "cog": 15,
+   "ncss": 11
+  },
+  "metodo_depois": {
+   "cc": 1,
+   "cog": 0,
+   "ncss": 2
+  },
+  "criados": [
+   {
+    "assinatura": "traverseNodes(Element,Element,Node,NodeIterator<Node>)",
+    "cc": 8,
+    "cog": 15,
+    "ncss": 11,
+    "alertas": [
+     "CognitiveComplexity"
+    ]
+   },
+   {
+    "assinatura": "determineFirstNode(Element)",
+    "cc": 4,
+    "cog": 4,
+    "ncss": 5,
+    "alertas": []
+   },
+   {
+    "assinatura": "determineSiblingNode(Element)",
+    "cc": 4,
+    "cog": 4,
+    "ncss": 5,
+    "alertas": []
+   },
+   {
+    "assinatura": "determineNextNode(Node)",
+    "cc": 7,
+    "cog": 6,
+    "ncss": 8,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 41,
+   "soma_cog": 40,
+   "soma_ncss": 66,
+   "n_metodos": 11,
+   "alertas_projeto": 1,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 57,
+   "soma_cog": 54,
+   "soma_ncss": 86,
+   "n_metodos": 15,
+   "alertas_projeto": 1,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1
+   }
+  }
+ },
+ "classe": "sem_efeito",
+ "motivo": "",
+ "reduz": [
+  "cog"
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|LegacyQueryParser.tryCssAttribute@38|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "LegacyQueryParser.tryCssAttribute@38",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1102879514,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1102879514,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:06:45",
+ "duracao_s": 2.93,
+ "tokens_prompt_contados": 1019,
+ "tokens_metodo": 261,
+ "n_predict": 2048,
+ "tokens_prompt": 1020,
+ "tokens_resposta": 287,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1019,
+  "prompt_n": 1,
+  "prompt_ms": 11.637,
+  "prompt_per_token_ms": 11.637,
+  "prompt_per_second": 85.93280054996993,
+  "predicted_n": 287,
+  "predicted_ms": 2908.796,
+  "predicted_per_token_ms": 10.170615384615385,
+  "predicted_per_second": 98.32246744013675
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {\n    String attribute = getAttribute(query, tq.pos(), false);\n    if (attribute == null) return null;\n    \n    try (TokenQueue probe = new TokenQueue(attribute)) {\n        if (!consumeCssOperator(probe, \"|=\")) return null;\n        if (!probe.matches(\"~=\")) return null;\n        if (!hasAttributeFlag(attribute)) return null;\n\n        try (TokenQueue css = new TokenQueue(attribute)) {\n            Evaluator eval = QueryParser.cssAttribute(css, false);\n            if (eval instanceof Evaluator.AttributeKeyPair &&\n                ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {\n                QueryParser.consumeAttribute(tq, attribute);\n                return eval;\n            }\n        }\n    }\n    return null;\n}\n\nprivate static String getAttribute(String query, int pos, boolean peek) {\n    try {\n        return QueryParser.peekCssAttribute(query, pos, peek);\n    } catch (Selector.SelectorParseException e) {\n        return null; // raw regexes may contain delimiters that aren't balanced CSS\n    }\n}\n\nprivate static boolean consumeCssOperator(TokenQueue probe, String operator) {\n    probe.consumeToAny(AttributeOperators);\n    return probe.matches(operator);\n}\n\nprivate static boolean hasAttributeFlag(String attribute) {\n    return LegacyMatching.hasAttributeFlag(attribute);\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HasEvaluator.Traversal.findMatch@98|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HasEvaluator.Traversal.findMatch@98",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1293867527,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1293867527,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:05:29",
+ "duracao_s": 0.62,
+ "tokens_prompt_contados": 1061,
+ "tokens_metodo": 122,
+ "n_predict": 2048,
+ "tokens_prompt": 1062,
+ "tokens_resposta": 66,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1061,
+  "prompt_n": 1,
+  "prompt_ms": 8.769,
+  "prompt_per_token_ms": 8.769,
+  "prompt_per_second": 114.03808872163303,
+  "predicted_n": 66,
+  "predicted_ms": 595.612,
+  "predicted_per_token_ms": 9.163261538461539,
+  "predicted_per_second": 109.13144798963084
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean findMatch(Element context, Element subject, Node start, NodeIterator<Node> nodes) {\n    if (!nodes.hasNext()) {\n        return evaluator.matches(context, start, subject);\n    }\n\n    Node candidate = nodes.next();\n    return candidate != null && evaluator.matches(context, candidate, subject);\n}\n```"
+}

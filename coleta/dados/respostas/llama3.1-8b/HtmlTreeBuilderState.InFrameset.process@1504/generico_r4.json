@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InFrameset.process@1504|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InFrameset.process@1504",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 155475820,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 155475820,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:09:59",
+ "duracao_s": 10.95,
+ "tokens_prompt_contados": 15217,
+ "tokens_metodo": 339,
+ "n_predict": 2048,
+ "tokens_prompt": 15218,
+ "tokens_resposta": 1069,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15217,
+  "prompt_n": 1,
+  "prompt_ms": 21.831,
+  "prompt_per_token_ms": 21.831,
+  "prompt_per_second": 45.80642206037287,
+  "predicted_n": 1069,
+  "predicted_ms": 10884.12,
+  "predicted_per_token_ms": 10.19112359550562,
+  "predicted_per_second": 98.12460722594017
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.nodes.Range;\nimport org.jsoup.nodes.Token;\nimport org.jsoup.nodes.TreeBuilderState;\nimport org.jsoup.nodes.TreeBuilder;\n\nimport java.util.ArrayList;\n\npublic class HtmlTreeBuilder {\n    public boolean process(Token t, HtmlTreeBuilderState state) {\n        return state.process(t, this);\n    }\n\n    public void insertCommentNode(Token.Comment comment) {\n        Document document = getDocument();\n        Element current = getCurrentElement();\n        if (current != null) {\n            NodeInternals.insertNode(current, comment);\n        } else {\n            document.appendChild(comment);\n        }\n    }\n\n    public void insertCharacterNode(Token.Character character) {\n        Document document = getDocument();\n        Element current = getCurrentElement();\n        if (current != null) {\n            NodeInternals.insertNode(current, character);\n        } else {\n            document.appendChild(character);\n        }\n    }\n\n    public void insertForeignElement(Token.StartTag startTag) {\n        String namespace = getNamespace();\n        TokeniserState tokeniserState = getTokeniserState();\n        if (tokeniserState != null) {\n            insertForeignElementFor(startTag, namespace);\n        }\n    }\n\n    public void insertForeignElementFor(Token.StartTag startTag, String namespace) {\n        Document document = getDocument();\n        Element current = getCurrentElement();\n        if (current != null) {\n            NodeInternals.insertNode(current, startTag, namespace);\n        } else {\n            document.appendChild(startTag, namespace);\n        }\n    }\n\n    public void insertEmptyElementFor(Token.StartTag startTag) {\n        Document document = getDocument();\n        Element current = getCurrentElement();\n        if (current != null) {\n            NodeInternals.insertNode(current, startTag);\n        } else {\n            document.appendChild(startTag);\n        }\n    }\n\n    public void insertElementFor(Token.StartTag startTag) {\n        Document document = getDocument();\n        Element current = getCurrentElement();\n        if (current != null) {\n            NodeInternals.insertNode(current, startTag);\n        } else {\n            document.appendChild(startTag);\n        }\n    }\n\n    private void mergeAttributes(Token.StartTag source, Element dest) {\n        if (!source.hasAttributes()) return;\n        Attributes destAttrs = dest.attributes();\n        source.finaliseAttributeRanges(getSettings().getPreserveTagCase() ? getSettings().getPreserveTagCase() : true);\n        for (Attribute attr : source.attributes) { // only iterates public attributes\n            if (destAttrs.size() >= Token.Tag.MaxAttributes) break; // repeated html and body tags share the same limit as a single start tag\n            if (!destAttrs.hasKey(attr.getKey())) {\n                Range.AttributeRange range = attr.sourceRange(); // grab before its parent changes\n                destAttrs.put(attr);\n                NodeInternals.attributeRange(destAttrs, attr.getKey(), range);\n            }\n        }\n    }\n\n    private void processFramesetCharacters(Token.Character character, HtmlTreeBuilderState state) {\n        String data = character.getData();\n        if (StringUtil.isBlank(data)) {\n            insertCharacterNode(character); // keep the token and its source range; no filtering needed\n            return;\n        }\n\n        error(state);\n        String whitespace = data.replaceAll(\"[^\\\\t\\\\n\\\\f\\\\r ]\", \"\"); // ignore text, but keep whitespace in the same token\n        if (!whitespace.isEmpty()) {\n            character.data(whitespace); // reuse the token to keep its source range\n            insertCharacterNode(character);\n        }\n    }\n\n    private void HandleTextState(Token.StartTag startTag, HtmlTreeBuilderState state) {\n        TokeniserState tokeniserState = getTokeniserState();\n        if (tokeniserState != null) {\n            tokeniserState.transition();\n        }\n        markInsertionMode();\n        transition(state);\n        insertElementFor(startTag);\n    }\n}\n```\n\n```java\npublic enum HtmlTreeBuilderState {\n    // ...\n\n    public abstract boolean process(Token t, HtmlTreeBuilder tb);\n\n    protected boolean isWhitespace(Token t) {\n        if (t.isCharacter()) {\n            String data = t.asCharacter().getData();\n            return StringUtil.isBlank(data);\n        }\n        return false;\n    }\n\n    protected void error(HtmlTreeBuilderState state) {\n        tb.error(state);\n    }\n\n    protected void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        tb.processFramesetCharacters(character, state);\n    }\n\n    protected void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {\n        tb.HandleTextState(startTag, state);\n    }\n\n    // ...\n}\n```\n\nNote that I've removed the implementation of `process` from the `HtmlTreeBuilderState` enum and instead moved it to the `HtmlTreeBuilder` class. I've also added some protected methods to the `HtmlTreeBuilder` class to encapsulate the logic of the `process` method. The `HtmlTreeBuilderState` enum now only contains the abstract `process` method and some protected methods that are used by the `HtmlTreeBuilder` class."
+}

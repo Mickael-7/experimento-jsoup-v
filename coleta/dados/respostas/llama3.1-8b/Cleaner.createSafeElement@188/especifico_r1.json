@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Cleaner.createSafeElement@188|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Cleaner.createSafeElement@188",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 861488625,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 861488625,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:04:32",
+ "duracao_s": 12.72,
+ "tokens_prompt_contados": 2626,
+ "tokens_metodo": 494,
+ "n_predict": 2048,
+ "tokens_prompt": 2627,
+ "tokens_resposta": 1094,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2597,
+  "prompt_ms": 430.024,
+  "prompt_per_token_ms": 0.16558490566037737,
+  "prompt_per_second": 6039.197812215132,
+  "predicted_n": 1094,
+  "predicted_ms": 12104.944,
+  "predicted_per_token_ms": 11.074971637694418,
+  "predicted_per_second": 90.29368496045913
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate int copySafeNodes(Element source, Element dest) {\n    // Extrair Função\n    int numDiscarded = copySafeNodesHelper(source, dest);\n    return numDiscarded;\n}\n\n// Extrair Função\nprivate int copySafeNodesHelper(Element source, Element dest) {\n    // Decompor Condicional\n    boolean isSafeSource = isSafeElement(source);\n    if (!isSafeSource) {\n        return 1;\n    }\n\n    // Decompor Condicional\n    boolean isSafeDest = isSafeElement(dest);\n    if (!isSafeDest) {\n        return 1;\n    }\n\n    // Substituir Condicional Aninhada por Cláusulas de Guarda\n    return copySafeNodesInner(source, dest);\n}\n\n// Extrair Função\nprivate int copySafeNodesInner(Element source, Element dest) {\n    // Decompor Condicional\n    if (source instanceof Element) {\n        Element sourceEl = (Element) source;\n\n        // Extrair Função\n        if (safelist.isSafeTag(sourceEl.normalName())) {\n            // Substituir Condicional Aninhada por Cláusulas de Guarda\n            ElementMeta meta = createSafeElement(sourceEl);\n            Element destChild = meta.el;\n            dest.appendChild(destChild);\n\n            return meta.numAttribsDiscarded + copySafeNodesInner(destChild, dest);\n        } else {\n            return 1 + copySafeNodesInner(source, dest);\n        }\n    } else if (source instanceof TextNode) {\n        TextNode sourceText = (TextNode) source;\n        TextNode destText = new TextNode(sourceText.getWholeText());\n        dest.appendChild(destText);\n        return 0 + copySafeNodesInner(dest, dest);\n    } else if (source instanceof DataNode && safelist.isSafeTag(source.parent().normalName())) {\n        DataNode sourceData = (DataNode) source;\n        DataNode destData = new DataNode(sourceData.getWholeData());\n        dest.appendChild(destData);\n        return 0 + copySafeNodesInner(dest, dest);\n    } else {\n        return 1 + copySafeNodesInner(source, dest);\n    }\n}\n\n// Extrair Função\nprivate boolean isSafeElement(Element element) {\n    return safelist.isSafeTag(element.normalName());\n}\n\n// Substituir Condicional Aninhada por Cláusulas de Guarda\nprivate ElementMeta createSafeElement(Element sourceEl) {\n    Element dest = sourceEl.shallowClone(); // reuses tag, clones attributes and preserves any user data\n    String sourceTag = sourceEl.tagName();\n    Attributes destAttrs = dest.attributes();\n    dest.clearAttributes(); // clear all non-internal attributes, ready for safe copy\n\n    int numDiscarded = 0;\n    Attributes sourceAttrs = sourceEl.attributes();\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (safelist.isSafeAttribute(sourceTag, sourceEl, sourceAttr)) { // will keep this attr\n            String key = sourceAttr.getKey();\n            String value = sourceAttr.getValue();\n\n            if (safelist.shouldAbsUrl(sourceTag, key)) { // configured to make absolute urls for this key (href)\n                value = sourceEl.absUrl(key);\n                if (value.isEmpty()) // could not be made abs; leave as-is to allow custom unknown protocols\n                    value = sourceAttr.getValue();\n            }\n            Range.AttributeRange range = sourceAttrs.sourceRange(key);\n            destAttrs.put(key, value);\n            NodeInternals.attributeRange(destAttrs, key, range);\n        } else\n            numDiscarded++;\n    }\n\n    Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceTag);\n    // special case for <a href rel=nofollow>, only apply to external links:\n    if (sourceEl.nameIs(\"a\") && enforcedAttrs.get(\"rel\").equals(\"nofollow\")) {\n        String href = sourceEl.absUrl(\"href\");\n        if (!href.isEmpty()) {\n            try {\n                URL baseUrl = new URL(sourceEl.baseUri());\n                URL linkUrl = new URL(href);\n                String baseHost = baseUrl.getHost();\n                if (!baseHost.isEmpty() && baseHost.equalsIgnoreCase(linkUrl.getHost())) // same site, so don't set the nofollow\n                    enforcedAttrs.remove(\"rel\");\n            } catch (MalformedURLException ignored) {}\n        }\n    }\n\n    // apply enforced attributes case-insensitively, so a preserved-case source attr is canonicalized to the enforced key\n    for (Attribute enforcedAttr : enforcedAttrs) {\n        destAttrs.removeIgnoreCase(enforcedAttr.getKey());\n        destAttrs.put(enforcedAttr.getKey(), enforcedAttr.getValue());\n    }\n    dest.attributes().addAll(destAttrs); // re-attach, if removed in clear\n    return new ElementMeta(dest, numDiscarded);\n}\n```\n\nEssa refatoração remove a complexidade ciclomática e cognitiva do método original `copySafeNodes` ao dividí-lo em várias funções menores e mais fáceis de entender. A complexidade ciclomática foi reduzida a 6, e a complexidade cognitiva foi reduzida a 13. Além disso, foram removidas algumas condições aninhadas e substituídas por cláusulas de guarda."
+}

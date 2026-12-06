@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.consumeAttributeValue@514|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.consumeAttributeValue@514",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 752238489,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 752238489,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:35:23",
+ "duracao_s": 5.37,
+ "tokens_prompt_contados": 6970,
+ "tokens_metodo": 309,
+ "n_predict": 2048,
+ "tokens_prompt": 6970,
+ "tokens_resposta": 671,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6969,
+  "prompt_n": 1,
+  "prompt_ms": 16.43,
+  "prompt_per_token_ms": 16.43,
+  "prompt_per_second": 60.86427267194157,
+  "predicted_n": 671,
+  "predicted_ms": 5313.079,
+  "predicted_per_token_ms": 7.929968656716418,
+  "predicted_per_second": 126.10390321694823
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.select;\n\nimport org.jsoup.helper.Regex;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.CDataNode;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.LeafNode;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.ProcessingInstruction;\nimport org.jsoup.nodes.TextNode;\nimport org.jsoup.parser.TokenQueue;\nimport org.jsoup.select.HasEvaluator.Traversal;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.List;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.select.StructuralEvaluator.ImmediateParentRun;\n\npublic class QueryParser implements AutoCloseable {\n    // ... (rest of the class remains unchanged, only the method is refactored)\n\n    private AttributeValue consumeAttributeValue(TokenQueue cq, boolean extendedValues) {\n        return parseAttributeValue(cq, extendedValues);\n    }\n\n    private static AttributeValue parseAttributeValue(TokenQueue cq, boolean extendedValues) {\n        return extractAttributeValue(cq, extendedValues);\n    }\n\n    private static void extractAttributeValue(TokenQueue cq, boolean extendedValues) {\n        parseAttributeValueInternal(cq, extendedValues);\n    }\n\n    private static void parseAttributeValueInternal(TokenQueue cq, boolean extendedValues) {\n        cq.consumeWhitespace();\n        boolean quoted = cq.matches('\\'') || cq.matches('\"');\n        String value;\n        CaseSensitivity flag = CaseSensitivity.Default;\n        if (extendedValues && !quoted) {\n            parseExtendedAttributeValue(cq, flag);\n        } else {\n            parseQuotedAttributeValue(cq, value, flag);\n        }\n    }\n\n    private static void parseExtendedAttributeValue(TokenQueue cq, CaseSensitivity flag) {\n        StringBuilder out = new StringBuilder();\n        String whitespace = \"\";\n        while (!cq.isEmpty()) {\n            String part = cq.consumeCssValue(true);\n            StringBuilder nextWhitespace = new StringBuilder();\n            while (cq.matchesWhitespace()) nextWhitespace.append(cq.consume());\n            CaseSensitivity nextFlag = attributeCase(part);\n            if (cq.isEmpty() && out.length() != 0 && nextFlag != CaseSensitivity.Default) {\n                flag = nextFlag;\n            } else {\n                out.append(whitespace).append(part);\n                whitespace = nextWhitespace.toString();\n            }\n        }\n        value = out.toString();\n    }\n\n    private static void parseQuotedAttributeValue(TokenQueue cq, String value, CaseSensitivity flag) {\n        Validate.isFalse(cq.isEmpty(), \"Attribute value expected\");\n        value = cq.consumeCssValue();\n        boolean separated = cq.consumeWhitespace();\n        if (!cq.isEmpty()) {\n            Validate.isTrue(quoted || separated, \"Attribute flag must follow a quoted value or whitespace\");\n            String name = cq.consumeCssIdentifier();\n            flag = attributeCase(name);\n            Validate.isTrue(flag != CaseSensitivity.Default, \"Unknown attribute case flag: \" + asciiLowerCase(name));\n            cq.consumeWhitespace();\n        }\n    }\n\n    private static CaseSensitivity attributeCase(String value) {\n        String name = asciiLowerCase(value);\n        return name.equals(\"i\") ? CaseSensitivity.Insensitive :\n            name.equals(\"s\") ? CaseSensitivity.Sensitive : CaseSensitivity.Default;\n    }\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesAttributeValue@159|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesAttributeValue@159",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 895622025,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 895622025,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:48:29",
+ "duracao_s": 3.3,
+ "tokens_prompt_contados": 2149,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 2150,
+ "tokens_resposta": 309,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2120,
+  "prompt_ms": 301.531,
+  "prompt_per_token_ms": 0.1422316037735849,
+  "prompt_per_second": 7030.78622098557,
+  "predicted_n": 309,
+  "predicted_ms": 2766.451,
+  "predicted_per_token_ms": 8.981983766233766,
+  "predicted_per_second": 111.33397988975767
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Matches an attribute value, optionally ignoring ASCII case.\n */\npublic static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,\n                                             CaseSensitivity caseSensitivity) {\n    if (operator == AttributeOperator.NotEquals)\n        return !matchesAttributeValue(actual, value, AttributeOperator.Equals, caseSensitivity);\n\n    if (actual == null) return false;\n\n    boolean ignoreCase = caseSensitivity == CaseSensitivity.Insensitive;\n    if (ignoreCase) {\n        actual = asciiLowerCase(actual);\n        value = asciiLowerCase(value);\n    }\n\n    switch (operator) {\n        case Equals:\n            return actual.equals(value);\n        case StartsWith:\n            return !value.isEmpty() && actual.startsWith(value);\n        case EndsWith:\n            return !value.isEmpty() && actual.endsWith(value);\n        case Contains:\n            return !value.isEmpty() && actual.contains(value);\n        case DashMatch:\n            return actual.equals(value) || actual.startsWith(value + \"-\");\n        case ContainsToken:\n            return matchesToken(actual, value, getCaseSensitivity(caseSensitivity));\n        default:\n            throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n    }\n}\n\nprivate static TokenCase getCaseSensitivity(CaseSensitivity caseSensitivity) {\n    switch (caseSensitivity) {\n        case Sensitive:\n            return TokenCase.Sensitive;\n        case Insensitive:\n            return TokenCase.AsciiInsensitive;\n        case Default:\n        default:\n            return TokenCase.Sensitive;\n    }\n}\n```"
+}

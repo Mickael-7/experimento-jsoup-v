@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HasEvaluator.Traversal.findMatch@98|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HasEvaluator.Traversal.findMatch@98",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 2015986783,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2015986783,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:06:25",
+ "duracao_s": 7.17,
+ "tokens_prompt_contados": 1254,
+ "tokens_metodo": 122,
+ "n_predict": 2048,
+ "tokens_prompt": 1255,
+ "tokens_resposta": 646,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1254,
+  "prompt_n": 1,
+  "prompt_ms": 11.75,
+  "prompt_per_token_ms": 11.75,
+  "prompt_per_second": 85.1063829787234,
+  "predicted_n": 646,
+  "predicted_ms": 7155.253,
+  "predicted_per_token_ms": 11.093415503875969,
+  "predicted_per_second": 90.14356305779825
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic class HasEvaluator extends Evaluator {\n    // ...\n\n    private boolean findMatch(Node start, NodeIterator<Node> nodes, Element context, Element subject) {\n        for (; start != null; start = next(start)) {\n            if (nodes != null) {\n                nodes.restart(start);\n                if (!startsAtSibling) nodes.next(); // search the whole tree, excluding the subject\n            }\n            do {\n                Node candidate = nodes != null ? nodes.next() : start;\n                if (evaluator.matches(context, candidate, subject)) return true;\n            } while (nodes != null && nodes.hasNext());\n        }\n        return false;\n    }\n\n    private boolean findMatch(Element context, Element subject, Node start, NodeIterator<Node> nodes) {\n        return findMatch(start, nodes, context, subject);\n    }\n\n    private boolean findMatchAny(Element context, Element subject, boolean startAtSibling, boolean descend, boolean nextSiblingOnly) {\n        Node start = first(subject, startAtSibling, descend, nextSiblingOnly);\n        if (start == null) return false;\n        @Nullable NodeIterator<Node> nodes = descend ? NodeIterPool.borrow() : null;\n        try {\n            return findMatch(context, subject, start, nodes);\n        } finally {\n            if (nodes != null) NodeIterPool.release(nodes);\n            // cached matches are only valid for this starting element\n            evaluator.reset();\n        }\n    }\n\n    private boolean findMatchAny(Element context, Element subject) {\n        for (int i = 0; i < traversals.size(); i++) {\n            if (traversals.get(i).matchesAny(context, subject)) return true;\n        }\n        return false;\n    }\n\n    private boolean matches(Element root, Element element) {\n        if (web) {\n            element = documentElementOrSelf(element); // use the document element when testing :has() on a Document\n            if (element == null) return false;\n        }\n        if (!web) root = element;\n        return findMatchAny(root, element);\n    }\n\n    private @Nullable Node first(Element subject, boolean startsAtSibling, boolean descend, boolean nextSiblingOnly) {\n        return first(subject, startsAtSibling, descend, nextSiblingOnly, evaluator.wantsNodes());\n    }\n\n    private @Nullable Node first(Element subject, boolean startsAtSibling, boolean descend, boolean nextSiblingOnly, boolean wantsNodes) {\n        if (!startsAtSibling) {\n            Node child = subject.firstChild();\n            return descend && child != null ? subject : child;\n        }\n        return nextSiblingOnly || !descend && !wantsNodes ? subject.nextElementSibling() : subject.nextSibling();\n    }\n\n    private @Nullable Node next(Node start, boolean nextSiblingOnly, boolean descend, boolean startsAtSibling) {\n        if (nextSiblingOnly || descend && !startsAtSibling) return null;\n        return startsAtSibling && !descend && !evaluator.wantsNodes() ? start.nextElementSibling() : start.nextSibling();\n    }\n\n    private @Nullable Node next(Node start) {\n        return next(start, nextSiblingOnly, descend, startsAtSibling);\n    }\n}\n```"
+}

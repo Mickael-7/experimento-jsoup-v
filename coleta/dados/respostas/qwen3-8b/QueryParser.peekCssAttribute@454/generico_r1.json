@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.peekCssAttribute@454|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.peekCssAttribute@454",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 587691156,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 587691156,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:32:26",
+ "duracao_s": 3.19,
+ "tokens_prompt_contados": 6776,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 6776,
+ "tokens_resposta": 199,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 6773,
+  "prompt_ms": 975.112,
+  "prompt_per_token_ms": 0.14397047098774546,
+  "prompt_per_second": 6945.868782252705,
+  "predicted_n": 199,
+  "predicted_ms": 1543.994,
+  "predicted_per_token_ms": 7.797949494949495,
+  "predicted_per_second": 128.23884030637424
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate String peekCssAttribute(String query, int offset, boolean extendedValues) {\n    int start = offset + 1;\n    char quote = 0;\n    int depth = 1;\n    for (int pos = start; pos < query.length(); pos++) {\n        char c = query.charAt(pos);\n        if (c == '\\\\') {\n            pos++;\n            continue;\n        }\n        if (quote != 0) {\n            if (c == quote) {\n                quote = 0;\n            }\n        } else if (c == '\\'' || c == '\"') {\n            quote = c;\n        } else if (extendedValues && c == '[') {\n            depth++;\n        } else if (c == ']' && --depth == 0) {\n            return query.substring(start, pos);\n        }\n    }\n    throw new Selector.SelectorParseException(\"Did not find balanced marker at '%s'\", query.substring(start));\n}\n```"
+}

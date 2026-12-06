@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.insertAdopted@570|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@570",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 291878284,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 291878284,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:30:28",
+ "duracao_s": 3.26,
+ "tokens_prompt_contados": 10825,
+ "tokens_metodo": 188,
+ "n_predict": 2048,
+ "tokens_prompt": 10825,
+ "tokens_resposta": 388,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10824,
+  "prompt_n": 1,
+  "prompt_ms": 17.473,
+  "prompt_per_token_ms": 17.473,
+  "prompt_per_second": 57.23115664167573,
+  "predicted_n": 388,
+  "predicted_ms": 3187.926,
+  "predicted_per_token_ms": 8.23753488372093,
+  "predicted_per_second": 121.39554054893371
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nvoid insertAdopted(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        insertAdoptedInFosterParent(node, target);\n    } else {\n        insertAdoptedInNormalMode(node, target);\n    }\n}\n\nprivate void insertAdoptedInFosterParent(Node node, Element target) {\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        Element el = stack.get(pos);\n        if (isHtmlEl(el, \"template\")) {\n            insertAdopted(node, el, null);\n            return;\n        }\n        if (isHtmlEl(el, \"table\")) {\n            Element parent = el.parent();\n            if (parent != null) {\n                insertAdopted(node, parent, el);\n            } else {\n                insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);\n            }\n            return;\n        }\n    }\n    target = stack.get(0);\n    insertAdopted(node, target, null);\n}\n\nprivate void insertAdoptedInNormalMode(Node node, Element target) {\n    insertAdopted(node, insertionTarget(target), null);\n}\n\nstatic void insertAdopted(Node node, Element parent, @Nullable Node before) {\n    if (node.parent() != null) node.remove();\n    if (node.parent() != null || (before != null && before.parent() != parent)) return;\n    if (parent instanceof Document && parent.childrenSize() != 0) return;\n    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) return;\n    }\n    if (before == null) {\n        parent.appendChild(node);\n    } else {\n        before.before(node);\n    }\n}\n```"
+}

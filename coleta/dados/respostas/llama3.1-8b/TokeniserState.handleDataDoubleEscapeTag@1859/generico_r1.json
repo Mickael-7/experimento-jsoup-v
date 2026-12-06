@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.handleDataDoubleEscapeTag@1859|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataDoubleEscapeTag@1859",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 405696707,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 405696707,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:23:09",
+ "duracao_s": 5.67,
+ "tokens_prompt_contados": 12558,
+ "tokens_metodo": 166,
+ "n_predict": 2048,
+ "tokens_prompt": 12559,
+ "tokens_resposta": 296,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 12529,
+  "prompt_ms": 1760.615,
+  "prompt_per_token_ms": 0.14052318620799745,
+  "prompt_per_second": 7116.263351158544,
+  "predicted_n": 296,
+  "predicted_ms": 2995.19,
+  "predicted_per_token_ms": 10.153186440677967,
+  "predicted_per_second": 98.49124763370604
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    char currentChar = r.current();\n    if (isAlpha(currentChar)) {\n        String name = r.consumeLetterSequence();\n        t.dataBuffer.append(Normalizer.asciiLowerCase(name));\n        t.emit(name);\n        return;\n    }\n\n    char consumedChar = r.consume();\n    switch (consumedChar) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n        case '/':\n        case '>':\n            if (t.dataBuffer.value().equals(\"script\")) {\n                t.transition(primary);\n            } else {\n                t.transition(fallback);\n            }\n            t.emit(consumedChar);\n            break;\n        default:\n            r.unconsume();\n            t.transition(fallback);\n    }\n\n    if (t.dataBuffer.value().equals(\"script\")) {\n        // Consumed character is not a part of the \"script\" name\n        t.transition(primary);\n    }\n}\n```\n\nNote: This refactored version assumes that the `isAlpha` method is already defined somewhere in the code. If not, you can add it as follows:\n\n```java\nprivate static boolean isAlpha(char c) {\n    return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z';\n}\n```"
+}

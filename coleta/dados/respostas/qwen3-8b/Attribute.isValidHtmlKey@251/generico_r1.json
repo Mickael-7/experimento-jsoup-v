@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Attribute.isValidHtmlKey@251|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Attribute.isValidHtmlKey@251",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 66918122,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 66918122,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:09:02",
+ "duracao_s": 1.69,
+ "tokens_prompt_contados": 2846,
+ "tokens_metodo": 139,
+ "n_predict": 2048,
+ "tokens_prompt": 2846,
+ "tokens_resposta": 143,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 2843,
+  "prompt_ms": 305.421,
+  "prompt_per_token_ms": 0.10742912416461484,
+  "prompt_per_second": 9308.462744866922,
+  "predicted_n": 143,
+  "predicted_ms": 1031.466,
+  "predicted_per_token_ms": 7.263845070422534,
+  "predicted_per_second": 137.66813448043854
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static boolean isValidHtmlKey(String key) {\n    if (key.isEmpty()) {\n        return false;\n    }\n    for (int i = 0; i < key.length(); i++) {\n        char c = key.charAt(i);\n        if (isInvalidHtmlChar(c)) {\n            return false;\n        }\n    }\n    return true;\n}\n\nprivate static boolean isInvalidHtmlChar(char c) {\n    return (c <= 0x1f) || (c >= 0x7f && c <= 0x9f) || c == ' ' || c == '\"' || c == '\\'' || c == '/' || c == '=';\n}\n```"
+}

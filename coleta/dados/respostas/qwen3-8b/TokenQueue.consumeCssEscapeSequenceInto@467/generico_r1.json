@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokenQueue.consumeCssEscapeSequenceInto@467|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssEscapeSequenceInto@467",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1996293248,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1996293248,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:19:46",
+ "duracao_s": 4.07,
+ "tokens_prompt_contados": 4684,
+ "tokens_metodo": 282,
+ "n_predict": 2048,
+ "tokens_prompt": 4684,
+ "tokens_resposta": 328,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 4681,
+  "prompt_ms": 1007.236,
+  "prompt_per_token_ms": 0.21517538987395857,
+  "prompt_per_second": 4647.371618965169,
+  "predicted_n": 328,
+  "predicted_ms": 2597.377,
+  "predicted_per_token_ms": 7.943048929663608,
+  "predicted_per_second": 125.89624070745216
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    private void consumeCssEscapeSequenceInto(StringBuilder out) {\n        if (isEmpty()) {\n            out.append(Replacement);\n            return;\n        }\n\n        char firstEscaped = consume();\n        if (!StringUtil.isHexDigit(firstEscaped)) {\n            out.append(firstEscaped);\n            return;\n        }\n\n        reader.unconsume(); // put back the first hex digit\n        String hexString = reader.consumeMatching(StringUtil::isHexDigit, 6); // consume up to 6 hex digits\n        int codePoint;\n        try {\n            codePoint = Integer.parseInt(hexString, 16);\n        } catch (NumberFormatException e) {\n            throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexString, e);\n        }\n\n        if (isValidCodePoint(codePoint)) {\n            out.appendCodePoint(codePoint);\n        } else {\n            out.append(Replacement);\n        }\n\n        if (!isEmpty()) {\n            char c = current();\n            if (c == '\\r') {\n                advance();\n                if (!isEmpty() && current() == '\\n') advance();\n            } else if (c == ' ' || c == '\\t' || isNewline(c)) {\n                advance();\n            }\n        }\n    }\n\n    private static boolean isValidCodePoint(int codePoint) {\n        return codePoint != 0 && Character.isValidCodePoint(codePoint) && !Character.isSurrogate((char) codePoint);\n    }\n\n    private static boolean isNewline(char c) {\n        return c == '\\n' || c == '\\r' || c == '\\f';\n    }\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.cssNthChild@599|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.cssNthChild@599",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1137247095,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1137247095,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:22:44",
+ "duracao_s": 4.21,
+ "tokens_prompt_contados": 6992,
+ "tokens_metodo": 394,
+ "n_predict": 2048,
+ "tokens_prompt": 6993,
+ "tokens_resposta": 468,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6992,
+  "prompt_n": 1,
+  "prompt_ms": 13.119,
+  "prompt_per_token_ms": 13.119,
+  "prompt_per_second": 76.22532205198567,
+  "predicted_n": 468,
+  "predicted_ms": 4174.662,
+  "predicted_per_token_ms": 8.939319057815846,
+  "predicted_per_second": 111.86534382903334
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `cssNthChild` aplicando as técnicas de refatoração sugeridas:\n\n```java\nprivate Evaluator cssNthChild(boolean last, boolean ofType) {\n    return nthChild(last, ofType, parsePseudoArgument(\":nth-child\", asciiLowerCase(trimAsciiWhitespace(consumeParens()))));\n}\n\nprivate Evaluator nthChild(boolean last, boolean ofType, String pseudoArgument) {\n    return ofType\n        ? (last ? new Evaluator.IsNthLastOfType(parseStep(pseudoArgument), parseOffset(pseudoArgument)) : new Evaluator.IsNthOfType(parseStep(pseudoArgument), parseOffset(pseudoArgument)))\n        : (last ? new Evaluator.IsNthLastChild(parseStep(pseudoArgument), parseOffset(pseudoArgument)) : new Evaluator.IsNthChild(parseStep(pseudoArgument), parseOffset(pseudoArgument)));\n}\n\nprivate int parseStep(String pseudoArgument) {\n    if (\"odd\".equals(pseudoArgument) || \"even\".equals(pseudoArgument)) {\n        return pseudoArgument.equals(\"odd\") ? 2 : 0;\n    } else {\n        Matcher stepM = NthOffset.matcher(pseudoArgument);\n        if (stepM.matches()) {\n            return Integer.parseInt(stepM.group().replaceFirst(\"^\\\\+\", \"\"));\n        } else {\n            throw new Selector.SelectorParseException(\"Could not parse nth-index '%s': unexpected format\", pseudoArgument);\n        }\n    }\n}\n\nprivate int parseOffset(String pseudoArgument) {\n    Matcher stepOffsetM = NthStepOffset.matcher(pseudoArgument);\n    if (stepOffsetM.matches()) {\n        return stepOffsetM.group(4) != null ? Integer.parseInt(stepOffsetM.group(4).replaceFirst(\"^\\\\+\", \"\")) : 0;\n    } else {\n        throw new Selector.SelectorParseException(\"Could not parse nth-index '%s': unexpected format\", pseudoArgument);\n    }\n}\n```\n\nEssa refatoração separou a lógica de parsing do argumento `nth-child` em três métodos menores e mais manejáveis: `nthChild`, `parseStep` e `parseOffset`. Isso ajuda a reduzir a complexidade do método original e a tornar o código mais fácil de entender e manter."
+}

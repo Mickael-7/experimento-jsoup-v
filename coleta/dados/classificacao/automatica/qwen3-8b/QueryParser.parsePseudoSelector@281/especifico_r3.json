@@ -1,0 +1,82 @@
+{
+ "id": "qwen3-8b|QueryParser.parsePseudoSelector@281|especifico|r3",
+ "modelo": "qwen3-8b",
+ "alvo": "QueryParser.parsePseudoSelector@281",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1634513219,
+ "stop_type": "eos",
+ "tokens_prompt": 6973,
+ "tokens_resposta": 950,
+ "marcas": [
+  "piora_classe",
+  "novo_alerta_em_metodo_criado"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 1,
+  "novos": [
+   "handlePseudoSelector(String)"
+  ],
+  "membros_existentes_ignorados": 2,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/qwen3-8b/QueryParser.parsePseudoSelector_281/especifico_r3",
+ "commit": "28504c4427f748f75e9d573b50cd9b0fbe227858",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 34,
+   "cog": 1,
+   "ncss": 67
+  },
+  "metodo_depois": {
+   "cc": 1,
+   "cog": 0,
+   "ncss": 3
+  },
+  "criados": [
+   {
+    "assinatura": "handlePseudoSelector(String)",
+    "cc": 34,
+    "cog": 1,
+    "ncss": 66,
+    "alertas": [
+     "NcssCount",
+     "CyclomaticComplexity"
+    ]
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 211,
+   "soma_cog": 159,
+   "soma_ncss": 508,
+   "n_metodos": 52,
+   "alertas_projeto": 9,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 2,
+    "CyclomaticComplexity": 5,
+    "GodClass": 1,
+    "NcssCount": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 212,
+   "soma_cog": 159,
+   "soma_ncss": 510,
+   "n_metodos": 53,
+   "alertas_projeto": 9,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 2,
+    "CyclomaticComplexity": 5,
+    "GodClass": 1,
+    "NcssCount": 1
+   }
+  }
+ },
+ "classe": "sem_efeito",
+ "motivo": "",
+ "reduz": [
+  "cc",
+  "ncss"
+ ]
+}

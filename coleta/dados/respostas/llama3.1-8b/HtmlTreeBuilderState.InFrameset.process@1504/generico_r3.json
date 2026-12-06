@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InFrameset.process@1504|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InFrameset.process@1504",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 849180323,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 849180323,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:09:43",
+ "duracao_s": 15.93,
+ "tokens_prompt_contados": 15217,
+ "tokens_metodo": 339,
+ "n_predict": 2048,
+ "tokens_prompt": 15218,
+ "tokens_resposta": 1556,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15217,
+  "prompt_n": 1,
+  "prompt_ms": 19.291,
+  "prompt_per_token_ms": 19.291,
+  "prompt_per_second": 51.837644497434034,
+  "predicted_n": 1556,
+  "predicted_ms": 15888.41,
+  "predicted_per_token_ms": 10.217627009646302,
+  "predicted_per_second": 97.87008265773606
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `process` refatorado, juntamente com alguns métodos novos que foram criados para melhorar a organização e a legibilidade do código:\n\n```java\nprivate static boolean processToken(Token t, HtmlTreeBuilder tb) {\n    return processToken(t.type, t, tb);\n}\n\nprivate static boolean processToken(TokenType type, Token t, HtmlTreeBuilder tb) {\n    switch (type) {\n        case Character:\n            return processCharacterToken(t, tb);\n        case Comment:\n            return processCommentToken(t, tb);\n        case Doctype:\n            return processDoctypeToken(t, tb);\n        case StartTag:\n            return processStartTagToken(t, tb);\n        case EndTag:\n            return processEndTagToken(t, tb);\n        case EOF:\n            return processEoftoken(t, tb);\n        default:\n            Validate.wtf(\"Unexpected token type: \" + type);\n    }\n}\n\nprivate boolean processCharacterToken(Token t, HtmlTreeBuilder tb) {\n    if (isWhitespace(t)) {\n        tb.insertCharacterNode(t.asCharacter());\n        return true;\n    } else {\n        tb.error(this);\n        tb.processWithFosterInserts(t);\n        return true;\n    }\n}\n\nprivate boolean processCommentToken(Token t, HtmlTreeBuilder tb) {\n    tb.insertCommentNode(t.asComment());\n    return true;\n}\n\nprivate boolean processDoctypeToken(Token t, HtmlTreeBuilder tb) {\n    tb.error(this);\n    return false;\n}\n\nprivate boolean processStartTagToken(Token t, HtmlTreeBuilder tb) {\n    return processStartTag(t.asStartTag(), tb);\n}\n\nprivate boolean processEndTagToken(Token t, HtmlTreeBuilder tb) {\n    return processEndTag(t.asEndTag(), tb);\n}\n\nprivate boolean processEoftoken(Token t, HtmlTreeBuilder tb) {\n    tb.error(this);\n    tb.pop();\n    tb.transition(tb.originalState());\n    return tb.process(t);\n}\n\nprivate boolean processStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    String name = startTag.normalName();\n    if (isHtmlEl(startTag)) {\n        return processHtmlStartTag(startTag, tb);\n    } else if (isSpecial(startTag)) {\n        return processSpecialStartTag(startTag, tb);\n    } else if (name.equals(\"html\")) {\n        return processHtmlStartTag(startTag, tb);\n    } else if (name.equals(\"body\")) {\n        return processBodyStartTag(startTag, tb);\n    } else if (name.equals(\"frameset\")) {\n        return processFramesetStartTag(startTag, tb);\n    } else if (name.equals(\"template\")) {\n        return processTemplateStartTag(startTag, tb);\n    } else {\n        return processOtherStartTag(startTag, tb);\n    }\n}\n\nprivate boolean processHtmlStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    tb.error(this);\n    tb.processStartTag(\"html\");\n    return tb.process(startTag);\n}\n\nprivate boolean processSpecialStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    tb.error(this);\n    return false;\n}\n\nprivate boolean processBodyStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    tb.error(this);\n    tb.processStartTag(\"body\");\n    return tb.process(startTag);\n}\n\nprivate boolean processFramesetStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    tb.error(this);\n    tb.insertElementFor(startTag);\n    return true;\n}\n\nprivate boolean processTemplateStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    tb.error(this);\n    tb.pushTemplateMode();\n    tb.transition(InTemplate);\n    return tb.process(startTag);\n}\n\nprivate boolean processOtherStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    String name = startTag.normalName();\n    if (isForeignEl(startTag)) {\n        return processForeignStartTag(startTag, tb);\n    } else {\n        return processHtmlStartTag(startTag, tb);\n    }\n}\n\nprivate boolean processForeignStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    String namespace = tb.currentElNs();\n    tb.insertForeignElementFor(startTag, namespace);\n    return true;\n}\n\nprivate boolean processEndTag(Token.EndTag endTag, HtmlTreeBuilder tb) {\n    String name = endTag.normalName();\n    if (name.equals(\"template\")) {\n        return processTemplateEndTag(endTag, tb);\n    } else if (name.equals(\"frameset\")) {\n        return processFramesetEndTag(endTag, tb);\n    } else {\n        return processHtmlEndTag(endTag, tb);\n    }\n}\n\nprivate boolean processTemplateEndTag(Token.EndTag endTag, HtmlTreeBuilder tb) {\n    tb.error(this);\n    tb.pop();\n    tb.transition(InHead);\n    return true;\n}\n\nprivate boolean processFramesetEndTag(Token.EndTag endTag, HtmlTreeBuilder tb) {\n    tb.error(this);\n    tb.pop();\n    tb.transition(InBody);\n    return true;\n}\n\nprivate boolean processHtmlEndTag(Token.EndTag endTag, HtmlTreeBuilder tb) {\n    String name = endTag.normalName();\n    if (name.equals(\"html\")) {\n        return processHtmlEndTag(endTag, tb);\n    } else {\n        tb.error(this);\n        return false;\n    }\n}\n\nprivate boolean processHtmlEndTag(Token.EndTag endTag, HtmlTreeBuilder tb) {\n    if (!tb.inTableScope(\"html\")) {\n        tb.error(this);\n        return false;\n    } else {\n        tb.popStackToClose(\"html\");\n        tb.clearFormattingElementsToLastMarker();\n        tb.transition(InBody);\n        return true;\n    }\n}\n```\n\nOs novos métodos foram criados para melhorar a organização e a legibilidade do código. Os métodos `processToken` e `processToken` foram criados para processar os diferentes tipos de tokens. O método `processCharacterToken` foi criado para processar tokens de caracteres, o método `processCommentToken` foi criado para processar tokens de comentários, o método `processDoctypeToken` foi criado para processar tokens de tipo de documento, o método `processStartTagToken` foi criado para processar tokens de início de tag, o método `processEndTagToken` foi criado para processar tokens de fim de tag e o método `processEoftoken` foi criado para processar tokens EOF.\n\nOs métodos `processStartTag` e `processEndTag` foram criados para processar os diferentes tipos de tags. O método `processHtmlStartTag` foi criado para processar tags de início de documento, o método `processSpecialStartTag` foi criado para processar tags de início de elemento especial, o método `processBodyStartTag` foi criado para processar tags de início de corpo, o método `processFramesetStartTag` foi criado para processar tags de início de frameset, o método `processTemplateStartTag` foi criado para processar tags de início de modelo de template e o método `processOtherStartTag` foi criado para processar tags de início de elemento não especial.\n\nOs métodos `processTemplateEndTag` e `processFramesetEndTag` foram criados para processar tags de fim de modelo de template e tags de fim de frameset, respectivamente. O método `processHtmlEndTag` foi criado para processar tags de fim de documento."
+}

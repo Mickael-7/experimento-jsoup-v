@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.consumeAttributeValue@514|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.consumeAttributeValue@514",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 313172641,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 313172641,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:20:30",
+ "duracao_s": 6.17,
+ "tokens_prompt_contados": 6793,
+ "tokens_metodo": 309,
+ "n_predict": 2048,
+ "tokens_prompt": 6794,
+ "tokens_resposta": 539,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 6764,
+  "prompt_ms": 710.312,
+  "prompt_per_token_ms": 0.10501360141927854,
+  "prompt_per_second": 9522.575994774126,
+  "predicted_n": 539,
+  "predicted_ms": 4910.664,
+  "predicted_per_token_ms": 9.127628252788103,
+  "predicted_per_second": 109.55748550501521
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate AttributeValue consumeAttributeValue(TokenQueue tq, boolean web) {\n    return consumeAttributeValueInternal(tq, web, false);\n}\n\nprivate AttributeValue consumeAttributeValueInternal(TokenQueue tq, boolean web, boolean extended) {\n    tq.consumeWhitespace();\n    boolean quoted = tq.matches('\\'') || tq.matches('\"');\n    String value;\n    CaseSensitivity flag = CaseSensitivity.Default;\n    if (extended && !quoted) {\n        StringBuilder out = new StringBuilder();\n        String whitespace = \"\";\n        while (!tq.isEmpty()) {\n            String part = tq.consumeCssValue(true);\n            StringBuilder nextWhitespace = new StringBuilder();\n            while (tq.matchesWhitespace()) nextWhitespace.append(tq.consume());\n            CaseSensitivity nextFlag = attributeCase(part);\n            if (tq.isEmpty() && out.length() != 0 && nextFlag != CaseSensitivity.Default)\n                flag = nextFlag;\n            else\n                out.append(whitespace).append(part);\n            whitespace = nextWhitespace.toString();\n        }\n        value = out.toString();\n    } else {\n        Validate.isFalse(tq.isEmpty(), \"Attribute value expected\");\n        value = tq.consumeCssValue();\n        boolean separated = tq.consumeWhitespace();\n        if (!tq.isEmpty()) {\n            Validate.isTrue(quoted || separated, \"Attribute flag must follow a quoted value or whitespace\");\n            String name = tq.consumeCssIdentifier();\n            flag = attributeCase(name);\n            Validate.isTrue(flag != CaseSensitivity.Default, \"Unknown attribute case flag: \" + asciiLowerCase(name));\n            tq.consumeWhitespace();\n        }\n    }\n    Validate.isTrue(tq.isEmpty(), \"Unexpected token after attribute value\");\n    return new AttributeValue(value, flag);\n}\n\nprivate AttributeValue parseAttributeValue(TokenQueue tq, boolean web) {\n    return parseAttributeValueInternal(tq, web, false);\n}\n\nprivate AttributeValue parseAttributeValueInternal(TokenQueue tq, boolean web, boolean extended) {\n    if (tq.matches('\\'') || tq.matches('\"')) {\n        return new AttributeValue(tq.consumeQuoted(), CaseSensitivity.Default);\n    } else if (extended) {\n        return consumeAttributeValueInternal(tq, web, true);\n    } else {\n        return consumeAttributeValueInternal(tq, web, false);\n    }\n}\n```\n\nNovo método `parseAttributeValue` que chama o método `consumeAttributeValueInternal` para obter o valor do atributo. O método `consumeAttributeValueInternal` é responsável por consumir o valor do atributo e o método `parseAttributeValueInternal` é responsável por decidir se deve consumir o valor do atributo como uma string literal ou como um valor com flags de caso sensitivo."
+}

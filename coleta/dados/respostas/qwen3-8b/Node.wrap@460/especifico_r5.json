@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Node.wrap@460|especifico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Node.wrap@460",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 37504598,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 37504598,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:18:20",
+ "duracao_s": 10.91,
+ "tokens_prompt_contados": 8830,
+ "tokens_metodo": 312,
+ "n_predict": 2048,
+ "tokens_prompt": 8830,
+ "tokens_resposta": 1075,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 8829,
+  "prompt_n": 1,
+  "prompt_ms": 16.257,
+  "prompt_per_token_ms": 16.257,
+  "prompt_per_second": 61.511964077012976,
+  "predicted_n": 1075,
+  "predicted_ms": 10829.495,
+  "predicted_per_token_ms": 10.083328677839852,
+  "predicted_per_second": 99.17359950764093
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.nodes;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.QuietAppendable;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.parser.ParseSettings;\nimport org.jsoup.select.NodeFilter;\nimport org.jsoup.select.NodeVisitor;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.IOException;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.Iterator;\nimport java.util.LinkedList;\nimport java.util.List;\nimport java.util.function.Consumer;\nimport java.util.stream.Stream;\n\npublic abstract class Node implements Cloneable {\n    // ... (rest of the class remains unchanged)\n\n    public Node wrap(String html) {\n        Validate.notEmpty(html);\n        if (parseAndWrap(html)) {\n            handleWrapRemainder();\n        }\n        return this;\n    }\n\n    private boolean parseAndWrap(String html) {\n        Element context = getContextElement();\n        List<Node> wrapChildren = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());\n        Node wrapNode = wrapChildren.get(0);\n        if (!(wrapNode instanceof Element)) {\n            return false;\n        }\n        return true;\n    }\n\n    private Element getContextElement() {\n        return parentNode != null && parentNode instanceof Element ? (Element) parentNode : (this instanceof Element ? (Element) this : null);\n    }\n\n    private void handleWrapRemainder() {\n        Element wrap = (Element) wrapChildren.get(0);\n        Element deepest = getDeepChild(wrap);\n        if (parentNode != null) {\n            parentNode.replaceChild(this, wrap);\n        }\n        deepest.addChildren(this);\n        if (wrapChildren.size() > 0) {\n            for (int i = 0; i < wrapChildren.size(); i++) {\n                Node remainder = wrapChildren.get(i);\n                if (remainder != wrap) {\n                    if (remainder.parentNode != null) {\n                        remainder.parentNode.removeChild(remainder);\n                    }\n                    wrap.after(remainder);\n                }\n            }\n        }\n    }\n\n    private void replaceChild(Node out, Node in) {\n        Validate.isTrue(out.parentNode == this);\n        Validate.notNull(in);\n        if (out == in) {\n            return;\n        }\n        Element parent = (Element) this;\n        validateChild(in);\n        in.setParentNodeUnchecked(parent);\n        final int index = out.siblingIndex();\n        ensureChildNodes().set(index, in);\n        in.setSiblingIndex(index);\n        out.parentNode = null;\n        parent.childNodes.incrementMod();\n    }\n\n    private void removeChild(Node out) {\n        Validate.isTrue(out.parentNode == this);\n        Element el = (Element) this;\n        if (el.hasValidChildren()) {\n            ensureChildNodes().remove(out.siblingIndex);\n        } else {\n            ensureChildNodes().remove(out);\n        }\n        el.invalidateChildren();\n        out.parentNode = null;\n    }\n\n    private void addChildren(Node... children) {\n        validateChildren(children);\n        final List<Node> nodes = ensureChildNodes();\n        Element parent = (Element) this;\n        for (Node child : children) {\n            child.setParentNodeUnchecked(parent);\n            nodes.add(child);\n            child.setSiblingIndex(nodes.size() - 1);\n        }\n    }\n\n    private void addChildren(int index, Node... children) {\n        Validate.notNull(children);\n        if (children.length == 0) {\n            return;\n        }\n        validateChildren(children);\n        final List<Node> nodes = ensureChildNodes();\n        Element parent = (Element) this;\n        final Node firstParent = children[0].parent();\n        if (firstParent != null && firstParent.childNodeSize() == children.length) {\n            boolean sameList = true;\n            final List<Node> firstParentNodes = firstParent.ensureChildNodes();\n            int i = children.length;\n            while (i-- > 0) {\n                if (children[i] != firstParentNodes.get(i)) {\n                    sameList = false;\n                    break;\n                }\n            }\n            if (sameList) {\n                firstParent.empty();\n                nodes.addAll(index, Arrays.asList(children));\n                for (int j = 0; j < children.length; j++) {\n                    children[j].setParentNodeUnchecked(parent);\n                }\n                if (parent.hasValidChildren()) {\n                    parent.reindexChildren(index);\n                }\n                return;\n            }\n        }\n        for (Node child : children) {\n            child.setParentNodeUnchecked(parent);\n        }\n        nodes.addAll(index, Arrays.asList(children));\n        if (parent.hasValidChildren()) {\n            parent.reindexChildren(index);\n        }\n    }\n\n    private void validateChild(Node child) {\n        Validate.isFalse(child == this, \"Cannot add a node here because it would create a cycle.\");\n        if (child.childNodeSize() == 0) {\n            return;\n        }\n        for (Node ancestor = parentNode; ancestor != null; ancestor = ancestor.parentNode) {\n            Validate.isFalse(ancestor == child, \"Cannot add a node here because it would create a cycle.\");\n        }\n    }\n\n    private void validateChildren(Node[] children) {\n        Validate.notNull(children);\n        for (Node child : children) {\n            Validate.notNull(child, \"Array must not contain any null objects\");\n            validateChild(child);\n        }\n    }\n}\n```"
+}

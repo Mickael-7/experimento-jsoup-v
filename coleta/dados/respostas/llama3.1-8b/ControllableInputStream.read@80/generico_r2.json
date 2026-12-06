@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 121405167,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 121405167,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:47:28",
+ "duracao_s": 4.27,
+ "tokens_prompt_contados": 2760,
+ "tokens_metodo": 372,
+ "n_predict": 2048,
+ "tokens_prompt": 2761,
+ "tokens_resposta": 496,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2760,
+  "prompt_n": 1,
+  "prompt_ms": 12.048,
+  "prompt_per_token_ms": 12.048,
+  "prompt_per_second": 83.00132802124834,
+  "predicted_n": 496,
+  "predicted_ms": 4252.757,
+  "predicted_per_token_ms": 8.591428282828282,
+  "predicted_per_second": 116.39508206088428
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\npublic int read(byte[] b, int off, int len) throws IOException {\n    long startTimeNanos = System.nanoTime();\n\n    boolean capped = maxSize != 0;\n    if (interrupted)\n        return -1;\n    if (Thread.currentThread().isInterrupted()) {\n        // interrupted latches, because parse() may call twice\n        interrupted = true;\n        return -1;\n    }\n    if (capped && remaining <= 0) {\n        if (checkTruncated()) return -1;\n        contentLength = readPos;\n        emitProgress();\n        return -1;\n    }\n\n    if (capped && len > remaining)\n        len = remaining; // don't read more than desired, even if available\n    if (capped) buff.capRemaining(remaining);\n    else buff.uncap();\n\n    int bytesRead = 0;\n    while (true) { // loop trying to read until we get some data or hit the overall timeout, if we have one\n        if (expired(startTimeNanos, timeout)) {\n            throw new SocketTimeoutException(\"Read timeout\");\n        }\n\n        try {\n            final int read = super.read(b, off, len);\n            if (read == -1) { // completed\n                contentLength = readPos;\n            } else {\n                if (capped && read > 0) {\n                    remaining -= read; // track bytes returned to the caller\n                }\n                // todo: use long progress values in the public API; saturate until that is available\n                readPos = read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read;\n            }\n            bytesRead = read;\n            emitProgress();\n            return bytesRead;\n        } catch (SocketTimeoutException e) {\n            if (expired(startTimeNanos, timeout)) {\n                throw e;\n            }\n        }\n    }\n}\n\nprivate boolean expired(long startTimeNanos, long timeout) {\n    if (timeout == 0)\n        return false;\n\n    final long now = System.nanoTime();\n    final long dur = now - startTimeNanos;\n    return (dur > timeout);\n}\n```\n\nMétodo `expired` foi movido para um novo método `expired` que recebe dois parâmetros: `startTimeNanos` e `timeout`. Isso permite a chamada desse método por diferentes partes do código sem ter que calcular o tempo de início novamente."
+}

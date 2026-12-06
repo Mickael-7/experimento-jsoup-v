@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InRow.process@1269|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InRow.process@1269",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 748726648,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 748726648,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:57:44",
+ "duracao_s": 8.11,
+ "tokens_prompt_contados": 15216,
+ "tokens_metodo": 496,
+ "n_predict": 2048,
+ "tokens_prompt": 15217,
+ "tokens_resposta": 485,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 15187,
+  "prompt_ms": 2101.322,
+  "prompt_per_token_ms": 0.1383632053730164,
+  "prompt_per_second": 7227.354969871347,
+  "predicted_n": 485,
+  "predicted_ms": 4925.505,
+  "predicted_per_token_ms": 10.176663223140496,
+  "predicted_per_second": 98.26403587043359
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void process(Token t, HtmlTreeBuilder tb) {\n    if (this == InRow) {\n        return processRow(t, tb);\n    } else {\n        return processCommon(t, tb);\n    }\n}\n\nprivate boolean processCommon(Token t, HtmlTreeBuilder tb) {\n    switch (t.type) {\n        case Character:\n            processCharacter(t, tb);\n            break;\n        case Comment:\n            processComment(t, tb);\n            break;\n        case Doctype:\n            tb.error(this);\n            return false;\n        case StartTag:\n            processStartTag(t, tb);\n            break;\n        case EndTag:\n            processEndTag(t, tb);\n            break;\n        case EOF:\n            return tb.process(t, tb.originalState());\n        default:\n            Validate.wtf(\"Unexpected state: \" + t.type);\n    }\n    return true;\n}\n\nprivate boolean processCharacter(Token t, HtmlTreeBuilder tb) {\n    Token.Character c = t.asCharacter();\n    if (StringUtil.isBlank(c.getData())) {\n        tb.insertCharacterNode(c);\n        return true;\n    }\n    // Process character data\n}\n\nprivate boolean processComment(Token t, HtmlTreeBuilder tb) {\n    tb.insertCommentNode(t.asComment());\n    return true;\n}\n\nprivate boolean processStartTag(Token t, HtmlTreeBuilder tb) {\n    Token.StartTag startTag = t.asStartTag();\n    // Process start tag\n}\n\nprivate boolean processEndTag(Token t, HtmlTreeBuilder tb) {\n    Token.EndTag endTag = t.asEndTag();\n    // Process end tag\n}\n\nprivate boolean processRow(Token t, HtmlTreeBuilder tb) {\n    // Process row\n}\n```\n\nNovos métodos:\n\n```java\nprivate boolean processCharacter(Token t, HtmlTreeBuilder tb) {\n    // Process character data\n}\n\nprivate boolean processComment(Token t, HtmlTreeBuilder tb) {\n    tb.insertCommentNode(t.asComment());\n    return true;\n}\n\nprivate boolean processStartTag(Token t, HtmlTreeBuilder tb) {\n    Token.StartTag startTag = t.asStartTag();\n    // Process start tag\n}\n\nprivate boolean processEndTag(Token t, HtmlTreeBuilder tb) {\n    Token.EndTag endTag = t.asEndTag();\n    // Process end tag\n}\n\nprivate boolean processRow(Token t, HtmlTreeBuilder tb) {\n    // Process row\n}\n```"
+}

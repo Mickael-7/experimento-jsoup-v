@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesToken@189|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 578218374,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 578218374,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:49:23",
+ "duracao_s": 4.53,
+ "tokens_prompt_contados": 2147,
+ "tokens_metodo": 292,
+ "n_predict": 2048,
+ "tokens_prompt": 2148,
+ "tokens_resposta": 511,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2147,
+  "prompt_n": 1,
+  "prompt_ms": 12.118,
+  "prompt_per_token_ms": 12.118,
+  "prompt_per_second": 82.5218682950982,
+  "predicted_n": 511,
+  "predicted_ms": 4509.231,
+  "predicted_per_token_ms": 8.841629411764705,
+  "predicted_per_second": 113.10132481569475
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Matches a complete token separated by ASCII whitespace.\n */\npublic static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    if (value.isEmpty()) return false;\n    String[] tokenArray = tokens.split(\"\\\\s+\");\n    return matchesTokenArray(tokenArray, value, tokenCase);\n}\n\nprivate static boolean matchesTokenArray(String[] tokens, String value, TokenCase tokenCase) {\n    if (value.length() == 0) return false;\n    if (tokens.length == 1 && value.length() == tokens[0].length()) {\n        if (tokenCase == TokenCase.Sensitive) return value.equals(tokens[0]);\n        if (tokenCase == TokenCase.UnicodeInsensitive) return value.equalsIgnoreCase(tokens[0]);\n        return matchesAsciiRegion(tokens[0], 0, value);\n    }\n\n    boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;\n    for (int i = 0; i < tokens.length; i++) {\n        if (tokens[i].isEmpty()) continue;\n        if (i == tokens.length - 1 && tokens[i].length() == value.length()) {\n            if (tokenCase == TokenCase.AsciiInsensitive) return matchesAsciiRegion(tokens[i], 0, value);\n            return tokens[i].regionMatches(unicodeInsensitive, 0, value, 0, value.length());\n        }\n        if (value.startsWith(tokens[i])) {\n            if (i == tokens.length - 1) return true;\n            if (i + 1 == tokens.length) return false;\n            if (value.length() >= tokens[i + 1].length() && value.startsWith(tokens[i + 1])) {\n                if (tokenCase == TokenCase.AsciiInsensitive) return matchesAsciiRegion(tokens[i + 1], 0, value.substring(tokens[i].length()));\n                return tokens[i + 1].regionMatches(unicodeInsensitive, 0, value.substring(tokens[i].length()), 0, value.length() - tokens[i].length());\n            }\n            return false;\n        }\n    }\n    return false;\n}\n\n/**\n * Compares a token region ignoring ASCII case, without folding Unicode letters.\n */\nprivate static boolean matchesAsciiRegion(String token, int start, String value) {\n    for (int i = 0; i < value.length(); i++) {\n        if (Normalizer.asciiLowerCase(token.charAt(start + i)) != Normalizer.asciiLowerCase(value.charAt(i)))\n            return false;\n    }\n    return true;\n}\n```"
+}

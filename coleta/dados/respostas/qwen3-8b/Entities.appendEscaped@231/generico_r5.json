@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Entities.appendEscaped@231|generico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Entities.appendEscaped@231",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 181768226,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 181768226,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:15:03",
+ "duracao_s": 5.71,
+ "tokens_prompt_contados": 3991,
+ "tokens_metodo": 513,
+ "n_predict": 2048,
+ "tokens_prompt": 3991,
+ "tokens_resposta": 584,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3990,
+  "prompt_n": 1,
+  "prompt_ms": 21.267,
+  "prompt_per_token_ms": 21.267,
+  "prompt_per_second": 47.02120656416044,
+  "predicted_n": 584,
+  "predicted_ms": 5670.736,
+  "predicted_per_token_ms": 9.726819897084047,
+  "predicted_per_second": 102.8085243255902
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static void appendEscaped(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode,\n        CoreCharset coreCharset, CharsetEncoder fallback) {\n    if (escapeMode == EscapeMode.xhtml && !isValidXmlChar(codePoint)) {\n        return;\n    }\n\n    final char c = (char) codePoint;\n    if (codePoint < Character.MIN_SUPPLEMENTARY_CODE_POINT) {\n        switch (c) {\n            case '&':\n                accum.append(\"&amp;\");\n                break;\n            case 0xA0:\n                appendNbsp(accum, escapeMode);\n                break;\n            case '<':\n                accum.append(\"&lt;\");\n                break;\n            case '>':\n                accum.append(\"&gt;\");\n                break;\n            case '\"':\n                if ((options & ForAttribute) != 0) {\n                    accum.append(\"&quot;\");\n                } else {\n                    accum.append(c);\n                }\n                break;\n            case '\\'':\n                appendApos(accum, options, escapeMode);\n                break;\n            case 0x9:\n            case 0xA:\n            case 0xD:\n                accum.append(c);\n                break;\n            default:\n                if (c < 0x20 || !canEncode(coreCharset, codePoint, fallback)) {\n                    appendEncoded(accum, escapeMode, codePoint);\n                } else {\n                    accum.append(c);\n                }\n        }\n    } else {\n        if (canEncode(coreCharset, codePoint, fallback)) {\n            char[] chars = charBuf.get();\n            int len = Character.toChars(codePoint, chars, 0);\n            accum.append(chars, 0, len);\n        } else {\n            appendEncoded(accum, escapeMode, codePoint);\n        }\n    }\n}\n\nprivate static void appendEncoded(QuietAppendable accum, EscapeMode escapeMode, int codePoint) {\n    final String name = escapeMode.nameForCodepoint(codePoint);\n    if (!emptyName.equals(name)) {\n        accum.append('&').append(name).append(';');\n    } else {\n        accum.append(\"&#x\").append(Integer.toHexString(codePoint)).append(';');\n    }\n}\n\nprivate static void appendNbsp(QuietAppendable accum, EscapeMode escapeMode) {\n    if (escapeMode != EscapeMode.xhtml) {\n        accum.append(\"&nbsp;\");\n    } else {\n        accum.append(\"&#xa0;\");\n    }\n}\n\nprivate static void appendApos(QuietAppendable accum, int options, EscapeMode escapeMode) {\n    if ((options & ForAttribute) != 0 && (options & ForText) != 0) {\n        if (escapeMode == EscapeMode.xhtml) {\n            accum.append(\"&#x27;\");\n        } else {\n            accum.append(\"&apos;\");\n        }\n    } else {\n        accum.append('\\'');\n    }\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.parseSelector@116|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.parseSelector@116",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1167132161,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1167132161,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:28:23",
+ "duracao_s": 4.24,
+ "tokens_prompt_contados": 6770,
+ "tokens_metodo": 205,
+ "n_predict": 2048,
+ "tokens_prompt": 6770,
+ "tokens_resposta": 242,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 6767,
+  "prompt_ms": 1321.178,
+  "prompt_per_token_ms": 0.19523836264223438,
+  "prompt_per_second": 5121.944204338854,
+  "predicted_n": 242,
+  "predicted_ms": 2425.783,
+  "predicted_per_token_ms": 10.065489626556015,
+  "predicted_per_second": 99.34936472058712
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    private Evaluator parseSelector() {\n        tq.consumeWhitespace();\n        char leading = tq.matchesAny(Combinators) ? tq.consume() : 0;\n        if (leading != 0) {\n            consumeStructuralStep();\n            return parseSelectorWithCombinator(leading);\n        }\n        return parseSimpleSequence();\n    }\n\n    private Evaluator parseSelectorWithCombinator(char leading) {\n        List<Evaluator> compounds = new ArrayList<>();\n        List<Character> combinators = new ArrayList<>();\n        compounds.add(parseSimpleSequence());\n        while (true) {\n            char combinator = tq.consumeWhitespace() ? ' ' : 0;\n            if (tq.matchesAny(Combinators)) {\n                combinator = tq.consume();\n            } else if (tq.matchesAny(SequenceEnders) || tq.isEmpty()) {\n                break;\n            }\n            if (combinator == 0) {\n                break;\n            }\n            consumeStructuralStep();\n            combinators.add(combinator);\n            compounds.add(parseSimpleSequence());\n        }\n        return new ComplexSelector(compounds, combinators, leading).evaluator();\n    }\n```"
+}

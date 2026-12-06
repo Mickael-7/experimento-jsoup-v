@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|StructuralEvaluator.ImmediateParentRun.evaluateMatch@205|especifico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "StructuralEvaluator.ImmediateParentRun.evaluateMatch@205",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 832100820,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 832100820,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:36:52",
+ "duracao_s": 1.72,
+ "tokens_prompt_contados": 2033,
+ "tokens_metodo": 175,
+ "n_predict": 2048,
+ "tokens_prompt": 2033,
+ "tokens_resposta": 239,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2032,
+  "prompt_n": 1,
+  "prompt_ms": 10.655,
+  "prompt_per_token_ms": 10.655,
+  "prompt_per_second": 93.85265133740029,
+  "predicted_n": 239,
+  "predicted_ms": 1700.016,
+  "predicted_per_token_ms": 7.1429243697479,
+  "predicted_per_second": 139.99868236534243
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\nboolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {\n    if (!web && node == root) {\n        return false; // cannot match as the second eval (first parent test) would be above the root\n    }\n\n    return checkImmediateParentChain(root, node, anchor, evaluators);\n}\n\nprivate boolean checkImmediateParentChain(Element root, Node node, @Nullable Element anchor, ArrayList<Evaluator> evaluators) {\n    for (int i = evaluators.size() - 1; i >= 0; --i) {\n        if (node == null) {\n            return false;\n        }\n\n        Evaluator eval = evaluators.get(i);\n        boolean matches = anchor != null && node instanceof LeafNode\n                ? eval.matchesRelative(root, node, anchor)\n                : eval.matches(root, node, anchor);\n\n        if (!matches) {\n            return false;\n        }\n\n        if (i > 0) {\n            if (anchor != null && !web && node == root) {\n                return false;\n            }\n            node = node.parent();\n        }\n    }\n\n    return true;\n}\n```"
+}

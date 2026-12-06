@@ -1,0 +1,56 @@
+{
+ "id": "qwen3-8b|DataUtil.detectCharsetFromBom@406|especifico|r5",
+ "modelo": "qwen3-8b",
+ "alvo": "DataUtil.detectCharsetFromBom@406",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1524660955,
+ "stop_type": "eos",
+ "tokens_prompt": 4603,
+ "tokens_resposta": 825,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "detectCharsetFromBomInternal(ControllableInputStream)",
+   "isUtf32Bom(byte[])",
+   "isUtf16Bom(byte[])",
+   "isUtf8Bom(byte[])"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/DataUtil.detectCharsetFromBom_406/especifico_r5",
+ "commit": "b5429602a6773c8fde319249e5421803f9245e63",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "10",
+   "0",
+   "0"
+  ],
+  "testes_falhos": [
+   "ConnectTest.getUtf8Bom",
+   "ConnectTest.streamerGetUtf8Bom",
+   "DataUtilTest.discardsSpuriousByteOrderMark",
+   "DataUtilTest.discardsSpuriousByteOrderMarkWhenNoCharsetSet",
+   "DataUtilTest.streamerSupportsZippedUTF8BOM",
+   "DataUtilTest.supportsUTF8BOM",
+   "DataUtilTest.supportsZippedUTF8BOM",
+   "HtmlParserTest.handlesXmlDeclAndCommentsBeforeDoctype",
+   "org.jsoup.helper.DataUtilTest.discardsSpuriousByteOrderMark",
+   "org.jsoup.helper.DataUtilTest.discardsSpuriousByteOrderMarkWhenNoCharsetSet",
+   "org.jsoup.helper.DataUtilTest.streamerSupportsZippedUTF8BOM",
+   "org.jsoup.helper.DataUtilTest.supportsUTF8BOM",
+   "org.jsoup.helper.DataUtilTest.supportsZippedUTF8BOM",
+   "org.jsoup.integration.ConnectTest.getUtf8Bom",
+   "org.jsoup.integration.ConnectTest.streamerGetUtf8Bom",
+   "org.jsoup.integration.HttpClientConnectTest.getUtf8Bom",
+   "org.jsoup.integration.HttpClientConnectTest.streamerGetUtf8Bom",
+   "org.jsoup.parser.HtmlParserTest.handlesXmlDeclAndCommentsBeforeDoctype"
+  ]
+ }
+}

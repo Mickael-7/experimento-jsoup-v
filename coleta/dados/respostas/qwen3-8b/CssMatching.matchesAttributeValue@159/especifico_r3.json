@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|CssMatching.matchesAttributeValue@159|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesAttributeValue@159",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1504739549,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1504739549,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:03:44",
+ "duracao_s": 3.65,
+ "tokens_prompt_contados": 2324,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 2324,
+ "tokens_resposta": 504,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2323,
+  "prompt_n": 1,
+  "prompt_ms": 11.345,
+  "prompt_per_token_ms": 11.345,
+  "prompt_per_second": 88.1445570736007,
+  "predicted_n": 504,
+  "predicted_ms": 3619.428,
+  "predicted_per_token_ms": 7.195681908548708,
+  "predicted_per_second": 138.97223539189065
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.internal;\n\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.parser.HtmlTreeBuilder;\nimport org.jsoup.parser.Parser;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.concurrent.atomic.AtomicReference;\nimport java.util.function.Predicate;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\n\npublic final class CssMatching {\n    // ... (rest of the class remains unchanged)\n\n    public static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,\n                                                boolean ignoreCase) {\n        if (operator == AttributeOperator.NotEquals) {\n            return !matchesAttributeValue(actual, value, AttributeOperator.Equals, ignoreCase);\n        }\n        if (actual == null) {\n            return false;\n        }\n        if (ignoreCase) {\n            actual = asciiLowerCase(actual);\n            value = asciiLowerCase(value);\n        }\n        return matchAttributeValueBasedOnOperator(actual, value, operator);\n    }\n\n    private static boolean matchAttributeValueBasedOnOperator(String actual, String value, AttributeOperator operator) {\n        switch (operator) {\n            case Equals:\n                return matchEquals(actual, value);\n            case StartsWith:\n                return matchStartsWith(actual, value);\n            case EndsWith:\n                return matchEndsWith(actual, value);\n            case Contains:\n                return matchContains(actual, value);\n            case DashMatch:\n                return matchDashMatch(actual, value);\n            case ContainsToken:\n                return matchContainsToken(actual, value);\n            default:\n                throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n        }\n    }\n\n    private static boolean matchEquals(String actual, String value) {\n        return actual.equals(value);\n    }\n\n    private static boolean matchStartsWith(String actual, String value) {\n        return !value.isEmpty() && actual.startsWith(value);\n    }\n\n    private static boolean matchEndsWith(String actual, String value) {\n        return !value.isEmpty() && actual.endsWith(value);\n    }\n\n    private static boolean matchContains(String actual, String value) {\n        return !value.isEmpty() && actual.contains(value);\n    }\n\n    private static boolean matchDashMatch(String actual, String value) {\n        return actual.equals(value) || actual.startsWith(value + \"-\");\n    }\n\n    private static boolean matchContainsToken(String actual, String value) {\n        return matchesToken(actual, value, TokenCase.Sensitive);\n    }\n}\n```"
+}

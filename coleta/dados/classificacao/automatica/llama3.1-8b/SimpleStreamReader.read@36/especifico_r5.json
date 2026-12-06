@@ -1,0 +1,33 @@
+{
+ "id": "llama3.1-8b|SimpleStreamReader.read@36|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "alvo": "SimpleStreamReader.read@36",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 485122580,
+ "stop_type": "eos",
+ "tokens_prompt": 1009,
+ "tokens_resposta": 600,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 3,
+  "novos": [
+   "readFully(CharBuffer,boolean)",
+   "read(CharBuffer)",
+   "readIncomplete(CharBuffer)"
+  ],
+  "membros_existentes_ignorados": 0,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/SimpleStreamReader.read_36/especifico_r5",
+ "commit": "89987474c5131aa83493bfa351e3fabf263b54be",
+ "classe": "insegura",
+ "motivo": "compilacao",
+ "detalhe": {
+  "erros": [
+   "/workspace/experimento-jsoup/ferramentas/wt/w1/src/main/java/org/jsoup/internal/SimpleStreamReader.java:[89,17] read(java.nio.CharBuffer) in org.jsoup.internal.SimpleStreamReader cannot implement read(java.nio.CharBuffer) in java.lang.Readable",
+   "/workspace/experimento-jsoup/ferramentas/wt/w1/src/main/java/org/jsoup/internal/SimpleStreamReader.java:[89,17] read(java.nio.CharBuffer) in org.jsoup.internal.SimpleStreamReader cannot implement read(java.nio.CharBuffer) in java.lang.Readable"
+  ]
+ }
+}

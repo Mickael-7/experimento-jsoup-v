@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HttpConnection.Response.implWritePost@1315|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.implWritePost@1315",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 924499322,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 924499322,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:57:30",
+ "duracao_s": 5.32,
+ "tokens_prompt_contados": 10438,
+ "tokens_metodo": 463,
+ "n_predict": 2048,
+ "tokens_prompt": 10438,
+ "tokens_resposta": 642,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10437,
+  "prompt_n": 1,
+  "prompt_ms": 17.809,
+  "prompt_per_token_ms": 17.809,
+  "prompt_per_second": 56.15138413161884,
+  "predicted_n": 642,
+  "predicted_ms": 5234.197,
+  "predicted_per_token_ms": 8.16567394695788,
+  "predicted_per_second": 122.46386599510869
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static void implWritePost(final HttpConnection.Request req, final BufferedWriter w, final OutputStream outputStream) throws IOException {\n    final Collection<Connection.KeyVal> data = req.data();\n    final String boundary = req.mimeBoundary;\n\n    if (boundary != null) { // a multipart post\n        writeMultipartFormData(w, outputStream, data, boundary);\n    } else if (req.body != null) { // a single body (bytes or plain text); data will be in query string\n        writeRequestBody(w, outputStream, req.body, req.postDataCharset());\n    } else { // regular form data (application/x-www-form-urlencoded)\n        writeFormData(w, data, req.postDataCharset());\n    }\n}\n\nprivate static void writeMultipartFormData(BufferedWriter w, OutputStream outputStream, Collection<Connection.KeyVal> data, String boundary) throws IOException {\n    for (Connection.KeyVal keyVal : data) {\n        writeMultipartPart(w, outputStream, keyVal, boundary);\n    }\n    w.write(\"\\r\\n\");\n    w.write(\"--\");\n    w.write(boundary);\n    w.write(\"--\");\n    w.flush();\n}\n\nprivate static void writeMultipartPart(BufferedWriter w, OutputStream outputStream, Connection.KeyVal keyVal, String boundary) throws IOException {\n    w.write(\"--\");\n    w.write(boundary);\n    w.write(\"\\r\\n\");\n    w.write(\"Content-Disposition: form-data; name=\\\"\");\n    w.write(encodeMimeName(keyVal.key()));\n    w.write(\"\\\"\");\n    final InputStream input = keyVal.inputStream();\n    if (input != null) {\n        w.write(\"; filename=\\\"\");\n        w.write(encodeMimeName(keyVal.value()));\n        w.write(\"\\\"\\r\\nContent-Type: \");\n        String contentType = keyVal.contentType();\n        if (contentType != null) {\n            validateMimeContentType(contentType);\n        }\n        w.write(contentType != null ? contentType : DefaultUploadType);\n        w.write(\"\\r\\n\\r\\n\");\n        w.flush();\n        DataUtil.crossStreams(input, outputStream);\n        outputStream.flush();\n    } else {\n        w.write(\"\\r\\n\\r\\n\");\n        w.write(keyVal.value());\n    }\n    w.write(\"\\r\\n\");\n}\n\nprivate static void writeRequestBody(BufferedWriter w, OutputStream outputStream, Object body, String charset) throws IOException {\n    if (body instanceof String) {\n        w.write((String) body);\n    } else if (body instanceof InputStream) {\n        DataUtil.crossStreams((InputStream) body, outputStream);\n        outputStream.flush();\n    } else {\n        throw new IllegalStateException(\"Unsupported body type: \" + body.getClass().getName());\n    }\n}\n\nprivate static void writeFormData(BufferedWriter w, Collection<Connection.KeyVal> data, String charset) throws IOException {\n    boolean first = true;\n    for (Connection.KeyVal keyVal : data) {\n        if (!first) {\n            w.append('&');\n        } else {\n            first = false;\n        }\n        w.write(URLEncoder.encode(keyVal.key(), charset));\n        w.write('=');\n        w.write(URLEncoder.encode(keyVal.value(), charset));\n    }\n}\n```"
+}

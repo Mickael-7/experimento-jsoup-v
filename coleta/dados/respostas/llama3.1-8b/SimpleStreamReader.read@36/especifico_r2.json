@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|SimpleStreamReader.read@36|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "SimpleStreamReader.read@36",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 256470686,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 256470686,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:52:31",
+ "duracao_s": 6.28,
+ "tokens_prompt_contados": 1008,
+ "tokens_metodo": 264,
+ "n_predict": 2048,
+ "tokens_prompt": 1009,
+ "tokens_resposta": 712,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1008,
+  "prompt_n": 1,
+  "prompt_ms": 12.117,
+  "prompt_per_token_ms": 12.117,
+  "prompt_per_second": 82.52867871585376,
+  "predicted_n": 712,
+  "predicted_ms": 6258.76,
+  "predicted_per_token_ms": 8.802756680731365,
+  "predicted_per_second": 113.6007771507455
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.internal;\n\nimport org.jsoup.helper.Validate;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.IOException;\nimport java.io.InputStream;\nimport java.nio.ByteBuffer;\nimport java.nio.CharBuffer;\nimport java.nio.charset.Charset;\nimport java.nio.charset.CharsetDecoder;\nimport java.nio.charset.CoderResult;\nimport java.nio.charset.CodingErrorAction;\n\npublic class SimpleStreamReader extends Reader {\n    private final InputStream in;\n    private final CharsetDecoder decoder;\n    private @Nullable ByteBuffer byteBuf; // null after close\n\n    public SimpleStreamReader(InputStream in, Charset charset) {\n        this.in = in;\n        this.decoder = charset.newDecoder()\n            .onMalformedInput(CodingErrorAction.REPLACE)\n            .onUnmappableCharacter(CodingErrorAction.REPLACE);\n        byte[] buf = BufferPool.borrow(); // shared w/ SimpleBufferedInput, ControllableInput\n        byteBuf = ByteBuffer.wrap(buf);\n        byteBuf.flip(); // limit(0)\n    }\n\n    @Override\n    public int read(char[] charArray, int off, int len) throws IOException {\n        Validate.notNull(byteBuf); // can't read after close\n        CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);\n        if (charBuf.position() != 0) charBuf = charBuf.slice();\n\n        int bytesRead = fillCharBuffer(charBuf);\n        if (bytesRead < 0) {\n            decoder.reset();\n            return bytesRead;\n        }\n\n        return bytesRead;\n    }\n\n    private int fillCharBuffer(CharBuffer charBuf) throws IOException {\n        int availableBytes = getAvailableBytes();\n        if (availableBytes == 0) return -1;\n\n        CharBuffer newCharBuf = decodeAvailableBytes(charBuf, availableBytes);\n        if (newCharBuf == null) {\n            if (hasMoreAvailableBytes()) {\n                refillBuffer();\n                return fillCharBuffer(charBuf);\n            }\n            return -1;\n        }\n\n        return newCharBuf.position();\n    }\n\n    private int getAvailableBytes() throws IOException {\n        int available = in.available();\n        if (available == 0) {\n            refillBuffer();\n            return getAvailableBytes();\n        }\n        return available;\n    }\n\n    private CharBuffer decodeAvailableBytes(CharBuffer charBuf, int availableBytes) throws IOException {\n        CoderResult result = decoder.decode(byteBuf, charBuf, true);\n        if (result.isUnderflow()) {\n            if (charBuf.position() > 0 || !hasMoreAvailableBytes())\n                return null;\n            refillBuffer();\n            return decodeAvailableBytes(charBuf, availableBytes);\n        }\n        if (result.isOverflow()) {\n            if (hasMoreAvailableBytes()) {\n                refillBuffer();\n                return decodeAvailableBytes(charBuf, availableBytes);\n            }\n            return charBuf;\n        }\n        result.throwException();\n        return charBuf;\n    }\n\n    private boolean hasMoreAvailableBytes() throws IOException {\n        return in.available() > 0;\n    }\n\n    private void refillBuffer() throws IOException {\n        byteBuf.compact();\n        int read = in.read(byteBuf.array(), byteBuf.arrayOffset() + byteBuf.position(), byteBuf.remaining());\n        byteBuf.position(byteBuf.position() + read);\n        byteBuf.flip();\n    }\n\n    @Override\n    public void close() throws IOException {\n        if (byteBuf == null) return;\n        BufferPool.release(byteBuf.array());\n        byteBuf = null;\n        in.close();\n    }\n}\n```"
+}

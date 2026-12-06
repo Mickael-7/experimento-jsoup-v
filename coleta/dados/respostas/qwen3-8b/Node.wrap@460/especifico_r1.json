@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Node.wrap@460|especifico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Node.wrap@460",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1867427319,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1867427319,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:17:45",
+ "duracao_s": 5.2,
+ "tokens_prompt_contados": 8830,
+ "tokens_metodo": 312,
+ "n_predict": 2048,
+ "tokens_prompt": 8830,
+ "tokens_resposta": 443,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 8827,
+  "prompt_ms": 1061.575,
+  "prompt_per_token_ms": 0.12026452928514784,
+  "prompt_per_second": 8315.003650236677,
+  "predicted_n": 443,
+  "predicted_ms": 3514.002,
+  "predicted_per_token_ms": 7.950230769230769,
+  "predicted_per_second": 125.78251236055074
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.nodes;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.QuietAppendable;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.parser.ParseSettings;\nimport org.jsoup.select.NodeFilter;\nimport org.jsoup.select.NodeVisitor;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.IOException;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.Iterator;\nimport java.util.LinkedList;\nimport java.util.List;\nimport java.util.function.Consumer;\nimport java.util.stream.Stream;\n\npublic abstract class Node implements Cloneable {\n    // ... (rest of the class remains the same)\n\n    public Node wrap(String html) {\n        Validate.notEmpty(html);\n        boolean isElement = this instanceof Element;\n        Element context = getContextElement();\n        List<Node> wrapChildren = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());\n        Node wrapNode = wrapChildren.get(0);\n        if (!(wrapNode instanceof Element)) {\n            return this;\n        }\n\n        Element wrap = (Element) wrapNode;\n        Element deepest = getDeepChild(wrap);\n        Node parent = parentNode;\n\n        if (parent != null) {\n            parent.replaceChild(this, wrap);\n        }\n\n        deepest.addChildren(this);\n\n        if (wrapChildren.size() > 0) {\n            for (int i = 0; i < wrapChildren.size(); i++) {\n                Node remainder = wrapChildren.get(i);\n                if (remainder == wrap) {\n                    continue;\n                }\n\n                if (remainder.parentNode != null) {\n                    remainder.parentNode.removeChild(remainder);\n                }\n\n                wrap.after(remainder);\n            }\n        }\n\n        return this;\n    }\n\n    private Element getContextElement() {\n        return parentNode != null && parentNode instanceof Element ? (Element) parentNode : this instanceof Element ? (Element) this : null;\n    }\n\n    private Element getDeepChild(Element el) {\n        Element child = el.firstElementChild();\n        while (child != null) {\n            el = child;\n            child = child.firstElementChild();\n        }\n        return el;\n    }\n\n    // ... (rest of the class remains the same)\n}\n```"
+}

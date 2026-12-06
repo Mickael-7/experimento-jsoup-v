@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.peekCssAttribute@454|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.peekCssAttribute@454",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 884814467,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 884814467,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:16:55",
+ "duracao_s": 11.52,
+ "tokens_prompt_contados": 6795,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 6796,
+ "tokens_resposta": 1261,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6795,
+  "prompt_n": 1,
+  "prompt_ms": 13.043,
+  "prompt_per_token_ms": 13.043,
+  "prompt_per_second": 76.66947788085564,
+  "predicted_n": 1261,
+  "predicted_ms": 11489.08,
+  "predicted_per_token_ms": 9.11831746031746,
+  "predicted_per_second": 109.66935559679278
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o refatorado do método `peekCssAttribute(String, int, boolean)` e dos métodos relacionados:\n\n```java\nprivate static final class AttributeValue {\n    final String value;\n    final CaseSensitivity flag;\n\n    AttributeValue(String value, CaseSensitivity flag) {\n        this.value = value;\n        this.flag = flag;\n    }\n}\n\nprivate static final class Attribute {\n    private final String key;\n    private final AttributeOperator operator;\n    private final AttributeValue value;\n\n    Attribute(String key, AttributeOperator operator, AttributeValue value) {\n        this.key = key;\n        this.operator = operator;\n        this.value = value;\n    }\n\n    public String getKey() {\n        return key;\n    }\n\n    public AttributeOperator getOperator() {\n        return operator;\n    }\n\n    public AttributeValue getValue() {\n        return value;\n    }\n}\n\nprivate static Attribute parseAttribute(TokenQueue cq, boolean extendedValues) {\n    cq.consumeWhitespace();\n    boolean prefix = cq.matchChomp('^');\n    if (prefix && cq.isEmpty()) return new Attribute(\"\", AttributeOperator.Equals, new AttributeValue(\"\", CaseSensitivity.Default));\n\n    String key = consumeAttributeName(cq, cq.matchChomp('*') ? \"*\" : cq.consumeCssIdentifier());\n    cq.consumeWhitespace();\n    if (cq.isEmpty()) return prefix ? new Attribute(key, AttributeOperator.StartsWith, new AttributeValue(\"\", CaseSensitivity.Default)) : key.equals(\"*\") ?\n        new Attribute(key, AttributeOperator.Equals, new AttributeValue(\"\", CaseSensitivity.Default)) : new Attribute(key, AttributeOperator.Equals, new AttributeValue(\"\", CaseSensitivity.Default));\n\n    Validate.isFalse(prefix || key.equals(\"*\"), \"Attribute value comparison requires an attribute name\");\n    AttributeOperator operator = null;\n    for (AttributeOperator candidate : AttributeOperator.values()) {\n        if (cq.matchChomp(candidate.symbol)) { operator = candidate; break; }\n    }\n    Validate.notNull(operator, \"Attribute operator expected\");\n\n    AttributeValue operand = parseAttributeValue(cq, extendedValues);\n    String value = operand.value;\n    CaseSensitivity flag = operand.flag;\n    return new Attribute(key, operator, operand);\n}\n\nprivate static AttributeValue parseAttributeValue(TokenQueue cq, boolean extendedValues) {\n    cq.consumeWhitespace();\n    boolean quoted = cq.matches('\\'') || cq.matches('\"');\n    String value;\n    CaseSensitivity flag = CaseSensitivity.Default;\n    if (extendedValues && !quoted) {\n        StringBuilder out = new StringBuilder();\n        String whitespace = \"\";\n        while (!cq.isEmpty()) {\n            String part = cq.consumeCssValue(true);\n            StringBuilder nextWhitespace = new StringBuilder();\n            while (cq.matchesWhitespace()) nextWhitespace.append(cq.consume());\n            CaseSensitivity nextFlag = attributeCase(part);\n            if (cq.isEmpty() && out.length() != 0 && nextFlag != CaseSensitivity.Default)\n                flag = nextFlag;\n            else\n                out.append(whitespace).append(part);\n            whitespace = nextWhitespace.toString();\n        }\n        value = out.toString();\n    } else {\n        Validate.isFalse(cq.isEmpty(), \"Attribute value expected\");\n        value = cq.consumeCssValue();\n        boolean separated = cq.consumeWhitespace();\n        if (!cq.isEmpty()) {\n            Validate.isTrue(quoted || separated, \"Attribute flag must follow a quoted value or whitespace\");\n            String name = cq.consumeCssIdentifier();\n            flag = attributeCase(name);\n            Validate.isTrue(flag != CaseSensitivity.Default, \"Unknown attribute case flag: \" + asciiLowerCase(name));\n            cq.consumeWhitespace();\n        }\n    }\n    Validate.isTrue(cq.isEmpty(), \"Unexpected token after attribute value\");\n    return new AttributeValue(value, flag);\n}\n\nprivate static String peekCssAttribute(String query, int offset, boolean extendedValues) {\n    int start = offset + 1;\n    char quote = 0;\n    int depth = 1;\n    for (int pos = start; pos < query.length(); pos++) {\n        char c = query.charAt(pos);\n        if (c == '\\\\') {\n            pos++;\n            continue;\n        }\n        if (quote != 0) {\n            if (c == quote) quote = 0;\n        } else if (c == '\\'' || c == '\"') {\n            quote = c;\n        } else if (extendedValues && c == '[') {\n            depth++; // preserve unquoted values such as http://[::1]/\n        } else if (c == ']' && --depth == 0) {\n            return query.substring(start, pos);\n        }\n    }\n    throw new Selector.SelectorParseException(\"Did not find balanced marker at '%s'\", query.substring(start));\n}\n\nprivate static Evaluator cssAttribute(TokenQueue cq, boolean extendedValues) {\n    Attribute attribute = parseAttribute(cq, extendedValues);\n    return attributeOperator(attribute);\n}\n\nprivate static Evaluator attributeOperator(Attribute attribute) {\n    switch (attribute.getOperator()) {\n        case Equals:\n            return new Evaluator.AttributeWithValue(attribute.getKey(), attribute.getValue().value, attribute.getValue().flag);\n        case NotEquals:\n            return new Evaluator.AttributeWithValueNot(attribute.getKey(), attribute.getValue().value, attribute.getValue().flag);\n        case StartsWith:\n            return new Evaluator.AttributeWithValueStarting(attribute.getKey(), attribute.getValue().value, attribute.getValue().flag);\n        case EndsWith:\n            return new Evaluator.AttributeWithValueEnding(attribute.getKey(), attribute.getValue().value, attribute.getValue().flag);\n        case Contains:\n            return new Evaluator.AttributeWithValueContaining(attribute.getKey(), attribute.getValue().value, attribute.getValue().flag);\n        case ContainsToken:\n            return new Evaluator.AttributeWithValueContainingToken(attribute.getKey(), attribute.getValue().value, attribute.getValue().flag);\n        case DashMatch:\n            return new Evaluator.AttributeWithValueDashPrefix(attribute.getKey(), attribute.getValue().value, attribute.getValue().flag);\n        default:\n            throw new IllegalArgumentException(\"Unknown attribute operator: \" + attribute.getOperator());\n    }\n}\n```\n\nEsse refatorado foi feito para melhorar a qualidade do código, tornando-o mais fácil de entender e manter. Além disso, foi feito um método `parseAttribute` para separar a lógica de parsing do atributo da lógica de atributo operador."
+}

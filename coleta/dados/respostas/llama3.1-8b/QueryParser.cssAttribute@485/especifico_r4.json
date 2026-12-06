@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.cssAttribute@485|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.cssAttribute@485",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1324899291,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1324899291,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:20:01",
+ "duracao_s": 11.4,
+ "tokens_prompt_contados": 6987,
+ "tokens_metodo": 355,
+ "n_predict": 2048,
+ "tokens_prompt": 6988,
+ "tokens_resposta": 1256,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6987,
+  "prompt_n": 1,
+  "prompt_ms": 13.19,
+  "prompt_per_token_ms": 13.19,
+  "prompt_per_second": 75.8150113722517,
+  "predicted_n": 1256,
+  "predicted_ms": 11372.438,
+  "predicted_per_token_ms": 9.061703585657371,
+  "predicted_per_second": 110.35452556435129
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `cssAttribute(TokenQueue, boolean)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate Evaluator cssAttribute(TokenQueue cq, boolean extendedValues) {\n    cq.consumeWhitespace();\n    boolean prefix = cq.matchChomp('^');\n    if (prefix && cq.isEmpty()) {\n        return new Evaluator.AttributeStarting(\"\");\n    }\n\n    String key = consumeAttributeName(cq, cq.matchChomp('*') ? \"*\" : cq.consumeCssIdentifier());\n    cq.consumeWhitespace();\n    if (cq.isEmpty()) {\n        return prefix ? new Evaluator.AttributeStarting(key) : key.equals(\"*\") ?\n            new Evaluator.AttributeStarting(\"\") : new Evaluator.Attribute(key);\n    }\n\n    Validate.isFalse(prefix || key.equals(\"*\"), \"Attribute value comparison requires an attribute name\");\n\n    if (cq.matchesAny(AttributeOperator.values())) {\n        AttributeOperator operator = AttributeOperator.valueOf(cq.consumeCssIdentifier());\n        Validate.notNull(operator, \"Attribute operator expected\");\n\n        return switch (operator) {\n            case Equals -> attributeValue(key, operator, extendedValues);\n            case NotEquals -> attributeValue(key, operator, extendedValues);\n            case StartsWith -> attributeValue(key, operator, extendedValues);\n            case EndsWith -> attributeValue(key, operator, extendedValues);\n            case Contains -> attributeValue(key, operator, extendedValues);\n            case ContainsToken -> attributeValue(key, operator, extendedValues);\n            case DashMatch -> attributeValue(key, operator, extendedValues);\n            default -> throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n        };\n    } else {\n        return attributeValue(key, null, extendedValues);\n    }\n}\n\nprivate Evaluator attributeValue(String key, @Nullable AttributeOperator operator, boolean extendedValues) {\n    cq.consumeWhitespace();\n    Validate.isTrue(!cq.isEmpty(), \"Unexpected token after attribute value\");\n\n    if (cq.matches('\\'') || cq.matches('\"')) {\n        return attributeValueQuoted(key, operator, extendedValues);\n    } else if (extendedValues) {\n        return attributeValueExtended(key, operator, extendedValues);\n    } else {\n        return attributeValueSimple(key, operator, extendedValues);\n    }\n}\n\nprivate Evaluator attributeValueQuoted(String key, @Nullable AttributeOperator operator, boolean extendedValues) {\n    Validate.isTrue(cq.matches('\\'') || cq.matches('\"'), \"Unexpected token after quoted attribute value\");\n\n    String value = cq.chompBalanced(cq.consume(), cq.consume());\n    Validate.isTrue(!cq.isEmpty(), \"Unexpected token after quoted attribute value\");\n\n    CaseSensitivity flag = attributeCase(key);\n\n    return switch (operator) {\n        case Equals -> new Evaluator.AttributeWithValue(key, value, flag);\n        case NotEquals -> new Evaluator.AttributeWithValueNot(key, value, flag);\n        case StartsWith -> new Evaluator.AttributeWithValueStarting(key, value, flag);\n        case EndsWith -> new Evaluator.AttributeWithValueEnding(key, value, flag);\n        case Contains -> new Evaluator.AttributeWithValueContaining(key, value, flag);\n        case ContainsToken -> new Evaluator.AttributeWithValueContainingToken(key, value, flag);\n        case DashMatch -> new Evaluator.AttributeWithValueDashPrefix(key, value, flag);\n        default -> throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n    };\n}\n\nprivate Evaluator attributeValueExtended(String key, boolean extendedValues, boolean quoted) {\n    Validate.isTrue(!quoted, \"Unexpected token after unquoted attribute value\");\n\n    StringBuilder out = new StringBuilder();\n    String whitespace = \"\";\n    while (!cq.isEmpty()) {\n        String part = cq.consumeCssValue(true);\n        StringBuilder nextWhitespace = new StringBuilder();\n        while (cq.matchesWhitespace()) nextWhitespace.append(cq.consume());\n        if (cq.isEmpty() && out.length() != 0) {\n            CaseSensitivity nextFlag = attributeCase(part);\n            if (nextFlag != CaseSensitivity.Default) {\n                return attributeValue(key, null, extendedValues).withFlag(nextFlag);\n            }\n        } else {\n            out.append(whitespace).append(part);\n        }\n        whitespace = nextWhitespace.toString();\n    }\n\n    return new Evaluator.AttributeWithValue(key, out.toString(), attributeCase(key));\n}\n\nprivate Evaluator attributeValueSimple(String key, @Nullable AttributeOperator operator, boolean extendedValues) {\n    Validate.isTrue(!cq.isEmpty(), \"Attribute value expected\");\n\n    String value = cq.consumeCssValue();\n    boolean separated = cq.consumeWhitespace();\n    Validate.isTrue(!cq.isEmpty(), \"Attribute flag must follow a quoted value or whitespace\");\n\n    String name = cq.consumeCssIdentifier();\n    Validate.isTrue(name.equals(\"i\") || name.equals(\"s\"), \"Unknown attribute case flag: \" + asciiLowerCase(name));\n\n    CaseSensitivity flag = name.equals(\"i\") ? CaseSensitivity.Insensitive : CaseSensitivity.Sensitive;\n\n    return switch (operator) {\n        case Equals -> new Evaluator.AttributeWithValue(key, value, flag);\n        case NotEquals -> new Evaluator.AttributeWithValueNot(key, value, flag);\n        case StartsWith -> new Evaluator.AttributeWithValueStarting(key, value, flag);\n        case EndsWith -> new Evaluator.AttributeWithValueEnding(key, value, flag);\n        case Contains -> new Evaluator.AttributeWithValueContaining(key, value, flag);\n        case ContainsToken -> new Evaluator.AttributeWithValueContainingToken(key, value, flag);\n        case DashMatch -> new Evaluator.AttributeWithValueDashPrefix(key, value, flag);\n        default -> throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n    };\n}\n\nprivate CaseSensitivity attributeCase(String value) {\n    String name = asciiLowerCase(value);\n    return name.equals(\"i\") ? CaseSensitivity.Insensitive :\n        name.equals(\"s\") ? CaseSensitivity.Sensitive : CaseSensitivity.Default;\n}\n```\n\nEssa refatoração extrai a lógica de processamento do atributo em diferentes métodos, cada um responsável por um aspecto específico do processamento. Além disso, é usada uma cláusula de guarda para lidar com diferentes casos de uso."
+}

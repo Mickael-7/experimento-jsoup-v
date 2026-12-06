@@ -1,0 +1,133 @@
+package org.jsoup.select;
+
+import org.jsoup.helper.Regex;
+import org.jsoup.helper.Validate;
+import org.jsoup.internal.CssMatching.AttributeOperator;
+import org.jsoup.internal.CssMatching.CaseSensitivity;
+import org.jsoup.internal.LegacyMatching;
+import org.jsoup.parser.TokenQueue;
+import org.jspecify.annotations.Nullable;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.StringUtil.trimAsciiWhitespace;
+
+final class LegacyQueryParser {
+    private static final String[] AttributeOperators;
+    static {
+        AttributeOperator[] operators = AttributeOperator.values();
+        AttributeOperators = new String[operators.length];
+        for (int i = 0; i < operators.length; i++) AttributeOperators[i] = operators[i].symbol;
+    }
+
+    private LegacyQueryParser() {}
+
+    /** Parses legacy attribute selectors, also accepting CSS case flags and {@code |=}. */
+    static Evaluator attribute(TokenQueue tq, String query) {
+        Evaluator css = tryCssAttribute(tq, query);
+        if (css != null) return css;
+        try (TokenQueue cq = new TokenQueue(tq.chompBalanced('[', ']'))) {
+            return rawAttribute(cq, query);
+        }
+    }
+
+    /** Tries CSS case flags or {@code |=}, leaving the query untouched if legacy parsing is needed. */
+    private static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {
+        String attribute;
+        try {
+            attribute = QueryParser.peekCssAttribute(query, tq.pos(), false);
+        } catch (Selector.SelectorParseException e) {
+            return null; // raw regexes may contain delimiters that aren't balanced CSS
+        }
+        try (TokenQueue probe = new TokenQueue(attribute)) {
+            probe.consumeToAny(AttributeOperators);
+            boolean dashPrefix = probe.matches("|=");
+            if (probe.matches("~=") || !(dashPrefix || LegacyMatching.hasAttributeFlag(attribute))) return null;
+
+            try (TokenQueue css = new TokenQueue(attribute)) {
+                Evaluator eval = QueryParser.cssAttribute(css, false);
+                if (dashPrefix || eval instanceof Evaluator.AttributeKeyPair &&
+                    ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {
+                    QueryParser.consumeAttribute(tq, attribute);
+                    return eval;
+                }
+                // [attr= i] has no flag; preserve the leading space in its legacy value
+            } catch (IllegalArgumentException e) {
+                if (dashPrefix) throw e;
+                // a trailing i or s may be part of an unquoted legacy value
+            }
+        }
+        return null;
+    }
+
+    private static Evaluator parseAttribute(TokenQueue cq) {
+        String key = cq.consumeToAny(AttributeOperators); // eq, not, start, end, contain, match, (no val)
+        key = trimAsciiWhitespace(key);
+        Validate.notEmpty(key);
+        Validate.isFalse(asciiLowerCase(key).equals("abs:"), "Absolute attribute key must have a name");
+        cq.consumeWhitespace();
+        return parseAttributeKey(key, cq);
+    }
+
+    private static Evaluator parseAttributeKey(String key, TokenQueue cq) {
+        if (key.startsWith("^"))
+            return parseAttributeStarting(key.substring(1), cq);
+        else if (key.equals("*")) // any attribute
+            return parseAttributeAny(cq);
+        else
+            return parseAttributeExact(key, cq);
+    }
+
+    private static Evaluator parseAttributeStarting(String key, TokenQueue cq) {
+        if (cq.isEmpty()) {
+            return new Evaluator.AttributeStarting(key);
+        } else {
+            if (cq.matchChomp('='))
+                return new Evaluator.AttributeWithValueStarting(key, cq.remainder());
+            else
+                throw new Selector.SelectorParseException(
+                    "Could not parse attribute query '%s': unexpected token at '%s'", key, cq.remainder());
+        }
+    }
+
+    private static Evaluator parseAttributeAny(TokenQueue cq) {
+        if (cq.isEmpty()) {
+            return new Evaluator.AttributeStarting("");
+        } else {
+            if (cq.matchChomp('='))
+                return new Evaluator.AttributeWithValue(cq.remainder());
+            else
+                throw new Selector.SelectorParseException(
+                    "Could not parse attribute query '%s': unexpected token at '%s'", "", cq.remainder());
+        }
+    }
+
+    private static Evaluator parseAttributeExact(String key, TokenQueue cq) {
+        if (cq.isEmpty()) {
+            return new Evaluator.Attribute(key);
+        } else {
+            if (cq.matchChomp('='))
+                return new Evaluator.AttributeWithValue(key, cq.remainder());
+            else if (cq.matchChomp("!="))
+                return new Evaluator.AttributeWithValueNot(key, cq.remainder());
+            else if (cq.matchChomp("^="))
+                return new Evaluator.AttributeWithValueStarting(key, cq.remainder());
+            else if (cq.matchChomp("$="))
+                return new Evaluator.AttributeWithValueEnding(key, cq.remainder());
+            else if (cq.matchChomp("*="))
+                return new Evaluator.AttributeWithValueContaining(key, cq.remainder());
+            else if (cq.matchChomp("~="))
+                return new Evaluator.AttributeWithValueMatching(key, Regex.compile(cq.remainder()));
+            else
+                throw new Selector.SelectorParseException(
+                    "Could not parse attribute query '%s': unexpected token at '%s'", key, cq.remainder());
+        }
+    }
+
+    private static Evaluator rawAttribute(TokenQueue cq, String query) {
+        Evaluator eval = parseAttribute(cq);
+        if (cq.isEmpty()) return eval;
+        if (cq.matchChomp("!=")) return new Evaluator.AttributeWithValueNot(eval.key(), cq.remainder());
+        throw new Selector.SelectorParseException(
+            "Could not parse attribute query '%s': unexpected token at '%s'", query, cq.remainder());
+    }
+}

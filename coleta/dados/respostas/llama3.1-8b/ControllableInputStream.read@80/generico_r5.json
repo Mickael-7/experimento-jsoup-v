@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 167262163,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 167262163,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:47:45",
+ "duracao_s": 7.32,
+ "tokens_prompt_contados": 2760,
+ "tokens_metodo": 372,
+ "n_predict": 2048,
+ "tokens_prompt": 2761,
+ "tokens_resposta": 847,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2760,
+  "prompt_n": 1,
+  "prompt_ms": 11.752,
+  "prompt_per_token_ms": 11.752,
+  "prompt_per_second": 85.09189925119128,
+  "predicted_n": 847,
+  "predicted_ms": 7295.412,
+  "predicted_per_token_ms": 8.623418439716312,
+  "predicted_per_second": 115.96329309434476
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\npublic int read(byte[] b, int off, int len) throws IOException {\n    if (readPos == 0) emitProgress(); // emits a progress\n\n    boolean capped = maxSize != 0;\n    if (interrupted)\n        return -1;\n    if (Thread.currentThread().isInterrupted()) {\n        // interrupted latches, because parse() may call twice\n        interrupted = true;\n        return -1;\n    }\n    if (capped && remaining <= 0) {\n        if (checkTruncated()) return -1;\n        contentLength = readPos;\n        emitProgress();\n        return -1;\n    }\n\n    if (capped && len > remaining)\n        len = remaining; // don't read more than desired, even if available\n    if (capped) buff.capRemaining(remaining);\n    else buff.uncap();\n\n    int bytesRead = 0;\n    while (true) { // loop trying to read until we get some data or hit the overall timeout, if we have one\n        if (expired())\n            throw new SocketTimeoutException(\"Read timeout\");\n\n        try {\n            final int read = super.read(b, off + bytesRead, len - bytesRead);\n            if (read == -1) { // completed\n                contentLength = readPos;\n            } else {\n                if (capped && read > 0) {\n                    remaining -= read; // track bytes returned to the caller\n                }\n                // todo: use long progress values in the public API; saturate until that is available\n                readPos = read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read;\n            }\n            bytesRead += read;\n            emitProgress();\n            if (bytesRead == len) {\n                return bytesRead;\n            }\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0)\n                throw e;\n        }\n    }\n}\n```\n\n```java\nprivate void emitProgress() {\n    ProgressState<?> progress = this.progress;\n    if (progress == null) return;\n    // calculate percent complete if contentLength > 0 (and cap to 100.0 if totalRead > contentLength):\n    float percent = contentLength > 0 ? Math.min(100f, readPos * 100f / contentLength) : 0;\n    progress.emit(readPos, contentLength, percent);\n    if (percent == 100.0f) this.progress = null; // detach once we reach 100%, so that any subsequent buffer hits don't report 100 again\n}\n```\n\n```java\nprivate class ProgressState<ProgressContext> {\n    private final Progress<ProgressContext> callback;\n    private final ProgressContext context;\n\n    ProgressState(Progress<ProgressContext> callback, ProgressContext context) {\n        this.callback = callback;\n        this.context = context;\n    }\n\n    void emit(int processed, int total, float percent) {\n        callback.onProgress(processed, total, percent, context);\n    }\n}\n```\n\n```java\n// Added a new method to calculate the percentage of progress\npublic float getProgressPercentage() {\n    if (contentLength > 0) {\n        return Math.min(100f, readPos * 100f / contentLength);\n    } else {\n        return 0;\n    }\n}\n```\n\n```java\n// Added a new method to check if the stream has been truncated\npublic boolean hasStreamBeenTruncated() {\n    return truncated;\n}\n```\n\n```java\n// Renamed the method to better describe its purpose\nprivate void checkForTruncatedStream() {\n    while (!truncated && maxSize != 0 && remaining <= 0) {\n        if (expired()) throw new SocketTimeoutException(\"Read timeout\");\n        try {\n            truncated = buff.hasMore();\n            break;\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0) throw e;\n        }\n    }\n}\n```\n\n```java\n// Renamed the method to better describe its purpose\npublic boolean isStreamTruncated() {\n    return truncated;\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.TagName.read@170|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.TagName.read@170",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 934616530,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 934616530,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:26:24",
+ "duracao_s": 11.71,
+ "tokens_prompt_contados": 12747,
+ "tokens_metodo": 196,
+ "n_predict": 2048,
+ "tokens_prompt": 12748,
+ "tokens_resposta": 965,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12747,
+  "prompt_n": 1,
+  "prompt_ms": 16.157,
+  "prompt_per_token_ms": 16.157,
+  "prompt_per_second": 61.89267809618122,
+  "predicted_n": 965,
+  "predicted_ms": 11649.088,
+  "predicted_per_token_ms": 12.084116182572615,
+  "predicted_per_second": 82.75325931094348
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método refatorado, dividido em várias funções menores, e mantendo a mesma assinatura pública:\n\n```java\nprivate static void readData(Tokeniser t, CharacterReader r) {\n    switch (r.current()) {\n        case '&':\n            t.advanceTransition(CharacterReferenceInData);\n            break;\n        case '<':\n            t.advanceTransition(TagOpen);\n            break;\n        case nullChar:\n            t.error(this);\n            t.emit(r.consume());\n            break;\n        case eof:\n            t.emit(new Token.EOF());\n            break;\n        default:\n            String data = r.consumeData();\n            t.emit(data);\n            break;\n    }\n}\n\nprivate static void readDataWhitespace(Tokeniser t, CharacterReader r) {\n    char c = r.current();\n    if (StringUtil.isWhitespace(c)) {\n        t.emit(r.consumeWhitespace());\n    } else if (c == '&' && t.isWhitespaceReference()) {\n        // whitespace references eg &#32; will extend this run; others will unread until after the whitespace token\n        r.advance();\n        int[] ref = t.consumeCharacterReference(null, false, false);\n        assert ref != null;\n        t.emit(ref);\n    } else {\n        t.transition(Data);\n        // splitting before a null could leave a stray space before a later frameset\n        if (c != nullChar && t.charPending.data.hasData()) t.emitCharacters();\n    }\n}\n\nprivate static void readCharRef(Tokeniser t, TokeniserState advance) {\n    int[] c = t.consumeCharacterReference(null, false, false);\n    if (c == null)\n        t.emit('&');\n    else\n        t.emit(c);\n    t.transition(advance);\n}\n\nprivate static void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {\n    switch (r.current()) {\n        case '<':\n            t.advanceTransition(advance);\n            break;\n        case nullChar:\n            t.error(current);\n            r.advance();\n            t.emit(replacementChar);\n            break;\n        case eof:\n            t.emit(new Token.EOF());\n            break;\n        default:\n            String data = r.consumeRawData();\n            t.emit(data);\n            break;\n    }\n}\n```\n\nE aqui estão as novas funções que foram criadas:\n\n```java\n// A partir do método readCharRef\nprivate static void readCharRef(Tokeniser t, TokeniserState advance) {\n    int[] c = t.consumeCharacterReference(null, false, false);\n    if (c == null)\n        t.emit('&');\n    else\n        t.emit(c);\n    t.transition(advance);\n}\n\n// A partir do método readRawData\nprivate static void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {\n    switch (r.current()) {\n        case '<':\n            t.advanceTransition(advance);\n            break;\n        case nullChar:\n            t.error(current);\n            r.advance();\n            t.emit(replacementChar);\n            break;\n        case eof:\n            t.emit(new Token.EOF());\n            break;\n        default:\n            String data = r.consumeRawData();\n            t.emit(data);\n            break;\n    }\n}\n\n// A partir do método readData\nprivate static void readData(Tokeniser t, CharacterReader r) {\n    switch (r.current()) {\n        case '&':\n            t.advanceTransition(CharacterReferenceInData);\n            break;\n        case '<':\n            t.advanceTransition(TagOpen);\n            break;\n        case nullChar:\n            t.error(this);\n            t.emit(r.consume());\n            break;\n        case eof:\n            t.emit(new Token.EOF());\n            break;\n        default:\n            String data = r.consumeData();\n            t.emit(data);\n            break;\n    }\n}\n\n// A partir do método readDataWhitespace\nprivate static void readDataWhitespace(Tokeniser t, CharacterReader r) {\n    char c = r.current();\n    if (StringUtil.isWhitespace(c)) {\n        t.emit(r.consumeWhitespace());\n    } else if (c == '&' && t.isWhitespaceReference()) {\n        // whitespace references eg &#32; will extend this run; others will unread until after the whitespace token\n        r.advance();\n        int[] ref = t.consumeCharacterReference(null, false, false);\n        assert ref != null;\n        t.emit(ref);\n    } else {\n        t.transition(Data);\n        // splitting before a null could leave a stray space before a later frameset\n        if (c != nullChar && t.charPending.data.hasData()) t.emitCharacters();\n    }\n}\n```\n\nEssas funções são menores e mais fáceis de entender, e ainda assim mantêm a mesma funcionalidade do método original."
+}

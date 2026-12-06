@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.useCurrentOrForeignInsert@257|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.useCurrentOrForeignInsert@257",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 359737025,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 359737025,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:16:01",
+ "duracao_s": 3.91,
+ "tokens_prompt_contados": 10836,
+ "tokens_metodo": 382,
+ "n_predict": 2048,
+ "tokens_prompt": 10837,
+ "tokens_resposta": 392,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10836,
+  "prompt_n": 1,
+  "prompt_ms": 14.514,
+  "prompt_per_token_ms": 14.514,
+  "prompt_per_second": 68.89899407468651,
+  "predicted_n": 392,
+  "predicted_ms": 3870.347,
+  "predicted_per_token_ms": 9.898585677749361,
+  "predicted_per_second": 101.02453345914462
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean useCurrentOrForeignInsert(Token token) {\n    if (stack.isEmpty()) {\n        return true;\n    }\n\n    Element el = adjustedCurrentElement();\n    String ns = el.tag().namespace();\n\n    if (NamespaceHtml.equals(ns)) {\n        return true;\n    }\n\n    if (isMathmlTextIntegration(el)) {\n        if (token.isStartTag() && !\"mglyph\".equals(token.asStartTag().normalName) && !\"malignmark\".equals(token.asStartTag().normalName)) {\n            return true;\n        }\n        if (token.isCharacter()) {\n            return true;\n        }\n    }\n\n    if (Parser.NamespaceMathml.equals(ns) && el.nameIs(\"annotation-xml\") && token.isStartTag() && \"svg\".equals(token.asStartTag().normalName)) {\n        return true;\n    }\n\n    if (isHtmlIntegration(el) && (token.isStartTag() || token.isCharacter())) {\n        return true;\n    }\n\n    return token.isEOF();\n}\n\nprivate boolean isHtmlIntegration(Element el) {\n    if (Parser.NamespaceMathml.equals(el.tag().namespace()) && el.nameIs(\"annotation-xml\")) {\n        String encoding = Normalizer.asciiLowerCase(el.attr(\"encoding\"));\n        if (encoding.equals(\"text/html\") || encoding.equals(\"application/xhtml+xml\")) {\n            return true;\n        }\n    }\n    return Parser.NamespaceSvg.equals(el.tag().namespace()) && StringUtil.in(el.tagName(), TagSvgHtmlIntegration);\n}\n\nprivate boolean isMathmlTextIntegration(Element el) {\n    return Parser.NamespaceMathml.equals(el.tag().namespace()) && StringUtil.in(el.normalName(), TagMathMlTextIntegration);\n}\n```\n\nNote: `adjustedCurrentElement()` method is used to get the adjusted current element for foreign-content dispatch. This method is not shown in your code snippet, but it is assumed to be implemented somewhere in your `HtmlTreeBuilder` class."
+}

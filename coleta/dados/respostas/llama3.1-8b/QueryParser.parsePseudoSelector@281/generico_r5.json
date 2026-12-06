@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.parsePseudoSelector@281|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.parsePseudoSelector@281",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1074966076,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1074966076,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:14:58",
+ "duracao_s": 8.59,
+ "tokens_prompt_contados": 6791,
+ "tokens_metodo": 526,
+ "n_predict": 2048,
+ "tokens_prompt": 6792,
+ "tokens_resposta": 695,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6791,
+  "prompt_n": 1,
+  "prompt_ms": 48.696,
+  "prompt_per_token_ms": 48.696,
+  "prompt_per_second": 20.535567603088552,
+  "predicted_n": 695,
+  "predicted_ms": 8517.777,
+  "predicted_per_token_ms": 12.273453890489913,
+  "predicted_per_second": 81.47665758331077
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `parsePseudoSelector()` refatorado com melhorias na qualidade do código:\n\n```java\nprivate Evaluator parsePseudoSelector() {\n    final String pseudo = tq.consumeCssIdentifier();\n    Validate.notEmpty(pseudo, \"Pseudo-class expected\");\n\n    switch (pseudo) {\n        case \"lt\":\n            return parseIndexSelector(SelectorParser.LT, true);\n        case \"gt\":\n            return parseIndexSelector(SelectorParser.GT, false);\n        case \"eq\":\n            return parseIndexSelector(SelectorParser.EQ, true);\n        case \"has\":\n            return has();\n        case \"is\":\n            return is();\n        case \"contains\":\n            return contains(false);\n        case \"containsOwn\":\n            return contains(true);\n        case \"containsWholeText\":\n            return containsWholeText(false);\n        case \"containsWholeOwnText\":\n            return containsWholeText(true);\n        case \"containsData\":\n            return containsData();\n        case \"matches\":\n            return matches(false);\n        case \"matchesAttr\":\n            return matchesAttr();\n        case \"matchesOwn\":\n            return matches(true);\n        case \"matchesWholeText\":\n            return matchesWholeText(false);\n        case \"matchesWholeOwnText\":\n            return matchesWholeText(true);\n        case \"not\":\n            return not();\n        case \"nth-child\":\n            return cssNthChild(false, false);\n        case \"nth-last-child\":\n            return cssNthChild(true, false);\n        case \"nth-of-type\":\n            return cssNthChild(false, true);\n        case \"nth-last-of-type\":\n            return cssNthChild(true, true);\n        case \"first-child\":\n            return new Evaluator.IsFirstChild();\n        case \"last-child\":\n            return new Evaluator.IsLastChild();\n        case \"first-of-type\":\n            return new Evaluator.IsFirstOfType();\n        case \"last-of-type\":\n            return new Evaluator.IsLastOfType();\n        case \"only-child\":\n            return new Evaluator.IsOnlyChild();\n        case \"only-of-type\":\n            return new Evaluator.IsOnlyOfType();\n        case \"empty\":\n            return new Evaluator.IsEmpty();\n        case \"blank\":\n            return new NodeEvaluator.BlankValue();\n        case \"scope\":\n            return new Evaluator.IsScope();\n        case \"root\":\n            return new Evaluator.IsRoot();\n        case \"matchText\":\n            throw new Selector.SelectorParseException(\":matchText is no longer supported. Use Element#selectNodes(String, Class) with selector ::text and class TextNode instead.\"); // todo remove this in 1.25.1\n        default:\n            throw new Selector.SelectorParseException(\"Could not parse query '%s': unknown pseudo-class '%s'\", query, pseudo);\n    }\n}\n\nprivate enum SelectorParser {\n    LT,\n    GT,\n    EQ\n}\n\nprivate Evaluator parseIndexSelector(SelectorParser selector, boolean isLessThan) {\n    int index = consumeIndex();\n    return isLessThan\n        ? new Evaluator.IndexLessThan(index)\n        : new Evaluator.IndexGreaterThan(index);\n}\n```\n\nFui além de refatorar o método e criei um enum `SelectorParser` para melhorar a organização e a leitura do código. Além disso, criei um método `parseIndexSelector` para facilitar a criação de pseudo-seletores que envolvem índices."
+}

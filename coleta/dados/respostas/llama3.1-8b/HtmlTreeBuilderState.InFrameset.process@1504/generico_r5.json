@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InFrameset.process@1504|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InFrameset.process@1504",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 94892017,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 94892017,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:10:10",
+ "duracao_s": 9.95,
+ "tokens_prompt_contados": 15217,
+ "tokens_metodo": 339,
+ "n_predict": 2048,
+ "tokens_prompt": 15218,
+ "tokens_resposta": 966,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15217,
+  "prompt_n": 1,
+  "prompt_ms": 17.068,
+  "prompt_per_token_ms": 17.068,
+  "prompt_per_second": 58.58917272088117,
+  "predicted_n": 966,
+  "predicted_ms": 9904.86,
+  "predicted_per_token_ms": 10.264103626943006,
+  "predicted_per_second": 97.42691971416052
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Document;\n\npublic enum HtmlTreeBuilderState {\n    Initial {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    BeforeHtml {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    BeforeHead {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InHead {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    AfterHead {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InBody {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InTable {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InTableText {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InCaption {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InColumnGroup {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InTableBody {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InRow {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InCell {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InTemplate {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    AfterBody {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    InFrameset {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    AfterFrameset {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    AfterAfterBody {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    AfterAfterFrameset {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    ForeignContent {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    },\n    Text {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processInternal(t, tb);\n        }\n    };\n\n    private boolean processInternal(Token t, HtmlTreeBuilder tb) {\n        // implementation is here\n    }\n\n    abstract boolean process(Token t, HtmlTreeBuilder tb);\n}\n```\n\n```java\npublic class HtmlTreeBuilder {\n    // ...\n    public void process(Token t) {\n        HtmlTreeBuilderState currentState = this.state();\n        if (!currentState.process(t, this)) {\n            handleParseError();\n        }\n    }\n\n    private void handleParseError() {\n        // implement error handling here\n    }\n}\n```\n\n```java\npublic class Token {\n    // ...\n\n    public Token character(String data) {\n        this.type = TokenType.Character;\n        this.asCharacter = new Token.Character(data);\n        return this;\n    }\n\n    public Token comment(String data) {\n        this.type = TokenType.Comment;\n        this.asComment = new Token.Comment(data);\n        return this;\n    }\n\n    public Token doctype(String name, String publicId, String systemId) {\n        this.type = TokenType.Doctype;\n        this.asDoctype = new Token.Doctype(name, publicId, systemId);\n        return this;\n    }\n\n    public Token startTag(String name) {\n        this.type = TokenType.StartTag;\n        this.asStartTag = new Token.StartTag(name);\n        return this;\n    }\n\n    public Token endTag(String name) {\n        this.type = TokenType.EndTag;\n        this.asEndTag = new Token.EndTag(name);\n        return this;\n    }\n\n    // ...\n}\n```"
+}

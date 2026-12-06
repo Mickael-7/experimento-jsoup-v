@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InTemplate.process@1398|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InTemplate.process@1398",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1452593839,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1452593839,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:04:38",
+ "duracao_s": 18.74,
+ "tokens_prompt_contados": 15418,
+ "tokens_metodo": 443,
+ "n_predict": 2048,
+ "tokens_prompt": 15419,
+ "tokens_resposta": 1530,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 15389,
+  "prompt_ms": 2128.136,
+  "prompt_per_token_ms": 0.13828942751315876,
+  "prompt_per_second": 7231.210787280512,
+  "predicted_n": 1530,
+  "predicted_ms": 15561.916,
+  "predicted_per_token_ms": 10.177839110529758,
+  "predicted_per_second": 98.25268302437823
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método process(Token, HtmlTreeBuilder) utilizando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate boolean processCharacter(Token.Character c, HtmlTreeBuilder tb) {\n    c.normalizeNulls(false);\n    if (!c.getData().isEmpty()) tb.addPendingTableCharacters(c);\n    return true;\n}\n\nprivate boolean processComment(Token.Comment c, HtmlTreeBuilder tb) {\n    tb.insertCommentNode(c);\n    return true;\n}\n\nprivate boolean processDoctype(Token.Doctype d, HtmlTreeBuilder tb) {\n    tb.error(this);\n    return false;\n}\n\nprivate boolean processStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    final String name = startTag.normalName();\n    switch (name) {\n        case \"a\":\n            if (tb.getActiveFormattingElement(\"a\") != null) {\n                tb.error(this);\n                tb.processEndTag(\"a\");\n                tb.removeFromActiveFormattingElements(tb.getActiveFormattingElement(\"a\"));\n            }\n            tb.reconstructFormattingElements();\n            tb.insertElementFor(startTag);\n            tb.pushActiveFormattingElements(tb.getActiveFormattingElement(\"a\"));\n            break;\n        case \"span\":\n            tb.reconstructFormattingElements();\n            tb.insertElementFor(startTag);\n            break;\n        case \"html\":\n            tb.error(this);\n            if (tb.onStack(\"template\")) return false; // ignore\n            // otherwise, merge attributes onto real html (if present)\n            Element html = tb.getFromStack(\"html\");\n            if (html != null) mergeAttributes(startTag, html);\n            break;\n        case \"body\":\n            tb.error(this);\n            if (tb.onStack(\"template\")) return false; // ignore\n            // otherwise, merge attributes onto real body (if present)\n            Element body = tb.getFromStack(\"body\");\n            if (body != null) mergeAttributes(startTag, body);\n            break;\n        // ... (continua para os outros casos)\n    }\n    return true;\n}\n\nprivate boolean processEndTag(Token.EndTag endTag, HtmlTreeBuilder tb) {\n    final String name = endTag.normalName();\n    switch (name) {\n        case \"template\":\n            tb.process(t, InHead);\n            break;\n        case \"sarcasm\": // *sigh*\n        case \"span\":\n            // ... (continua para os outros casos)\n    }\n    return true;\n}\n\nprivate boolean processTableBody(Token t, HtmlTreeBuilder tb) {\n    final String name;\n\n    switch (t.type) {\n        case StartTag:\n            Token.StartTag startTag = t.asStartTag();\n            name = startTag.normalName();\n            if (inSorted(name, InCellNames)) { // td, th\n                tb.clearStackToTableRowContext();\n                tb.insertElementFor(startTag);\n                tb.transition(InCell);\n                tb.insertMarkerToFormattingElements();\n            } else if (inSorted(name, InRowMissing)) { // \"caption\", \"col\", \"colgroup\", \"tbody\", \"tfoot\", \"thead\", \"tr\"\n                if (!tb.inTableScope(\"tr\")) {\n                    tb.error(this);\n                    return false;\n                }\n                tb.clearStackToTableRowContext();\n                tb.pop(); // tr\n                tb.transition(InTableBody);\n                return tb.process(t);\n            } else {\n                return anythingElse(t, tb);\n            }\n            break;\n        case EndTag:\n            Token.EndTag endTag = t.asEndTag();\n            name = endTag.normalName();\n            if (inSorted(name, InTableEndIgnore)) {\n                if (!tb.inTableScope(name)) {\n                    tb.error(this);\n                    return false;\n                } else {\n                    tb.clearStackToTableBodyContext();\n                    tb.pop();\n                    tb.transition(InTable);\n                }\n            } else if (name.equals(\"table\")) {\n                return exitTableBody(t, tb);\n            } else if (inSorted(name, InTableBodyEndIgnore)) {\n                tb.error(this);\n                return false;\n            } else {\n                return anythingElse(t, tb);\n            }\n            break;\n        default:\n            return anythingElse(t, tb);\n    }\n    return true;\n}\n\nprivate boolean processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n    String data = character.getData();\n    if (StringUtil.isBlank(data)) {\n        tb.insertCharacterNode(character); // keep the token and its source range; no filtering needed\n        return true;\n    }\n\n    tb.error(state);\n    String whitespace = data.replaceAll(\"[^\\\\t\\\\n\\\\f\\\\r ]\", \"\"); // ignore text, but keep whitespace in the same token\n    if (!whitespace.isEmpty()) {\n        character.data(whitespace); // reuse the token to keep its source range\n        tb.insertCharacterNode(character);\n    }\n    return true;\n}\n\nprivate boolean processStartTagInTemplate(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    final String name = startTag.normalName();\n    if (inSorted(name, InTemplateToHead))\n        tb.process(t, InHead);\n    else if (inSorted(name, InTemplateToTable)) {\n        tb.popTemplateMode();\n        tb.pushTemplateMode(InTable);\n        tb.transition(InTable);\n        return tb.process(t);\n    } else if (name.equals(\"col\")) {\n        tb.popTemplateMode();\n        tb.pushTemplateMode(InColumnGroup);\n        tb.transition(InColumnGroup);\n        return tb.process(t);\n    } else if (name.equals(\"tr\")) {\n        tb.popTemplateMode();\n        tb.pushTemplateMode(InTableBody);\n        tb.transition(InTableBody);\n        return tb.process(t);\n    } else if (name.equals(\"td\") || name.equals(\"th\")) {\n        tb.popTemplateMode();\n        tb.pushTemplateMode(InRow);\n        tb.transition(InRow);\n        return tb.process(t);\n    } else {\n        tb.popTemplateMode();\n        tb.pushTemplateMode(InBody);\n        tb.transition(InBody);\n        return tb.process(t);\n    }\n    return true;\n}\n\n// ...\n\npublic boolean process(Token t, HtmlTreeBuilder tb) {\n    switch (t.type) {\n        case Character:\n            return processCharacter(t.asCharacter(), tb);\n        case Comment:\n            return processComment(t.asComment(), tb);\n        case Doctype:\n            return processDoctype(t.asDoctype(), tb);\n        case StartTag:\n            return processStartTag(t.asStartTag(), tb);\n        case EndTag:\n            return processEndTag(t.asEndTag(), tb);\n        case StartTagInTemplate:\n            return processStartTagInTemplate(t.asStartTagInTemplate(), tb);\n        case TableBody:\n            return processTableBody(t, tb);\n        case FramesetCharacters:\n            return processFramesetCharacters(t.asFramesetCharacters(), tb, this);\n        case EOF:\n            return true;\n        default:\n            Validate.wtf(\"Unexpected state: \" + t.type); // XmlDecl only in XmlTreeBuilder\n    }\n    return true;\n}\n```\n\nEssa refatoração consiste em extrair funções para cada tipo de token (Character, Comment, Doctype, StartTag, EndTag, etc.) e criar um método para cada um deles. O método process agora é mais simples e se responsabiliza por chamar os métodos correspondentes para cada tipo de token."
+}

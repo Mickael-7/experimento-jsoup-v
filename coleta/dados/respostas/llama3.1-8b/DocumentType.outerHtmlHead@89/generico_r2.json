@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1527322751,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1527322751,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:56:40",
+ "duracao_s": 3.97,
+ "tokens_prompt_contados": 972,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 973,
+ "tokens_resposta": 471,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 972,
+  "prompt_n": 1,
+  "prompt_ms": 11.149,
+  "prompt_per_token_ms": 11.149,
+  "prompt_per_second": 89.69414297246391,
+  "predicted_n": 471,
+  "predicted_ms": 3956.186,
+  "predicted_per_token_ms": 8.417417021276597,
+  "predicted_per_second": 118.80128992923991
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    String doctypeName = attr(NameKey);\n    String publicId = attr(PublicId);\n    String systemId = attr(SystemId);\n    String pubSysKey = attr(PubSysKey);\n    String internalSubset = attr(InternalSubsetKey);\n\n    if (out.syntax() == Syntax.html && !has(PublicId) && !has(SystemId)) {\n        // looks like a html5 doctype, go lowercase for aesthetics\n        accum.append(\"<!doctype\");\n    } else {\n        accum.append(\"<!DOCTYPE\");\n    }\n\n    appendAttribute(accum, doctypeName, NameKey);\n    appendAttribute(accum, pubSysKey, PubSysKey);\n    appendPublicId(accum, publicId);\n    appendSystemId(accum, systemId);\n    appendInternalSubset(accum, internalSubset);\n\n    accum.append('>');\n}\n\nprivate void appendAttribute(QuietAppendable accum, @Nullable String value, String attributeName) {\n    if (!StringUtil.isBlank(value)) {\n        accum.append(\" \").append(attributeName).append(\" \\\"\").append(value).append('\"');\n    }\n}\n\nprivate void appendPublicId(QuietAppendable accum, @Nullable String publicId) {\n    if (!StringUtil.isBlank(publicId)) {\n        accum.append(\" \\\"\").append(publicId).append('\"');\n    }\n}\n\nprivate void appendSystemId(QuietAppendable accum, @Nullable String systemId) {\n    if (!StringUtil.isBlank(systemId)) {\n        char quote = systemId.indexOf('\"') >= 0 ? '\\'' : '\"';\n        accum.append(' ').append(quote).append(systemId).append(quote);\n    }\n}\n\nprivate void appendInternalSubset(QuietAppendable accum, @Nullable String internalSubset) {\n    if (!StringUtil.isBlank(internalSubset)) {\n        accum.append(\" [\").append(internalSubset).append(']');\n    }\n}\n```\n\nEsse método foi refatorado para melhorar a sua legibilidade e manutenibilidade. Agora ele é composto por várias funções menores e mais especializadas, cada uma responsável por uma parte específica do processo de construção do HTML. Isso facilita a compreensão e a modificação do código."
+}

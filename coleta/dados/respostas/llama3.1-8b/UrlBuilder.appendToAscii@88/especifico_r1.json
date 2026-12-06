@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|UrlBuilder.appendToAscii@88|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "UrlBuilder.appendToAscii@88",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 599100581,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 599100581,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:45:00",
+ "duracao_s": 4.75,
+ "tokens_prompt_contados": 1256,
+ "tokens_metodo": 267,
+ "n_predict": 2048,
+ "tokens_prompt": 1257,
+ "tokens_resposta": 536,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1227,
+  "prompt_ms": 116.124,
+  "prompt_per_token_ms": 0.09464058679706601,
+  "prompt_per_second": 10566.291205952259,
+  "predicted_n": 536,
+  "predicted_ms": 4543.091,
+  "predicted_per_token_ms": 8.491758878504674,
+  "predicted_per_second": 117.76123348618815
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void encodeQuery(String query, StringBuilder sb) throws UnsupportedEncodingException {\n    for (int i = 0; i < query.length(); i++) {\n        int c = query.codePointAt(i);\n        if (c == ' ') {\n            sb.append('%20');\n        } else if (c == '%') { // if already a valid escape, pass; otherwise, escape\n            if (i < query.length() - 2 && isHex(query.charAt(i + 1)) && isHex(query.charAt(i + 2))) {\n                sb.append('%').append(query.charAt(i + 1)).append(query.charAt(i + 2));\n                i += 2; // skip the next two characters\n            } else {\n                sb.append('%25');\n            }\n        } else if (c < 0x20 || c >= 0x7f || unsafeCharacters.indexOf(c) != -1) { // ascii control, past ascii, or otherwise unsafe\n            sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));\n            if (Character.charCount(c) == 2) i++; // advance past supplemental\n        } else {\n            sb.append((char) c);\n        }\n    }\n}\n\nprivate void appendQuery(String query, StringBuilder sb, boolean spaceAsPlus) throws UnsupportedEncodingException {\n    if (spaceAsPlus) {\n        sb.append('?');\n    } else {\n        sb.append('?');\n        encodeQuery(query, sb);\n    }\n}\n\nprivate void appendFragment(String fragment, StringBuilder sb) throws UnsupportedEncodingException {\n    if (fragment != null) {\n        sb.append('#');\n        encodeQuery(fragment, sb);\n    }\n}\n\nvoid appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n    for (int i = 0; i < s.length(); i++) {\n        int c = s.codePointAt(i);\n        if (c == ' ') {\n            sb.append(spaceAsPlus ? '+' : \"%20\");\n        } else if (c == '%') { // if already a valid escape, pass; otherwise, escape\n            sb.append('%25');\n        } else if (c < 0x20 || c >= 0x7f || unsafeCharacters.indexOf(c) != -1) { // ascii control, past ascii, or otherwise unsafe\n            sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));\n            if (Character.charCount(c) == 2) i++; // advance past supplemental\n        } else {\n            sb.append((char) c);\n        }\n    }\n}\n```"
+}

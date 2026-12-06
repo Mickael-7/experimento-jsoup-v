@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|NodeIterator.findNextNode@91|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "NodeIterator.findNextNode@91",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 655390763,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 655390763,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:20:07",
+ "duracao_s": 5.11,
+ "tokens_prompt_contados": 1179,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 1179,
+ "tokens_resposta": 603,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1178,
+  "prompt_n": 1,
+  "prompt_ms": 41.868,
+  "prompt_per_token_ms": 41.868,
+  "prompt_per_second": 23.884589662749594,
+  "predicted_n": 603,
+  "predicted_ms": 5059.717,
+  "predicted_per_token_ms": 8.404845514950166,
+  "predicted_per_second": 118.97898637413911
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.nodes;\n\nimport org.jsoup.helper.Validate;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.Iterator;\nimport java.util.NoSuchElementException;\n\npublic class NodeIterator<T extends Node> implements Iterator<T> {\n    private Node root;\n    private @Nullable T next;\n    private Node current;\n    private Node previous;\n    private @Nullable Node currentParent;\n    private final Class<T> type;\n\n    public NodeIterator(Node start, Class<T> type) {\n        Validate.notNull(start);\n        Validate.notNull(type);\n        this.type = type;\n        restart(start);\n    }\n\n    public static NodeIterator<Node> from(Node start) {\n        return new NodeIterator<>(start, Node.class);\n    }\n\n    public void restart(Node start) {\n        if (type.isInstance(start)) {\n            next = type.cast(start);\n        }\n        root = previous = current = start;\n        currentParent = current.parent();\n    }\n\n    @Override\n    public boolean hasNext() {\n        maybeFindNext();\n        return next != null;\n    }\n\n    @Override\n    public T next() {\n        maybeFindNext();\n        if (next == null) throw new NoSuchElementException();\n\n        T result = next;\n        previous = current;\n        current = next;\n        currentParent = current.parent();\n        next = null;\n        return result;\n    }\n\n    private void maybeFindNext() {\n        if (next != null) return;\n\n        if (currentParent != null && !current.hasParent()) {\n            current = previous;\n        }\n\n        next = findNextNode();\n    }\n\n    private @Nullable T findNextNode() {\n        Node node = current;\n        if (node == null) return null;\n\n        Node nextNode = findNextNodeInTree(node);\n        if (nextNode != null && type.isInstance(nextNode)) {\n            return type.cast(nextNode);\n        }\n\n        return null;\n    }\n\n    private Node findNextNodeInTree(Node node) {\n        Node child = findFirstChild(node);\n        if (child != null) {\n            return child;\n        }\n\n        if (node == root) {\n            return null;\n        }\n\n        Node nextSibling = findNextSibling(node);\n        if (nextSibling != null) {\n            return nextSibling;\n        }\n\n        return findNextNodeInParent(node);\n    }\n\n    private Node findFirstChild(Node node) {\n        if (node.childNodeSize() > 0) {\n            return node.childNode(0);\n        }\n        return null;\n    }\n\n    private Node findNextSibling(Node node) {\n        return node.nextSibling();\n    }\n\n    private Node findNextNodeInParent(Node node) {\n        Node parent = node.parent();\n        if (parent == null) {\n            return null;\n        }\n\n        Node nextSibling = findNextSibling(node);\n        if (nextSibling != null) {\n            return nextSibling;\n        }\n\n        return findNextNodeInParent(parent);\n    }\n}\n```"
+}

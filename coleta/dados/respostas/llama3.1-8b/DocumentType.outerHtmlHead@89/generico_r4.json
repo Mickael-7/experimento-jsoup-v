@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1683059466,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1683059466,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:56:48",
+ "duracao_s": 4.58,
+ "tokens_prompt_contados": 972,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 973,
+ "tokens_resposta": 542,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 972,
+  "prompt_n": 1,
+  "prompt_ms": 11.115,
+  "prompt_per_token_ms": 11.115,
+  "prompt_per_second": 89.9685110211426,
+  "predicted_n": 542,
+  "predicted_ms": 4561.13,
+  "predicted_per_token_ms": 8.430924214417745,
+  "predicted_per_second": 118.61095824938118
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    appendDoctypeTag(accum, out);\n    if (hasName()) {\n        appendName(accum, out);\n    }\n    if (hasPubSysKey()) {\n        appendPubSysKey(accum, out);\n    }\n    if (hasPublicId()) {\n        appendPublicId(accum, out);\n    }\n    if (hasSystemId()) {\n        appendSystemId(accum, out);\n    }\n    if (hasInternalSubset()) {\n        appendInternalSubset(accum, out);\n    }\n    accum.append('>');\n}\n\nprivate void appendDoctypeTag(QuietAppendable accum, Document.OutputSettings out) {\n    if (out.syntax() == Syntax.html && !hasPublicId() && !hasSystemId()) {\n        // looks like a html5 doctype, go lowercase for aesthetics\n        accum.append(\"<!doctype\");\n    } else {\n        accum.append(\"<!DOCTYPE\");\n    }\n}\n\nprivate void appendName(QuietAppendable accum, Document.OutputSettings out) {\n    if (hasName()) {\n        accum.append(\" \").append(attr(NameKey));\n    }\n}\n\nprivate void appendPubSysKey(QuietAppendable accum, Document.OutputSettings out) {\n    if (hasPubSysKey()) {\n        accum.append(\" \").append(attr(PubSysKey));\n    }\n}\n\nprivate void appendPublicId(QuietAppendable accum, Document.OutputSettings out) {\n    if (hasPublicId()) {\n        accum.append(\" \\\"\").append(attr(PublicId)).append('\"');\n    }\n}\n\nprivate void appendSystemId(QuietAppendable accum, Document.OutputSettings out) {\n    if (hasSystemId()) {\n        String systemId = attr(SystemId);\n        char quote = systemId.indexOf('\"') >= 0 ? '\\'' : '\"';\n        accum.append(' ').append(quote).append(systemId).append(quote);\n    }\n}\n\nprivate void appendInternalSubset(QuietAppendable accum, Document.OutputSettings out) {\n    if (hasInternalSubset()) {\n        accum.append(\" [\").append(attr(InternalSubsetKey)).append(']');\n    }\n}\n\nprivate boolean hasName() {\n    return !StringUtil.isBlank(attr(NameKey));\n}\n\nprivate boolean hasPubSysKey() {\n    return !StringUtil.isBlank(attr(PubSysKey));\n}\n\nprivate boolean hasPublicId() {\n    return !StringUtil.isBlank(attr(PublicId));\n}\n\nprivate boolean hasSystemId() {\n    return !StringUtil.isBlank(attr(SystemId));\n}\n\nprivate boolean hasInternalSubset() {\n    return attributes().hasKey(InternalSubsetKey);\n}\n```"
+}

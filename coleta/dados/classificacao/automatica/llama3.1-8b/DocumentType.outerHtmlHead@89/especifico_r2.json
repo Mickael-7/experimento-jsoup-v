@@ -1,0 +1,109 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1374459252,
+ "stop_type": "eos",
+ "tokens_prompt": 1167,
+ "tokens_resposta": 431,
+ "marcas": [
+  "piora_classe"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 6,
+  "novos": [
+   "outerHtmlHeadDoctype(QuietAppendable,Document.OutputSettings)",
+   "outerHtmlHeadName(QuietAppendable,Document.OutputSettings)",
+   "outerHtmlHeadPubSys(QuietAppendable,Document.OutputSettings)",
+   "outerHtmlHeadPublicId(QuietAppendable,Document.OutputSettings)",
+   "outerHtmlHeadSystemId(QuietAppendable,Document.OutputSettings)",
+   "outerHtmlHeadInternalSubset(QuietAppendable,Document.OutputSettings)"
+  ],
+  "membros_existentes_ignorados": 0,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/DocumentType.outerHtmlHead_89/especifico_r2",
+ "commit": "2b1e52be1d3b55f0488bb6d433ba332145f7efdf",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 10,
+   "cog": 10,
+   "ncss": 18
+  },
+  "metodo_depois": {
+   "cc": 1,
+   "cog": 0,
+   "ncss": 8
+  },
+  "criados": [
+   {
+    "assinatura": "outerHtmlHeadDoctype(QuietAppendable,Document.OutputSettings)",
+    "cc": 4,
+    "cog": 3,
+    "ncss": 5,
+    "alertas": []
+   },
+   {
+    "assinatura": "outerHtmlHeadName(QuietAppendable,Document.OutputSettings)",
+    "cc": 2,
+    "cog": 1,
+    "ncss": 3,
+    "alertas": []
+   },
+   {
+    "assinatura": "outerHtmlHeadPubSys(QuietAppendable,Document.OutputSettings)",
+    "cc": 2,
+    "cog": 1,
+    "ncss": 3,
+    "alertas": []
+   },
+   {
+    "assinatura": "outerHtmlHeadPublicId(QuietAppendable,Document.OutputSettings)",
+    "cc": 2,
+    "cog": 1,
+    "ncss": 3,
+    "alertas": []
+   },
+   {
+    "assinatura": "outerHtmlHeadSystemId(QuietAppendable,Document.OutputSettings)",
+    "cc": 3,
+    "cog": 3,
+    "ncss": 5,
+    "alertas": []
+   },
+   {
+    "assinatura": "outerHtmlHeadInternalSubset(QuietAppendable,Document.OutputSettings)",
+    "cc": 2,
+    "cog": 1,
+    "ncss": 3,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 22,
+   "soma_cog": 13,
+   "soma_ncss": 45,
+   "n_metodos": 10,
+   "alertas_projeto": 1,
+   "alertas_por_regra": {
+    "CyclomaticComplexity": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 28,
+   "soma_cog": 13,
+   "soma_ncss": 57,
+   "n_metodos": 16,
+   "alertas_projeto": 0,
+   "alertas_por_regra": {}
+  }
+ },
+ "classe": "bem_sucedida",
+ "motivo": "",
+ "reduz": [
+  "cc"
+ ]
+}

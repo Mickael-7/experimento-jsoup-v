@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTagOptions.optionsFor@47|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTagOptions.optionsFor@47",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1821150436,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1821150436,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:10:13",
+ "duracao_s": 9.64,
+ "tokens_prompt_contados": 1075,
+ "tokens_metodo": 235,
+ "n_predict": 2048,
+ "tokens_prompt": 1076,
+ "tokens_resposta": 917,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1075,
+  "prompt_n": 1,
+  "prompt_ms": 19.905,
+  "prompt_per_token_ms": 19.905,
+  "prompt_per_second": 50.23863350916855,
+  "predicted_n": 917,
+  "predicted_ms": 9616.366,
+  "predicted_per_token_ms": 10.49821615720524,
+  "predicted_per_second": 95.25427796737354
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static final String[] IMPLIED_END_TAGS = {\n        \"dd\", \"dt\", \"li\", \"optgroup\", \"option\", \"p\", \"rb\", \"rp\", \"rt\", \"rtc\"};\nprivate static final String[] THOROUGH_IMPLIED_END_TAGS = {\n        \"caption\", \"colgroup\", \"dd\", \"dt\", \"li\", \"optgroup\", \"option\", \"p\", \"rb\", \"rp\", \"rt\", \"rtc\", \"tbody\", \"td\",\n        \"tfoot\", \"th\", \"thead\", \"tr\"};\nprivate static final String[] SCOPE_TAGS = {\n        \"applet\", \"caption\", \"html\", \"marquee\", \"object\", \"select\", \"table\", \"td\", \"template\", \"th\"};\nprivate static final String[] LIST_SCOPE_TAGS = {\n        \"ol\", \"ul\"};\nprivate static final String[] BUTTON_SCOPE_TAGS = {\n        \"button\"};\nprivate static final String[] TABLE_SCOPE_TAGS = {\n        \"html\", \"table\", \"template\"};\nprivate static final String[] SPECIAL_TAGS = {\n        \"address\", \"applet\", \"area\", \"article\", \"aside\", \"base\", \"basefont\", \"bgsound\", \"blockquote\", \"body\", \"br\",\n        \"button\", \"center\", \"col\", \"colgroup\", \"dir\", \"div\", \"dl\", \"embed\", \"fieldset\", \"figcaption\", \"figure\",\n        \"footer\", \"form\", \"frame\", \"frameset\", \"h1\", \"h2\", \"h3\", \"h4\", \"h5\", \"h6\", \"head\", \"header\", \"hgroup\", \"hr\",\n        \"html\", \"iframe\", \"img\", \"input\", \"keygen\", \"listing\", \"main\", \"marquee\", \"menu\", \"meta\", \"nav\", \"noembed\",\n        \"noframes\", \"noscript\", \"object\", \"plaintext\", \"pre\", \"script\", \"search\", \"section\", \"select\", \"source\", \"style\",\n        \"summary\", \"table\", \"tbody\", \"td\", \"template\", \"textarea\", \"tfoot\", \"th\", \"thead\", \"title\", \"track\", \"ul\", \"wbr\", \"xmp\"};\n\nprivate static boolean isImpliedEnd(String tag) {\n    return StringUtil.inSorted(tag, IMPLIED_END_TAGS);\n}\n\nprivate static boolean isThoroughImpliedEnd(String tag) {\n    return StringUtil.inSorted(tag, THOROUGH_IMPLIED_END_TAGS);\n}\n\nprivate static boolean isScope(String tag) {\n    return StringUtil.inSorted(tag, SCOPE_TAGS);\n}\n\nprivate static boolean isListScope(String tag) {\n    return StringUtil.inSorted(tag, LIST_SCOPE_TAGS);\n}\n\nprivate static boolean isButtonScope(String tag) {\n    return StringUtil.inSorted(tag, BUTTON_SCOPE_TAGS);\n}\n\nprivate static boolean isTableScope(String tag) {\n    return StringUtil.inSorted(tag, TABLE_SCOPE_TAGS);\n}\n\nprivate static boolean isSpecial(String tag) {\n    return StringUtil.inSorted(tag, SPECIAL_TAGS);\n}\n\nstatic int optionsFor(String normalName, String namespace) {\n    int options = 0;\n\n    switch (namespace) {\n        case NamespaceHtml:\n            if (isImpliedEnd(normalName))         options |= ImpliedEnd;\n            if (isThoroughImpliedEnd(normalName)) options |= ThoroughImpliedEnd;\n            if (isScope(normalName))              options |= Scope;\n            if (isListScope(normalName))          options |= ListScope;\n            if (isButtonScope(normalName))        options |= ButtonScope;\n            if (isTableScope(normalName))         options |= TableScope;\n            if (isSpecial(normalName))            options |= Special;\n            break;\n        case NamespaceMathml:\n            if (isScope(normalName))              options |= Scope | Special;\n            break;\n        case NamespaceSvg:\n            if (isScope(normalName))              options |= Scope | Special;\n            break;\n    }\n\n    return options;\n}\n```\n\nEssa refatoração visa melhorar a qualidade do código, tornando-o mais legível e fácil de manter. Em vez de agrupar as condições em um único switch, foram criados métodos para cada condição específica, tornando o código mais modular e fácil de entender. Além disso, os nomes das variáveis foram alterados para serem mais descritivos e seguir a convenção de nomes em camelCase."
+}

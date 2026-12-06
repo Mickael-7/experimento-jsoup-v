@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|CharacterReader.nextIndexOf@319|especifico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "CharacterReader.nextIndexOf@319",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 544203054,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 544203054,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:24:21",
+ "duracao_s": 2.47,
+ "tokens_prompt_contados": 5634,
+ "tokens_metodo": 185,
+ "n_predict": 2048,
+ "tokens_prompt": 5634,
+ "tokens_resposta": 320,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5633,
+  "prompt_n": 1,
+  "prompt_ms": 9.152,
+  "prompt_per_token_ms": 9.152,
+  "prompt_per_second": 109.26573426573428,
+  "predicted_n": 320,
+  "predicted_ms": 2427.897,
+  "predicted_per_token_ms": 7.610962382445141,
+  "predicted_per_second": 131.3894287937256
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    int nextIndexOf(CharSequence seq) {\n        bufferUp();\n        return findNextIndex(seq);\n    }\n\n    private int findNextIndex(CharSequence seq) {\n        if (seq == null || seq.length() == 0) {\n            return -1;\n        }\n\n        char startChar = seq.charAt(0);\n        int seqLength = seq.length();\n\n        for (int offset = bufPos; offset < bufLength; offset++) {\n            if (startChar != charBuf[offset]) {\n                while (++offset < bufLength && startChar != charBuf[offset]) {\n                    // Skip characters that do not match the start character\n                }\n            }\n\n            if (offset >= bufLength) {\n                return -1;\n            }\n\n            int i = offset + 1;\n            int last = i + seqLength - 1;\n\n            if (last > bufLength) {\n                // Not enough characters in the current buffer to match the entire sequence\n                if (isBufferFull()) {\n                    return -1;\n                }\n                continue;\n            }\n\n            boolean matchFound = true;\n            for (int j = 1; i < last && j < seqLength; i++, j++) {\n                if (charBuf[i] != seq.charAt(j)) {\n                    matchFound = false;\n                    break;\n                }\n            }\n\n            if (matchFound) {\n                return offset - bufPos;\n            }\n        }\n\n        return -1;\n    }\n\n    private boolean isBufferFull() {\n        return bufPos >= bufLength;\n    }\n```"
+}

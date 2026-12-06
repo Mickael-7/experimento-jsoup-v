@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.handleDataEndTag@1771|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataEndTag@1771",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 586709057,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 586709057,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:22:01",
+ "duracao_s": 13.97,
+ "tokens_prompt_contados": 12553,
+ "tokens_metodo": 249,
+ "n_predict": 2048,
+ "tokens_prompt": 12554,
+ "tokens_resposta": 1388,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12553,
+  "prompt_n": 1,
+  "prompt_ms": 15.758,
+  "prompt_per_token_ms": 15.758,
+  "prompt_per_second": 63.4598299276558,
+  "predicted_n": 1388,
+  "predicted_ms": 13912.674,
+  "predicted_per_token_ms": 10.030767123287673,
+  "predicted_per_second": 99.69327247946728
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.DocumentType;\n\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\n\n/**\n * States and transition activations for the Tokeniser.\n */\nenum TokeniserState {\n    // ... (rest of the enum remains the same)\n\n    /**\n     * Handles the common RCDATA, RAWTEXT, and script-data end tag name states.\n     */\n    private static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n        if (r.matchesAsciiAlpha()) {\n            String name = r.consumeLetterSequence();\n            t.tagPending.appendTagName(name);\n            return;\n        }\n\n        if (!r.isEmpty()) {\n            char c = r.current();\n            if (isCustomEndTagNameChar(c) && t.isAppropriateEndTagPrefix(c)) {\n                r.advance();\n                t.tagPending.appendTagName(c);\n                return;\n            }\n        }\n\n        if (t.isAppropriateEndTagToken() && !r.isEmpty()) {\n            switch (r.current()) {\n                case '\\t':\n                case '\\n':\n                case '\\r':\n                case '\\f':\n                case ' ':\n                    r.advance();\n                    t.transition(BeforeAttributeName);\n                    return;\n                case '/':\n                    r.advance();\n                    t.transition(SelfClosingStartTag);\n                    return;\n                case '>':\n                    r.advance();\n                    t.emitTagPending();\n                    t.transition(Data);\n                    return;\n            }\n        }\n\n        t.emit(\"</\");\n        t.emit(t.tagPending.name());\n        t.transition(elseTransition); // reconsume the current character in the text state\n    }\n\n    // ... (rest of the enum remains the same)\n\n    private static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n        // ... (rest of the method remains the same)\n\n    }\n\n    // Extracted a method from the switch statement to make it easier to read\n    private static boolean isCustomEndTagNameChar(char c) {\n        return c != '<' && c != '/' && c != '>' && !StringUtil.isWhitespace(c);\n    }\n\n    private static void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {\n        // ... (rest of the method remains the same)\n\n    }\n\n    private static void readCharRef(Tokeniser t, TokeniserState advance) {\n        // ... (rest of the method remains the same)\n\n    }\n\n    private static void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {\n        // ... (rest of the method remains the same)\n\n    }\n\n    private static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n        // ... (rest of the method remains the same)\n\n    }\n\n    private static boolean isProcessingInstructionWhitespace(Tokeniser tokeniser, char c) {\n        return c == '\\t' || c == '\\n' || c == '\\r' || c == ' ' || tokeniser.syntax != xml && c == '\\f';\n    }\n\n    private static boolean isHtmlProcessingInstructionTarget(char c) {\n        return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '_';\n    }\n\n    // Extracted a method from the switch statement to make it easier to read\n    private static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n        // ... (rest of the method remains the same)\n    }\n}\n```\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.DocumentType;\n\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\n\n/**\n * States and transition activations for the Tokeniser.\n */\nenum TokeniserState {\n    // ... (rest of the enum remains the same)\n\n    /**\n     * Extracted a method to handle the common RCDATA, RAWTEXT, and script-data end tag name states.\n     */\n    public static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n        // ... (rest of the method remains the same)\n    }\n\n    // ... (rest of the enum remains the same)\n}\n```\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.DocumentType;\n\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\n\n/**\n * States and transition activations for the Tokeniser.\n */\nenum TokeniserState {\n    // ... (rest of the enum remains the same)\n\n    /**\n     * Extracted a method to handle the common RCDATA, RAWTEXT, and script-data end tag name states.\n     */\n    public static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n        // ... (rest of the method remains the same)\n    }\n\n    /**\n     * Extracted a method to handle the internal subset of a doctype in XML mode.\n     */\n    public static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n        // ... (rest of the method remains the same)\n    }\n\n    // ... (rest of the enum remains the same)\n}\n```\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.DocumentType;\n\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\n\n/**\n * States and transition activations for the Tokeniser.\n */\npublic class TokeniserState {\n    // ... (rest of the class remains the same)\n\n    /**\n     * Extracted a method to handle the common RCDATA, RAWTEXT, and script-data end tag name states.\n     */\n    public static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n        // ... (rest of the method remains the same)\n    }\n\n    /**\n     * Extracted a method to handle the internal subset of a doctype in XML mode.\n     */\n    public static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n        // ... (rest of the method remains the same)\n    }\n\n    // ... (rest of the class remains the same)\n}\n```"
+}

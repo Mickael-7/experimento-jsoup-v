@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.AfterHead.process@197|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.AfterHead.process@197",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 117047992,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 117047992,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:27:26",
+ "duracao_s": 6.14,
+ "tokens_prompt_contados": 15216,
+ "tokens_metodo": 353,
+ "n_predict": 2048,
+ "tokens_prompt": 15217,
+ "tokens_resposta": 607,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15216,
+  "prompt_n": 1,
+  "prompt_ms": 16.111,
+  "prompt_per_token_ms": 16.111,
+  "prompt_per_second": 62.0693935820247,
+  "predicted_n": 607,
+  "predicted_ms": 6080.143,
+  "predicted_per_token_ms": 10.033239273927393,
+  "predicted_per_second": 99.66870844978482
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic enum HtmlTreeBuilderState {\n    // ... (all states remain the same)\n\n    AfterHead {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processAfterHead(t, tb);\n        }\n    },\n\n    // ... (all other states remain the same)\n\n    private boolean processAfterHead(Token t, HtmlTreeBuilder tb) {\n        if (isWhitespace(t)) {\n            tb.insertCharacterNode(t.asCharacter());\n        } else if (t.isComment()) {\n            tb.insertCommentNode(t.asComment());\n        } else if (t.isDoctype()) {\n            tb.error(this);\n            return false;\n        } else if (t.isStartTag()) {\n            Token.StartTag startTag = t.asStartTag();\n            String name = startTag.normalName();\n            if (name.equals(\"html\")) {\n                return tb.process(t, InBody);\n            } else if (name.equals(\"body\")) {\n                tb.insertElementFor(startTag);\n                tb.framesetOk(false);\n                tb.transition(InBody);\n            } else if (name.equals(\"frameset\")) {\n                tb.insertElementFor(startTag);\n                tb.transition(InFrameset);\n            } else if (inSorted(name, InBodyStartToHead)) {\n                tb.error(this);\n                Element head = tb.getHeadElement();\n                tb.push(head);\n                tb.process(t, InHead);\n                tb.removeFromStack(head);\n            } else if (name.equals(\"head\")) {\n                tb.error(this);\n                return false;\n            } else {\n                return anythingElse(t, tb);\n            }\n        } else if (t.isEndTag()) {\n            String name = t.asEndTag().normalName;\n            if (inSorted(name, AfterHeadBody)) {\n                anythingElse(t, tb);\n            } else if (name.equals(\"template\")) {\n                tb.process(t, InHead);\n            }\n            else {\n                tb.error(this);\n                return false;\n            }\n        } else {\n            anythingElse(t, tb);\n        }\n        return true;\n    },\n\n    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {\n        tb.processStartTag(\"body\");\n        tb.framesetOk(true);\n        return tb.process(t);\n    }\n}\n\npublic class HtmlTreeBuilder {\n    // ... (rest of the class remains the same)\n\n    private boolean process(Token t) {\n        return state.process(t, this);\n    }\n\n    private void error(HtmlTreeBuilderState state) {\n        // ... (error handling implementation remains the same)\n    }\n}\n```\nNote that the `processAfterHead` method was extracted from the original `process` method in the `AfterHead` state, and the `anythingElse` method was extracted from the original `process` method in the `AfterHead` state and the `InBody` state. The `process` method in the `HtmlTreeBuilder` class now calls the `process` method of the current state."
+}

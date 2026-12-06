@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.traverse@30|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.traverse@30",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1276221351,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1276221351,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:09:47",
+ "duracao_s": 5.25,
+ "tokens_prompt_contados": 1533,
+ "tokens_metodo": 543,
+ "n_predict": 2048,
+ "tokens_prompt": 1534,
+ "tokens_resposta": 509,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1533,
+  "prompt_n": 1,
+  "prompt_ms": 11.728,
+  "prompt_per_token_ms": 11.728,
+  "prompt_per_second": 85.26603001364256,
+  "predicted_n": 509,
+  "predicted_ms": 5232.241,
+  "predicted_per_token_ms": 10.299687007874017,
+  "predicted_per_second": 97.09032898140586
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static Node visitHead(NodeVisitor visitor, Node node, int depth) {\n    Validate.notNull(visitor);\n    Validate.notNull(node);\n    visitor.head(node, depth);\n\n    Node parent = node.parentNode();\n    Node next = node.nextSibling();\n    int sibIndex = parent != null ? node.siblingIndex() : 0;\n    Node occupant = sibIndex < parent.childNodeSize() ? parent.childNode(sibIndex) : null;\n\n    if (parent != null && node.parentNode() != parent) {\n        Node boundary = depth == 0 ? node.nextSibling() : next;\n        if (occupant != null && occupant != boundary) {\n            return occupant;\n        } else if (depth == 0) {\n            return null;\n        } else if (next != null && next.parentNode() == parent) {\n            return next;\n        } else {\n            return parent;\n        }\n    } else {\n        return node;\n    }\n}\n\nprivate static Node visitTail(NodeVisitor visitor, Node node, int depth) {\n    Validate.notNull(visitor);\n    Validate.notNull(node);\n    visitor.tail(node, depth);\n    return node;\n}\n\npublic static void traverse(NodeVisitor visitor, Node root) {\n    Validate.notNull(visitor);\n    Validate.notNull(root);\n    Node node = root;\n    final Node rootNext = root.nextSibling(); // don't traverse siblings beyond the original root\n    int depth = 0;\n    byte state = VisitHead;\n\n    while (true) {\n        if (state == VisitHead) {\n            node = visitHead(visitor, node, depth);\n            if (node == null) break;\n            state = AfterHead;\n            continue;\n        }\n\n        if (state == AfterHead && node.childNodeSize() > 0) { // descend into current children\n            node = node.childNode(0);\n            depth++;\n            state = VisitHead;\n            continue;\n        }\n\n        node = visitTail(visitor, node, depth);\n\n        Node next = node.nextSibling();\n        if (depth == 0) {\n            if (next == null || next == rootNext) break; // done with the original root range\n            node = next;\n            state = VisitHead;\n        } else if (next != null) { // traverse siblings\n            node = next;\n            state = VisitHead;\n        } else {                // no siblings left, ascend\n            node = node.parentNode();\n            depth--;\n            state = VisitTail;\n        }\n    }\n}\n```"
+}

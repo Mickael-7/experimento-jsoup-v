@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.chompBalanced@184|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.chompBalanced@184",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1552049646,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1552049646,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:57:05",
+ "duracao_s": 6.89,
+ "tokens_prompt_contados": 4654,
+ "tokens_metodo": 367,
+ "n_predict": 2048,
+ "tokens_prompt": 4655,
+ "tokens_resposta": 778,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4654,
+  "prompt_n": 1,
+  "prompt_ms": 13.917,
+  "prompt_per_token_ms": 13.917,
+  "prompt_per_second": 71.85456635769204,
+  "predicted_n": 778,
+  "predicted_ms": 6862.558,
+  "predicted_per_token_ms": 8.832120978120978,
+  "predicted_per_second": 113.22308678484029
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Consume the remainder of a group whose opening delimiter has already been consumed. The closing delimiter is\n * consumed but excluded from the result. Quotes and escapes follow {@link #chompBalanced(char, char)}.\n * If the group is unbalanced, restore the queue position.\n * \n * @param open opener\n * @param close closer\n * @return remaining group contents, excluding the closing delimiter\n * @throws IllegalArgumentException if the group is unbalanced\n */\npublic String chompBalancedRemainder(char open, char close) {\n    return chompBalanced(open, close, 1);\n}\n\n/**\n * Pulls a balanced string off the queue. E.g. if queue is \"(one (two) three) four\", (,) will return \"one (two) three\",\n * and leave \" four\" on the queue. Unbalanced openers and closers can be quoted (with ' or \") or escaped (with \\).\n * Those escapes will be left in the returned string, which is suitable for regexes (where we need to preserve the\n * escape), but unsuitable for contains text strings; use unescape for that.\n * \n * @param open opener\n * @param close closer\n * @param depth the current depth, used to determine when the group is balanced\n * @return data matched from the queue\n */\nprivate String chompBalanced(char open, char close, int depth) {\n    StringBuilder accum = StringUtil.borrowBuilder();\n    char prev = 0;\n    boolean inSingle = false;\n    boolean inDouble = false;\n    boolean inRegexQE = false; // regex \\Q .. \\E escapes from Pattern.quote()\n    reader.mark(); // mark the initial position to restore if needed\n\n    do {\n        if (isEmpty()) break;\n        char c = consume();\n        if (prev == Esc) {\n            if      (c == 'Q') inRegexQE = true;\n            else if (c == 'E') inRegexQE = false;\n            accum.append(c);\n        } else {\n            if      (c == '\\'' && c != open && !inDouble) inSingle = !inSingle;\n            else if (c == '\"'  && c != open && !inSingle) inDouble = !inDouble;\n\n            if (inSingle || inDouble || inRegexQE) {\n                accum.append(c);\n            } else if (c == open) {\n                depth++;\n                if (depth > 1) accum.append(c); // don't include the outer match pair in the return\n            } else if (c == close) {\n                depth--;\n                if (depth > 0) accum.append(c);\n            } else {\n                accum.append(c);\n            }\n        }\n        prev = c;\n    } while (depth > 0);\n\n    String out = StringUtil.releaseBuilder(accum);\n    if (depth > 0) {// ran out of queue before seeing enough )\n        reader.rewindToMark(); // restore position if we don't have a balanced string\n        Validate.fail(\"Did not find balanced marker at '\" + out + \"'\");\n    }\n    return out;\n}\n```\n\nNovos métodos:\n\n```java\n/**\n * Consume a balanced group from the queue.\n * \n * @param open opener\n * @param close closer\n * @return the balanced group\n */\npublic String chompBalanced(char open, char close) {\n    return chompBalanced(open, close, 0);\n}\n\n/**\n * Consumes a string from the queue, up to but not including the first occurrence of the specified sequence.\n * \n * @param seq the sequence to consume\n * @return the consumed string\n */\npublic String consumeUpTo(String seq) {\n    return reader.consumeUpTo(seq);\n}\n```"
+}

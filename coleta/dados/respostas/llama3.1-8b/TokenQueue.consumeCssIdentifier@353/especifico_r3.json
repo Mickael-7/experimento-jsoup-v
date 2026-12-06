@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.consumeCssIdentifier@353|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssIdentifier@353",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 129185938,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 129185938,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:00:41",
+ "duracao_s": 8.46,
+ "tokens_prompt_contados": 4846,
+ "tokens_metodo": 325,
+ "n_predict": 2048,
+ "tokens_prompt": 4847,
+ "tokens_resposta": 947,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4846,
+  "prompt_n": 1,
+  "prompt_ms": 14.357,
+  "prompt_per_token_ms": 14.357,
+  "prompt_per_second": 69.65243435258063,
+  "predicted_n": 947,
+  "predicted_ms": 8427.3,
+  "predicted_per_token_ms": 8.908350951374207,
+  "predicted_per_second": 112.25422139949926
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `consumeCssIdentifier()` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate boolean isDigit(char c) {\n    return Character.isDigit(c);\n}\n\nprivate boolean isNonAscii(char c) {\n    return c >= '\\u0080';\n}\n\nprivate boolean isIdentStart(char c) {\n    return c == '_' || isAsciiLetter(c) || isNonAscii(c);\n}\n\nprivate boolean isIdent(char c) {\n    return c == Hyphen_Minus || isDigit(c) || isIdentStart(c);\n}\n\nprivate boolean isNewline(char c) {\n    return c == '\\n' || c == '\\r' || c == '\\f';\n}\n\nprivate boolean isValidCodePoint(int codePoint) {\n    return codePoint != 0 && Character.isValidCodePoint(codePoint) && !Character.isSurrogate((char) codePoint);\n}\n\nprivate boolean isEmpty() {\n    return reader.isEmpty();\n}\n\nprivate char consume() {\n    return reader.consume();\n}\n\nprivate char current() {\n    return reader.current();\n}\n\nprivate boolean matches(char c) {\n    return reader.matches(c);\n}\n\nprivate String consumeCssIdentifier() {\n    if (isEmpty()) {\n        throw new IllegalArgumentException(\"CSS identifier expected, but end of input found\");\n    }\n\n    char firstChar = consume();\n    if (firstChar == Hyphen_Minus) {\n        return consumeHyphenMinusCssIdentifier();\n    } else if (isDigit(firstChar)) {\n        return consumeDigitCssIdentifier();\n    } else if (isIdentStart(firstChar)) {\n        return consumeIdentCssIdentifier();\n    } else {\n        throw new IllegalArgumentException(\"Invalid CSS identifier\");\n    }\n}\n\nprivate String consumeHyphenMinusCssIdentifier() {\n    if (isEmpty()) {\n        return String.valueOf(Hyphen_Minus);\n    }\n\n    char secondChar = current();\n    if (isDigit(secondChar)) {\n        return appendEscapedCodepoint(Hyphen_Minus, secondChar);\n    } else {\n        return appendEscaped(Hyphen_Minus);\n    }\n}\n\nprivate String consumeDigitCssIdentifier() {\n    return appendEscapedCodepoint(consume(), current());\n}\n\nprivate String consumeIdentCssIdentifier() {\n    StringBuilder out = StringUtil.borrowBuilder();\n    while (!isEmpty()) {\n        char c = current();\n        if (isIdent(c)) {\n            out.append(consume());\n        } else if (c == Unicode_Null) {\n            advance();\n            out.append(Replacement);\n        } else if (c == Esc) {\n            consumeCssEscapeSequenceInto(out);\n        } else {\n            break;\n        }\n    }\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate void consumeCssEscapeSequenceInto(StringBuilder out) {\n    if (isEmpty()) {\n        out.append(Replacement);\n        return;\n    }\n\n    char firstEscaped = consume();\n    if (!isHexDigit(firstEscaped)) {\n        out.append(firstEscaped);\n    } else {\n        reader.unconsume(); // put back the first hex digit\n        String hexString = reader.consumeMatching(StringUtil::isHexDigit, 6); // consume up to 6 hex digits\n        int codePoint;\n        try {\n            codePoint = Integer.parseInt(hexString, 16);\n        } catch (NumberFormatException e) {\n            throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexString, e);\n        }\n        if (isValidCodePoint(codePoint)) {\n            out.appendCodePoint(codePoint);\n        } else {\n            out.append(Replacement);\n        }\n\n        if (!isEmpty()) {\n            char c = current();\n            if (c == '\\r') {\n                // Since there's currently no input preprocessing, check for CRLF here.\n                // https://www.w3.org/TR/css-syntax-3/#input-preprocessing\n                advance();\n                if (!isEmpty() && current() == '\\n') advance();\n            } else if (c == ' ' || c == '\\t' || isNewline(c)) {\n                advance();\n            }\n        }\n    }\n}\n\nprivate String appendEscaped(char c) {\n    return appendEscapedCodepoint(Esc, c);\n}\n\nprivate String appendEscapedCodepoint(char c1, char c2) {\n    return Esc + Integer.toHexString(c2) + ' ';\n}\n\nprivate boolean isHexDigit(char c) {\n    return Character.isLetterOrDigit(c) && (c >= '0' && c <= '9' || c >= 'A' && c <= 'F' || c >= 'a' && c <= 'f');\n}\n```"
+}

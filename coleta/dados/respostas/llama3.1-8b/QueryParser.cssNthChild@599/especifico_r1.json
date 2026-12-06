@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.cssNthChild@599|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.cssNthChild@599",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1089691039,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1089691039,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:22:37",
+ "duracao_s": 7.21,
+ "tokens_prompt_contados": 6992,
+ "tokens_metodo": 394,
+ "n_predict": 2048,
+ "tokens_prompt": 6993,
+ "tokens_resposta": 670,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 6963,
+  "prompt_ms": 735.279,
+  "prompt_per_token_ms": 0.10559801809564842,
+  "prompt_per_second": 9469.874700623845,
+  "predicted_n": 670,
+  "predicted_ms": 5980.789,
+  "predicted_per_token_ms": 8.939893871449925,
+  "predicted_per_second": 111.85815115697947
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate Evaluator cssNthChild(boolean last, boolean ofType) {\n    return cssNthChild(false, last, ofType);\n}\n\nprivate Evaluator cssNthChild(boolean isLast, boolean ofType, boolean web) {\n    return cssNthChild(isLast, ofType, web, false);\n}\n\nprivate Evaluator cssNthChild(boolean isLast, boolean ofType, boolean web, boolean hasArg) {\n    if (!hasArg) {\n        return cssNthChildWithoutArg(isLast, ofType, web);\n    } else {\n        return cssNthChildWithArg(isLast, ofType, web);\n    }\n}\n\nprivate Evaluator cssNthChildWithoutArg(boolean isLast, boolean ofType, boolean web) {\n    return ofType ? (isLast ? new Evaluator.IsNthLastOfType() : new Evaluator.IsNthOfType()) : (isLast ? new Evaluator.IsNthLastChild() : new Evaluator.IsNthChild());\n}\n\nprivate Evaluator cssNthChildWithArg(boolean isLast, boolean ofType, boolean web) {\n    String arg = asciiLowerCase(trimAsciiWhitespace(consumeParens())); // arg is like \"odd\", or \"-n+2\", within nth-child(odd)\n    final int step, offset;\n    if (\"odd\".equals(arg)) {\n        step = 2;\n        offset = 1;\n    } else if (\"even\".equals(arg)) {\n        step = 2;\n        offset = 0;\n    } else {\n        Matcher stepOffsetM, stepM;\n        if ((stepOffsetM = NthStepOffset.matcher(arg)).matches()) {\n            if (stepOffsetM.group(3) != null) // has digits, like 3n+2 or -3n+2\n                step = Integer.parseInt(stepOffsetM.group(1).replaceFirst(\"^\\\\+\", \"\"));\n            else // no digits, might be like n+2, or -n+2. if group(2) == \"-\", it’s -1;\n                step = \"-\".equals(stepOffsetM.group(2)) ? -1 : 1;\n            offset =\n                stepOffsetM.group(4) != null ? Integer.parseInt(stepOffsetM.group(4).replaceFirst(\"^\\\\+\", \"\")) : 0;\n        } else if ((stepM = NthOffset.matcher(arg)).matches()) {\n            step = 0;\n            offset = Integer.parseInt(stepM.group().replaceFirst(\"^\\\\+\", \"\"));\n        } else {\n            throw new Selector.SelectorParseException(\"Could not parse nth-index '%s': unexpected format\", arg);\n        }\n    }\n\n    return ofType\n        ? (isLast ? new Evaluator.IsNthLastOfType(step, offset) : new Evaluator.IsNthOfType(step, offset))\n        : (isLast ? new Evaluator.IsNthLastChild(step, offset) : new Evaluator.IsNthChild(step, offset));\n}\n```\n\n```java\nprivate static final Pattern NthStepOffset = Pattern.compile(\"(([+-])?(\\\\d+)?)n(\\\\s*([+-])?\\\\s*\\\\d+)?\", Pattern.CASE_INSENSITIVE);\nprivate static final Pattern NthOffset = Pattern.compile(\"([+-])?(\\\\d+)\");\n```"
+}

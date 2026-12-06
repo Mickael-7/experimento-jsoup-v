@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|FormElement.formData@118|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "FormElement.formData@118",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 759295993,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 759295993,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:00:45",
+ "duracao_s": 6.11,
+ "tokens_prompt_contados": 1602,
+ "tokens_metodo": 349,
+ "n_predict": 2048,
+ "tokens_prompt": 1603,
+ "tokens_resposta": 685,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1573,
+  "prompt_ms": 182.22,
+  "prompt_per_token_ms": 0.11584233947870311,
+  "prompt_per_second": 8632.422346613983,
+  "predicted_n": 685,
+  "predicted_ms": 5795.686,
+  "predicted_per_token_ms": 8.47322514619883,
+  "predicted_per_second": 118.01881606422434
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Prepare to submit this form. A Connection object is created with the request set up from the form values. This\n * Connection will inherit the settings and the cookies (etc) of the connection/session used to request this Document\n * (if any), as available in {@link Document#connection()}\n * <p>You can then set up other options (like user-agent, timeout, cookies), then execute it.</p>\n *\n * @return a connection prepared from the values of this form, in the same session as the one used to request it\n * @throws IllegalArgumentException if the form's absolute action URL cannot be determined. Make sure you pass the\n * document's base URI when parsing.\n */\npublic Connection submit() {\n    String action = hasAttr(\"action\") ? absUrl(\"action\") : baseUri();\n    Validate.notEmpty(action, \"Could not determine a form action URL for submit. Ensure you set a base URI when parsing.\");\n    Connection.Method method = attr(\"method\").equalsIgnoreCase(\"POST\") ?\n            Connection.Method.POST : Connection.Method.GET;\n\n    Document owner = ownerDocument();\n    Connection connection = owner != null? owner.connection().newRequest() : Jsoup.newSession();\n    return connection.url(action)\n            .data(getFormData());\n}\n\nprivate List<Connection.KeyVal> getFormData() {\n    return getFormElements().stream()\n            .filter(Element::isFormSubmittable)\n            .filter(el -> !el.hasAttr(\"disabled\"))\n            .map(this::getFormDataElement)\n            .collect(Collectors.toList());\n}\n\nprivate Element getFormElements() {\n    Elements formEls = select(submittable); // current form children\n    linkedEls.forEach(formEls::add);\n    return formEls;\n}\n\nprivate Connection.KeyVal getFormDataElement(Element el) {\n    String name = el.attr(\"name\");\n    if (name.length() == 0) {\n        return null;\n    }\n    String type = el.attr(\"type\");\n\n    if (type.equalsIgnoreCase(\"button\") || type.equalsIgnoreCase(\"image\")) {\n        return null;\n    }\n\n    if (el.nameIs(\"select\")) {\n        return getSelectedOptionValue(el);\n    } else if (\"checkbox\".equalsIgnoreCase(type) || \"radio\".equalsIgnoreCase(type)) {\n        return getCheckedRadioValue(el);\n    } else {\n        return getInputElementValue(el);\n    }\n}\n\nprivate Connection.KeyVal getSelectedOptionValue(Element el) {\n    Elements options = el.select(\"option[selected]\");\n    if (options.isEmpty()) {\n        Element option = el.selectFirst(\"option\");\n        if (option != null) {\n            return HttpConnection.KeyVal.create(el.attr(\"name\"), option.val());\n        }\n    } else {\n        return options.get(0).val().length() > 0 ? HttpConnection.KeyVal.create(el.attr(\"name\"), options.get(0).val()) : null;\n    }\n    return null;\n}\n\nprivate Connection.KeyVal getCheckedRadioValue(Element el) {\n    if (el.hasAttr(\"checked\")) {\n        final String val = el.val().length() > 0 ? el.val() : \"on\";\n        return HttpConnection.KeyVal.create(el.attr(\"name\"), val);\n    }\n    return null;\n}\n\nprivate Connection.KeyVal getInputElementValue(Element el) {\n    return HttpConnection.KeyVal.create(el.attr(\"name\"), el.val());\n}\n```"
+}

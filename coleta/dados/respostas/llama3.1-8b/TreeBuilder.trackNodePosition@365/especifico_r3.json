@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TreeBuilder.trackNodePosition@365|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TreeBuilder.trackNodePosition@365",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1259763146,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1259763146,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:03:38",
+ "duracao_s": 14.81,
+ "tokens_prompt_contados": 3168,
+ "tokens_metodo": 318,
+ "n_predict": 2048,
+ "tokens_prompt": 3169,
+ "tokens_resposta": 1434,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3168,
+  "prompt_n": 1,
+  "prompt_ms": 32.31,
+  "prompt_per_token_ms": 32.31,
+  "prompt_per_second": 30.95017022593624,
+  "predicted_n": 1434,
+  "predicted_ms": 14771.481,
+  "predicted_per_token_ms": 10.308081646894626,
+  "predicted_per_second": 97.0112610915588
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Tracks the position of the given Node in the document. If tracking source ranges, then the source range is\n * optionally updated, depending on whether this is the start of the node, or its end.\n * @param node the Node to track\n * @param isStart true if this is the start of the node, false if it is the end\n */\nvoid trackNodePosition(Node node, boolean isStart) {\n    if (!trackSourceRange) return;\n\n    if (isStart && node.sourceRange().isTracked())\n        return; // recreated nodes retain the position of their originating token\n    if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked())\n        return; // an element's first close is its source close\n\n    final Token token = currentToken;\n    int startPos = token.startPos();\n    int endPos = token.endPos();\n\n    // handle implicit element open / closes.\n    if (node instanceof Element) {\n        final Element el = (Element) node;\n        if (token.isEOF()) {\n            startPos = endPos = reader.pos();\n        } else if (isStart) { // opening tag\n            if  (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {\n                endPos = startPos;\n            }\n        } else { // closing tag\n            if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n                if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {\n                    endPos = startPos;\n                }\n            }\n        }\n    }\n\n    trackNodePositionImpl(node, lineMap(), startPos, endPos);\n}\n\nprivate void trackNodePositionImpl(Node node, LineMap lineMap, int startPos, int endPos) {\n    if (isStartNode(node)) {\n        NodeInternals.sourceRange(node, lineMap, startPos, endPos);\n    } else if (node instanceof Element) {\n        NodeInternals.endSourceRange((Element) node, lineMap, startPos, endPos);\n    }\n}\n\nprivate boolean isStartNode(Node node) {\n    return node instanceof Element && ((Element) node).tag().isEmpty() && !((Element) node).tag().isSelfClosing();\n}\n```\n\n```java\nvoid onNodeInserted(Node node) {\n    trackNodePosition(node, true);\n\n    if (nodeListener != null)\n        nodeListener.head(node, stack.size());\n}\n\nvoid onNodeClosed(Node node) {\n    trackNodePosition(node, false);\n\n    if (nodeListener != null)\n        nodeListener.tail(node, stack.size());\n}\n```\n\n```java\nprivate void trackNodePosition(Node node, boolean isStart) {\n    if (!trackSourceRange) return;\n\n    if (isStart && node.sourceRange().isTracked())\n        return; // recreated nodes retain the position of their originating token\n    if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked())\n        return; // an element's first close is its source close\n\n    final Token token = currentToken;\n    int startPos = token.startPos();\n    int endPos = token.endPos();\n\n    // handle implicit element open / closes.\n    if (node instanceof Element) {\n        final Element el = (Element) node;\n        if (token.isEOF()) {\n            startPos = endPos = reader.pos();\n        } else if (isStart) { // opening tag\n            if  (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {\n                endPos = startPos;\n            }\n        } else { // closing tag\n            if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n                if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {\n                    endPos = startPos;\n                }\n            }\n        }\n    }\n\n    trackNodePositionImpl(node, lineMap(), startPos, endPos);\n}\n\nprivate void trackNodePositionImpl(Node node, LineMap lineMap, int startPos, int endPos) {\n    if (isStartNode(node)) {\n        NodeInternals.sourceRange(node, lineMap, startPos, endPos);\n    } else if (node instanceof Element) {\n        NodeInternals.endSourceRange((Element) node, lineMap, startPos, endPos);\n    }\n}\n\nprivate boolean isStartNode(Node node) {\n    return node instanceof Element && ((Element) node).tag().isEmpty() && !((Element) node).tag().isSelfClosing();\n}\n```\n\n```java\nvoid trackNodePosition(Node node, boolean isStart) {\n    if (!trackSourceRange) return;\n\n    if (isStart && node.sourceRange().isTracked())\n        return; // recreated nodes retain the position of their originating token\n    if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked())\n        return; // an element's first close is its source close\n\n    final Token token = currentToken;\n    int startPos = token.startPos();\n    int endPos = token.endPos();\n\n    // handle implicit element open / closes.\n    if (node instanceof Element) {\n        final Element el = (Element) node;\n        if (token.isEOF()) {\n            startPos = endPos = reader.pos();\n        } else if (isStart) { // opening tag\n            if  (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {\n                endPos = startPos;\n            }\n        } else { // closing tag\n            if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n                if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {\n                    endPos = startPos;\n                }\n            }\n        }\n    }\n\n    trackNodePositionImpl(node, lineMap(), startPos, endPos);\n}\n\nprivate void trackNodePositionImpl(Node node, LineMap lineMap, int startPos, int endPos) {\n    if (isStartNode(node)) {\n        NodeInternals.sourceRange(node, lineMap, startPos, endPos);\n    } else if (node instanceof Element) {\n        NodeInternals.endSourceRange((Element) node, lineMap, startPos, endPos);\n    }\n}\n\nprivate boolean isStartNode(Node node) {\n    return node instanceof Element && ((Element) node).tag().isEmpty() && !((Element) node).tag().isSelfClosing();\n}\n```\n\n```java\nvoid onNodeInserted(Node node) {\n    trackNodePosition(node, true);\n\n    if (nodeListener != null)\n        nodeListener.head(node, stack.size());\n}\n\nvoid onNodeClosed(Node node) {\n    trackNodePosition(node, false);\n\n    if (nodeListener != null)\n        nodeListener.tail(node, stack.size());\n}\n```"
+}

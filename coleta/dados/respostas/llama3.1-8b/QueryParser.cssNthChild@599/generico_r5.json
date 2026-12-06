@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.cssNthChild@599|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.cssNthChild@599",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 566746535,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 566746535,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:22:29",
+ "duracao_s": 7.9,
+ "tokens_prompt_contados": 6794,
+ "tokens_metodo": 394,
+ "n_predict": 2048,
+ "tokens_prompt": 6795,
+ "tokens_resposta": 865,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6794,
+  "prompt_n": 1,
+  "prompt_ms": 13.549,
+  "prompt_per_token_ms": 13.549,
+  "prompt_per_second": 73.80618495829951,
+  "predicted_n": 865,
+  "predicted_ms": 7852.741,
+  "predicted_per_token_ms": 9.088820601851852,
+  "predicted_per_second": 110.02527652446452
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `cssNthChild(boolean, boolean)` para melhorar a qualidade do código:\n\n```java\nprivate Evaluator cssNthSelector(boolean last, boolean ofType) {\n    if (last) {\n        if (ofType) {\n            return lastOfTypeSelector();\n        } else {\n            return lastChildSelector();\n        }\n    } else {\n        if (ofType) {\n            return nthOfTypeSelector();\n        } else {\n            return nthChildSelector();\n        }\n    }\n}\n\nprivate Evaluator lastOfTypeSelector() {\n    return new Evaluator.IsNthLastOfType(0, 1);\n}\n\nprivate Evaluator lastChildSelector() {\n    return new Evaluator.IsNthLastChild(0, 1);\n}\n\nprivate Evaluator nthOfTypeSelector() {\n    return new Evaluator.IsNthOfType(0, 1);\n}\n\nprivate Evaluator nthChildSelector() {\n    return new Evaluator.IsNthChild(0, 1);\n}\n\n// pseudo selector :nth-child, :nth-last-child, :nth-of-type, :nth-last-of-type\nprivate Evaluator cssNthChild(boolean last, boolean ofType) {\n    String arg = asciiLowerCase(trimAsciiWhitespace(consumeParens())); // arg is like \"odd\", or \"-n+2\", within nth-child(odd)\n    final int step, offset;\n    if (\"odd\".equals(arg)) {\n        step = 2;\n        offset = 1;\n    } else if (\"even\".equals(arg)) {\n        step = 2;\n        offset = 0;\n    } else {\n        Matcher stepOffsetM, stepM;\n        if ((stepOffsetM = NthStepOffset.matcher(arg)).matches()) {\n            if (stepOffsetM.group(3) != null) // has digits, like 3n+2 or -3n+2\n                step = Integer.parseInt(stepOffsetM.group(1).replaceFirst(\"^\\\\+\", \"\"));\n            else // no digits, might be like n+2, or -n+2. if group(2) == \"-\", it’s -1;\n                step = \"-\".equals(stepOffsetM.group(2)) ? -1 : 1;\n            offset =\n                stepOffsetM.group(4) != null ? Integer.parseInt(stepOffsetM.group(4).replaceFirst(\"^\\\\+\", \"\")) : 0;\n        } else if ((stepM = NthOffset.matcher(arg)).matches()) {\n            step = 0;\n            offset = Integer.parseInt(stepM.group().replaceFirst(\"^\\\\+\", \"\"));\n        } else {\n            throw new Selector.SelectorParseException(\"Could not parse nth-index '%s': unexpected format\", arg);\n        }\n    }\n\n    return cssNthSelector(last, ofType).with(step, offset);\n}\n\n// Helper methods\nprivate Evaluator IsNthChild(int step, int offset) {\n    return ofType\n        ? new Evaluator.IsNthLastOfType(step, offset)\n        : new Evaluator.IsNthChild(step, offset);\n}\n\nprivate Evaluator IsNthLastChild(int step, int offset) {\n    return ofType\n        ? new Evaluator.IsNthLastOfType(step, offset)\n        : new Evaluator.IsNthLastChild(step, offset);\n}\n\nprivate Evaluator IsNthOfType(int step, int offset) {\n    return ofType\n        ? new Evaluator.IsNthOfType(step, offset)\n        : new Evaluator.IsNthChild(step, offset);\n}\n\nprivate Evaluator IsNthLastOfType(int step, int offset) {\n    return ofType\n        ? new Evaluator.IsNthLastOfType(step, offset)\n        : new Evaluator.IsNthLastChild(step, offset);\n}\n```\n\nEssa refatoração simplificou a lógica do método `cssNthChild(boolean, boolean)` e criou métodos auxiliares para cada tipo de seleção (`lastOfTypeSelector`, `lastChildSelector`, `nthOfTypeSelector` e `nthChildSelector`). Além disso, o método `cssNthSelector` agora é responsável por escolher o tipo de seleção correta com base nos parâmetros `last` e `ofType`."
+}

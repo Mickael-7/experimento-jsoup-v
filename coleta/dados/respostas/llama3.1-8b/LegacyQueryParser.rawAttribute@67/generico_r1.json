@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|LegacyQueryParser.rawAttribute@67|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "LegacyQueryParser.rawAttribute@67",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1198835857,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1198835857,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:07:28",
+ "duracao_s": 5.27,
+ "tokens_prompt_contados": 1018,
+ "tokens_metodo": 359,
+ "n_predict": 2048,
+ "tokens_prompt": 1019,
+ "tokens_resposta": 486,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 989,
+  "prompt_ms": 146.32,
+  "prompt_per_token_ms": 0.1479474216380182,
+  "prompt_per_second": 6759.158009841443,
+  "predicted_n": 486,
+  "predicted_ms": 4993.506,
+  "predicted_per_token_ms": 10.295888659793816,
+  "predicted_per_second": 97.12614744029545
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `rawAttribute` refatorado e os novos métodos:\n\n```java\nprivate static Evaluator rawAttribute(TokenQueue cq, String query) {\n    String key = parseKey(cq);\n    Validate.notEmpty(key);\n    Validate.isFalse(asciiLowerCase(key).equals(\"abs:\"), \"Absolute attribute key must have a name\");\n\n    final Evaluator eval;\n    if (cq.isEmpty()) {\n        eval = parseKeyOnly(key);\n    } else {\n        eval = parseKeyWithValue(key, cq.remainder());\n    }\n\n    return eval;\n}\n\nprivate static String parseKey(TokenQueue cq) {\n    return trimAsciiWhitespace(cq.consumeToAny(AttributeOperators));\n}\n\nprivate static String parseKeyOnly(String key) {\n    if (key.startsWith(\"^\"))\n        return new Evaluator.AttributeStarting(key.substring(1)).getKey();\n    else if (key.equals(\"*\")) // any attribute\n        return new Evaluator.AttributeStarting(\"\").getKey();\n    else\n        return new Evaluator.Attribute(key).getKey();\n}\n\nprivate static Evaluator parseKeyWithValue(String key, String value) {\n    if (value.equals(\"=\")) {\n        return new Evaluator.Attribute(key);\n    } else if (value.equals(\"!=\")) {\n        return new Evaluator.AttributeWithValueNot(key, value.substring(2));\n    } else if (value.startsWith(\"^=\")) {\n        return new Evaluator.AttributeWithValueStarting(key, value.substring(2));\n    } else if (value.startsWith(\"$=\")) {\n        return new Evaluator.AttributeWithValueEnding(key, value.substring(2));\n    } else if (value.startsWith(\"*=\")) {\n        return new Evaluator.AttributeWithValueContaining(key, value.substring(2));\n    } else if (value.startsWith(\"~=\")) {\n        return new Evaluator.AttributeWithValueMatching(key, Regex.compile(value.substring(2)));\n    } else {\n        throw new Selector.SelectorParseException(\n            \"Could not parse attribute query '%s': unexpected token at '%s'\", key, value);\n    }\n}\n```\n\nEssa refatoração visa melhorar a legibilidade e a manutenção do código, separando as responsabilidades em métodos menores e mais especializados. Além disso, foi removida a lógica de tratamento de exceções no método `rawAttribute`, pois ela estava misturada com a lógica de negócios."
+}

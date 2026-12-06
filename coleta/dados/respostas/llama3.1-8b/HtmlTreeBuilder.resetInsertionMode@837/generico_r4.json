@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.resetInsertionMode@837|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.resetInsertionMode@837",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 2033725873,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2033725873,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:21:22",
+ "duracao_s": 4.0,
+ "tokens_prompt_contados": 10834,
+ "tokens_metodo": 459,
+ "n_predict": 2048,
+ "tokens_prompt": 10835,
+ "tokens_resposta": 421,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10834,
+  "prompt_n": 1,
+  "prompt_ms": 15.383,
+  "prompt_per_token_ms": 15.383,
+  "prompt_per_second": 65.00682571670026,
+  "predicted_n": 421,
+  "predicted_ms": 3946.975,
+  "predicted_per_token_ms": 9.397559523809523,
+  "predicted_per_second": 106.41060559035719
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void resetInsertionMode() {\n    int stackSize = stack.size();\n    while (stackSize > 0) {\n        Element element = stack.get(stackSize - 1);\n        if (element == null) break;\n        if (element.tag().hasParserOption(HtmlTagOptions.Special)) {\n            popStackToClose(element.normalName());\n            break;\n        }\n        stackSize--;\n    }\n\n    if (stackSize == 0) {\n        transition(HtmlTreeBuilderState.InBody);\n    } else {\n        transition(HtmlTreeBuilderState.getFor(stack.get(stackSize - 1)));\n    }\n}\n```\n\n```java\nprivate HtmlTreeBuilderState getFor(Element element) {\n    switch (element.normalName()) {\n        case \"td\":\n        case \"th\":\n            return HtmlTreeBuilderState.InCell;\n        case \"tr\":\n            return HtmlTreeBuilderState.InRow;\n        case \"tbody\":\n        case \"thead\":\n        case \"tfoot\":\n            return HtmlTreeBuilderState.InTableBody;\n        case \"caption\":\n            return HtmlTreeBuilderState.InCaption;\n        case \"colgroup\":\n            return HtmlTreeBuilderState.InColumnGroup;\n        case \"table\":\n            return HtmlTreeBuilderState.InTable;\n        case \"template\":\n            return HtmlTreeBuilderState.InTemplate;\n        case \"head\":\n            return HtmlTreeBuilderState.InHead;\n        case \"body\":\n            return HtmlTreeBuilderState.InBody;\n        case \"frameset\":\n            return HtmlTreeBuilderState.InFrameset;\n        case \"html\":\n            return HtmlTreeBuilderState.BeforeHead;\n        default:\n            return HtmlTreeBuilderState.InBody;\n    }\n}\n```\n\n```java\nprivate void generateImpliedEndTags(String excludeTag) {\n    while (hasCurrentElement()) {\n        Element element = currentElement();\n        if (element.tag().hasParserOption(HtmlTagOptions.ImpliedEnd)) {\n            if (excludeTag != null && element.normalName().equals(excludeTag)) break;\n            pop();\n        } else break;\n    }\n}\n```"
+}

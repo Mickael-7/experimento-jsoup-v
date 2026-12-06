@@ -1,0 +1,53 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.resetInsertionMode@837|especifico|r5",
+ "modelo": "qwen3-8b",
+ "alvo": "HtmlTreeBuilder.resetInsertionMode@837",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1151602485,
+ "stop_type": "eos",
+ "tokens_prompt": 11022,
+ "tokens_resposta": 992,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 15,
+  "novos": [
+   "determineInsertionMode()",
+   "isInTableContext(String)",
+   "isInTableBodyContext(String)",
+   "isInTableRowContext(String)",
+   "isInTableCellContext(String)",
+   "isInHeadContext(String)",
+   "isInBodyContext(String)",
+   "isInFramesetContext(String)",
+   "isInCaptionContext(String)",
+   "isInColumnGroupContext(String)",
+   "isInTemplateContext(String)",
+   "isInHeadAfterContext(String)",
+   "isInBodyAfterContext(String)",
+   "isInAfterAfterBodyContext(String)",
+   "isInAfterAfterFramesetContext(String)"
+  ],
+  "membros_existentes_ignorados": 0,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/HtmlTreeBuilder.resetInsertionMode_837/especifico_r5",
+ "commit": "c925e88d1581729658a27782db18cad94f06c991",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "2",
+   "0",
+   "0"
+  ],
+  "testes_falhos": [
+   "HtmlParserTest.ignoresFramesetAfterSpanInFragments",
+   "HtmlParserTest.nestedTemplatesCloseAtEof",
+   "org.jsoup.parser.HtmlParserTest.ignoresFramesetAfterSpanInFragments",
+   "org.jsoup.parser.HtmlParserTest.nestedTemplatesCloseAtEof"
+  ]
+ }
+}

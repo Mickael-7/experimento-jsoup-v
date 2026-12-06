@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attribute.isValidXmlKey@232|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attribute.isValidXmlKey@232",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1552922318,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1552922318,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:53:14",
+ "duracao_s": 6.84,
+ "tokens_prompt_contados": 2862,
+ "tokens_metodo": 162,
+ "n_predict": 2048,
+ "tokens_prompt": 2863,
+ "tokens_resposta": 778,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2862,
+  "prompt_n": 1,
+  "prompt_ms": 11.749,
+  "prompt_per_token_ms": 11.749,
+  "prompt_per_second": 85.11362669163333,
+  "predicted_n": 778,
+  "predicted_ms": 6818.388,
+  "predicted_per_token_ms": 8.77527413127413,
+  "predicted_per_second": 113.95655395380844
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static final Pattern xmlKeyReplace = Pattern.compile(\"[^-a-zA-Z0-9_:.]+\");\nprivate static final Pattern htmlKeyReplace = Pattern.compile(\"[\\\\x00-\\\\x1f\\\\x7f-\\\\x9f \\\"'/=]+\");\n\n/**\n * Get a valid key for the output syntax. Invalid character runs are replaced with {@code _}, and XML keys with\n * invalid starts are prefixed with {@code _}.\n *\n * @param key    the input key\n * @param syntax HTML or XML\n * @return a valid key for the output syntax\n */\npublic static String getValidKey(String key, Syntax syntax) {\n    return getValidKeyImpl(key, syntax == Syntax.xml);\n}\n\nprivate static String getValidKeyImpl(String key, boolean isValidXml) {\n    if (key.isEmpty()) return \"_\";\n    if (isValidXml && !isValidXmlKey(key)) {\n        key = xmlKeyReplace.matcher(key).replaceAll(\"_\");\n        if (!isValidXmlKeyStart(key.charAt(0)))\n            key = StringUtil.concat('_', key);\n    } else if (!isValidXml && !isValidHtmlKey(key)) {\n        key = htmlKeyReplace.matcher(key).replaceAll(\"_\");\n    }\n    return key;\n}\n\n/**\n * Check that the character can start an XML name.\n *\n * @param c character to check\n * @return true if the character is valid as an XML name start\n */\nprivate static boolean isValidXmlKeyStart(char c) {\n    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == ':';\n}\n\n/**\n * Check if the given string is a valid XML key.\n *\n * @param key string to check\n * @return true if the string is a valid XML key\n */\nprivate static boolean isValidXmlKey(String key) {\n    // =~ [a-zA-Z_:][-a-zA-Z0-9_:.]*\n    final int length = key.length();\n    if (length == 0) return false;\n    char c = key.charAt(0);\n    if (!isValidXmlKeyStart(c)) return false;\n    for (int i = 1; i < length; i++) {\n        c = key.charAt(i);\n        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == ':' || c == '.'))\n            return false;\n    }\n    return true;\n}\n\n/**\n * Check if the given string is a valid HTML key.\n *\n * @param key string to check\n * @return true if the string is a valid HTML key\n */\nprivate static boolean isValidHtmlKey(String key) {\n    // =~ [\\x00-\\x1f\\x7f-\\x9f \"'/=]+\n    final int length = key.length();\n    if (length == 0) return false;\n    for (int i = 0; i < length; i++) {\n        char c = key.charAt(i);\n        if ((c <= 0x1f) || (c >= 0x7f && c <= 0x9f) || c == ' ' || c == '\"' || c == '\\'' || c == '/' || c == '=')\n            return false;\n    }\n    return true;\n}\n\n/**\n * Checks if this attribute name is defined as a boolean attribute in HTML5.\n *\n * @param key string to check\n * @return true if the string is a boolean attribute\n */\npublic static boolean isBooleanAttribute(final String key) {\n    return Arrays.binarySearch(booleanAttributes, Normalizer.asciiLowerCase(key)) >= 0;\n}\n```"
+}

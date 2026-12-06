@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.AfterHead.process@197|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.AfterHead.process@197",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 347222694,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 347222694,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:27:22",
+ "duracao_s": 3.81,
+ "tokens_prompt_contados": 15216,
+ "tokens_metodo": 353,
+ "n_predict": 2048,
+ "tokens_prompt": 15217,
+ "tokens_resposta": 384,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15216,
+  "prompt_n": 1,
+  "prompt_ms": 15.614,
+  "prompt_per_token_ms": 15.614,
+  "prompt_per_second": 64.0450877417702,
+  "predicted_n": 384,
+  "predicted_ms": 3746.462,
+  "predicted_per_token_ms": 9.781885117493472,
+  "predicted_per_second": 102.22978372661994
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean process(Token t, HtmlTreeBuilder tb) {\n    tb.originalState().process(t, tb);\n    if (tb.error() || t.type == Token.TokenType.EOF) {\n        return true;\n    }\n\n    switch (tb.state()) {\n        case Initial:\n            return Initial.process(t, tb);\n        case BeforeHtml:\n            return BeforeHtml.process(t, tb);\n        case BeforeHead:\n            return BeforeHead.process(t, tb);\n        case InHead:\n            return InHead.process(t, tb);\n        case AfterHead:\n            return AfterHead.process(t, tb);\n        case InBody:\n            return InBody.process(t, tb);\n        case Text:\n            return Text.process(t, tb);\n        case InTable:\n            return InTable.process(t, tb);\n        case InTableText:\n            return InTableText.process(t, tb);\n        case InCaption:\n            return InCaption.process(t, tb);\n        case InColumnGroup:\n            return InColumnGroup.process(t, tb);\n        case InTableBody:\n            return InTableBody.process(t, tb);\n        case InRow:\n            return InRow.process(t, tb);\n        case InCell:\n            return InCell.process(t, tb);\n        case InTemplate:\n            return InTemplate.process(t, tb);\n        case AfterBody:\n            return AfterBody.process(t, tb);\n        case InFrameset:\n            return InFrameset.process(t, tb);\n        case AfterFrameset:\n            return AfterFrameset.process(t, tb);\n        case AfterAfterBody:\n            return AfterAfterBody.process(t, tb);\n        case AfterAfterFrameset:\n            return AfterAfterFrameset.process(t, tb);\n        case ForeignContent:\n            return ForeignContent.process(t, tb);\n        default:\n            throw new UnsupportedOperationException(\"Unsupported HtmlTreeBuilder state: \" + tb.state());\n    }\n}\n```"
+}

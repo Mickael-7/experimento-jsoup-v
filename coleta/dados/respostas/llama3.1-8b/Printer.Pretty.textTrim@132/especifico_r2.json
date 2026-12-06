@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.textTrim@132|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.textTrim@132",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1669055500,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1669055500,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:05:27",
+ "duracao_s": 11.07,
+ "tokens_prompt_contados": 2235,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 2236,
+ "tokens_resposta": 1085,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2235,
+  "prompt_n": 1,
+  "prompt_ms": 12.666,
+  "prompt_per_token_ms": 12.666,
+  "prompt_per_second": 78.95152376440865,
+  "predicted_n": 1085,
+  "predicted_ms": 11049.427,
+  "predicted_per_token_ms": 10.193198339483395,
+  "predicted_per_second": 98.10463474712309
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `textTrim` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static final int MAX_SCAN = 5;\n\nprivate int getTrimOptionForPreviousTextNode(TextNode node) {\n    Node prev = node.previousSibling();\n    return prev == null || !(prev instanceof Element && !isBlockEl(prev))\n        ? Entities.TrimLeading\n        : 0;\n}\n\nprivate int getTrimOptionForNextTextNode(TextNode node) {\n    Node next = node.nextSibling();\n    return next == null\n        ? Entities.TrimTrailing\n        : next instanceof TextNode && StringUtil.isWhitespace(next.nodeValue().codePointAt(0))\n            ? Entities.TrimTrailing\n            : 0;\n}\n\nprivate int getTrimOptionForNextNonBlankTextNode(TextNode node) {\n    Node next = nextNonBlank(node);\n    return next instanceof TextNode && StringUtil.isWhitespace(next.nodeValue().codePointAt(0))\n        ? Entities.TrimTrailing\n        : 0;\n}\n\nprivate int textTrimForInlineTextNode(TextNode node) {\n    return 0;\n}\n\nprivate int textTrimForBlockTextNode(TextNode node) {\n    return getTrimOptionForPreviousTextNode(node) | getTrimOptionForNextTextNode(node) | getTrimOptionForNextNonBlankTextNode(node);\n}\n\nprivate int textTrim(TextNode node, int options) {\n    if (!isBlockEl(node.parentNode)) return textTrimForInlineTextNode(node);\n    Node prev = node.previousSibling();\n    Node next = node.nextSibling();\n\n    if (prev == null || !(prev instanceof Element && !isBlockEl(prev))) {\n        if (prev == null || !(prev instanceof TextNode) && shouldIndent(prev))\n            options |= Entities.TrimLeading;\n    }\n\n    if (next == null || !(next instanceof TextNode) && shouldIndent(next)) {\n        options |= Entities.TrimTrailing;\n    } else {\n        options |= getTrimOptionForNextNonBlankTextNode(node);\n    }\n\n    return options;\n}\n```\n\nE aqui está a refatoração do método `shouldIndent` aplicando Extrair Função:\n\n```java\nprivate boolean isBlockEl(@Nullable Node node) {\n    // ... (mesma implementação)\n}\n\nprivate boolean isInlineContainer(@Nullable Node node) {\n    return node instanceof Element && ((Element) node).tag().is(Tag.InlineContainer);\n}\n\nprivate boolean hasNonTextNodes(Element el) {\n    // ... (mesma implementação)\n}\n\nprivate boolean hasChildBlocks(Element el) {\n    // ... (mesma implementação)\n}\n\nprivate boolean isBlock(@Nullable Node node) {\n    return node instanceof Element && ((Element) node).isBlock();\n}\n\nprivate boolean shouldIndentNode(Node node, Node prevSib) {\n    return node == null || node == root || preserveWhitespace || isBlankText(node);\n}\n\nprivate boolean shouldIndent(Node node) {\n    if (isBlockEl(node)) return true;\n    if (isBlockEl(prevSib(node))) return true;\n    Element parent = node.parentNode;\n    return isInlineContainer(parent) || !isBlockEl(parent) || hasNonTextNodes(parent) || shouldIndentNode(node, prevSib(node));\n}\n\nprivate Node prevSib(@Nullable Node node) {\n    Node prev = node.previousSibling();\n    while (isBlankText(prev)) prev = prev.previousSibling();\n    return prev;\n}\n```\n\nE aqui está a refatoração do método `textTrim` aplicando Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate int textTrim(TextNode node, int options) {\n    if (!isBlockEl(node.parentNode)) return textTrimForInlineTextNode(node);\n    Node prev = node.previousSibling();\n    Node next = node.nextSibling();\n\n    if (isPreviousNotInline(prev) && (isPreviousNull(prev) || isPreviousTextNotIndented(prev))) {\n        options |= Entities.TrimLeading;\n    }\n\n    if (isNextNotTextNode(next) || (isNextTextNode(next) && shouldIndent(next))) {\n        options |= Entities.TrimTrailing;\n    } else if (isNextTextNode(next) && StringUtil.isWhitespace(next.nodeValue().codePointAt(0))) {\n        options |= Entities.TrimTrailing;\n    }\n\n    return options;\n}\n\nprivate boolean isPreviousNotInline(Node prev) {\n    return prev == null || !(prev instanceof Element && !isBlockEl(prev));\n}\n\nprivate boolean isPreviousNull(Node prev) {\n    return prev == null;\n}\n\nprivate boolean isPreviousTextNotIndented(Node prev) {\n    return !(prev instanceof TextNode) && shouldIndent(prev);\n}\n\nprivate boolean isNextNotTextNode(Node next) {\n    return next == null || !(next instanceof TextNode);\n}\n\nprivate boolean isNextTextNode(Node next) {\n    return next instanceof TextNode;\n}\n\nprivate boolean isNextIndented(Node next) {\n    return shouldIndent(next);\n}\n```\n\nLembre-se de que a refatoração do código pode afetar o desempenho ou a complexidade do código. É importante testar e avaliar o código refatorado antes de implementá-lo no seu projeto."
+}

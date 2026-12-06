@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InColumnGroup.process@1137|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InColumnGroup.process@1137",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 800257676,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 800257676,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:52:27",
+ "duracao_s": 10.44,
+ "tokens_prompt_contados": 15217,
+ "tokens_metodo": 316,
+ "n_predict": 2048,
+ "tokens_prompt": 15218,
+ "tokens_resposta": 1024,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15217,
+  "prompt_n": 1,
+  "prompt_ms": 16.394,
+  "prompt_per_token_ms": 16.394,
+  "prompt_per_second": 60.99792607051361,
+  "predicted_n": 1024,
+  "predicted_ms": 10392.868,
+  "predicted_per_token_ms": 10.159206256109483,
+  "predicted_per_second": 98.43288686048932
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n// Método process(Token, HtmlTreeBuilder) refatorado\nboolean process(Token t, HtmlTreeBuilder tb) {\n    switch (tb.state()) {\n        case Initial:\n            return processInitial(t, tb);\n        case BeforeHtml:\n            return processBeforeHtml(t, tb);\n        case BeforeHead:\n            return processBeforeHead(t, tb);\n        case InHead:\n            return processInHead(t, tb);\n        case AfterHead:\n            return processAfterHead(t, tb);\n        case InBody:\n            return processInBody(t, tb);\n        case Text:\n            return processText(t, tb);\n        case InTable:\n            return processInTable(t, tb);\n        case InTableText:\n            return processInTableText(t, tb);\n        case InCaption:\n            return processInCaption(t, tb);\n        case InColumnGroup:\n            return processInColumnGroup(t, tb);\n        case InTableBody:\n            return processInTableBody(t, tb);\n        case InRow:\n            return processInRow(t, tb);\n        case InCell:\n            return processInCell(t, tb);\n        case InTemplate:\n            return processInTemplate(t, tb);\n        case AfterBody:\n            return processAfterBody(t, tb);\n        case InFrameset:\n            return processInFrameset(t, tb);\n        case AfterFrameset:\n            return processAfterFrameset(t, tb);\n        case AfterAfterBody:\n            return processAfterAfterBody(t, tb);\n        case AfterAfterFrameset:\n            return processAfterAfterFrameset(t, tb);\n        case ForeignContent:\n            return processForeignContent(t, tb);\n        default:\n            throw new AssertionError(\"Unexpected state: \" + tb.state());\n    }\n}\n\n// Novo método processInitial(Token, HtmlTreeBuilder)\nprivate boolean processInitial(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processBeforeHtml(Token, HtmlTreeBuilder)\nprivate boolean processBeforeHtml(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processBeforeHead(Token, HtmlTreeBuilder)\nprivate boolean processBeforeHead(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInHead(Token, HtmlTreeBuilder)\nprivate boolean processInHead(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processAfterHead(Token, HtmlTreeBuilder)\nprivate boolean processAfterHead(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInBody(Token, HtmlTreeBuilder)\nprivate boolean processInBody(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processText(Token, HtmlTreeBuilder)\nprivate boolean processText(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInTable(Token, HtmlTreeBuilder)\nprivate boolean processInTable(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInTableText(Token, HtmlTreeBuilder)\nprivate boolean processInTableText(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInCaption(Token, HtmlTreeBuilder)\nprivate boolean processInCaption(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInColumnGroup(Token, HtmlTreeBuilder)\nprivate boolean processInColumnGroup(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInTableBody(Token, HtmlTreeBuilder)\nprivate boolean processInTableBody(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInRow(Token, HtmlTreeBuilder)\nprivate boolean processInRow(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInCell(Token, HtmlTreeBuilder)\nprivate boolean processInCell(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInTemplate(Token, HtmlTreeBuilder)\nprivate boolean processInTemplate(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processAfterBody(Token, HtmlTreeBuilder)\nprivate boolean processAfterBody(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processInFrameset(Token, HtmlTreeBuilder)\nprivate boolean processInFrameset(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processAfterFrameset(Token, HtmlTreeBuilder)\nprivate boolean processAfterFrameset(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processAfterAfterBody(Token, HtmlTreeBuilder)\nprivate boolean processAfterAfterBody(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processAfterAfterFrameset(Token, HtmlTreeBuilder)\nprivate boolean processAfterAfterFrameset(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n\n// Novo método processForeignContent(Token, HtmlTreeBuilder)\nprivate boolean processForeignContent(Token t, HtmlTreeBuilder tb) {\n    // ...\n}\n```"
+}

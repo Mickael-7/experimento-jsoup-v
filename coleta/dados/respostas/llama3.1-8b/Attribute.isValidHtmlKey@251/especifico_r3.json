@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attribute.isValidHtmlKey@251|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attribute.isValidHtmlKey@251",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1318302826,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1318302826,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:54:45",
+ "duracao_s": 4.09,
+ "tokens_prompt_contados": 3056,
+ "tokens_metodo": 138,
+ "n_predict": 2048,
+ "tokens_prompt": 3057,
+ "tokens_resposta": 469,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3056,
+  "prompt_n": 1,
+  "prompt_ms": 12.526,
+  "prompt_per_token_ms": 12.526,
+  "prompt_per_second": 79.83394539358135,
+  "predicted_n": 469,
+  "predicted_ms": 4062.77,
+  "predicted_per_token_ms": 8.68113247863248,
+  "predicted_per_second": 115.1923441395895
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `isValidHtmlKey(String)`, aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\n/**\n * Check that the string is a valid key for HTML.\n */\nprivate static boolean isValidHtmlKey(String key) {\n    return isValidHtmlKeyNoPattern(key) && isValidHtmlKeyNoAsciiWhitespace(key);\n}\n\n/**\n * Check that the string is a valid key for HTML, without using the Pattern API.\n */\nprivate static boolean isValidHtmlKeyNoPattern(String key) {\n    if (key.isEmpty()) return false;\n    for (int i = 0; i < key.length(); i++) {\n        char c = key.charAt(i);\n        if ((c <= 0x1f) || (c >= 0x7f && c <= 0x9f) || c == ' ' || c == '\"' || c == '\\'' || c == '/' || c == '=')\n            return false;\n    }\n    return true;\n}\n\n/**\n * Check that the string is a valid key for HTML, without ASCII whitespace.\n */\nprivate static boolean isValidHtmlKeyNoAsciiWhitespace(String key) {\n    return isValidHtmlKeyNoAsciiWhitespaceNoTrim(key) && !key.trim().isEmpty();\n}\n\n/**\n * Check that the string is a valid key for HTML, without ASCII whitespace and without trimming.\n */\nprivate static boolean isValidHtmlKeyNoAsciiWhitespaceNoTrim(String key) {\n    if (key.isEmpty()) return false;\n    for (int i = 0; i < key.length(); i++) {\n        char c = key.charAt(i);\n        if ((c <= 0x1f) || (c >= 0x7f && c <= 0x9f) || c == ' ' || c == '\"' || c == '\\'' || c == '/' || c == '=')\n            return false;\n    }\n    return true;\n}\n```\n\nEssa refatoração remove a complexidade ciclomática do método original e o transforma em uma sequência de funções menores e mais fáceis de entender. Além disso, a refatoração também remove a dependência do Pattern API, tornando o código mais independente."
+}

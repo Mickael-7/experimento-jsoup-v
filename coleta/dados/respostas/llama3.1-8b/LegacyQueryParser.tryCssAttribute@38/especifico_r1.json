@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|LegacyQueryParser.tryCssAttribute@38|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "LegacyQueryParser.tryCssAttribute@38",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1108860797,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1108860797,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:06:57",
+ "duracao_s": 6.0,
+ "tokens_prompt_contados": 1213,
+ "tokens_metodo": 261,
+ "n_predict": 2048,
+ "tokens_prompt": 1214,
+ "tokens_resposta": 631,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1184,
+  "prompt_ms": 162.781,
+  "prompt_per_token_ms": 0.1374839527027027,
+  "prompt_per_second": 7273.576154465201,
+  "predicted_n": 631,
+  "predicted_ms": 5717.275,
+  "predicted_per_token_ms": 9.075039682539682,
+  "predicted_per_second": 110.19235562396423
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `tryCssAttribute` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {\n    // Extrair Função\n    String attribute = parseAttribute(query, tq);\n\n    // Decompor Condicional\n    if (attribute == null) {\n        return null;\n    }\n\n    // Substituir Condicional Aninhada por Cláusulas de Guarda\n    try {\n        // Cláusula de Guarda: probe.matches(\"|=\")\n        if (probeMatchesDashPrefix(attribute)) {\n            // Cláusula de Guarda: probe.matches(\"~=\") || !(probeMatchesDashPrefix(attribute) || LegacyMatching.hasAttributeFlag(attribute))\n            if (probeMatchesTildeEquals(attribute) || !hasAttributeFlag(attribute)) {\n                return null;\n            }\n        }\n    } catch (Selector.SelectorParseException e) {\n        // Cláusula de Guarda: e instanceof SelectorParseException\n        return null;\n    }\n\n    // Extrair Função\n    Evaluator eval = parseCssAttribute(attribute);\n\n    // Decompor Condicional\n    if (eval == null) {\n        return null;\n    }\n\n    // Substituir Condicional Aninhada por Cláusulas de Guarda\n    if (probeMatchesDashPrefix(attribute) || eval instanceof Evaluator.AttributeKeyPair && ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {\n        // Cláusula de Guarda: eval instanceof Evaluator.AttributeKeyPair && ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default\n        QueryParser.consumeAttribute(tq, attribute);\n        return eval;\n    } else {\n        // Cláusula de Guarda: e instanceof IllegalArgumentException\n        return null;\n    }\n}\n\n// Novos métodos\nprivate static String parseAttribute(String query, TokenQueue tq) {\n    try {\n        return QueryParser.peekCssAttribute(query, tq.pos(), false);\n    } catch (Selector.SelectorParseException e) {\n        return null;\n    }\n}\n\nprivate static boolean probeMatchesDashPrefix(String attribute) {\n    try (TokenQueue probe = new TokenQueue(attribute)) {\n        return probe.matches(\"|=\");\n    }\n}\n\nprivate static boolean probeMatchesTildeEquals(String attribute) {\n    try (TokenQueue probe = new TokenQueue(attribute)) {\n        return probe.matches(\"~=\");\n    }\n}\n\nprivate static boolean hasAttributeFlag(String attribute) {\n    return LegacyMatching.hasAttributeFlag(attribute);\n}\n\nprivate static Evaluator parseCssAttribute(String attribute) {\n    try (TokenQueue css = new TokenQueue(attribute)) {\n        return QueryParser.cssAttribute(css, false);\n    }\n}\n```\n\nEssa refatoração extrai funções, decomponde condicionais e substitui condicionais aninhadas por cláusulas de guarda, tornando o código mais fácil de entender e manter."
+}

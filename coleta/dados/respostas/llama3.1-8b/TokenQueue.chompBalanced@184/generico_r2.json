@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.chompBalanced@184|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.chompBalanced@184",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1443349658,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1443349658,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:57:02",
+ "duracao_s": 3.8,
+ "tokens_prompt_contados": 4654,
+ "tokens_metodo": 367,
+ "n_predict": 2048,
+ "tokens_prompt": 4655,
+ "tokens_resposta": 427,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4654,
+  "prompt_n": 1,
+  "prompt_ms": 12.199,
+  "prompt_per_token_ms": 12.199,
+  "prompt_per_second": 81.97393228953193,
+  "predicted_n": 427,
+  "predicted_ms": 3771.56,
+  "predicted_per_token_ms": 8.853427230046949,
+  "predicted_per_second": 112.95060929694874
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate String chompBalanced(char open, char close) {\n    return chompBalanced(open, close, 0);\n}\n\nprivate String chompBalancedRemainder(char open, char close) {\n    return chompBalanced(open, close, 1);\n}\n\nprivate String chompBalanced(char open, char close, int depth) {\n    StringBuilder accum = StringUtil.borrowBuilder();\n    char prev = 0;\n    boolean inSingle = false;\n    boolean inDouble = false;\n    boolean inRegexQE = false; // regex \\Q .. \\E escapes from Pattern.quote()\n    reader.mark(); // mark the initial position to restore if needed\n\n    do {\n        if (isEmpty()) break;\n        char c = consume();\n        if (prev == Esc) {\n            if      (c == 'Q') inRegexQE = true;\n            else if (c == 'E') inRegexQE = false;\n            accum.append(c);\n        } else {\n            if      (c == '\\'' && c != open && !inDouble) inSingle = !inSingle;\n            else if (c == '\"'  && c != open && !inSingle) inDouble = !inDouble;\n\n            if (inSingle || inDouble || inRegexQE) {\n                accum.append(c);\n            } else if (c == open) {\n                depth++;\n                if (depth > 1) accum.append(c); // don't include the outer match pair in the return\n            } else if (c == close) {\n                depth--;\n                if (depth > 0) accum.append(c);\n            } else {\n                accum.append(c);\n            }\n        }\n        prev = c;\n    } while (depth > 0);\n\n    String out = StringUtil.releaseBuilder(accum);\n    if (depth > 0) {// ran out of queue before seeing enough )\n        reader.rewindToMark(); // restore position if we don't have a balanced string\n        Validate.fail(\"Did not find balanced marker at '\" + out + \"'\");\n    }\n    return out;\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|CharacterReader.nextIndexOf@319|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "CharacterReader.nextIndexOf@319",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 519468234,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 519468234,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:24:19",
+ "duracao_s": 1.67,
+ "tokens_prompt_contados": 5634,
+ "tokens_metodo": 185,
+ "n_predict": 2048,
+ "tokens_prompt": 5634,
+ "tokens_resposta": 217,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5633,
+  "prompt_n": 1,
+  "prompt_ms": 9.049,
+  "prompt_per_token_ms": 9.049,
+  "prompt_per_second": 110.5094485578517,
+  "predicted_n": 217,
+  "predicted_ms": 1640.045,
+  "predicted_per_token_ms": 7.592800925925927,
+  "predicted_per_second": 131.7037032520449
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    int nextIndexOf(CharSequence seq) {\n        bufferUp();\n        char startChar = seq.charAt(0);\n        int offset = bufPos;\n        int seqLength = seq.length();\n\n        if (seqLength == 0) {\n            return 0;\n        }\n\n        while (offset < bufLength) {\n            if (startChar == charBuf[offset]) {\n                int i = offset + 1;\n                int last = i + seqLength - 1;\n\n                if (last <= bufLength) {\n                    boolean match = checkSequence(seq, i, last);\n                    if (match) {\n                        return offset - bufPos;\n                    }\n                }\n            }\n            offset++;\n        }\n\n        return -1;\n    }\n\n    private boolean checkSequence(CharSequence seq, int start, int end) {\n        for (int i = 1; i < seq.length(); i++) {\n            if (seq.charAt(i) != charBuf[start + i]) {\n                return false;\n            }\n        }\n        return true;\n    }\n```"
+}

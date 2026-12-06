@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Cleaner.createSafeElement@188|generico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Cleaner.createSafeElement@188",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1022567208,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1022567208,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:22:17",
+ "duracao_s": 2.73,
+ "tokens_prompt_contados": 2406,
+ "tokens_metodo": 494,
+ "n_predict": 2048,
+ "tokens_prompt": 2406,
+ "tokens_resposta": 375,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2405,
+  "prompt_n": 1,
+  "prompt_ms": 11.141,
+  "prompt_per_token_ms": 11.141,
+  "prompt_per_second": 89.75854950184005,
+  "predicted_n": 375,
+  "predicted_ms": 2699.26,
+  "predicted_per_token_ms": 7.217272727272728,
+  "predicted_per_second": 138.556493261116
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate ElementMeta createSafeElement(Element sourceEl) {\n    Element dest = sourceEl.shallowClone();\n    String sourceTag = sourceEl.tagName();\n    Attributes destAttrs = dest.attributes();\n    dest.clearAttributes();\n\n    int numDiscarded = 0;\n    Attributes sourceAttrs = sourceEl.attributes();\n\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (safelist.isSafeAttribute(sourceTag, sourceEl, sourceAttr)) {\n            String key = sourceAttr.getKey();\n            String value = sourceAttr.getValue();\n\n            if (safelist.shouldAbsUrl(sourceTag, key)) {\n                value = sourceEl.absUrl(key);\n                if (value.isEmpty()) {\n                    value = sourceAttr.getValue();\n                }\n            }\n            destAttrs.put(key, value);\n            NodeInternals.attributeRange(destAttrs, key, sourceAttrs.sourceRange(key));\n        } else {\n            numDiscarded++;\n        }\n    }\n\n    Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceTag);\n    if (sourceEl.nameIs(\"a\") && enforcedAttrs.get(\"rel\").equals(\"nofollow\")) {\n        String href = sourceEl.absUrl(\"href\");\n        if (!href.isEmpty()) {\n            try {\n                URL baseUrl = new URL(sourceEl.baseUri());\n                URL linkUrl = new URL(href);\n                String baseHost = baseUrl.getHost();\n                if (!baseHost.isEmpty() && baseHost.equalsIgnoreCase(linkUrl.getHost())) {\n                    enforcedAttrs.remove(\"rel\");\n                }\n            } catch (MalformedURLException ignored) {}\n        }\n    }\n\n    for (Attribute enforcedAttr : enforcedAttrs) {\n        destAttrs.removeIgnoreCase(enforcedAttr.getKey());\n        destAttrs.put(enforcedAttr.getKey(), enforcedAttr.getValue());\n    }\n\n    dest.attributes().addAll(destAttrs);\n    return new ElementMeta(dest, numDiscarded);\n}\n```"
+}

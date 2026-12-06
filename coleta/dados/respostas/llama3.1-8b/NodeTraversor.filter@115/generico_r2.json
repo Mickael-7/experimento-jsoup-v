@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.filter@115|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.filter@115",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1499798067,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1499798067,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:10:54",
+ "duracao_s": 4.92,
+ "tokens_prompt_contados": 1533,
+ "tokens_metodo": 395,
+ "n_predict": 2048,
+ "tokens_prompt": 1534,
+ "tokens_resposta": 579,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1533,
+  "prompt_n": 1,
+  "prompt_ms": 11.429,
+  "prompt_per_token_ms": 11.429,
+  "prompt_per_second": 87.49671887304225,
+  "predicted_n": 579,
+  "predicted_ms": 4902.821,
+  "predicted_per_token_ms": 8.482389273356402,
+  "predicted_per_second": 117.89131196101184
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic class NodeTraversor {\n\n    // ...\n\n    private static final byte VisitHead = 0;\n    private static final byte AfterHead = 1;\n    private static final byte VisitTail = 2;\n\n    /**\n     Run a depth-first controllable traversal of the root and all of its descendants.\n     @param filter NodeFilter visitor.\n     @param root the root node point to traverse.\n     @return The filter result of the root node, or {@link FilterResult#STOP}.\n\n     @see NodeFilter\n     */\n    public static FilterResult filter(NodeFilter filter, Node root) {\n        Node node = root;\n        int depth = 0;\n        byte state = VisitHead;\n\n        while (true) {\n            if (state == VisitHead) {\n                FilterResult result = headTraversal(filter, node, depth);\n                if (result == FilterResult.STOP)\n                    return result;\n                state = AfterHead;\n                continue;\n            }\n\n            if (state == AfterHead && node.childNodeSize() > 0) {\n                node = node.childNode(0);\n                depth++;\n                state = VisitHead;\n                continue;\n            }\n\n            FilterResult result = tailTraversal(filter, node, depth);\n            if (result == FilterResult.STOP)\n                return result;\n\n            Node next = node.nextSibling();\n            if (depth == 0) {\n                if (next == null || next == root.nextSibling()) break;\n                node = next;\n                state = VisitHead;\n            } else if (next != null) {\n                node = next;\n                state = VisitHead;\n            } else {\n                node = node.parentNode();\n                depth--;\n                state = VisitTail;\n            }\n        }\n    }\n\n    private FilterResult headTraversal(NodeFilter filter, Node node, int depth) {\n        FilterResult result = filter.head(node, depth);\n        if (result == FilterResult.STOP)\n            return result;\n\n        if (result == FilterResult.CONTINUE && node.childNodeSize() > 0) {\n            node = node.childNode(0);\n            depth++;\n            return FilterResult.CONTINUE;\n        }\n\n        return FilterResult.CONTINUE;\n    }\n\n    private FilterResult tailTraversal(NodeFilter filter, Node node, int depth) {\n        FilterResult result = filter.tail(node, depth);\n        if (result == FilterResult.STOP)\n            return result;\n\n        if (result == FilterResult.CONTINUE || result == FilterResult.SKIP_CHILDREN) {\n            result = filter.tail(node, depth);\n            if (result == FilterResult.STOP)\n                return result;\n        }\n\n        Node prev = node;\n        node = node.parentNode();\n        depth--;\n\n        if (result == FilterResult.REMOVE)\n            prev.remove();\n\n        result = FilterResult.CONTINUE;\n\n        return result;\n    }\n}\n```"
+}

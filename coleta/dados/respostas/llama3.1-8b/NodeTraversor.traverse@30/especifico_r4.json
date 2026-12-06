@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.traverse@30|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.traverse@30",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 966730786,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 966730786,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:10:21",
+ "duracao_s": 7.62,
+ "tokens_prompt_contados": 1731,
+ "tokens_metodo": 543,
+ "n_predict": 2048,
+ "tokens_prompt": 1732,
+ "tokens_resposta": 886,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1731,
+  "prompt_n": 1,
+  "prompt_ms": 13.454,
+  "prompt_per_token_ms": 13.454,
+  "prompt_per_second": 74.32733759476736,
+  "predicted_n": 886,
+  "predicted_ms": 7594.824,
+  "predicted_per_token_ms": 8.581722033898304,
+  "predicted_per_second": 116.52672925666218
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `traverse(NodeVisitor, Node)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\npublic static void traverse(NodeVisitor visitor, Node root) {\n    Validate.notNull(visitor);\n    Validate.notNull(root);\n    Node node = root;\n    final Node rootNext = root.nextSibling(); // don't traverse siblings beyond the original root\n    int depth = 0;\n    byte state = VisitHead;\n\n    while (true) {\n        if (state == VisitHead) {\n            visitHead(visitor, node, depth, rootNext);\n            state = stateAfterHead(node, rootNext, depth);\n        } else if (state == AfterHead) {\n            visitAfterHead(node, depth, rootNext);\n            state = stateAfterAfterHead(node, depth, rootNext);\n        } else {\n            visitTail(node, depth);\n            state = stateAfterTail(node, depth, rootNext);\n        }\n    }\n}\n\nprivate static void visitHead(NodeVisitor visitor, Node node, int depth, Node rootNext) {\n    Node parent = node.parentNode();\n    Node next = node.nextSibling();\n    int sibIndex = parent != null ? node.siblingIndex() : 0;\n\n    visitor.head(node, depth);\n\n    if (parent != null && node.parentNode() != parent) { // removed / replaced / moved\n        Node occupant = sibIndex < parent.childNodeSize() ? parent.childNode(sibIndex) : null;\n        Node boundary = depth == 0 ? rootNext : next;   // don't advance beyond this node when resuming\n        if (occupant != null && occupant != boundary) {\n            node = occupant;\n            state = AfterHead;                          // continue from that slot without re-heading it\n        } else if (depth == 0) {                        // root detached or replaced\n            return;\n        } else if (next != null && next.parentNode() == parent) {\n            node = next;                                // old slot is empty or shifted to the original next, visit\n        } else {                                        // removed last child; tail the parent next\n            node = parent;\n            depth--;\n            state = VisitTail;\n        }\n    } else {\n        state = AfterHead;\n    }\n}\n\nprivate static byte stateAfterHead(Node node, Node rootNext, int depth) {\n    return node.childNodeSize() > 0 ? VisitHead : VisitTail;\n}\n\nprivate static void visitAfterHead(Node node, int depth, Node rootNext) {\n    if (node.childNodeSize() > 0) { // descend into current children\n        node = node.childNode(0);\n        depth++;\n    }\n}\n\nprivate static byte stateAfterAfterHead(Node node, int depth, Node rootNext) {\n    return depth == 0 ? VisitHead : VisitTail;\n}\n\nprivate static void visitTail(Node node, int depth) {\n    Node next = node.nextSibling();\n    if (depth == 0) {\n        if (next == null || next == rootSibling(node)) return; // done with the original root range\n        node = next;\n    } else if (next != null) { // traverse siblings\n        node = next;\n    } else {                // no siblings left, ascend\n        node = node.parentNode();\n        depth--;\n    }\n}\n\nprivate static byte stateAfterTail(Node node, int depth, Node rootNext) {\n    return depth == 0 ? VisitHead : VisitTail;\n}\n\nprivate static Node rootSibling(Node node) {\n    return node.parentNode().childNode(0);\n}\n```\n\nTambém foram criadas as seguintes classes auxiliares para auxiliar na refatoração:\n\n```java\nprivate static class VisitHeadState {\n    boolean descendIntoChildren;\n}\n\nprivate static class VisitAfterHeadState {\n    boolean descendIntoChildren;\n}\n\nprivate static class VisitTailState {\n    boolean descendIntoSiblings;\n}\n```\n\nEssas classes auxiliares são usadas para armazenar o estado do visitador em cada etapa do algoritmo de visita. Elas são usadas para evitar a necessidade de criar muitas variáveis temporárias e para melhorar a legibilidade do código."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.insertAdopted@542|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@542",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 939668313,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 939668313,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:18:12",
+ "duracao_s": 11.52,
+ "tokens_prompt_contados": 11030,
+ "tokens_metodo": 188,
+ "n_predict": 2048,
+ "tokens_prompt": 11031,
+ "tokens_resposta": 1204,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11030,
+  "prompt_n": 1,
+  "prompt_ms": 13.927,
+  "prompt_per_token_ms": 13.927,
+  "prompt_per_second": 71.80297264306742,
+  "predicted_n": 1204,
+  "predicted_ms": 11479.623,
+  "predicted_per_token_ms": 9.542496259351621,
+  "predicted_per_second": 104.79438218485049
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.nodes.ProcessingInstruction;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.TextNode;\nimport org.jsoup.nodes.CDataNode;\n\nimport java.util.List;\n\npublic class HtmlTreeBuilder extends TreeBuilder {\n\n    // ...\n\n    private void doInsertElement(Element el) {\n        enforceStackDepthLimit();\n\n        // ...\n\n        if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n            insertNodeInFosterParent(el);\n        } else {\n            insertNode(el, target);\n        }\n    }\n\n    private void insertNodeInFosterParent(Element el) {\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            Element parent = stack.get(pos);\n            if (isHtmlEl(parent, \"template\")) {\n                parent.appendChild(el);\n                return;\n            }\n            if (isHtmlEl(parent, \"table\")) {\n                Element grandParent = parent.parent();\n                if (grandParent != null)\n                    grandParent.appendChild(el);\n                else\n                    insertNode(el, stack.get(pos - 1));\n                return;\n            }\n        }\n        // https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node\n        // fragment case: insert into the first element on the stack (the html element)\n        stack.get(0).appendChild(el);\n    }\n\n    private void insertNode(Node node, Element target) {\n        NodeInternals.sourceDataStart(node, 0);\n        if (target instanceof Document) {\n            ((Document) target).appendChild(node);\n        } else {\n            target.appendChild(node);\n        }\n    }\n\n    private void insertNode(Node node, Element target, Element scope) {\n        NodeInternals.sourceDataStart(node, 0);\n        if (target instanceof Document) {\n            ((Document) target).appendChild(node);\n        } else {\n            if (scope != null) {\n                scope.appendChild(node);\n            } else {\n                target.appendChild(node);\n            }\n        }\n    }\n\n    private void insertAdopted(Node node, Element parent, @Nullable Node before) {\n        // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm\n        // 4.15: If lastNode's parent is non-null, then remove lastNode.\n        if (node.parent() != null) node.remove();\n        // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.\n        if (node.parent() != null || (before != null && before.parent() != parent)) return;\n        if (parent instanceof Document && parent.childrenSize() != 0) return;\n        for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {\n            if (ancestor == node) return;\n        }\n        if (before == null)\n            parent.appendChild(node);\n        else\n            before.before(node);\n    }\n\n    private void insertAdopted(Node node, Element target) {\n        insertAdopted(node, target, null);\n    }\n\n    private void insertAdopted(Node node, Element target, Element scope) {\n        insertAdopted(node, target, null);\n    }\n\n    /**\n     Inserts a node into the target, applying foster parenting when required.\n     @param node the node to insert\n     @param target the element to insert the node into\n     @param scope the scope element to insert the node into\n     */\n    void insertNode(Node node, Element target, Element scope) {\n        if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n            insertNodeInFosterParent(node);\n        } else {\n            insertNode(node, target, scope);\n        }\n    }\n\n    // ...\n}\n```\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.Document;\n\npublic class HtmlTreeBuilder extends TreeBuilder {\n\n    // ...\n\n    public void insertAdopted(Node node, Element target) {\n        insertAdopted(node, target, null);\n    }\n\n    public void insertAdopted(Node node, Element target, Element scope) {\n        insertNode(node, target, scope);\n    }\n\n    public void insertAdopted(Node node, Element parent, @Nullable Node before) {\n        insertAdopted(node, parent, before);\n    }\n\n    // ...\n}\n```\n\n```java\nprivate static void insertAdopted(Node node, Element parent, @Nullable Node before) {\n    NodeInternals.sourceDataStart(node, 0);\n    if (parent instanceof Document) {\n        ((Document) parent).appendChild(node);\n    } else {\n        if (before != null) {\n            before.before(node);\n        } else {\n            parent.appendChild(node);\n        }\n    }\n}\n```\n\n```java\nvoid insertNode(Node node, Element target) {\n    insertNode(node, target, null);\n}\n\nvoid insertNode(Node node, Element target, Element scope) {\n    NodeInternals.sourceDataStart(node, 0);\n    if (target instanceof Document) {\n        ((Document) target).appendChild(node);\n    } else {\n        if (scope != null) {\n            scope.appendChild(node);\n        } else {\n            target.appendChild(node);\n        }\n    }\n}\n```\n\n```java\nprivate void insertNode(Node node, Element target, Element scope) {\n    NodeInternals.sourceDataStart(node, 0);\n    if (target instanceof Document) {\n        ((Document) target).appendChild(node);\n    } else {\n        if (scope != null) {\n            scope.appendChild(node);\n        } else {\n            target.appendChild(node);\n        }\n    }\n}\n```"
+}

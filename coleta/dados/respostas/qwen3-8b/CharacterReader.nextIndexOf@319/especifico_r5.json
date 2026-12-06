@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|CharacterReader.nextIndexOf@319|especifico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "CharacterReader.nextIndexOf@319",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1456775737,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1456775737,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:24:23",
+ "duracao_s": 2.08,
+ "tokens_prompt_contados": 5634,
+ "tokens_metodo": 185,
+ "n_predict": 2048,
+ "tokens_prompt": 5634,
+ "tokens_resposta": 269,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5633,
+  "prompt_n": 1,
+  "prompt_ms": 12.236,
+  "prompt_per_token_ms": 12.236,
+  "prompt_per_second": 81.72605426610002,
+  "predicted_n": 269,
+  "predicted_ms": 2040.27,
+  "predicted_per_token_ms": 7.61294776119403,
+  "predicted_per_second": 131.3551637773432
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    int nextIndexOf(CharSequence seq) {\n        bufferUp();\n        int offset = findNextIndex(seq);\n        return offset != -1 ? offset - bufPos : -1;\n    }\n\n    private int findNextIndex(CharSequence seq) {\n        char startChar = seq.charAt(0);\n        int seqLength = seq.length();\n\n        for (int offset = bufPos; offset < bufLength; offset++) {\n            if (startChar != charBuf[offset]) {\n                while (++offset < bufLength && startChar != charBuf[offset]) {\n                    // Skip characters that do not match the start character\n                }\n            }\n\n            if (offset >= bufLength) {\n                return -1;\n            }\n\n            int i = offset + 1;\n            int last = i + seqLength - 1;\n\n            if (last > bufLength) {\n                // Not enough characters in the buffer to match the entire sequence\n                continue;\n            }\n\n            for (int j = 1; i < last && seq.charAt(j) == charBuf[i]; i++, j++) {\n                // Check if the rest of the sequence matches\n            }\n\n            if (i == last) {\n                // Full sequence found\n                return offset;\n            }\n        }\n\n        return -1;\n    }\n```"
+}

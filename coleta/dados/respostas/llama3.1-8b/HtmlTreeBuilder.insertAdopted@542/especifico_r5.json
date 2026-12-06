@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.insertAdopted@542|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@542",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1438173552,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1438173552,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:18:47",
+ "duracao_s": 11.36,
+ "tokens_prompt_contados": 11030,
+ "tokens_metodo": 188,
+ "n_predict": 2048,
+ "tokens_prompt": 11031,
+ "tokens_resposta": 1205,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11030,
+  "prompt_n": 1,
+  "prompt_ms": 15.667,
+  "prompt_per_token_ms": 15.667,
+  "prompt_per_second": 63.82842918235782,
+  "predicted_n": 1205,
+  "predicted_ms": 11300.845,
+  "predicted_per_token_ms": 9.386083887043188,
+  "predicted_per_second": 106.54070558440542
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `insertAdopted` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\n/**\n * Adopts a node to a resolved parent and position, subject to the DOM insertion validity rules.\n * @param node the node to remove and reinsert\n * @param parent the element to insert the node into\n * @param before a child of {@code parent} to insert the node before, or {@code null} to append the node\n */\nvoid insertAdopted(Node node, Element parent, @Nullable Node before) {\n    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm\n    // 4.15: If lastNode's parent is non-null, then remove lastNode.\n    if (node.parent() != null) {\n        removeNode(node);\n    }\n    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.\n    if (isValidPreInsert(node, parent, before)) {\n        insertNode(node, parent, before);\n    }\n}\n\n/**\n * Checks if a pre-insert operation is valid.\n * @param node the node to be inserted\n * @param parent the element to insert the node into\n * @param before a child of {@code parent} to insert the node before, or {@code null} to append the node\n * @return true if the pre-insert operation is valid, false otherwise\n */\nprivate boolean isValidPreInsert(Node node, Element parent, @Nullable Node before) {\n    // 4.16.1: If lastNode's parent is null, then the pre-insert validity check fails.\n    if (node.parent() == null) {\n        return false;\n    }\n    // 4.16.2: If lastNode is the last child of its parent, then the pre-insert validity check fails.\n    if (parent.lastChild() == node) {\n        return false;\n    }\n    // 4.16.3: If lastNode is an HTML element and its parent is an HTML element, then the pre-insert validity check fails.\n    if (isHtmlElement(node) && isHtmlElement(parent)) {\n        return false;\n    }\n    // 4.16.4: If lastNode is an HTML element and its parent is a Document, then the pre-insert validity check fails.\n    if (isHtmlElement(node) && parent instanceof Document) {\n        return false;\n    }\n    // 4.16.5: If lastNode is not an HTML element and its parent is an HTML element, then the pre-insert validity check fails.\n    if (!isHtmlElement(node) && isHtmlElement(parent)) {\n        return false;\n    }\n    // 4.16.6: If lastNode is not an HTML element and its parent is a Document, then the pre-insert validity check fails.\n    if (!isHtmlElement(node) && parent instanceof Document) {\n        return false;\n    }\n    // 4.16.7: If before is not null and before is a child of its parent, then the pre-insert validity check fails.\n    if (before != null && before.parent() == parent) {\n        return false;\n    }\n    // 4.16.8: If before is not null and before is not a child of its parent, then the pre-insert validity check fails.\n    if (before != null && before.parent() != parent) {\n        return false;\n    }\n    // 4.16.9: If before is null, then the pre-insert validity check fails.\n    if (before == null) {\n        return false;\n    }\n    // 4.16.10: If the pre-insert validity check has not failed, then the pre-insert validity check passes.\n    return true;\n}\n\n/**\n * Inserts a node into the target, applying foster parenting when required.\n * @param node the node to be inserted\n * @param parent the element to insert the node into\n * @param before a child of {@code parent} to insert the node before, or {@code null} to append the node\n */\nvoid insertNode(Node node, Element parent, @Nullable Node before) {\n    if (fosterInserts && isHtmlElement(parent, InTableFoster)) {\n        insertInFosterParent(node, parent);\n    } else {\n        parent.appendChild(node);\n    }\n}\n\n/**\n * Inserts a node at the foster parenting location.\n * @param node the node to be inserted\n * @param parent the element to insert the node into\n */\nvoid insertInFosterParent(Node node, Element parent) {\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        Element el = stack.get(pos);\n        if (isHtmlElement(el, \"template\")) {\n            el.appendChild(node);\n            return;\n        }\n        if (isHtmlElement(el, \"table\")) {\n            Element parent = el.parent();\n            if (parent != null)\n                el.before(node);\n            else\n                insertionTarget(stack.get(pos - 1)).appendChild(node);\n            return;\n        }\n    }\n    // https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node\n    // fragment case: insert into the first element on the stack (the html element)\n    insertionTarget(stack.get(0)).appendChild(node);\n}\n```\n\nEssa refatoração remove a complexidade do método `insertAdopted` e torna-o mais fácil de entender e manter. Além disso, a refatoração também remove a dependência entre os métodos `isValidPreInsert` e `insertNode`, tornando o código mais modular e fácil de testar."
+}

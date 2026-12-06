@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.parsePseudoSelector@281|generico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.parsePseudoSelector@281",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 802835809,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 802835809,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:30:59",
+ "duracao_s": 5.17,
+ "tokens_prompt_contados": 6772,
+ "tokens_metodo": 527,
+ "n_predict": 2048,
+ "tokens_prompt": 6772,
+ "tokens_resposta": 536,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6771,
+  "prompt_n": 1,
+  "prompt_ms": 41.745,
+  "prompt_per_token_ms": 41.745,
+  "prompt_per_second": 23.95496466642712,
+  "predicted_n": 536,
+  "predicted_ms": 5088.045,
+  "predicted_per_token_ms": 9.510364485981308,
+  "predicted_per_second": 105.1484411006585
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    private Evaluator parsePseudoSelector() {\n        final String pseudo = tq.consumeCssIdentifier();\n        switch (pseudo) {\n            case \"lt\":\n                return new Evaluator.IndexLessThan(consumeIndex());\n            case \"gt\":\n                return new Evaluator.IndexGreaterThan(consumeIndex());\n            case \"eq\":\n                return new Evaluator.IndexEquals(consumeIndex());\n            case \"has\":\n                return has();\n            case \"is\":\n                return is();\n            case \"contains\":\n                return contains(false);\n            case \"containsOwn\":\n                return contains(true);\n            case \"containsWholeText\":\n                return containsWholeText(false);\n            case \"containsWholeOwnText\":\n                return containsWholeText(true);\n            case \"containsData\":\n                return containsData();\n            case \"matches\":\n                return matches(false);\n            case \"matchesAttr\":\n                return matchesAttr();\n            case \"matchesOwn\":\n                return matches(true);\n            case \"matchesWholeText\":\n                return matchesWholeText(false);\n            case \"matchesWholeOwnText\":\n                return matchesWholeText(true);\n            case \"not\":\n                return not();\n            case \"nth-child\":\n                return cssNthChild(false, false);\n            case \"nth-last-child\":\n                return cssNthChild(true, false);\n            case \"nth-of-type\":\n                return cssNthChild(false, true);\n            case \"nth-last-of-type\":\n                return cssNthChild(true, true);\n            case \"first-child\":\n                return new Evaluator.IsFirstChild();\n            case \"last-child\":\n                return new Evaluator.IsLastChild();\n            case \"first-of-type\":\n                return new Evaluator.IsFirstOfType();\n            case \"last-of-type\":\n                return new Evaluator.IsLastOfType();\n            case \"only-child\":\n                return new Evaluator.IsOnlyChild();\n            case \"only-of-type\":\n                return new Evaluator.IsOnlyOfType();\n            case \"empty\":\n                return new Evaluator.IsEmpty();\n            case \"blank\":\n                return new NodeEvaluator.BlankValue();\n            case \"scope\":\n                return new Evaluator.IsScope();\n            case \"root\":\n                return new Evaluator.IsRoot();\n            case \"matchText\": {\n                throw new Selector.SelectorParseException(\":matchText is no longer supported. Use Element#selectNodes(String, Class) with selector ::text and class TextNode instead.\"); // todo remove this in 1.25.1\n            }\n            default:\n                throw new Selector.SelectorParseException(\"Could not parse query '%s': unexpected token at '%s'\", query, tq.remainder());\n        }\n    }\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.implWritePost@1315|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.implWritePost@1315",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 448177465,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 448177465,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:44:08",
+ "duracao_s": 8.25,
+ "tokens_prompt_contados": 10584,
+ "tokens_metodo": 462,
+ "n_predict": 2048,
+ "tokens_prompt": 10585,
+ "tokens_resposta": 827,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10584,
+  "prompt_n": 1,
+  "prompt_ms": 20.054,
+  "prompt_per_token_ms": 20.054,
+  "prompt_per_second": 49.865363518500054,
+  "predicted_n": 827,
+  "predicted_ms": 8211.253,
+  "predicted_per_token_ms": 9.940984261501212,
+  "predicted_per_second": 100.59366091874162
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `implWritePost` refatorado:\n\n```java\nprivate static void implWritePost(HttpConnection.Request req, BufferedWriter w, OutputStream outputStream) throws IOException {\n    writePostHeaders(req, w);\n    writePostBody(req, outputStream);\n}\n\nprivate static void writePostHeaders(HttpConnection.Request req, BufferedWriter w) throws IOException {\n    final Collection<Connection.KeyVal> data = req.data();\n    final String boundary = req.mimeBoundary;\n\n    if (boundary != null) { // a multipart post\n        writeBoundary(w, boundary);\n        for (Connection.KeyVal keyVal : data) {\n            writeMultipartField(w, keyVal);\n        }\n        writeBoundary(w, boundary);\n    } else if (req.body != null) { // a single body (bytes or plain text)\n        if (req.body instanceof String) {\n            w.write((String) req.body);\n        } else if (req.body instanceof InputStream) {\n            DataUtil.crossStreams((InputStream) req.body, outputStream);\n            outputStream.flush();\n        } else {\n            throw new IllegalStateException();\n        }\n    } else { // regular form data (application/x-www-form-urlencoded)\n        writeFormUrlEncodedData(w, data);\n    }\n}\n\nprivate static void writeBoundary(BufferedWriter w, String boundary) throws IOException {\n    w.write(\"--\");\n    w.write(boundary);\n    w.write(\"\\r\\n\");\n}\n\nprivate static void writeMultipartField(BufferedWriter w, Connection.KeyVal keyVal) throws IOException {\n    w.write(\"Content-Disposition: form-data; name=\\\"\");\n    w.write(encodeMimeName(keyVal.key()));\n    w.write(\"\\\"\");\n    final InputStream input = keyVal.inputStream();\n    if (input != null) {\n        w.write(\"; filename=\\\"\");\n        w.write(encodeMimeName(keyVal.value()));\n        w.write(\"\\\"\\r\\nContent-Type: \");\n        String contentType = keyVal.contentType();\n        if (contentType != null)\n            validateMimeContentType(contentType);\n        w.write(contentType != null ? contentType : DefaultUploadType);\n        w.write(\"\\r\\n\\r\\n\");\n        w.flush();\n        DataUtil.crossStreams(input, outputStream);\n        outputStream.flush();\n    } else {\n        w.write(\"\\r\\n\\r\\n\");\n        w.write(keyVal.value());\n    }\n    w.write(\"\\r\\n\");\n}\n\nprivate static void writeFormUrlEncodedData(BufferedWriter w, Collection<Connection.KeyVal> data) throws IOException {\n    boolean first = true;\n    for (Connection.KeyVal keyVal : data) {\n        if (!first) w.append('&');\n        else first = false;\n\n        w.write(URLEncoder.encode(keyVal.key(), req.postDataCharset()));\n        w.write('=');\n        w.write(URLEncoder.encode(keyVal.value(), req.postDataCharset()));\n    }\n}\n\nprivate static void writePostBody(HttpConnection.Request req, OutputStream outputStream) throws IOException {\n    if (req.body != null) {\n        if (req.body instanceof String) {\n            w.write((String) req.body);\n        } else if (req.body instanceof InputStream) {\n            DataUtil.crossStreams((InputStream) req.body, outputStream);\n            outputStream.flush();\n        } else {\n            throw new IllegalStateException();\n        }\n    }\n}\n```\n\nAqui estão os novos métodos criados:\n\n```java\nprivate static void writePostHeaders(HttpConnection.Request req, BufferedWriter w) throws IOException;\nprivate static void writeBoundary(BufferedWriter w, String boundary) throws IOException;\nprivate static void writeMultipartField(BufferedWriter w, Connection.KeyVal keyVal) throws IOException;\nprivate static void writeFormUrlEncodedData(BufferedWriter w, Collection<Connection.KeyVal> data) throws IOException;\nprivate static void writePostBody(HttpConnection.Request req, OutputStream outputStream) throws IOException;\n```\n\nEssas mudanças ajudam a reduzir a complexidade do método original e tornam o código mais fácil de entender. Além disso, elas permitem que os métodos sejam mais fáceis de testar e manter."
+}

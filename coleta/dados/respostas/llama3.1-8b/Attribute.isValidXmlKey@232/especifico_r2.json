@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attribute.isValidXmlKey@232|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attribute.isValidXmlKey@232",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 878376161,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 878376161,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:53:30",
+ "duracao_s": 3.87,
+ "tokens_prompt_contados": 3056,
+ "tokens_metodo": 162,
+ "n_predict": 2048,
+ "tokens_prompt": 3057,
+ "tokens_resposta": 417,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3056,
+  "prompt_n": 1,
+  "prompt_ms": 13.028,
+  "prompt_per_token_ms": 13.028,
+  "prompt_per_second": 76.75775253300583,
+  "predicted_n": 417,
+  "predicted_ms": 3843.753,
+  "predicted_per_token_ms": 9.239790865384617,
+  "predicted_per_second": 108.22755780613375
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `isValidXmlKey(String)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static final Pattern xmlKeyReplace = Pattern.compile(\"[^-a-zA-Z0-9_:.]+\");\n\nprivate static boolean isValidXmlKeyStart(char c) {\n    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == ':';\n}\n\nprivate boolean isValidXmlKeyInner(String key) {\n    final int length = key.length();\n    if (length == 0) return false;\n    char c = key.charAt(0);\n    if (!isValidXmlKeyStart(c)) return false;\n    for (int i = 1; i < length; i++) {\n        c = key.charAt(i);\n        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == ':' || c == '.')) {\n            return false;\n        }\n    }\n    return true;\n}\n\nprivate static boolean isValidXmlKey(String key) {\n    return isValidXmlKeyInner(key) && isValidXmlKeyReplace(key);\n}\n\nprivate static boolean isValidXmlKeyReplace(String key) {\n    return !xmlKeyReplace.matcher(key).find();\n}\n```\n\nEssa refatoração separou a lógica de validação do nome XML em duas partes: `isValidXmlKeyInner` e `isValidXmlKeyReplace`. A primeira função verifica se o nome XML atende à regra de nomeação XML, enquanto a segunda função verifica se o nome XML contém caracteres inválidos que precisam ser substituídos por `_`. A função `isValidXmlKey` agora chama essas duas funções para determinar se o nome XML é válido."
+}

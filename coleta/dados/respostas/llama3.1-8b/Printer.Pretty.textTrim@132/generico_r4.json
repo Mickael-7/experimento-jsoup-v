@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.textTrim@132|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.textTrim@132",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1385715361,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1385715361,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:04:55",
+ "duracao_s": 6.89,
+ "tokens_prompt_contados": 2041,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 2042,
+ "tokens_resposta": 668,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2041,
+  "prompt_n": 1,
+  "prompt_ms": 11.788,
+  "prompt_per_token_ms": 11.788,
+  "prompt_per_second": 84.8320325755005,
+  "predicted_n": 668,
+  "predicted_ms": 6869.026,
+  "predicted_per_token_ms": 10.29838980509745,
+  "predicted_per_second": 97.10255864514126
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Trim whitespace from the provided TextNode based on the provided options.\n * \n * @param node the TextNode to trim\n * @param options the options to trim\n * @return the trimmed options\n */\nprivate int textTrim(TextNode node, int options) {\n    if (!isBlockEl(node.parentNode)) return options; // don't trim inline, whitespace significant\n\n    Node prev = node.previousSibling();\n    Node next = node.nextSibling();\n\n    // if previous is not an inline element\n    if (!(prev instanceof Element && !isBlockEl(prev))) {\n        // if there is no previous sib; or not a text node and should be indented\n        if (prev == null || !(prev instanceof TextNode) && shouldIndent(prev))\n            options |= Entities.TrimLeading;\n    }\n\n    if (next == null || !(next instanceof TextNode) && shouldIndent(next)) {\n        options |= Entities.TrimTrailing;\n    } else { // trim trailing whitespace if the next non-empty TextNode has leading whitespace\n        next = nextNonBlank(next);\n        if (next instanceof TextNode && StringUtil.isWhitespace(next.nodeValue().codePointAt(0)))\n            options |= Entities.TrimTrailing;\n    }\n\n    return options;\n}\n\n/**\n * Returns true if the provided node should be indented.\n * \n * @param node the node to check\n * @return true if the node should be indented\n */\nprivate boolean shouldIndent(@Nullable Node node) {\n    if (node == null || node == root || preserveWhitespace || isBlankText(node))\n        return false;\n    if (isBlockEl(node))\n        return true;\n\n    Node prevSib = previousNonblank(node);\n    if (isBlockEl(prevSib)) return true;\n\n    Element parent = node.parentNode;\n    if (!isBlockEl(parent) || parent.tag().is(Tag.InlineContainer) || !hasNonTextNodes(parent))\n        return false;\n\n    return prevSib == null ||\n        (!(prevSib instanceof TextNode) &&\n            (isBlockEl(prevSib) || !(prevSib instanceof Element)));\n}\n\n/**\n * Returns true if the provided node is a block element.\n * \n * @param node the node to check\n * @return true if the node is a block element\n */\nprivate boolean isBlockEl(@Nullable Node node) {\n    if (node == null) return false;\n    if (node instanceof Element) {\n        Element el = (Element) node;\n        if (el.nameIs(\"br\")) return true; // give <br> a newline; actually an inline tag\n        return el.isBlock() ||\n            (!el.tag.isKnownTag() && (el.parentNode instanceof Document || hasChildBlocks(el)));\n    }\n\n    return false;\n}\n```\n\nOs novos métodos são:\n\n- `textTrim(TextNode, int)`: modifica o método original para melhorar a legibilidade e manter a assinatura do método.\n- `shouldIndent(Node)`: modifica o método original para melhorar a legibilidade e manter a assinatura do método.\n- `isBlockEl(Node)`: modifica o método original para melhorar a legibilidade e manter a assinatura do método."
+}

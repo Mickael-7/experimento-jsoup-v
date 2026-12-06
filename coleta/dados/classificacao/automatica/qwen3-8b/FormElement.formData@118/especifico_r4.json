@@ -1,0 +1,103 @@
+{
+ "id": "qwen3-8b|FormElement.formData@118|especifico|r4",
+ "modelo": "qwen3-8b",
+ "alvo": "FormElement.formData@118",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1937992632,
+ "stop_type": "eos",
+ "tokens_prompt": 1584,
+ "tokens_resposta": 926,
+ "marcas": [
+  "piora_classe"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 5,
+  "novos": [
+   "isNonSubmitType(String)",
+   "isCheckboxOrRadio(String)",
+   "handleSelectElement(Element,ArrayList<Connection.KeyVal>,String)",
+   "handleCheckboxOrRadio(Element,ArrayList<Connection.KeyVal>,String)",
+   "addLinkedElements(Elements)"
+  ],
+  "membros_existentes_ignorados": 8,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/FormElement.formData_118/especifico_r4",
+ "commit": "fdacfde0a5654b20606797a7c5e3f502f92f2db2",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 15,
+   "cog": 32,
+   "ncss": 32
+  },
+  "metodo_depois": {
+   "cc": 8,
+   "cog": 13,
+   "ncss": 22
+  },
+  "criados": [
+   {
+    "assinatura": "isNonSubmitType(String)",
+    "cc": 1,
+    "cog": 1,
+    "ncss": 2,
+    "alertas": []
+   },
+   {
+    "assinatura": "isCheckboxOrRadio(String)",
+    "cc": 1,
+    "cog": 1,
+    "ncss": 2,
+    "alertas": []
+   },
+   {
+    "assinatura": "handleSelectElement(Element,ArrayList<Connection.KeyVal>,String)",
+    "cc": 4,
+    "cog": 4,
+    "ncss": 10,
+    "alertas": []
+   },
+   {
+    "assinatura": "handleCheckboxOrRadio(Element,ArrayList<Connection.KeyVal>,String)",
+    "cc": 3,
+    "cog": 3,
+    "ncss": 4,
+    "alertas": []
+   },
+   {
+    "assinatura": "addLinkedElements(Elements)",
+    "cc": 4,
+    "cog": 4,
+    "ncss": 4,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 31,
+   "soma_cog": 42,
+   "soma_ncss": 63,
+   "n_metodos": 9,
+   "alertas_projeto": 2,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 1,
+    "CyclomaticComplexity": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 37,
+   "soma_cog": 36,
+   "soma_ncss": 75,
+   "n_metodos": 14,
+   "alertas_projeto": 0,
+   "alertas_por_regra": {}
+  }
+ },
+ "classe": "bem_sucedida",
+ "motivo": "",
+ "reduz": [
+  "cc",
+  "cog"
+ ]
+}

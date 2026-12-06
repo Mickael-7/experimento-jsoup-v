@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.readToken@154|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.readToken@154",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 1047477591,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1047477591,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:15:13",
+ "duracao_s": 5.13,
+ "tokens_prompt_contados": 11026,
+ "tokens_metodo": 135,
+ "n_predict": 2048,
+ "tokens_prompt": 11027,
+ "tokens_resposta": 521,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11026,
+  "prompt_n": 1,
+  "prompt_ms": 13.93,
+  "prompt_per_token_ms": 13.93,
+  "prompt_per_second": 71.78750897343862,
+  "predicted_n": 521,
+  "predicted_ms": 5080.594,
+  "predicted_per_token_ms": 9.770373076923077,
+  "predicted_per_second": 102.35023699984686
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `readToken()` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\n@Override\nToken readToken() {\n    // Extrair Função: separar a lógica de tratamento de leading whitespace em uma função própria\n    Token leadingWhitespace = readLeadingWhitespace();\n    if (leadingWhitespace != null) {\n        return leadingWhitespace;\n    }\n\n    // Extrair Função: separar a lógica de tratamento de Data characters em uma função própria\n    Token dataCharacter = readDataCharacter();\n    if (dataCharacter != null) {\n        return dataCharacter;\n    }\n\n    // Extrair Função: separar a lógica de tratamento de outros tokens em uma função própria\n    return readOtherToken();\n}\n\n// Extrair Função: separar a lógica de tratamento de leading whitespace em uma função própria\nprivate Token readLeadingWhitespace() {\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        switch (state) {\n            case Initial:\n            case BeforeHtml:\n            case BeforeHead:\n            case InHead:\n            case AfterHead:\n            case InColumnGroup:\n            case AfterBody:\n            case AfterAfterBody:\n            case AfterAfterFrameset:\n                return tokeniser.readWhitespace();\n        }\n    }\n    return null;\n}\n\n// Extrair Função: separar a lógica de tratamento de Data characters em uma função própria\nprivate Token readDataCharacter() {\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        // Extrair Função: separar a lógica de tratamento de Data characters em uma função própria\n        if (state == HtmlTreeBuilderState.Text) {\n            return tokeniser.readDataCharacter();\n        }\n    }\n    return null;\n}\n\n// Extrair Função: separar a lógica de tratamento de outros tokens em uma função própria\nprivate Token readOtherToken() {\n    return tokeniser.read();\n}\n```\n\nEssa refatoração extrai as lógicas de tratamento de leading whitespace, Data characters e outros tokens em funções próprias, tornando o método `readToken()` mais simples e fácil de entender. Além disso, isso também facilita a manutenção e a adição de novas funcionalidades."
+}

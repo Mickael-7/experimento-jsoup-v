@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|DataUtil.detectCharsetFromBom@406|especifico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "DataUtil.detectCharsetFromBom@406",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1478423201,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1478423201,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:54:02",
+ "duracao_s": 6.37,
+ "tokens_prompt_contados": 4603,
+ "tokens_metodo": 374,
+ "n_predict": 2048,
+ "tokens_prompt": 4603,
+ "tokens_resposta": 842,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4602,
+  "prompt_n": 1,
+  "prompt_ms": 12.79,
+  "prompt_per_token_ms": 12.79,
+  "prompt_per_second": 78.18608287724786,
+  "predicted_n": 842,
+  "predicted_ms": 6339.374,
+  "predicted_per_token_ms": 7.537900118906064,
+  "predicted_per_second": 132.6629411673771
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.helper;\n\nimport org.jsoup.Connection;\nimport org.jsoup.internal.ControllableInputStream;\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.SimpleStreamReader;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.XmlDeclaration;\nimport org.jsoup.parser.Parser;\nimport org.jsoup.parser.StreamParser;\nimport org.jsoup.select.Elements;\nimport org.jsoup.select.Evaluator;\nimport org.jsoup.select.Selector;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.File;\nimport java.io.IOException;\nimport java.io.InputStream;\nimport java.io.OutputStream;\nimport java.io.Reader;\nimport java.io.UncheckedIOException;\nimport java.nio.ByteBuffer;\nimport java.nio.channels.Channels;\nimport java.nio.channels.SeekableByteChannel;\nimport java.nio.charset.Charset;\nimport java.nio.charset.IllegalCharsetNameException;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.util.Locale;\nimport java.util.Random;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;\nimport java.util.zip.GZIPInputStream;\n\nimport static org.jsoup.internal.SharedConstants.DefaultBufferSize;\n\n/**\n * Internal static utilities for handling data.\n *\n */\n@SuppressWarnings(\"CharsetObjectCanBeUsed\")\npublic final class DataUtil {\n    private static final Pattern charsetPattern = Pattern.compile(\"(?i)\\\\bcharset=\\\\s*(?:[\\\"'])?([^\\\\s,;\\\"']*)\");\n    public static final Charset UTF_8 = Charset.forName(\"UTF-8\"); // Don't use StandardCharsets, as those only appear in Android API 19, and we target 10.\n    static final String defaultCharsetName = UTF_8.name(); // used if not found in header or meta charset\n    private static final int firstReadBufferSize = 1024 * 5;\n    private static final char[] mimeBoundaryChars =\n            \"-_1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\".toCharArray();\n    static final int boundaryLength = 32;\n\n    private DataUtil() {}\n\n    // ... (other methods remain unchanged)\n\n    private static String detectCharsetFromBom(ControllableInputStream input) throws IOException {\n        return detectCharsetFromBomInternal(input);\n    }\n\n    private static String detectCharsetFromBomInternal(ControllableInputStream input) throws IOException {\n        byte[] bom = new byte[4];\n        input.mark(bom.length);\n        //noinspection ResultOfMethodCallIgnored\n        input.read(bom, 0, 4);\n        input.reset();\n\n        if (isUtf32Bom(bom)) {\n            return \"UTF-32\";\n        } else if (isUtf16Bom(bom)) {\n            return \"UTF-16\";\n        } else if (isUtf8Bom(bom)) {\n            return \"UTF-8\";\n        }\n        return null;\n    }\n\n    private static boolean isUtf32Bom(byte[] bom) {\n        return (bom[0] == 0x00 && bom[1] == 0x00 && bom[2] == (byte) 0xFE && bom[3] == (byte) 0xFF) ||\n               (bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE && bom[2] == 0x00 && bom[3] == 0x00);\n    }\n\n    private static boolean isUtf16Bom(byte[] bom) {\n        return (bom[0] == (byte) 0xFE && bom[1] == (byte) 0xFF) ||\n               (bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE);\n    }\n\n    private static boolean isUtf8Bom(byte[] bom) {\n        return bom[0] == (byte) 0xEF && bom[1] == (byte) 0xBB && bom[2] == (byte) 0xBF;\n    }\n}\n```"
+}

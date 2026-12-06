@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Printer.Pretty.shouldIndent@155|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.shouldIndent@155",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 109018373,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 109018373,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:22:19",
+ "duracao_s": 2.85,
+ "tokens_prompt_contados": 2016,
+ "tokens_metodo": 143,
+ "n_predict": 2048,
+ "tokens_prompt": 2016,
+ "tokens_resposta": 287,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2015,
+  "prompt_n": 1,
+  "prompt_ms": 27.91,
+  "prompt_per_token_ms": 27.91,
+  "prompt_per_second": 35.829451809387315,
+  "predicted_n": 287,
+  "predicted_ms": 2799.728,
+  "predicted_per_token_ms": 9.789258741258742,
+  "predicted_per_second": 102.15278055582542
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    @Override\n    boolean shouldIndent(@Nullable Node node) {\n        if (node == null || node == root || preserveWhitespace || isBlankText(node)) {\n            return false;\n        }\n\n        if (node instanceof TextNode) {\n            return shouldIndentTextNode((TextNode) node);\n        }\n\n        if (isBlockEl(node)) {\n            return true;\n        }\n\n        Node prevSib = previousNonblank(node);\n        if (isBlockEl(prevSib)) {\n            return true;\n        }\n\n        Element parent = (Element) node.parentNode;\n        if (!isBlockEl(parent) || parent.tag().is(Tag.InlineContainer) || !hasNonTextNodes(parent)) {\n            return false;\n        }\n\n        return prevSib == null ||\n               (!(prevSib instanceof TextNode) &&\n                (isBlockEl(prevSib) || !(prevSib instanceof Element)));\n    }\n\n    private boolean shouldIndentTextNode(TextNode textNode) {\n        if (textNode.isBlank()) {\n            return false;\n        }\n\n        Node parentNode = textNode.parentNode;\n        if (!isBlockEl(parentNode)) {\n            return false;\n        }\n\n        Node prevSibling = textNode.previousSibling();\n        if (prevSibling == null || !(prevSibling instanceof TextNode) && shouldIndent(prevSibling)) {\n            return true;\n        }\n\n        return false;\n    }\n```"
+}

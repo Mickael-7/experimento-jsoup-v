@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.reconstructFormattingElements@1208|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.reconstructFormattingElements@1208",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1274271778,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1274271778,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:32:37",
+ "duracao_s": 2.06,
+ "tokens_prompt_contados": 11017,
+ "tokens_metodo": 333,
+ "n_predict": 2048,
+ "tokens_prompt": 11017,
+ "tokens_resposta": 244,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11016,
+  "prompt_n": 1,
+  "prompt_ms": 10.552,
+  "prompt_per_token_ms": 10.552,
+  "prompt_per_second": 94.76876421531463,
+  "predicted_n": 244,
+  "predicted_ms": 1994.901,
+  "predicted_per_token_ms": 8.20946913580247,
+  "predicted_per_second": 121.810556012554
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\nvoid reconstructFormattingElements() {\n    Element last = lastFormattingElement();\n    if (last == null || onStack(last)) {\n        return;\n    }\n    reconstructFormattingElementsInternal(last);\n}\n\nprivate void reconstructFormattingElementsInternal(Element last) {\n    Element entry = last;\n    int size = formattingElements.size();\n    int ceil = size - MaxUsedFormattingElements;\n    if (ceil < 0) {\n        ceil = 0;\n    }\n    int pos = size - 1;\n    boolean skip = false;\n\n    while (true) {\n        if (pos == ceil) {\n            skip = true;\n            break;\n        }\n        entry = formattingElements.get(--pos);\n        if (entry == null || onStack(entry)) {\n            break;\n        }\n    }\n\n    while (true) {\n        if (!skip) {\n            entry = formattingElements.get(++pos);\n        }\n        entry = Validate.expectNotNull(entry);\n\n        Element newEl = recreateElement(entry);\n        doInsertElement(newEl);\n\n        formattingElements.set(pos, newEl);\n\n        if (pos == size - 1) {\n            break;\n        }\n    }\n}\n```"
+}

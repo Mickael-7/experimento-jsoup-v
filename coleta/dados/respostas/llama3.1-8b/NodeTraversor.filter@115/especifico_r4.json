@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.filter@115|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.filter@115",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1246729626,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1246729626,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:11:29",
+ "duracao_s": 5.53,
+ "tokens_prompt_contados": 1731,
+ "tokens_metodo": 395,
+ "n_predict": 2048,
+ "tokens_prompt": 1732,
+ "tokens_resposta": 645,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1731,
+  "prompt_n": 1,
+  "prompt_ms": 15.221,
+  "prompt_per_token_ms": 15.221,
+  "prompt_per_second": 65.69870573549701,
+  "predicted_n": 645,
+  "predicted_ms": 5504.482,
+  "predicted_per_token_ms": 8.547332298136645,
+  "predicted_per_second": 116.99556833867382
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `filter(NodeFilter, Node)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\npublic static FilterResult filter(NodeFilter filter, Node root) {\n    Node node = root;\n    int depth = 0;\n\n    while (node != null) {\n        FilterResult result = doHead(node, depth);\n        if (result == FilterResult.STOP) return result;\n\n        if (result == FilterResult.CONTINUE && node.childNodeSize() > 0) {\n            node = childNode(node);\n            ++depth;\n            continue;\n        }\n\n        while (true) {\n            assert node != null; // depth > 0, so has parent\n            if (!(node.nextSibling() == null && depth > 0)) break;\n\n            if (result == FilterResult.CONTINUE || result == FilterResult.SKIP_CHILDREN) {\n                result = doTail(node, depth);\n                if (result == FilterResult.STOP) return result;\n            }\n            Node prev = node; // In case we need to remove it below.\n            node = node.parentNode();\n            depth--;\n            if (result == FilterResult.REMOVE)\n                prev.remove(); // Remove AFTER finding parent.\n            result = FilterResult.CONTINUE; // Parent was not pruned.\n        }\n\n        if (result == FilterResult.CONTINUE || result == FilterResult.SKIP_CHILDREN) {\n            result = doTail(node, depth);\n            if (result == FilterResult.STOP) return result;\n        }\n        if (node == root) return result;\n\n        Node prev = node; // In case we need to remove it below.\n        node = node.nextSibling();\n        if (result == FilterResult.REMOVE)\n            prev.remove(); // Remove AFTER finding sibling.\n    }\n    return FilterResult.CONTINUE;\n}\n\nprivate static FilterResult doHead(Node node, int depth) {\n    FilterResult result = filter.head(node, depth);\n    if (result == FilterResult.STOP) return result;\n\n    if (result == FilterResult.CONTINUE) {\n        if (node.childNodeSize() > 0) {\n            return FilterResult.CONTINUE;\n        } else {\n            return FilterResult.CONTINUE;\n        }\n    }\n    return result;\n}\n\nprivate static FilterResult doTail(Node node, int depth) {\n    FilterResult result = filter.tail(node, depth);\n    if (result == FilterResult.STOP) return result;\n\n    if (result == FilterResult.CONTINUE) {\n        if (node == root) {\n            return FilterResult.CONTINUE;\n        } else {\n            return FilterResult.CONTINUE;\n        }\n    }\n    return result;\n}\n\nprivate static Node childNode(Node node) {\n    return node.childNode(0);\n}\n```\n\nNesse código, extraímos as funções `doHead` e `doTail` para simplificar a lógica do método `filter`. Além disso, criamos a função `childNode` para encapsular a lógica de acesso ao primeiro filho do nó."
+}

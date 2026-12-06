@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1787506372,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1787506372,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:56:44",
+ "duracao_s": 4.15,
+ "tokens_prompt_contados": 972,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 973,
+ "tokens_resposta": 493,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 972,
+  "prompt_n": 1,
+  "prompt_ms": 11.155,
+  "prompt_per_token_ms": 11.155,
+  "prompt_per_second": 89.64589870013448,
+  "predicted_n": 493,
+  "predicted_ms": 4131.741,
+  "predicted_per_token_ms": 8.39784756097561,
+  "predicted_per_second": 119.0781319545441
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    if (out.syntax() == Syntax.html) {\n        accum.append(html5Doctype(accum, out));\n    } else {\n        accum.append(htmlDoctype(accum, out));\n    }\n}\n\nprivate void appendName(QuietAppendable accum) {\n    if (has(NameKey)) {\n        accum.append(\" \").append(attr(NameKey));\n    }\n}\n\nprivate void appendPubSysKey(QuietAppendable accum) {\n    if (has(PubSysKey)) {\n        accum.append(\" \").append(attr(PubSysKey));\n    }\n}\n\nprivate void appendPublicId(QuietAppendable accum) {\n    if (has(PublicId)) {\n        accum.append(\" \\\"\").append(attr(PublicId)).append('\"');\n    }\n}\n\nprivate void appendSystemId(QuietAppendable accum) {\n    if (has(SystemId)) {\n        String systemId = attr(SystemId);\n        char quote = systemId.indexOf('\"') >= 0 ? '\\'' : '\"';\n        accum.append(' ').append(quote).append(systemId).append(quote);\n    }\n}\n\nprivate void appendInternalSubset(QuietAppendable accum) {\n    if (attributes().hasKey(InternalSubsetKey)) {\n        accum.append(\" [\").append(attr(InternalSubsetKey)).append(']');\n    }\n}\n\nprivate String html5Doctype(QuietAppendable accum, Document.OutputSettings out) {\n    accum.append(\"<!doctype\");\n    appendName(accum);\n    appendPubSysKey(accum);\n    appendPublicId(accum);\n    appendSystemId(accum);\n    appendInternalSubset(accum);\n    accum.append('>');\n    return accum.toString();\n}\n\nprivate String htmlDoctype(QuietAppendable accum, Document.OutputSettings out) {\n    accum.append(\"<!DOCTYPE\");\n    appendName(accum);\n    appendPubSysKey(accum);\n    appendPublicId(accum);\n    appendSystemId(accum);\n    appendInternalSubset(accum);\n    accum.append('>');\n    return accum.toString();\n}\n```\n\nEssa refatoração visa melhorar a estrutura do método `outerHtmlHead` e reduzir o seu tamanho. Além disso, adiciona métodos auxiliares para cada etapa da construção do doctype, tornando o código mais legível e manutenível."
+}

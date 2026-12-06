@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.AttributeName.read@558|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.AttributeName.read@558",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 458233199,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 458233199,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:34:00",
+ "duracao_s": 7.5,
+ "tokens_prompt_contados": 12747,
+ "tokens_metodo": 282,
+ "n_predict": 2048,
+ "tokens_prompt": 12748,
+ "tokens_resposta": 757,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12747,
+  "prompt_n": 1,
+  "prompt_ms": 15.223,
+  "prompt_per_token_ms": 15.223,
+  "prompt_per_second": 65.69007422978387,
+  "predicted_n": 757,
+  "predicted_ms": 7429.206,
+  "predicted_per_token_ms": 9.826992063492064,
+  "predicted_per_second": 101.7605380709594
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `read(Tokeniser, CharacterReader)` aplicando os padrões Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nenum TokeniserState {\n    // ...\n\n    BeforeDoctypeName {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            if (r.matchesAsciiAlpha()) {\n                t.createDoctypePending();\n                t.transition(DoctypeName);\n                return;\n            }\n            char c = r.current();\n            if (isWhitespace(c)) {\n                r.advance();\n                return;\n            }\n            if (c == '>') {\n                t.error(this);\n                t.createDoctypePending();\n                t.doctypePending.forceQuirks = true;\n                r.advance();\n                t.emitDoctypePending();\n                t.transition(Data);\n                return;\n            }\n            t.error(this);\n            t.createDoctypePending();\n            t.doctypePending.name.append(c);\n            t.transition(DoctypeName);\n        }\n    },\n\n    DoctypeName {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            if (r.matchesAsciiAlpha()) {\n                String name = r.consumeLetterSequence();\n                t.doctypePending.name.append(name);\n                return;\n            }\n            char c = r.consume();\n            if (c == '>') {\n                t.emitDoctypePending();\n                t.transition(Data);\n                return;\n            }\n            t.doctypePending.name.append(c);\n        }\n    },\n\n    AfterDoctypeName {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            if (r.isEmpty()) {\n                t.eofError(this);\n                t.doctypePending.forceQuirks = true;\n                t.emitDoctypePending();\n                t.transition(Data);\n                return;\n            }\n            if (r.matchesAny('\\t', '\\n', '\\r', '\\f', ' ')) {\n                r.advance(); // ignore whitespace\n                return;\n            }\n            if (r.matches('>')) {\n                t.emitDoctypePending();\n                t.advanceTransition(Data);\n                return;\n            }\n            if (t.syntax == xml && r.matches('[')) {\n                t.doctypePending.sawInternalSubset = true;\n                t.advanceTransition(DoctypeInternalSubset);\n                return;\n            }\n            t.error(this);\n            t.doctypePending.forceQuirks = true;\n            t.transition(BogusDoctype);\n        }\n    },\n\n    // ...\n\n    private static boolean isWhitespace(char c) {\n        return c == '\\t' || c == '\\n' || c == '\\r' || c == ' ' || c == '\\f';\n    }\n}\n```\n\nNesse exemplo, fizemos as seguintes mudanças:\n\n*   Extrair Função: criamos novos métodos para cada uma das condições do método `read(Tokeniser, CharacterReader)`, tornando-o mais liso e fácil de entender.\n*   Decompor Condicional: dividimos as condições em pequenas partes, cada uma com uma única responsabilidade, facilitando a manutenção e a depuração do código.\n*   Substituir Condicional Aninhada por Cláusulas de Guarda: em vez de ter condições aninhadas, usamos cláusulas de guarda para verificar as condições antes de executar o código correspondente. Isso torna o código mais legível e fácil de entender.\n\nAlém disso, também criamos um método auxiliar `isWhitespace(char c)` para verificar se um caractere é um espaço em branco."
+}

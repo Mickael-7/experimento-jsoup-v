@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 64062562,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 64062562,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:56:52",
+ "duracao_s": 2.85,
+ "tokens_prompt_contados": 972,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 973,
+ "tokens_resposta": 336,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 972,
+  "prompt_n": 1,
+  "prompt_ms": 11.246,
+  "prompt_per_token_ms": 11.246,
+  "prompt_per_second": 88.92050506846878,
+  "predicted_n": 336,
+  "predicted_ms": 2829.596,
+  "predicted_per_token_ms": 8.446555223880598,
+  "predicted_per_second": 118.39145941682135
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    String doctypeName = name();\n    String doctypePublicId = publicId();\n    String doctypeSystemId = systemId();\n\n    String doctypeTag = out.syntax() == Syntax.html && !has(PublicId) && !has(SystemId)\n            ? \"<!doctype\"\n            : \"<!DOCTYPE\";\n\n    if (doctypeName != null) {\n        accum.append(doctypeTag).append(' ').append(doctypeName);\n    }\n\n    if (doctypePublicId != null || doctypeSystemId != null) {\n        accum.append(' ').append(getPubSysKey(out));\n\n        if (doctypePublicId != null) {\n            accum.append(' ').append(getPublicId(doctypePublicId));\n        }\n\n        if (doctypeSystemId != null) {\n            accum.append(' ').append(getSystemId(doctypeSystemId));\n        }\n    }\n\n    if (attributes().hasKey(InternalSubsetKey)) {\n        accum.append(' ').append(\"[\").append(attr(InternalSubsetKey)).append(']');\n    }\n\n    accum.append('>');\n}\n\nprivate String getPubSysKey(Document.OutputSettings out) {\n    return has(PubSysKey) ? attr(PubSysKey) : out.syntax() == Syntax.html ? SYSTEM_KEY : PUBLIC_KEY;\n}\n\nprivate String getPublicId(String publicId) {\n    return \"\\\"\" + publicId + \"\\\"\";\n}\n\nprivate String getSystemId(String systemId) {\n    char quote = systemId.indexOf('\"') >= 0 ? '\\'' : '\"';\n    return quote + systemId + quote;\n}\n```"
+}

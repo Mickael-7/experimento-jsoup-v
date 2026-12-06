@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.filter@115|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.filter@115",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 2068763081,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2068763081,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:11:19",
+ "duracao_s": 3.26,
+ "tokens_prompt_contados": 1731,
+ "tokens_metodo": 395,
+ "n_predict": 2048,
+ "tokens_prompt": 1732,
+ "tokens_resposta": 382,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1731,
+  "prompt_n": 1,
+  "prompt_ms": 11.683,
+  "prompt_per_token_ms": 11.683,
+  "prompt_per_second": 85.59445347941454,
+  "predicted_n": 382,
+  "predicted_ms": 3246.612,
+  "predicted_per_token_ms": 8.521291338582678,
+  "predicted_per_second": 117.35310532949424
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `filter` aplicando as técnicas Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static FilterResult visitHead(Node node, int depth, NodeFilter filter) {\n    FilterResult result = filter.head(node, depth);\n    if (result == FilterResult.STOP) {\n        return result;\n    }\n    if (result == FilterResult.CONTINUE && node.childNodeSize() > 0) {\n        node = node.childNode(0);\n        ++depth;\n        return FilterResult.CONTINUE;\n    }\n    return FilterResult.CONTINUE;\n}\n\nprivate static FilterResult visitTail(Node node, int depth, NodeFilter filter) {\n    FilterResult result = filter.tail(node, depth);\n    if (result == FilterResult.STOP) {\n        return result;\n    }\n    return FilterResult.CONTINUE;\n}\n\nprivate static FilterResult traverse(Node node, int depth, NodeFilter filter, Node root) {\n    if (node == null) {\n        return FilterResult.CONTINUE;\n    }\n    if (node == root) {\n        return filter.head(node, depth);\n    }\n    FilterResult result = visitHead(node, depth, filter);\n    if (result == FilterResult.STOP) {\n        return result;\n    }\n    if (result == FilterResult.REMOVE) {\n        node.remove();\n    }\n    return traverse(node.parentNode(), depth - 1, filter, root);\n}\n\nprivate static FilterResult filter(NodeFilter filter, Node root) {\n    return traverse(root, 0, filter, root);\n}\n```\n\nNo método `filter`, apenas o trecho `while (node != null)` foi deixado, pois ele é responsável por encerrar a recursão quando o nó pai é `null`."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.handleDataEndTag@1771|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataEndTag@1771",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 397446167,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 397446167,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:22:16",
+ "duracao_s": 6.86,
+ "tokens_prompt_contados": 12747,
+ "tokens_metodo": 249,
+ "n_predict": 2048,
+ "tokens_prompt": 12748,
+ "tokens_resposta": 417,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 12718,
+  "prompt_ms": 1785.989,
+  "prompt_per_token_ms": 0.14043002044346595,
+  "prompt_per_second": 7120.984507743328,
+  "predicted_n": 417,
+  "predicted_ms": 4145.481,
+  "predicted_per_token_ms": 9.965098557692308,
+  "predicted_per_second": 100.35023680002394
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `handleDataEndTag` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n    if (r.matchesAsciiAlpha()) {\n        String name = r.consumeLetterSequence();\n        t.tagPending.appendTagName(name);\n        return;\n    }\n\n    char c = r.current();\n    if (isCustomEndTagNameChar(c)) {\n        if (t.isAppropriateEndTagPrefix(c)) {\n            r.advance();\n            t.tagPending.appendTagName(c);\n            return;\n        }\n    }\n\n    if (t.isAppropriateEndTagToken() && !r.isEmpty()) {\n        if (c == '\\t' || c == '\\n' || c == '\\r' || c == '\\f' || c == ' ') {\n            r.advance();\n            t.transition(BeforeAttributeName);\n            return;\n        } else if (c == '/') {\n            r.advance();\n            t.transition(SelfClosingStartTag);\n            return;\n        } else if (c == '>') {\n            r.advance();\n            t.emitTagPending();\n            t.transition(Data);\n            return;\n        }\n    }\n\n    t.emit(\"</\");\n    t.emit(t.tagPending.name());\n    t.transition(elseTransition);\n}\n\nprivate static boolean isCustomEndTagNameChar(char c) {\n    return c != '<' && c != '/' && c != '>' && !StringUtil.isWhitespace(c);\n}\n```\n\nNesse exemplo, o método `handleDataEndTag` foi dividido em várias seções, cada uma responsável por uma parte específica da lógica do método. Isso torna o código mais fácil de entender e manter. Além disso, as cláusulas de guarda foram usadas para simplificar a lógica condicional e evitar a necessidade de aninhamento de condições."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.ForeignContent.process@1614|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.ForeignContent.process@1614",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 681454994,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 681454994,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:15:44",
+ "duracao_s": 11.68,
+ "tokens_prompt_contados": 15216,
+ "tokens_metodo": 648,
+ "n_predict": 2048,
+ "tokens_prompt": 15217,
+ "tokens_resposta": 1140,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15216,
+  "prompt_n": 1,
+  "prompt_ms": 16.195,
+  "prompt_per_token_ms": 16.195,
+  "prompt_per_second": 61.74745291756715,
+  "predicted_n": 1140,
+  "predicted_ms": 11640.863,
+  "predicted_per_token_ms": 10.22024846356453,
+  "predicted_per_second": 97.84497936278436
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.DocumentType;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.nodes.Range;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.internal.StringUtil.inSorted;\nimport static org.jsoup.parser.HtmlTreeBuilder.isHtmlEl;\nimport static org.jsoup.parser.HtmlTreeBuilder.isSpecial;\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.*;\n\n/**\n * The Tree Builder's current state. Each state embodies the processing for the state, and transitions to other states.\n */\nenum HtmlTreeBuilderState {\n\n    // ...\n\n    ForeignContent {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    };\n\n    private boolean processToken(Token t, HtmlTreeBuilder tb) {\n        switch (t.type) {\n            case Character:\n                return processCharacter(t, tb);\n            case Comment:\n                return processComment(t, tb);\n            case Doctype:\n                return processDoctype(t, tb);\n            case StartTag:\n                return processStartTag(t, tb);\n            case EndTag:\n                return processEndTag(t, tb);\n            case EOF:\n                return processEof(t, tb);\n            default:\n                Validate.wtf(\"Unexpected state: \" + t.type); // XmlDecl only in XmlTreeBuilder\n        }\n    }\n\n    private boolean processCharacter(Token t, HtmlTreeBuilder tb) {\n        Token.Character c = t.asCharacter();\n        // nulls produce replacement text but do not disable a later frameset\n        boolean disableFrameset = tb.framesetOk() && !StringUtil.isBlank(\n            c.hasNull ? c.getData().replace(nullString, \"\") : c.getData());\n        tb.insertCharacterNode(c, true);\n        if (disableFrameset) tb.framesetOk(false);\n        return true;\n    }\n\n    private boolean processComment(Token t, HtmlTreeBuilder tb) {\n        tb.insertCommentNode(t.asComment());\n        return true;\n    }\n\n    private boolean processDoctype(Token t, HtmlTreeBuilder tb) {\n        tb.error(this);\n        return false;\n    }\n\n    private boolean processStartTag(Token t, HtmlTreeBuilder tb) {\n        Token.StartTag start = t.asStartTag();\n        if (StringUtil.in(start.normalName, InForeignToHtml))\n            return breakoutToHtml(t, tb);\n        if (start.normalName.equals(\"font\") && (\n            start.hasAttributeIgnoreCase(\"color\")\n                || start.hasAttributeIgnoreCase(\"face\")\n                || start.hasAttributeIgnoreCase(\"size\")))\n            return breakoutToHtml(t, tb);\n\n        // Any other start:\n        String namespace = tb.currentElNs();\n        tb.insertForeignElementFor(start, namespace);\n        // (self-closing handled in insert)\n        // if self-closing svg script -- level and execution elided\n\n        // seemingly not in spec, but as browser behavior, get into ScriptData state for svg script; and allow custom data tags\n        TokeniserState textState = tb.tagFor(start.tagName.value(), start.normalName, namespace, tb.settings).textState();\n        if (textState != null) {\n            if (start.normalName.equals(\"script\"))\n                tb.tokeniser.transition(TokeniserState.ScriptData);\n            else\n                tb.tokeniser.transition(textState);\n        }\n        return true;\n    }\n\n    private boolean processEndTag(Token t, HtmlTreeBuilder tb) {\n        Token.EndTag end = t.asEndTag();\n        if (end.normalName.equals(\"br\") || end.normalName.equals(\"p\"))\n            return breakoutToHtml(t, tb);\n        if (end.normalName.equals(\"script\") && tb.currentElementIs(\"script\", Parser.NamespaceSvg)) {\n            // script level and execution elided.\n            tb.pop();\n            return true;\n        }\n\n        // Any other end tag\n        ArrayList<Element> stack = tb.getStack();\n        if (stack.isEmpty())\n            Validate.wtf(\"Stack unexpectedly empty\");\n        int i = stack.size() - 1;\n        Element el = stack.get(i);\n        if (!el.nameIs(end.normalName))\n            tb.error(this);\n        while (i != 0) {\n            if (el.nameIs(end.normalName)) {\n                tb.popStackToCloseAnyNamespace(el.normalName());\n                return true;\n            }\n            i--;\n            el = stack.get(i);\n            if (isHtmlEl(el)) {\n                return processAsHtml(t, tb);\n            }\n        }\n        return true;\n    }\n\n    private boolean processEof(Token t, HtmlTreeBuilder tb) {\n        return true;\n    }\n\n    private boolean processAsHtml(Token t, HtmlTreeBuilder tb) {\n        return tb.state().process(t, tb);\n    }\n\n    private boolean breakoutToHtml(Token t, HtmlTreeBuilder tb) {\n        // https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign\n        while (!tb.getStack().isEmpty()) {\n            Element current = tb.currentElement();\n            if (isHtmlEl(current)\n                || HtmlTreeBuilder.isMathmlTextIntegration(current)\n                || HtmlTreeBuilder.isHtmlIntegration(current))\n                break;\n            tb.pop();\n        }\n        return processAsHtml(t, tb);\n    }\n}\n```"
+}

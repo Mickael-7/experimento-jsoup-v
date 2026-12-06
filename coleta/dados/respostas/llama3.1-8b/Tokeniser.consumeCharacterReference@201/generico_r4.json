@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Tokeniser.consumeCharacterReference@201|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Tokeniser.consumeCharacterReference@201",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 622356482,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 622356482,
+  "n_predict": 2293,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:20:17",
+ "duracao_s": 6.52,
+ "tokens_prompt_contados": 4055,
+ "tokens_metodo": 917,
+ "n_predict": 2293,
+ "tokens_prompt": 4056,
+ "tokens_resposta": 737,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4055,
+  "prompt_n": 1,
+  "prompt_ms": 12.964,
+  "prompt_per_token_ms": 12.964,
+  "prompt_per_second": 77.13668620796051,
+  "predicted_n": 737,
+  "predicted_ms": 6487.567,
+  "predicted_per_token_ms": 8.814629076086957,
+  "predicted_per_second": 113.44776863190778
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate int @Nullable [] consumeCharacterReference(@Nullable Character additionalAllowedCharacter, boolean inAttribute, boolean peek) {\n    if (reader.isEmpty())\n        return null;\n    if (additionalAllowedCharacter != null && additionalAllowedCharacter == reader.current())\n        return null;\n    if (reader.matchesAnySorted(notCharRefCharsSorted))\n        return null;\n\n    String ref = consumeCharacterReferenceInternal(peek);\n    if (ref == null)\n        return null;\n\n    if (inAttribute && (reader.matchesAsciiAlpha() || reader.matchesDigit() || reader.matches('='))) {\n        rewindReference(peek);\n        return null;\n    }\n\n    if (!reader.matchConsume(\";\"))\n        characterReferenceError(!peek, \"missing semicolon on [&%s]\", ref); // missing semi\n\n    return Entities.codepointsForName(ref, multipointHolder);\n}\n\nprivate String consumeCharacterReferenceInternal(boolean peek) {\n    if (reader.matchConsume(\"#\")) { // numbered\n        boolean isHexMode = reader.matchConsumeIgnoreCase(\"X\");\n        String numRef = isHexMode ? reader.consumeHexSequence() : reader.consumeDigitSequence();\n        if (numRef.isEmpty()) { // didn't match anything\n            characterReferenceError(!peek, \"numeric reference with no numerals\");\n            rewindReference(peek);\n            return null;\n        }\n\n        if (!peek) reader.unmark();\n        int charval = parseNumericReference(numRef, isHexMode);\n        if (charval == -1 || charval > 0x10FFFF || (charval == 0 && syntax == Document.OutputSettings.Syntax.html)) {\n            characterReferenceError(!peek, \"character [%s] outside of valid range\", charval);\n            return String.valueOf(replacementChar);\n        } else {\n            // fix illegal unicode characters to match browser behavior\n            if (charval >= win1252ExtensionsStart && charval < win1252ExtensionsStart + win1252Extensions.length) {\n                characterReferenceError(!peek, \"character [%s] is not a valid unicode code point\", charval);\n                charval = win1252Extensions[charval - win1252ExtensionsStart];\n            }\n\n            // todo: implement number replacement table\n            // todo: check for extra illegal unicode points as parse errors\n            return String.valueOf(charval);\n        }\n    } else { // named\n        // get as many letters as possible, and look for matching entities.\n        String nameRef = reader.consumeLetterThenDigitSequence();\n        boolean looksLegit = reader.matches(';');\n        // found if a base named entity without a ;, or an extended entity with the ;.\n        boolean found = (Entities.isBaseNamedEntity(nameRef) || (Entities.isNamedEntity(nameRef) && looksLegit));\n\n        if (!found) {\n            rewindReference(peek);\n            if (looksLegit) // named with semicolon\n                characterReferenceError(!peek, \"invalid named reference [%s]\", nameRef);\n            if (inAttribute) return null;\n            // check if there's a base prefix match; consume and use that if so\n            String prefix = Entities.findPrefix(nameRef);\n            if (prefix.isEmpty()) return null;\n            reader.matchConsume(prefix);\n            nameRef = prefix;\n        }\n        return nameRef;\n    }\n}\n\nprivate int parseNumericReference(String numRef, boolean isHexMode) {\n    try {\n        int base = isHexMode ? 16 : 10;\n        return Integer.parseInt(numRef, base);\n    } catch (NumberFormatException ignored) {\n        return -1;\n    }\n}\n```"
+}

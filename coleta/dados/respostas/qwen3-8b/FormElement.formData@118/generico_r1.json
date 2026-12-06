@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|FormElement.formData@118|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "FormElement.formData@118",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 50389011,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 50389011,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:16:35",
+ "duracao_s": 3.59,
+ "tokens_prompt_contados": 1382,
+ "tokens_metodo": 349,
+ "n_predict": 2048,
+ "tokens_prompt": 1382,
+ "tokens_resposta": 391,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 1379,
+  "prompt_ms": 180.386,
+  "prompt_per_token_ms": 0.1308092820884699,
+  "prompt_per_second": 7644.717439269122,
+  "predicted_n": 391,
+  "predicted_ms": 2852.918,
+  "predicted_per_token_ms": 7.315174358974359,
+  "predicted_per_second": 136.70214145657184
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npublic List<Connection.KeyVal> formData() {\n    return collectFormData(elements());\n}\n\nprivate List<Connection.KeyVal> collectFormData(Elements elements) {\n    ArrayList<Connection.KeyVal> data = new ArrayList<>();\n\n    for (Element el : elements) {\n        if (!el.tag().isFormSubmittable()) {\n            continue;\n        }\n\n        if (el.hasAttr(\"disabled\")) {\n            continue;\n        }\n\n        String name = el.attr(\"name\");\n        if (name.isEmpty()) {\n            continue;\n        }\n\n        String type = el.attr(\"type\");\n\n        if (type.equalsIgnoreCase(\"button\") || type.equalsIgnoreCase(\"image\")) {\n            continue;\n        }\n\n        if (el.nameIs(\"select\")) {\n            addSelectFormData(data, name, el);\n        } else if (\"checkbox\".equalsIgnoreCase(type) || \"radio\".equalsIgnoreCase(type)) {\n            addCheckboxOrRadioFormData(data, name, el);\n        } else {\n            data.add(HttpConnection.KeyVal.create(name, el.val()));\n        }\n    }\n\n    return data;\n}\n\nprivate void addSelectFormData(ArrayList<Connection.KeyVal> data, String name, Element el) {\n    Elements options = el.select(\"option[selected]\");\n    boolean hasSelected = !options.isEmpty();\n\n    for (Element option : options) {\n        data.add(HttpConnection.KeyVal.create(name, option.val()));\n    }\n\n    if (!hasSelected) {\n        Element defaultOption = el.selectFirst(\"option\");\n        if (defaultOption != null) {\n            data.add(HttpConnection.KeyVal.create(name, defaultOption.val()));\n        }\n    }\n}\n\nprivate void addCheckboxOrRadioFormData(ArrayList<Connection.KeyVal> data, String name, Element el) {\n    if (el.hasAttr(\"checked\")) {\n        String value = el.val();\n        data.add(HttpConnection.KeyVal.create(name, value.isEmpty() ? \"on\" : value));\n    }\n}\n```"
+}

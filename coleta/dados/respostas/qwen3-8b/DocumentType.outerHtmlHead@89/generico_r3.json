@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|DocumentType.outerHtmlHead@89|generico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1269682186,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1269682186,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:11:39",
+ "duracao_s": 2.89,
+ "tokens_prompt_contados": 950,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 950,
+ "tokens_resposta": 321,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 949,
+  "prompt_n": 1,
+  "prompt_ms": 10.436,
+  "prompt_per_token_ms": 10.436,
+  "prompt_per_second": 95.82215408202376,
+  "predicted_n": 321,
+  "predicted_ms": 2874.475,
+  "predicted_per_token_ms": 8.982734375,
+  "predicted_per_second": 111.32467668008941
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    appendDoctypeStart(accum, out);\n    appendDoctypeAttributes(accum);\n    appendInternalSubset(accum);\n    accum.append('>');\n}\n\nprivate void appendDoctypeStart(QuietAppendable accum, Document.OutputSettings out) {\n    if (out.syntax() == Syntax.html && !has(PublicId) && !has(SystemId)) {\n        accum.append(\"<!doctype\");\n    } else {\n        accum.append(\"<!DOCTYPE\");\n    }\n}\n\nprivate void appendDoctypeAttributes(QuietAppendable accum) {\n    if (has(NameKey)) {\n        accum.append(\" \").append(attr(NameKey));\n    }\n    if (has(PubSysKey)) {\n        accum.append(\" \").append(attr(PubSysKey));\n    }\n    if (has(PublicId)) {\n        accum.append(\" \\\"\").append(attr(PublicId)).append('\"');\n    }\n    if (has(SystemId)) {\n        String systemId = attr(SystemId);\n        char quote = systemId.indexOf('\"') >= 0 ? '\\'' : '\"';\n        accum.append(' ').append(quote).append(systemId).append(quote);\n    }\n}\n\nprivate void appendInternalSubset(QuietAppendable accum) {\n    if (attributes().hasKey(InternalSubsetKey)) {\n        accum.append(\" [\").append(attr(InternalSubsetKey)).append(']');\n    }\n}\n\nprivate boolean has(final String attribute) {\n    return !StringUtil.isBlank(attr(attribute));\n}\n```"
+}

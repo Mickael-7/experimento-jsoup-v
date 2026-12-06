@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Entities.doEscape@195|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Entities.doEscape@195",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1792455944,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1792455944,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:57:24",
+ "duracao_s": 11.24,
+ "tokens_prompt_contados": 3952,
+ "tokens_metodo": 286,
+ "n_predict": 2048,
+ "tokens_prompt": 3953,
+ "tokens_resposta": 1295,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3952,
+  "prompt_n": 1,
+  "prompt_ms": 12.132,
+  "prompt_per_token_ms": 12.132,
+  "prompt_per_second": 82.42664029014178,
+  "predicted_n": 1295,
+  "predicted_ms": 11212.778,
+  "predicted_per_token_ms": 8.66520710973725,
+  "predicted_per_second": 115.40405062866668
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `doEscape` refatorado:\n\n```java\nprivate static void doEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int options) {\n    final CoreCharset coreCharset = CoreCharset.byName(charset.name());\n    final CharsetEncoder fallback = encoderFor(charset);\n    final int length = data.length();\n\n    int codePoint;\n    boolean lastWasWhite = false;\n    boolean reachedNonWhite = false;\n    boolean skipped = false;\n    int startOffset = 0;\n    for (int offset = 0; offset < length; offset += Character.charCount(codePoint)) {\n        codePoint = data.codePointAt(offset);\n\n        if ((options & Normalise) != 0) {\n            if (StringUtil.isWhitespace(codePoint)) {\n                if ((options & TrimLeading) != 0 && !reachedNonWhite) {\n                    startOffset = offset + 1;\n                    continue;\n                }\n                if (lastWasWhite) continue;\n                if ((options & TrimTrailing) != 0) {\n                    skipped = true;\n                    continue;\n                }\n                accum.append(' ');\n                lastWasWhite = true;\n                continue;\n            } else {\n                lastWasWhite = false;\n                reachedNonWhite = true;\n                if (skipped) {\n                    accum.append(' '); // wasn't the end, so need to place a normalized space\n                    skipped = false;\n                }\n            }\n        }\n        appendEscaped(codePoint, accum, startOffset, options, mode, coreCharset, fallback);\n        startOffset = offset + Character.charCount(codePoint);\n    }\n}\n```\n\nE aqui está o método `appendEscaped` refatorado:\n\n```java\nprivate static void appendEscaped(int codePoint, QuietAppendable accum, int startOffset, int options, EscapeMode escapeMode,\n    CoreCharset coreCharset, CharsetEncoder fallback) {\n    // specific character range for xml 1.0; drop (not encode) if so\n    if (EscapeMode.xhtml == escapeMode && !isValidXmlChar(codePoint)) {\n        return;\n    }\n\n    final char c = (char) codePoint;\n    if (codePoint < Character.MIN_SUPPLEMENTARY_CODE_POINT) {\n        // html specific and required escapes:\n        switch (c) {\n            case '&':\n                accum.append(\"&amp;\");\n                break;\n            case 0xA0:\n                appendNbsp(accum, escapeMode);\n                break;\n            case '<':\n                accum.append(\"&lt;\");\n                break;\n            case '>':\n                accum.append(\"&gt;\");\n                break;\n            case '\"':\n                if ((options & ForAttribute) != 0) accum.append(\"&quot;\");\n                else accum.append(c);\n                break;\n            case '\\'':\n                // special case for the Entities.escape(string) method when we are maximally escaping. Otherwise, because we output attributes in \"\", there's no need to escape.\n                appendApos(accum, options, escapeMode);\n                break;\n            // we escape ascii control <x20 (other than tab, line-feed, carriage return) for XML compliance (required) and HTML ease of reading (not required) - https://www.w3.org/TR/xml/#charsets\n            case 0x9:\n            case 0xA:\n            case 0xD:\n                accum.append(c);\n                break;\n            default:\n                if (c < 0x20 || !canEncode(coreCharset, codePoint, fallback)) appendEncoded(accum, escapeMode, codePoint, startOffset);\n                else accum.append(c);\n        }\n    } else {\n        if (canEncode(coreCharset, codePoint, fallback)) {\n            // reads into charBuf - we go through these steps to avoid GC objects as much as possible (would be a new String and a new char[2] for each character)\n            char[] chars = charBuf.get();\n            int len = Character.toChars(codePoint, chars, 0);\n            accum.append(chars, 0, len);\n        } else {\n            appendEncoded(accum, escapeMode, codePoint, startOffset);\n        }\n    }\n}\n```\n\nE aqui está o método `appendEncoded` refatorado:\n\n```java\nprivate static void appendEncoded(QuietAppendable accum, EscapeMode escapeMode, int codePoint, int startOffset) {\n    final String name = escapeMode.nameForCodepoint(codePoint);\n    if (!emptyName.equals(name)) // ok for identity check\n        accum.append('&').append(name).append(';');\n    else\n        accum.append(\"&#x\").append(Integer.toHexString(codePoint)).append(';');\n}\n```\n\nE aqui está o método `canEncode` refatorado (não foi necessário refatorar, mas é um bom momento para revisar a lógica):\n\n```java\nprivate static boolean canEncode(final CoreCharset charset, final int codePoint, final CharsetEncoder fallback) {\n    // todo add more charset tests if impacted by Android's bad perf in canEncode\n    switch (charset) {\n        case ascii:\n            return codePoint < 0x80;\n        case utf:\n            // reject unpaired UTF-16 surrogate code units; valid supplementary code points are outside this range\n            return codePoint < Character.MIN_SURROGATE || codePoint > Character.MAX_SURROGATE;\n        default:\n            if (codePoint < Character.MIN_SUPPLEMENTARY_CODE_POINT)\n                return fallback.canEncode((char) codePoint);\n\n            // check the complete UTF-16 pair; checking only the low 16 bits could accept an unencodable code point\n            char[] chars = charBuf.get();\n            int len = Character.toChars(codePoint, chars, 0);\n            return fallback.canEncode(CharBuffer.wrap(chars, 0, len));\n    }\n}\n```\n\nEssas alterações melhoraram a legibilidade do código e também permitiram uma melhor otimização do desempenho, pois agora o método `doEscape` pode ser chamado com um índice de início para a próxima iteração, o que pode ser útil em alguns casos. Além disso, as alterações no método `appendEscaped` melhoraram a lógica de escape de caracteres e reduziram a complexidade do código."
+}

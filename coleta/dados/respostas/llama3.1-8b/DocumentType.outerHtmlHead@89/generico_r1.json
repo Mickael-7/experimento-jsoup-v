@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1877442762,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1877442762,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:56:36",
+ "duracao_s": 3.85,
+ "tokens_prompt_contados": 972,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 973,
+ "tokens_resposta": 386,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 943,
+  "prompt_ms": 139.643,
+  "prompt_per_token_ms": 0.14808377518557794,
+  "prompt_per_second": 6752.934268097935,
+  "predicted_n": 386,
+  "predicted_ms": 3273.736,
+  "predicted_per_token_ms": 8.50321038961039,
+  "predicted_per_second": 117.60264114149706
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "### Refatorado do método `outerHtmlHead`\n\n```java\n@Override\nvoid outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n    accum.append(getDoctypeTag(out));\n    accum.append(getInternalSubsetTag(out));\n    accum.append('>');\n}\n\nprivate String getDoctypeTag(Document.OutputSettings out) {\n    return getDoctypeTag(out, getPublicId(), getSystemId());\n}\n\nprivate String getDoctypeTag(Document.OutputSettings out, @Nullable String publicId, @Nullable String systemId) {\n    if (out.syntax() == Syntax.html && !has(PublicId) && !has(SystemId)) {\n        // looks like a html5 doctype, go lowercase for aesthetics\n        return \"<!doctype\";\n    } else {\n        return \"<!DOCTYPE\";\n    }\n}\n\nprivate String getPublicId() {\n    return attr(PublicId);\n}\n\nprivate String getSystemId() {\n    return attr(SystemId);\n}\n\nprivate String getInternalSubsetTag(Document.OutputSettings out) {\n    if (attributes().hasKey(InternalSubsetKey)) {\n        return \" [\" + attr(InternalSubsetKey) + ']';\n    }\n    return \"\";\n}\n```\n\nO método `outerHtmlHead` foi refatorado para ser mais limpo e fácil de entender. Ele agora chama métodos separados para obter as tags do documento, identificador público e sistema, e a tag de subset interno.\n\nOs métodos `getPublicId` e `getSystemId` foram criados para obter os valores dos identificadores público e sistema, respectivamente.\n\nO método `getInternalSubsetTag` foi criado para obter a tag de subset interno, apenas se ela existir.\n\nO método `getDoctypeTag` foi criado para obter a tag do documento, com suporte para diferentes sintaxes e identificadores."
+}

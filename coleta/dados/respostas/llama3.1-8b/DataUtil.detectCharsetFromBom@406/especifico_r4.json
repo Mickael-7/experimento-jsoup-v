@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DataUtil.detectCharsetFromBom@406|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DataUtil.detectCharsetFromBom@406",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1722323102,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1722323102,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:39:54",
+ "duracao_s": 7.67,
+ "tokens_prompt_contados": 4594,
+ "tokens_metodo": 366,
+ "n_predict": 2048,
+ "tokens_prompt": 4595,
+ "tokens_resposta": 860,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4594,
+  "prompt_n": 1,
+  "prompt_ms": 12.219,
+  "prompt_per_token_ms": 12.219,
+  "prompt_per_second": 81.83975775431705,
+  "predicted_n": 860,
+  "predicted_ms": 7632.953,
+  "predicted_per_token_ms": 8.885859138533178,
+  "predicted_per_second": 112.53835835226548
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static CharsetDoc detectCharsetFromBom(ControllableInputStream input) throws IOException {\n    // Reset input to beginning\n    input.reset();\n    \n    // Mark input to allow for rewind\n    input.mark(4);\n    \n    // Read the first 4 bytes\n    byte[] bom = new byte[4];\n    input.read(bom);\n    \n    // Check for UTF-8 BOM\n    if (bom[0] == (byte) 0xEF && bom[1] == (byte) 0xBB && bom[2] == (byte) 0xBF) {\n        return detectUTF8(input);\n    }\n    \n    // Check for UTF-16 BOM\n    if (bom[0] == (byte) 0xFE && bom[1] == (byte) 0xFF || bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE) {\n        return detectUTF16(input);\n    }\n    \n    // Check for UTF-32 BOM\n    if (bom[0] == 0x00 && bom[1] == 0x00 && bom[2] == (byte) 0xFE && bom[3] == (byte) 0xFF || \n        bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE && bom[2] == 0x00 && bom[3] == 0x00) {\n        return detectUTF32(input);\n    }\n    \n    // If no BOM found, return null\n    return null;\n}\n\nprivate static CharsetDoc detectUTF8(ControllableInputStream input) throws IOException {\n    // Consume the UTF-8 BOM\n    input.mark(3);\n    input.read(new byte[3]);\n    \n    // Return UTF-8 charset\n    return new CharsetDoc(Charset.forName(\"UTF-8\"), null, input);\n}\n\nprivate static CharsetDoc detectUTF16(ControllableInputStream input) throws IOException {\n    // Reset input to beginning\n    input.reset();\n    \n    // Try to read a UTF-16 byte order marker\n    input.mark(2);\n    byte[] bom = new byte[2];\n    input.read(bom);\n    \n    // Check for big-endian UTF-16\n    if (bom[0] == (byte) 0xFE && bom[1] == (byte) 0xFF) {\n        return new CharsetDoc(Charset.forName(\"UTF-16BE\"), null, input);\n    }\n    \n    // Check for little-endian UTF-16\n    if (bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE) {\n        return new CharsetDoc(Charset.forName(\"UTF-16LE\"), null, input);\n    }\n    \n    // If no UTF-16 BOM found, return null\n    return null;\n}\n\nprivate static CharsetDoc detectUTF32(ControllableInputStream input) throws IOException {\n    // Reset input to beginning\n    input.reset();\n    \n    // Try to read a UTF-32 byte order marker\n    input.mark(4);\n    byte[] bom = new byte[4];\n    input.read(bom);\n    \n    // Check for big-endian UTF-32\n    if (bom[0] == 0x00 && bom[1] == 0x00 && bom[2] == (byte) 0xFE && bom[3] == (byte) 0xFF) {\n        return new CharsetDoc(Charset.forName(\"UTF-32BE\"), null, input);\n    }\n    \n    // Check for little-endian UTF-32\n    if (bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE && bom[2] == 0x00 && bom[3] == 0x00) {\n        return new CharsetDoc(Charset.forName(\"UTF-32LE\"), null, input);\n    }\n    \n    // If no UTF-32 BOM found, return null\n    return null;\n}\n```"
+}

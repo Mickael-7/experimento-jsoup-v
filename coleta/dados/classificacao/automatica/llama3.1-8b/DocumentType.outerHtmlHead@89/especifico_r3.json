@@ -1,0 +1,58 @@
+{
+ "id": "llama3.1-8b|DocumentType.outerHtmlHead@89|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1959656869,
+ "stop_type": "eos",
+ "tokens_prompt": 1167,
+ "tokens_resposta": 380,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "doctypeHead(Document.OutputSettings)",
+   "isHtml5(Document.OutputSettings)",
+   "doctypeHtml5()",
+   "doctypeNotHtml5()"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/DocumentType.outerHtmlHead_89/especifico_r3",
+ "commit": "4add6bc4859e59be30e40e864a4af4675da4ed92",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "10",
+   "0",
+   "0"
+  ],
+  "testes_falhos": [
+   "DocumentTypeTest.outerHtmlGeneration",
+   "DocumentTypeTest.systemIdentifierUsesSafeQuote",
+   "DocumentTypeTest.testRoundTrip",
+   "HtmlParserTest.handlesWhitespaceInoDocType",
+   "HtmlParserTest.handlesXmlDeclAndCommentsBeforeDoctype",
+   "TokeniserStateTest.testPublicAndSystemIdentifiersWithWhitespace",
+   "TokeniserStateTest.testSystemIdentifiersWithWhitespace",
+   "XmlTreeBuilderTest.declarations",
+   "XmlTreeBuilderTest.preservesEmptyDoctypeInternalSubset",
+   "XmlTreeBuilderTest.roundtripsDoctypeInternalSubset",
+   "org.jsoup.nodes.DocumentTypeTest.outerHtmlGeneration",
+   "org.jsoup.nodes.DocumentTypeTest.systemIdentifierUsesSafeQuote",
+   "org.jsoup.nodes.DocumentTypeTest.testRoundTrip",
+   "org.jsoup.parser.HtmlParserTest.handlesWhitespaceInoDocType",
+   "org.jsoup.parser.HtmlParserTest.handlesXmlDeclAndCommentsBeforeDoctype",
+   "org.jsoup.parser.TokeniserStateTest.testPublicAndSystemIdentifiersWithWhitespace",
+   "org.jsoup.parser.TokeniserStateTest.testSystemIdentifiersWithWhitespace",
+   "org.jsoup.parser.XmlTreeBuilderTest.declarations",
+   "org.jsoup.parser.XmlTreeBuilderTest.preservesEmptyDoctypeInternalSubset",
+   "org.jsoup.parser.XmlTreeBuilderTest.roundtripsDoctypeInternalSubset"
+  ]
+ }
+}

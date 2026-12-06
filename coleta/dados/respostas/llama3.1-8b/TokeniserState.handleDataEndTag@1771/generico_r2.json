@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.handleDataEndTag@1771|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataEndTag@1771",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 454813020,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 454813020,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:21:51",
+ "duracao_s": 2.23,
+ "tokens_prompt_contados": 12553,
+ "tokens_metodo": 249,
+ "n_predict": 2048,
+ "tokens_prompt": 12554,
+ "tokens_resposta": 230,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12553,
+  "prompt_n": 1,
+  "prompt_ms": 14.314,
+  "prompt_per_token_ms": 14.314,
+  "prompt_per_second": 69.8616738857063,
+  "predicted_n": 230,
+  "predicted_ms": 2193.445,
+  "predicted_per_token_ms": 9.578362445414848,
+  "predicted_per_second": 104.40197953447658
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n    String tagName = r.consumeTagName();\n    t.tagPending.appendTagName(tagName);\n\n    if (r.matchesAsciiAlpha()) {\n        r.advance();\n        t.tagPending.appendTagName(r.current());\n    } else if (r.matches('/')) {\n        r.advance();\n        t.tagPending.selfClosing = true;\n    } else if (r.matches('>')) {\n        t.emitTagPending();\n        t.transition(Data);\n    } else if (r.matchesAny('\\t', '\\n', '\\r', '\\f', ' ')) {\n        t.transition(BeforeAttributeName);\n    } else {\n        t.tagPending.appendTagName(replacementChar);\n        t.transition(elseTransition);\n    }\n}\n```\n\nEsse método foi refatorado para ser mais simples e fácil de entender. A lógica foi reorganizada para que a sequência de operações seja mais linear e fácil de seguir. Além disso, foram removidas algumas variáveis e métodos internos que não eram necessários."
+}

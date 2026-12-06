@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HttpConnection.Response.implWritePost@1315|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.implWritePost@1315",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 91069421,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 91069421,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:58:10",
+ "duracao_s": 8.75,
+ "tokens_prompt_contados": 10640,
+ "tokens_metodo": 463,
+ "n_predict": 2048,
+ "tokens_prompt": 10640,
+ "tokens_resposta": 1035,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10639,
+  "prompt_n": 1,
+  "prompt_ms": 18.106,
+  "prompt_per_token_ms": 18.106,
+  "prompt_per_second": 55.230310394344414,
+  "predicted_n": 1035,
+  "predicted_ms": 8666.999,
+  "predicted_per_token_ms": 8.382010638297873,
+  "predicted_per_second": 119.30311749199463
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.helper;\n\nimport org.jsoup.Connection;\nimport org.jsoup.HttpStatusException;\nimport org.jsoup.Progress;\nimport org.jsoup.UnsupportedMimeTypeException;\nimport org.jsoup.internal.ControllableInputStream;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.parser.Parser;\nimport org.jsoup.parser.StreamParser;\nimport org.jspecify.annotations.Nullable;\n\nimport javax.net.ssl.SSLContext;\nimport javax.net.ssl.SSLSocketFactory;\nimport java.io.BufferedInputStream;\nimport java.io.BufferedReader;\nimport java.io.BufferedWriter;\nimport java.io.ByteArrayInputStream;\nimport java.io.IOException;\nimport java.io.InputStream;\nimport java.io.InputStreamReader;\nimport java.io.OutputStream;\nimport java.io.OutputStreamWriter;\nimport java.io.UncheckedIOException;\nimport java.net.CookieManager;\nimport java.net.CookieStore;\nimport java.net.InetSocketAddress;\nimport java.net.URL;\nimport java.net.URLEncoder;\nimport java.nio.Buffer;\nimport java.nio.ByteBuffer;\nimport java.nio.charset.Charset;\nimport java.nio.charset.IllegalCharsetNameException;\nimport java.nio.charset.StandardCharsets;\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.Collections;\nimport java.util.LinkedHashMap;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.concurrent.locks.ReentrantLock;\nimport java.util.regex.Pattern;\nimport java.util.zip.GZIPInputStream;\nimport java.util.zip.Inflater;\nimport java.util.zip.InflaterInputStream;\n\nimport static org.jsoup.Connection.Method.HEAD;\nimport static org.jsoup.helper.DataUtil.UTF_8;\nimport static org.jsoup.internal.Normalizer.lowerCase;\nimport static org.jsoup.internal.SharedConstants.DefaultBufferSize;\n\n/**\n * Implementation of {@link Connection}.\n * @see org.jsoup.Jsoup#connect(String)\n */\n@SuppressWarnings(\"CharsetObjectCanBeUsed\")\npublic class HttpConnection implements Connection {\n    // ... (other code remains unchanged)\n\n    private static void writePost(final HttpConnection.Request req, final OutputStream outputStream) throws IOException {\n        try (OutputStreamWriter osw = new OutputStreamWriter(outputStream, req.postDataCharset());\n             BufferedWriter w = new BufferedWriter(osw)) {\n            implWritePost(req, w, outputStream);\n        }\n    }\n\n    private static void implWritePost(final HttpConnection.Request req, final BufferedWriter w, final OutputStream outputStream) throws IOException {\n        if (needsMultipart(req)) {\n            writeMultipartPost(req, w, outputStream);\n        } else if (req.body != null) {\n            writeBodyPost(req, w, outputStream);\n        } else {\n            writeFormDataPost(req, w);\n        }\n    }\n\n    private static void writeMultipartPost(final HttpConnection.Request req, final BufferedWriter w, final OutputStream outputStream) throws IOException {\n        final Collection<Connection.KeyVal> data = req.data();\n        final String boundary = req.mimeBoundary;\n\n        for (Connection.KeyVal keyVal : data) {\n            w.write(\"--\");\n            w.write(boundary);\n            w.write(\"\\r\\n\");\n            w.write(\"Content-Disposition: form-data; name=\\\"\");\n            w.write(encodeMimeName(keyVal.key())); // encodes \" to %22\n            w.write(\"\\\"\");\n            final InputStream input = keyVal.inputStream();\n            if (input != null) {\n                w.write(\"; filename=\\\"\");\n                w.write(encodeMimeName(keyVal.value()));\n                w.write(\"\\\"\\r\\nContent-Type: \");\n                String contentType = keyVal.contentType();\n                if (contentType != null) {\n                    validateMimeContentType(contentType);\n                }\n                w.write(contentType != null ? contentType : DefaultUploadType);\n                w.write(\"\\r\\n\\r\\n\");\n                w.flush();\n                DataUtil.crossStreams(input, outputStream);\n                outputStream.flush();\n            } else {\n                w.write(\"\\r\\n\\r\\n\");\n                w.write(keyVal.value());\n            }\n            w.write(\"\\r\\n\");\n        }\n        w.write(\"--\");\n        w.write(boundary);\n        w.write(\"--\");\n    }\n\n    private static void writeBodyPost(final HttpConnection.Request req, final BufferedWriter w, final OutputStream outputStream) throws IOException {\n        if (req.body instanceof String) {\n            w.write((String) req.body);\n        } else if (req.body instanceof InputStream) {\n            DataUtil.crossStreams((InputStream) req.body, outputStream);\n            outputStream.flush();\n        } else {\n            throw new IllegalStateException();\n        }\n    }\n\n    private static void writeFormDataPost(final HttpConnection.Request req, final BufferedWriter w) throws IOException {\n        boolean first = true;\n        for (Connection.KeyVal keyVal : req.data()) {\n            if (!first) {\n                w.append('&');\n            } else {\n                first = false;\n            }\n            w.write(URLEncoder.encode(keyVal.key(), req.postDataCharset()));\n            w.write('=');\n            w.write(URLEncoder.encode(keyVal.value(), req.postDataCharset()));\n        }\n    }\n\n    private static boolean needsMultipart(Connection.Request req) {\n        for (Connection.KeyVal keyVal : req.data()) {\n            if (keyVal.hasInputStream()) {\n                return true;\n            }\n        }\n        return false;\n    }\n\n    // ... (other code remains unchanged)\n}\n```"
+}

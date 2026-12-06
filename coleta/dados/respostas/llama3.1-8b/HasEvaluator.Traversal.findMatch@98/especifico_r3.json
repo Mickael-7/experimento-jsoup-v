@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HasEvaluator.Traversal.findMatch@98|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HasEvaluator.Traversal.findMatch@98",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 2021511052,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2021511052,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:06:10",
+ "duracao_s": 8.4,
+ "tokens_prompt_contados": 1254,
+ "tokens_metodo": 122,
+ "n_predict": 2048,
+ "tokens_prompt": 1255,
+ "tokens_resposta": 747,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1254,
+  "prompt_n": 1,
+  "prompt_ms": 12.351,
+  "prompt_per_token_ms": 12.351,
+  "prompt_per_second": 80.96510404015869,
+  "predicted_n": 747,
+  "predicted_ms": 8152.357,
+  "predicted_per_token_ms": 10.928092493297587,
+  "predicted_per_second": 91.50727820187463
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\npublic boolean matches(Element root, Element element) {\n    if (web) {\n        element = documentElementOrSelf(element); // use the document element when testing :has() on a Document\n        if (element == null) return false;\n    }\n    if (!web) root = element;\n    for (int i = 0; i < traversals.size(); i++) {\n        if (traversals.get(i).matches(root, element)) return true;\n    }\n    return false;\n}\n\nprivate boolean matchesAny(Element context, Element subject, int i) {\n    if (i >= traversals.size()) return false;\n    return traversals.get(i).matches(context, subject);\n}\n\nprivate boolean matchesAny(Element context, Element subject) {\n    return matchesAny(context, subject, 0);\n}\n\nprivate boolean findMatch(Element context, Element subject, Node start, @Nullable NodeIterator<Node> nodes, int i) {\n    if (i >= traversals.size()) return false;\n    return traversals.get(i).findMatch(context, subject, start, nodes);\n}\n\n@Override\npublic boolean matches(Element root, Element element) {\n    if (web) {\n        element = documentElementOrSelf(element); // use the document element when testing :has() on a Document\n        if (element == null) return false;\n    }\n    if (!web) root = element;\n    return matchesAny(root, element);\n}\n\nprivate boolean matchesAny(Element context, Element subject, int i) {\n    return findMatch(context, subject, first(context, subject, i), null, i + 1);\n}\n\nprivate boolean findMatch(Element context, Element subject, Node start, @Nullable NodeIterator<Node> nodes, int i) {\n    for (; start != null; start = next(start)) {\n        if (nodes != null) {\n            nodes.restart(start);\n            if (!startsAtSibling(context, i)) nodes.next(); // search the whole tree, excluding the subject\n        }\n        do {\n            Node candidate = nodes != null ? nodes.next() : start;\n            if (traversals.get(i).evaluator.matches(context, candidate, subject)) return true;\n        } while (nodes != null && nodes.hasNext());\n    }\n    return false;\n}\n\nprivate boolean startsAtSibling(Element context, int i) {\n    return traversals.get(i).startsAtSibling;\n}\n\nprivate Node first(Element subject, int i) {\n    return first(subject, traversals.get(i).startsAtSibling, traversals.get(i).descend, traversals.get(i).nextSiblingOnly, i);\n}\n\nprivate Node first(Element subject, boolean startsAtSibling, boolean descend, boolean nextSiblingOnly, int i) {\n    if (!startsAtSibling) {\n        Node child = subject.firstChild();\n        return descend && child != null ? subject : child;\n    }\n    return nextSiblingOnly || !descend && !traversals.get(i).wantsNodes ? subject.nextElementSibling() : subject.nextSibling();\n}\n\nprivate Node next(Node start, int i) {\n    if (traversals.get(i).nextSiblingOnly || traversals.get(i).descend && !traversals.get(i).startsAtSibling) return null;\n    return traversals.get(i).startsAtSibling && !traversals.get(i).descend && !traversals.get(i).wantsNodes ? start.nextElementSibling() : start.nextSibling();\n}\n\nprivate Node first(Element subject) {\n    return first(subject, traversals.get(0).startsAtSibling, traversals.get(0).descend, traversals.get(0).nextSiblingOnly, 0);\n}\n```"
+}

@@ -1,0 +1,41 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.insertAdopted@570|especifico|r1",
+ "modelo": "qwen3-8b",
+ "alvo": "HtmlTreeBuilder.insertAdopted@570",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1411533046,
+ "stop_type": "eos",
+ "tokens_prompt": 11023,
+ "tokens_resposta": 714,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 1,
+  "novos": [
+   "handleFosterInsertion(Node,Element)"
+  ],
+  "membros_existentes_ignorados": 6,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/HtmlTreeBuilder.insertAdopted_570/especifico_r1",
+ "commit": "5814b30eab0f758bd98318a54ac7d59de2603379",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "0",
+   "3",
+   "0"
+  ],
+  "testes_falhos": [
+   "HtmlTreeBuilderTest.adoptionDoesNotAddSecondDocumentElement",
+   "HtmlTreeBuilderTest.adoptionDropsNodeThatWouldCreateCycle",
+   "HtmlTreeBuilderTest.adoptionDropsNodeWhenItsReferenceIsRemoved",
+   "org.jsoup.parser.HtmlTreeBuilderTest.adoptionDoesNotAddSecondDocumentElement",
+   "org.jsoup.parser.HtmlTreeBuilderTest.adoptionDropsNodeThatWouldCreateCycle",
+   "org.jsoup.parser.HtmlTreeBuilderTest.adoptionDropsNodeWhenItsReferenceIsRemoved"
+  ]
+ }
+}

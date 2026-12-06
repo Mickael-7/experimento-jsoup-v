@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.insertAdopted@570|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@570",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 498160422,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 498160422,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:20:42",
+ "duracao_s": 5.96,
+ "tokens_prompt_contados": 11033,
+ "tokens_metodo": 186,
+ "n_predict": 2048,
+ "tokens_prompt": 11034,
+ "tokens_resposta": 633,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11033,
+  "prompt_n": 1,
+  "prompt_ms": 14.074,
+  "prompt_per_token_ms": 14.074,
+  "prompt_per_second": 71.05300554213443,
+  "predicted_n": 633,
+  "predicted_ms": 5909.081,
+  "predicted_per_token_ms": 9.34981170886076,
+  "predicted_per_second": 106.95402550751969
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Inserts a node into the target, applying foster parenting when required.\n *\n * @param node the node to insert\n * @param target the target element\n */\nprivate void insertNode(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster))\n        insertInFosterParent(node);\n    else\n        insertionTarget(target).appendChild(node);\n}\n\n/**\n * Inserts a node at the foster parenting location.\n *\n * @param node the node to insert\n */\nprivate void insertInFosterParent(Node node) {\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        Element el = stack.get(pos);\n        if (isHtmlEl(el, \"template\")) {\n            el.appendChild(node); // template contents are stored on the element\n            return;\n        }\n        if (isHtmlEl(el, \"table\")) {\n            Element parent = el.parent();\n            if (parent != null)\n                el.before(node);\n            else\n                insertionTarget(stack.get(pos - 1)).appendChild(node);\n            return;\n        }\n    }\n    // https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node\n    // fragment case: insert into the first element on the stack (the html element)\n    insertionTarget(stack.get(0)).appendChild(node);\n}\n\n/**\n * Inserts a node into the target, applying foster parenting when required.\n *\n * @param node the node to insert\n * @param target the target element\n * @param before the node to insert before, or null to append\n */\nprivate void insertNode(Node node, Element target, @Nullable Node before) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster))\n        insertInFosterParent(node);\n    else\n        insertionTarget(target).insertBefore(node, before);\n}\n\n/**\n * Inserts a node into the target, applying foster parenting when required.\n *\n * @param node the node to insert\n * @param target the target element\n * @param before the node to insert before, or null to append\n */\nvoid insertAdopted(Node node, Element target, @Nullable Node before) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            Element el = stack.get(pos);\n            if (isHtmlEl(el, \"template\")) {\n                insertAdopted(node, el, null); // template contents are stored on the element\n                return;\n            }\n            if (isHtmlEl(el, \"table\")) {\n                Element parent = el.parent();\n                if (parent != null)\n                    insertAdopted(node, parent, el);\n                else\n                    insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);\n                return;\n            }\n        }\n        target = stack.get(0);\n    }\n    insertNode(node, insertionTarget(target), before);\n}\n```"
+}

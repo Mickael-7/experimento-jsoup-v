@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.shouldIndent@155|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.shouldIndent@155",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1301640457,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1301640457,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:06:24",
+ "duracao_s": 5.13,
+ "tokens_prompt_contados": 2038,
+ "tokens_metodo": 143,
+ "n_predict": 2048,
+ "tokens_prompt": 2039,
+ "tokens_resposta": 480,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2038,
+  "prompt_n": 1,
+  "prompt_ms": 11.923,
+  "prompt_per_token_ms": 11.923,
+  "prompt_per_second": 83.87150884844418,
+  "predicted_n": 480,
+  "predicted_ms": 5083.127,
+  "predicted_per_token_ms": 10.611956158663883,
+  "predicted_per_second": 94.23333314316167
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean shouldIndent(Node node) {\n    return shouldIndentImpl(node, 0);\n}\n\nprivate boolean shouldIndentImpl(Node node, int depth) {\n    if (node == null || node == root || preserveWhitespace || isBlankText(node))\n        return false;\n    if (isBlockEl(node))\n        return true;\n\n    Node prevSib = previousNonblank(node);\n    if (isBlockEl(prevSib)) return true;\n\n    Element parent = node.parentNode;\n    if (!isBlockEl(parent) || parent.tag().is(Tag.InlineContainer) || !hasNonTextNodes(parent))\n        return false;\n\n    return prevSib == null ||\n        (!(prevSib instanceof TextNode) &&\n            (isBlockEl(prevSib) || !(prevSib instanceof Element)));\n}\n\nprivate boolean shouldIndentImpl(Node node, int depth, boolean checkPreviousSibling) {\n    if (node == null || node == root || preserveWhitespace || isBlankText(node))\n        return false;\n    if (isBlockEl(node))\n        return true;\n\n    if (checkPreviousSibling) {\n        Node prevSib = previousNonblank(node);\n        if (isBlockEl(prevSib)) return true;\n    }\n\n    Element parent = node.parentNode;\n    if (!isBlockEl(parent) || parent.tag().is(Tag.InlineContainer) || !hasNonTextNodes(parent))\n        return false;\n\n    return true;\n}\n```\n\nAgora você pode chamar o método `shouldIndentImpl` de diferentes maneiras, dependendo do seu contexto. Por exemplo:\n\n```java\nvoid addHead(Element el, int depth) {\n    if (shouldIndentImpl(el, depth))\n        indent(depth);\n    super.addHead(el, depth);\n    if (tagIs(Tag.PreserveWhitespace, el)) preserveWhitespace = true;\n}\n\nvoid addText(TextNode node, int textOptions, int depth) {\n    if (!preserveWhitespace) {\n        textOptions |= Entities.Normalise;\n        textOptions = textTrim(node, textOptions);\n\n        if (!node.isBlank() && isBlockEl(node.parentNode) && shouldIndentImpl(node, depth))\n            indent(depth);\n    }\n\n    super.addText(node, textOptions, depth);\n}\n```\n\nE assim por diante. Isso torna o código mais conciso e fácil de entender."
+}

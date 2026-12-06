@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InBody.inBodyEndTag@648|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InBody.inBodyEndTag@648",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 179424529,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 179424529,
+  "n_predict": 2490,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:41:14",
+ "duracao_s": 11.98,
+ "tokens_prompt_contados": 15219,
+ "tokens_metodo": 996,
+ "n_predict": 2490,
+ "tokens_prompt": 15220,
+ "tokens_resposta": 1167,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15219,
+  "prompt_n": 1,
+  "prompt_ms": 17.01,
+  "prompt_per_token_ms": 17.01,
+  "prompt_per_second": 58.78894767783656,
+  "predicted_n": 1167,
+  "predicted_ms": 11927.022,
+  "predicted_per_token_ms": 10.229006861063466,
+  "predicted_per_second": 97.76120141306018
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean inBodyEndTag(Token t, HtmlTreeBuilder tb) {\n    final Token.EndTag endTag = t.asEndTag();\n    final String name = endTag.normalName();\n\n    if (name.equals(\"template\")) {\n        tb.process(t, InHead);\n        return true;\n    }\n\n    if (inSorted(name, Constants.InBodyEndClosers)) {\n        if (!tb.inScope(name)) {\n            tb.error(this);\n            return false;\n        } else {\n            tb.generateImpliedEndTags();\n            if (!tb.currentElementIs(name)) tb.error(this);\n            tb.popStackToClose(name);\n        }\n    } else if (inSorted(name, Constants.InBodyEndOtherErrors)) {\n        tb.error(this);\n        return false;\n    } else if (inSorted(name, Constants.InBodyEndAdoptionFormatters)) {\n        return inBodyEndTagAdoption(t, tb);\n    } else {\n        return anyOtherEndTag(t, tb);\n    }\n}\n\nprivate boolean anyOtherEndTag(Token t, HtmlTreeBuilder tb) {\n    final String name = t.asEndTag().normalName; // case insensitive search - goal is to preserve output case, not for the parse to be case sensitive\n    final ArrayList<Element> stack = tb.getStack();\n\n    // deviate from spec slightly to speed when super deeply nested\n    Element elFromStack = tb.getFromStack(name);\n    if (elFromStack == null) {\n        tb.error(this);\n        return false;\n    }\n\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        Element node = stack.get(pos);\n        if (node.nameIs(name)) {\n            tb.generateImpliedEndTags(name);\n            if (!tb.currentElementIs(name))\n                tb.error(this);\n            tb.popStackToClose(name);\n            break;\n        } else {\n            if (isSpecial(node)) {\n                tb.error(this);\n                return false;\n            }\n        }\n    }\n    return true;\n}\n\nprivate boolean inBodyEndTagAdoption(Token t, HtmlTreeBuilder tb) {\n    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm\n    // 1: Let subject be token's tag name.\n    String subject = t.asEndTag().normalName;\n\n    // 2: Pop a matching current node if it is not in the list of active formatting elements.\n    if (tb.currentElementIs(subject) && !tb.isInActiveFormattingElements(tb.currentElement())) {\n        tb.pop();\n        return true;\n    }\n\n    // 3–4.2: Repeat up to eight times.\n    for (int outer = 0; outer < 8; outer++) {\n        // 4.3: Find the last matching formattingElement after the last marker; otherwise handle any other end tag.\n        Element formatEl = tb.getActiveFormattingElement(subject);\n        if (formatEl == null)\n            return anyOtherEndTag(t, tb);\n\n        // 4.4: If formattingElement is not on the stack, remove it from the formatting list and return.\n        ArrayList<Element> stack = tb.getStack();\n        int formatPos = stack.lastIndexOf(formatEl);\n        if (formatPos == -1) {\n            tb.error(this);\n            tb.removeFromActiveFormattingElements(formatEl);\n            return true;\n        }\n        // 4.5: If formattingElement is not in scope, report a parse error and return.\n        if (!tb.inScope(formatEl)) {\n            tb.error(this);\n            return false;\n        }\n        // 4.6: If formattingElement is not the current node, report a parse error but continue.\n        if (tb.currentElement() != formatEl)\n            tb.error(this);\n\n        // 4.7: Let furthestBlock be the topmost special node below formattingElement.\n        Element furthestBlock = null;\n        int blockPos = formatPos + 1;\n        for (; blockPos < stack.size(); blockPos++) {\n            Element el = stack.get(blockPos);\n            if (isSpecial(el)) {\n                furthestBlock = el;\n                break;\n            }\n        }\n\n        // 4.8: Without a furthestBlock, pop through formattingElement, remove its formatting entry, and return.\n        if (furthestBlock == null) {\n            while (tb.currentElement() != formatEl)\n                tb.pop();\n            tb.pop();\n            tb.removeFromActiveFormattingElements(formatEl);\n            return true;\n        }\n\n        // 4.9: Let (target, refNode) be the adjusted insertion location given (commonAncestor, null).\n        // steps 4.10–4.16 (remove lastNode, then insert if valid) are in insertAdopted\n        tb.insertAdopted(furthestBlock, formatEl);\n        // 4.17: Create a replacement for formattingElement, with furthestBlock as the intended parent.\n        Element replacement = tb.recreateElement(formatEl);\n        // 4.18: Append all children of furthestBlock to the new element.\n        replacement.appendChildren(furthestBlock.childNodes());\n        // 4.19: Append that new element to furthestBlock.\n        furthestBlock.appendChild(replacement);\n        // 4.20: Replace formattingElement at the bookmark.\n        tb.replaceFormattingElement(formatEl, replacement, formatEl);\n        // 4.21: Remove formattingElement from the stack and insert the replacement immediately below furthestBlock.\n        tb.removeFromStack(formatEl);\n        tb.insertOnStackAfter(furthestBlock, replacement);\n    }\n    return true;\n}\n```"
+}

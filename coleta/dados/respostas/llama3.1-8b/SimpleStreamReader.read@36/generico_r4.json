@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|SimpleStreamReader.read@36|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "SimpleStreamReader.read@36",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 553319425,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 553319425,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:52:15",
+ "duracao_s": 2.34,
+ "tokens_prompt_contados": 810,
+ "tokens_metodo": 264,
+ "n_predict": 2048,
+ "tokens_prompt": 811,
+ "tokens_resposta": 260,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 810,
+  "prompt_n": 1,
+  "prompt_ms": 14.14,
+  "prompt_per_token_ms": 14.14,
+  "prompt_per_second": 70.72135785007072,
+  "predicted_n": 260,
+  "predicted_ms": 2318.15,
+  "predicted_per_token_ms": 8.950386100386101,
+  "predicted_per_second": 111.7270237042469
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate int readFully(CharBuffer charBuf) throws IOException {\n    while (true) {\n        CoderResult result = decoder.decode(byteBuf, charBuf, true);\n        if (result.isUnderflow()) {\n            int read = bufferUp();\n            if (read < 0) break;\n            continue;\n        }\n        if (result.isOverflow()) break;\n        result.throwException();\n    }\n    return charBuf.position();\n}\n\n@Override\npublic int read(char[] charArray, int off, int len) throws IOException {\n    Validate.notNull(byteBuf); // can't read after close\n    CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);\n    if (charBuf.position() != 0) charBuf = charBuf.slice();\n\n    if (charBuf.hasRemaining()) {\n        return readFully(charBuf);\n    } else {\n        return 0;\n    }\n}\n```\n\nO método `readFully` foi criado para simplificar a lógica de leitura quando o caractere Buffer não tem espaço para armazenar os caracteres decodificados. Ele é chamado quando a lógica do método `read` determina que todos os caracteres do Buffer devem ser lidos para tentar encher o Buffer."
+}

@@ -1,0 +1,41 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.useCurrentOrForeignInsert@257|especifico|r2",
+ "modelo": "qwen3-8b",
+ "alvo": "HtmlTreeBuilder.useCurrentOrForeignInsert@257",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1476859612,
+ "stop_type": "eos",
+ "tokens_prompt": 11020,
+ "tokens_resposta": 708,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 6,
+  "novos": [
+   "checkStackEmpty(Token)",
+   "isHtmlNamespace(Token)",
+   "isMathmlTextIntegration(Token)",
+   "isExcludedMathmlTag(Token.StartTag)",
+   "isHtmlIntegration(Token)",
+   "isEndOfFile(Token)"
+  ],
+  "membros_existentes_ignorados": 5,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/HtmlTreeBuilder.useCurrentOrForeignInsert_257/especifico_r2",
+ "commit": "a1a2323428542117922389ebf8a80e8d236b6067",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "1",
+   "0",
+   "0"
+  ],
+  "testes_falhos": [
+   "org.jsoup.parser.HtmlParserTest.mathAnnotationSvg"
+  ]
+ }
+}

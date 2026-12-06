@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.shouldIndent@155|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.shouldIndent@155",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1600570558,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1600570558,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:06:29",
+ "duracao_s": 6.46,
+ "tokens_prompt_contados": 2038,
+ "tokens_metodo": 143,
+ "n_predict": 2048,
+ "tokens_prompt": 2039,
+ "tokens_resposta": 554,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2038,
+  "prompt_n": 1,
+  "prompt_ms": 12.559,
+  "prompt_per_token_ms": 12.559,
+  "prompt_per_second": 79.6241738991958,
+  "predicted_n": 554,
+  "predicted_ms": 6430.033,
+  "predicted_per_token_ms": 11.627546112115732,
+  "predicted_per_second": 86.00266903762392
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nvoid shouldIndent(Node node) {\n    if (node == null || node == root || preserveWhitespace || isBlankText(node))\n        return false;\n\n    if (isBlockEl(node)) {\n        if (node.parentNode() instanceof Document || hasChildBlocks(node))\n            return true;\n    } else {\n        Node previous = previousNonblank(node);\n        if (previous == null)\n            return false;\n\n        Element parent = node.parentNode();\n        if (!isBlockEl(parent) || parent.tag().is(Tag.InlineContainer) || !hasNonTextNodes(parent))\n            return false;\n\n        return !(previous instanceof TextNode) && (isBlockEl(previous) || !(previous instanceof Element));\n    }\n\n    return false;\n}\n\nboolean isBlockEl(@Nullable Node node) {\n    return node != null && (node instanceof Element && ((Element) node).isBlock() ||\n        (!((Element) node).tag.isKnownTag() && (node.parentNode() instanceof Document || hasChildBlocks((Element) node))));\n}\n\nboolean hasChildBlocks(Element el) {\n    Element child = el.firstElementChild();\n    for (int i = 0; i < maxScan && child != null; i++) {\n        if (child.isBlock() || !child.tag().isKnownTag()) return true;\n        child = child.nextElementSibling();\n    }\n    return false;\n}\n\nstatic private final int maxScan = 5;\n\nboolean hasNonTextNodes(Element el) {\n    Node child = el.firstChild();\n    for (int i = 0; i < maxScan && child != null; i++) {\n        if (!(child instanceof TextNode)) return true;\n        child = child.nextSibling();\n    }\n    return false;\n}\n\nstatic @Nullable Node previousNonblank(Node node) {\n    Node prev = node.previousSibling();\n    while (isBlankText(prev)) prev = prev.previousSibling();\n    return prev;\n}\n\nstatic @Nullable Node nextNonBlank(@Nullable Node node) {\n    while (isBlankText(node)) node = node.nextSibling();\n    return node;\n}\n\nstatic boolean isBlankText(@Nullable Node node) {\n    return node instanceof TextNode && ((TextNode) node).isBlank();\n}\n\nstatic boolean tagIs(int option, @Nullable Node node) {\n    return node instanceof Element && ((Element) node).tag().is(option);\n}\n```\nObserve que o método original `shouldIndent(Node)` foi refatorado para retornar `false` em vez de não fazer nada (o método original `return` não fazia nada). Além disso, foi adicionado um método auxiliar `isBlockEl(Node)` para simplificar o cálculo de se um nó é um bloco ou não."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Tokeniser.consumeCharacterReference@201|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Tokeniser.consumeCharacterReference@201",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1009861315,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1009861315,
+  "n_predict": 2293,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:20:23",
+ "duracao_s": 11.69,
+ "tokens_prompt_contados": 4055,
+ "tokens_metodo": 917,
+ "n_predict": 2293,
+ "tokens_prompt": 4056,
+ "tokens_resposta": 1325,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4055,
+  "prompt_n": 1,
+  "prompt_ms": 14.974,
+  "prompt_per_token_ms": 14.974,
+  "prompt_per_second": 66.78242286630159,
+  "predicted_n": 1325,
+  "predicted_ms": 11662.012,
+  "predicted_per_token_ms": 8.808166163141994,
+  "predicted_per_second": 113.5310099149272
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `consumeCharacterReference(Character, boolean, boolean)` para melhorar a qualidade do código.\n\n```java\n/**\n * Parses a character reference after its leading {@code &} has been consumed.\n * \n * @param additionalAllowedCharacter a character that prevents a reference when it follows {@code &}, or null for none\n * @param inAttribute whether to apply attribute value rules for named references without a semicolon\n * @param peek whether the caller has marked {@code &} for lookahead; suppresses errors and leaves the mark for the caller to rewind\n * @return one or two decoded code points, or null if no reference matched; the array is reused by later calls\n */\nprivate int @Nullable [] consumeCharacterReference(@Nullable Character additionalAllowedCharacter, boolean inAttribute, boolean peek) {\n    if (reader.isEmpty()) {\n        return null;\n    }\n    \n    if (additionalAllowedCharacter != null && additionalAllowedCharacter == reader.current()) {\n        return null;\n    }\n    \n    if (reader.matchesAnySorted(notCharRefCharsSorted)) {\n        return null;\n    }\n\n    final int[] codeRef = codepointHolder;\n    if (!peek) {\n        reader.mark();\n    }\n    \n    if (reader.matchConsume(\"#\")) { // numbered\n        boolean isHexMode = reader.matchConsumeIgnoreCase(\"X\");\n        String numRef = isHexMode ? reader.consumeHexSequence() : reader.consumeDigitSequence();\n        \n        if (numRef.isEmpty()) { // didn't match anything\n            characterReferenceError(!peek, \"numeric reference with no numerals\");\n            rewindReference(peek);\n            return null;\n        }\n\n        if (!peek) {\n            reader.unmark();\n        }\n        \n        if (!reader.matchConsume(\";\")) {\n            characterReferenceError(!peek, \"missing semicolon on [&#%s]\", numRef); // missing semi\n        }\n        \n        int charval = -1;\n        try {\n            int base = isHexMode ? 16 : 10;\n            charval = Integer.valueOf(numRef, base);\n        } catch (NumberFormatException ignored) {\n            // skip\n        }\n        \n        // todo: check for extra illegal unicode points as parse errors - described https://html.spec.whatwg.org/multipage/syntax.html#character-references and in Infra\n        // The numeric character reference forms described above are allowed to reference any code point excluding U+000D CR, noncharacters, and controls other than ASCII whitespace.\n        if (charval == -1 || charval > 0x10FFFF || (charval == 0 && syntax == Document.OutputSettings.Syntax.html)) {\n            characterReferenceError(!peek, \"character [%s] outside of valid range\", charval);\n            codeRef[0] = replacementChar;\n        } else {\n            // fix illegal unicode characters to match browser behavior\n            if (charval >= win1252ExtensionsStart && charval < win1252ExtensionsStart + win1252Extensions.length) {\n                characterReferenceError(!peek, \"character [%s] is not a valid unicode code point\", charval);\n                charval = win1252Extensions[charval - win1252ExtensionsStart];\n            }\n\n            // todo: implement number replacement table\n            // todo: check for extra illegal unicode points as parse errors\n            codeRef[0] = charval;\n        }\n        \n        return codeRef;\n    } else { // named\n        // get as many letters as possible, and look for matching entities.\n        String nameRef = reader.consumeLetterThenDigitSequence();\n        \n        boolean looksLegit = reader.matches(';');\n        \n        // found if a base named entity without a ;, or an extended entity with the ;.\n        boolean found = (Entities.isBaseNamedEntity(nameRef) || (Entities.isNamedEntity(nameRef) && looksLegit));\n        \n        if (!found) {\n            rewindReference(peek);\n            if (looksLegit) // named with semicolon\n                characterReferenceError(!peek, \"invalid named reference [%s]\", nameRef);\n            if (inAttribute) {\n                return null;\n            }\n            \n            // check if there's a base prefix match; consume and use that if so\n            String prefix = Entities.findPrefix(nameRef);\n            if (prefix.isEmpty()) {\n                return null;\n            }\n            reader.matchConsume(prefix);\n            nameRef = prefix;\n        }\n        \n        if (inAttribute && (reader.matchesAsciiAlpha() || reader.matchesDigit() || reader.matches('='))) {\n            // in attributes, don't consume semicolonless references followed by ASCII alphanumeric or equals\n            rewindReference(peek);\n            return null;\n        }\n\n        if (!peek) {\n            reader.unmark();\n        }\n        \n        if (!reader.matchConsume(\";\")) {\n            characterReferenceError(!peek, \"missing semicolon on [&%s]\", nameRef); // missing semi\n        }\n        \n        int numChars = Entities.codepointsForName(nameRef, multipointHolder);\n        \n        if (numChars == 1) {\n            codeRef[0] = multipointHolder[0];\n            return codeRef;\n        } else if (numChars ==2) {\n            return multipointHolder;\n        } else {\n            Validate.fail(\"Unexpected characters returned for \" + nameRef);\n            return multipointHolder;\n        }\n    }\n}\n```\n\nAqui estão os métodos novos que ajudaram a refatorar o código:\n\n```java\nprivate void rewindReference(boolean peek) {\n    if (!peek) {\n        reader.mark();\n    }\n    reader.rewindToMark();\n    if (peek) {\n        reader.mark();\n        reader.advance(); // resume after '&', leaving its position marked for the caller to rewind\n    }\n}\n\nprivate void characterReferenceError(boolean reportError, String message, Object... args) {\n    if (reportError && errors.canAddError()) {\n        errors.add(new ParseError(reader, String.format(\"Invalid character reference: \" + message, args)));\n    }\n}\n```\n\nEsses métodos ajudaram a refatorar o código para torná-lo mais legível e manutenível. Eles também ajudaram a reduzir a repetição de código e a melhorar a estrutura do método. Além disso, eles também ajudaram a melhorar a legibilidade do código ao remover a repetição de código e a melhorar a estrutura do método."
+}

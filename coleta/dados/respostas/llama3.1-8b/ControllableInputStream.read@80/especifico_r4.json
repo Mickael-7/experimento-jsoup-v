@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 90479176,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 90479176,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:48:17",
+ "duracao_s": 5.3,
+ "tokens_prompt_contados": 2958,
+ "tokens_metodo": 372,
+ "n_predict": 2048,
+ "tokens_prompt": 2959,
+ "tokens_resposta": 618,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2958,
+  "prompt_n": 1,
+  "prompt_ms": 11.822,
+  "prompt_per_token_ms": 11.822,
+  "prompt_per_second": 84.5880561664693,
+  "predicted_n": 618,
+  "predicted_ms": 5279.278,
+  "predicted_per_token_ms": 8.556366288492708,
+  "predicted_per_second": 116.87204197240607
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `read(byte[], int, int)` da classe `ControllableInputStream` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\n@Override\npublic int read(byte[] b, int off, int len) throws IOException {\n    if (readPos == 0) emitProgress(); // emits a progress\n\n    if (interrupted) {\n        return -1;\n    }\n\n    if (Thread.currentThread().isInterrupted()) {\n        interrupted = true;\n        return -1;\n    }\n\n    if (checkCappedAndRemaining(len)) {\n        return -1;\n    }\n\n    if (checkTruncated()) {\n        return -1;\n    }\n\n    return readWithTimeout(b, off, len);\n}\n\nprivate boolean checkCappedAndRemaining(int len) {\n    return maxSize != 0 && remaining <= 0 && len > remaining;\n}\n\nprivate boolean checkTruncated() throws IOException {\n    while (!truncated && maxSize != 0 && remaining <= 0) {\n        if (expired()) {\n            throw new SocketTimeoutException(\"Read timeout\");\n        }\n\n        try {\n            truncated = buff.hasMore();\n            break;\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0) {\n                throw e;\n            }\n        }\n    }\n    return truncated;\n}\n\nprivate boolean expired() {\n    if (timeout == 0) {\n        return false;\n    }\n\n    final long now = System.nanoTime();\n    final long dur = now - startTime;\n    return (dur > timeout);\n}\n\nprivate int readWithTimeout(byte[] b, int off, int len) throws IOException {\n    if (interrupted) {\n        return -1;\n    }\n\n    if (Thread.currentThread().isInterrupted()) {\n        interrupted = true;\n        return -1;\n    }\n\n    if (checkCappedAndRemaining(len)) {\n        return -1;\n    }\n\n    if (expired()) {\n        throw new SocketTimeoutException(\"Read timeout\");\n    }\n\n    try {\n        final int read = super.read(b, off, len);\n        if (read == -1) { // completed\n            contentLength = readPos;\n        } else {\n            if (maxSize != 0 && read > 0) {\n                remaining -= read; // track bytes returned to the caller\n            }\n            // todo: use long progress values in the public API; saturate until that is available\n            readPos = read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read;\n        }\n        emitProgress();\n        return read;\n    } catch (SocketTimeoutException e) {\n        if (expired() || timeout == 0) {\n            throw e;\n        }\n    }\n}\n```\n\nEssa refatoração remove a complexidade ciclomática e cognitiva do método original, tornando-o mais fácil de entender e manter."
+}

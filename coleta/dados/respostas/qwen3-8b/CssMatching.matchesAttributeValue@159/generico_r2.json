@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|CssMatching.matchesAttributeValue@159|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesAttributeValue@159",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 406384889,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 406384889,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:03:02",
+ "duracao_s": 2.87,
+ "tokens_prompt_contados": 2127,
+ "tokens_metodo": 202,
+ "n_predict": 2048,
+ "tokens_prompt": 2127,
+ "tokens_resposta": 382,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2126,
+  "prompt_n": 1,
+  "prompt_ms": 13.022,
+  "prompt_per_token_ms": 13.022,
+  "prompt_per_second": 76.79311933650744,
+  "predicted_n": 382,
+  "predicted_ms": 2834.958,
+  "predicted_per_token_ms": 7.440834645669292,
+  "predicted_per_second": 134.3935254067256
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    public static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,\n                                                boolean ignoreCase) {\n        switch (operator) {\n            case Equals:\n                return matchesAttributeValueInternal(actual, value, ignoreCase, true);\n            case NotEquals:\n                return !matchesAttributeValueInternal(actual, value, ignoreCase, true);\n            case StartsWith:\n                return matchesAttributeValueInternal(actual, value, ignoreCase, false, true);\n            case EndsWith:\n                return matchesAttributeValueInternal(actual, value, ignoreCase, false, false);\n            case Contains:\n                return matchesAttributeValueInternal(actual, value, ignoreCase, false, false, true);\n            case DashMatch:\n                return matchesAttributeValueInternal(actual, value, ignoreCase, false, false, false, true);\n            case ContainsToken:\n                return matchesAttributeValueInternal(actual, value, ignoreCase, false, false, false, false);\n            default:\n                throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n        }\n    }\n\n    private static boolean matchesAttributeValueInternal(@Nullable String actual, String value, boolean ignoreCase,\n                                                         boolean equals, boolean startsWith, boolean endsWith, boolean contains, boolean dashMatch) {\n        if (actual == null) return false;\n\n        if (ignoreCase) {\n            actual = asciiLowerCase(actual);\n            value = asciiLowerCase(value);\n        }\n\n        if (equals) {\n            return actual.equals(value);\n        }\n\n        if (startsWith) {\n            return !value.isEmpty() && actual.startsWith(value);\n        }\n\n        if (endsWith) {\n            return !value.isEmpty() && actual.endsWith(value);\n        }\n\n        if (contains) {\n            return !value.isEmpty() && actual.contains(value);\n        }\n\n        if (dashMatch) {\n            return actual.equals(value) || actual.startsWith(value + \"-\");\n        }\n\n        return false;\n    }\n```"
+}

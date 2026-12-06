@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.useCurrentOrForeignInsert@257|especifico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.useCurrentOrForeignInsert@257",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1065132924,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1065132924,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:28:48",
+ "duracao_s": 5.02,
+ "tokens_prompt_contados": 11020,
+ "tokens_metodo": 382,
+ "n_predict": 2048,
+ "tokens_prompt": 11020,
+ "tokens_resposta": 552,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11019,
+  "prompt_n": 1,
+  "prompt_ms": 14.575,
+  "prompt_per_token_ms": 14.575,
+  "prompt_per_second": 68.6106346483705,
+  "predicted_n": 552,
+  "predicted_ms": 4963.344,
+  "predicted_per_token_ms": 9.007883847549909,
+  "predicted_per_second": 111.0138648459587
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.CDataNode;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.FormElement;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.ProcessingInstruction;\nimport org.jsoup.nodes.TextNode;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.List;\n\nimport static org.jsoup.internal.StringUtil.inSorted;\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.Headings;\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.InTableFoster;\nimport static org.jsoup.parser.HtmlTreeBuilderState.ForeignContent;\nimport static org.jsoup.parser.Parser.*;\n\n/**\n * HTML Tree Builder; creates a DOM from Tokens.\n */\npublic class HtmlTreeBuilder extends TreeBuilder {\n    // ... (rest of the class remains the same, only the refactored method is shown)\n\n    /**\n     * Refactored method with extracted functions, decomposed conditions, and guard clauses.\n     */\n    public boolean useCurrentOrForeignInsert(Token token) {\n        return checkStackEmpty(token)\n                || isHtmlNamespace(token)\n                || isMathmlTextIntegration(token)\n                || isMathmlAnnotationXml(token)\n                || isHtmlIntegration(token)\n                || isEofToken(token);\n    }\n\n    private boolean checkStackEmpty(Token token) {\n        return stack.isEmpty();\n    }\n\n    private boolean isHtmlNamespace(Token token) {\n        return NamespaceHtml.equals(adjustedCurrentElement().tag().namespace());\n    }\n\n    private boolean isMathmlTextIntegration(Token token) {\n        return isMathmlTextIntegration(adjustedCurrentElement()) &&\n                (token.isStartTag() && !\"mglyph\".equals(token.asStartTag().normalName())\n                        && !\"malignmark\".equals(token.asStartTag().normalName())\n                        || token.isCharacter());\n    }\n\n    private boolean isMathmlAnnotationXml(Token token) {\n        return Parser.NamespaceMathml.equals(adjustedCurrentElement().tag().namespace())\n                && adjustedCurrentElement().nameIs(\"annotation-xml\")\n                && token.isStartTag()\n                && \"svg\".equals(token.asStartTag().normalName());\n    }\n\n    private boolean isHtmlIntegration(Token token) {\n        return isHtmlIntegration(adjustedCurrentElement()) &&\n                (token.isStartTag() || token.isCharacter());\n    }\n\n    private boolean isEofToken(Token token) {\n        return token.isEOF();\n    }\n\n    // ... (rest of the class remains the same)\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.insertAdopted@570|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@570",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1472604094,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1472604094,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:20:32",
+ "duracao_s": 9.29,
+ "tokens_prompt_contados": 11033,
+ "tokens_metodo": 186,
+ "n_predict": 2048,
+ "tokens_prompt": 11034,
+ "tokens_resposta": 975,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11033,
+  "prompt_n": 1,
+  "prompt_ms": 14.076,
+  "prompt_per_token_ms": 14.076,
+  "prompt_per_second": 71.04290991759022,
+  "predicted_n": 975,
+  "predicted_ms": 9236.48,
+  "predicted_per_token_ms": 9.483039014373716,
+  "predicted_per_second": 105.45142738359203
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void insertAdopted(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            Element el = stack.get(pos);\n            if (isHtmlEl(el, \"template\")) {\n                insertAdopted(node, el, null); // template contents are stored on the element\n                return;\n            }\n            if (isHtmlEl(el, \"table\")) {\n                Element parent = el.parent();\n                if (parent != null)\n                    insertAdopted(node, parent, el);\n                else\n                    insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);\n                return;\n            }\n        }\n        target = stack.get(0);\n    }\n    insertAdoptedHelper(node, target);\n}\n\nprivate void insertAdoptedHelper(Node node, Element target) {\n    if (node.parent() != null) node.remove();\n    if (node.parent() != null || (before != null && before.parent() != target)) return;\n    if (target instanceof Document && target.childrenSize() != 0) return;\n    for (Node ancestor = target; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) return;\n    }\n    if (before == null)\n        target.appendChild(node);\n    else\n        before.before(node);\n}\n\n// Extrair Função\nprivate void insertAdopted(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            Element el = stack.get(pos);\n            if (isHtmlEl(el, \"template\")) {\n                insertAdoptedHelper(node, el);\n                return;\n            }\n            if (isHtmlEl(el, \"table\")) {\n                Element parent = el.parent();\n                if (parent != null)\n                    insertAdoptedHelper(node, parent);\n                else\n                    insertAdoptedHelper(node, insertionTarget(stack.get(pos - 1)));\n                return;\n            }\n        }\n        target = stack.get(0);\n    }\n    insertAdoptedHelper(node, target);\n}\n\nprivate void insertAdoptedHelper(Node node, Element target) {\n    insertAdoptedHelper(node, insertionTarget(target), null);\n}\n\n// Decompor Condicional\nprivate void insertAdoptedHelper(Node node, Element target, @Nullable Node before) {\n    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm\n    // 4.15: If lastNode's parent is non-null, then remove lastNode.\n    if (node.parent() != null) node.remove();\n    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.\n    if (node.parent() != null || (before != null && before.parent() != target)) return;\n    if (target instanceof Document && target.childrenSize() != 0) return;\n    for (Node ancestor = target; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) return;\n    }\n    if (before == null)\n        target.appendChild(node);\n    else\n        before.before(node);\n}\n\n// Substituir Condicional Aninhada por Cláusulas de Guarda\nprivate void insertAdoptedHelper(Node node, Element target, @Nullable Node before) {\n    if (node.parent() != null) {\n        node.remove();\n        return;\n    }\n    if (node.parent() != null || (before != null && before.parent() != target)) {\n        return;\n    }\n    if (target instanceof Document && target.childrenSize() != 0) {\n        return;\n    }\n    for (Node ancestor = target; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) {\n            return;\n        }\n    }\n    if (before == null) {\n        target.appendChild(node);\n    } else {\n        before.before(node);\n    }\n}\n```\n\nO método `insertAdopted` foi refatorado para seguir as regras de design e organização do código. Além disso, o método foi dividido em dois métodos menores, `insertAdopted` e `insertAdoptedHelper`, para melhorar a legibilidade e a manutenção do código. O método `insertAdoptedHelper` foi ainda mais dividido em várias cláusulas para melhorar a clareza e a facilidade de leitura do código."
+}

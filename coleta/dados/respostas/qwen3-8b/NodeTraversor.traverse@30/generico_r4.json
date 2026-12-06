@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|NodeTraversor.traverse@30|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.traverse@30",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1010273184,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1010273184,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:26:25",
+ "duracao_s": 2.6,
+ "tokens_prompt_contados": 1511,
+ "tokens_metodo": 543,
+ "n_predict": 2048,
+ "tokens_prompt": 1511,
+ "tokens_resposta": 366,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1510,
+  "prompt_n": 1,
+  "prompt_ms": 10.568,
+  "prompt_per_token_ms": 10.568,
+  "prompt_per_second": 94.62528387585164,
+  "predicted_n": 366,
+  "predicted_ms": 2576.7,
+  "predicted_per_token_ms": 7.05945205479452,
+  "predicted_per_second": 141.65405363449375
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npublic static void traverse(NodeVisitor visitor, Node root) {\n    Validate.notNull(visitor);\n    Validate.notNull(root);\n    traverseInternal(visitor, root, 0);\n}\n\nprivate static void traverseInternal(NodeVisitor visitor, Node node, int depth) {\n    Node parent = node.parentNode();\n    Node next = node.nextSibling();\n    int sibIndex = parent != null ? node.siblingIndex() : 0;\n\n    visitor.head(node, depth);\n\n    if (parent != null && node.parentNode() != parent) {\n        Node occupant = sibIndex < parent.childNodeSize() ? parent.childNode(sibIndex) : null;\n        Node boundary = depth == 0 ? node.nextSibling() : next;\n\n        if (occupant != null && occupant != boundary) {\n            traverseInternal(visitor, occupant, depth);\n        } else if (depth == 0) {\n            return;\n        } else if (next != null && next.parentNode() == parent) {\n            traverseInternal(visitor, next, depth);\n        } else {\n            traverseInternal(visitor, parent, depth - 1);\n        }\n    } else {\n        if (node.childNodeSize() > 0) {\n            traverseInternal(visitor, node.childNode(0), depth + 1);\n        }\n        visitor.tail(node, depth);\n\n        Node nextNode = node.nextSibling();\n        if (depth == 0) {\n            if (nextNode == null || nextNode == node.nextSibling()) {\n                return;\n            }\n            traverseInternal(visitor, nextNode, 0);\n        } else if (nextNode != null) {\n            traverseInternal(visitor, nextNode, depth);\n        } else {\n            traverseInternal(visitor, node.parentNode(), depth - 1);\n        }\n    }\n}\n```"
+}

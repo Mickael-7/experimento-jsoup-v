@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HasEvaluator.Traversal.findMatch@98|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HasEvaluator.Traversal.findMatch@98",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 662635670,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 662635670,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:23:57",
+ "duracao_s": 9.33,
+ "tokens_prompt_contados": 1236,
+ "tokens_metodo": 122,
+ "n_predict": 2048,
+ "tokens_prompt": 1236,
+ "tokens_resposta": 1039,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1235,
+  "prompt_n": 1,
+  "prompt_ms": 12.797,
+  "prompt_per_token_ms": 12.797,
+  "prompt_per_second": 78.14331483941548,
+  "predicted_n": 1039,
+  "predicted_ms": 9312.069,
+  "predicted_per_token_ms": 8.971164739884392,
+  "predicted_per_second": 111.4682462082272
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.select;\n\nimport org.jsoup.internal.SoftPool;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeIterator;\nimport org.jsoup.nodes.TextNode;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.List;\n\n/** Evaluates the relative selectors inside {@code :has()}. */\nfinal class HasEvaluator extends Evaluator {\n    private final String selector;\n    final List<Traversal> traversals;\n    private final boolean wantsNodes;\n    private final int cost;\n\n    HasEvaluator(String selector, List<Traversal> traversals) {\n        this.selector = selector;\n        this.traversals = Collections.unmodifiableList(new ArrayList<>(traversals));\n        boolean wantsNodes = false;\n        int evaluatorCost = 0;\n        for (Traversal traversal : traversals) {\n            wantsNodes |= traversal.evaluator.wantsNodes();\n            evaluatorCost += traversal.evaluator.cost();\n        }\n        this.wantsNodes = wantsNodes;\n        this.cost = 10 * evaluatorCost;\n    }\n\n    @Override public boolean matches(Element root, Element element) {\n        if (web) {\n            element = documentElementOrSelf(element); // use the document element when testing :has() on a Document\n            if (element == null) return false;\n        }\n        if (!web) root = element;\n        return checkTraversals(root, element);\n    }\n\n    @Override boolean wantsNodes() {\n        return wantsNodes;\n    }\n\n    @Override protected void reset() {\n        for (Traversal traversal : traversals) traversal.evaluator.reset();\n    }\n\n    @Override protected int cost() {\n        return cost;\n    }\n\n    @Override public String toString() {\n        return \":has(\" + selector + ')';\n    }\n\n    private boolean checkTraversals(Element root, Element element) {\n        for (int i = 0; i < traversals.size(); i++) {\n            if (traversals.get(i).matchesAny(root, element)) return true;\n        }\n        return false;\n    }\n\n    /**\n     Searches the children, descendants, or following siblings needed by a {@code :has()} query.\n     For example, {@code :has(> a)} checks children, while {@code :has(+ div span)} checks the next sibling and its descendants.\n     */\n    static final class Traversal {\n        static final SoftPool<NodeIterator<Node>> NodeIterPool =\n            new SoftPool<>(() -> new NodeIterator<>(new TextNode(\"\"), Node.class)); // restart() replaces the placeholder root\n\n        final Evaluator evaluator;\n\n        final boolean startsAtSibling;\n        final boolean descend;\n        final boolean nextSiblingOnly;\n        private final boolean wantsNodes;\n\n        Traversal(ArrayList<Evaluator> alternatives, boolean startsAtSibling, boolean descend, boolean nextSiblingOnly) {\n            evaluator = alternatives.size() == 1 ? alternatives.get(0) : new CombiningEvaluator.Or(alternatives);\n            this.startsAtSibling = startsAtSibling;\n            this.descend = descend;\n            this.nextSiblingOnly = nextSiblingOnly;\n            wantsNodes = evaluator.wantsNodes();\n        }\n\n        boolean matchesAny(Element context, Element subject) {\n            Node start = first(subject);\n            if (start == null) return false;\n            @Nullable NodeIterator<Node> nodes = descend ? NodeIterPool.borrow() : null;\n            try {\n                return findMatch(context, subject, start, nodes);\n            } finally {\n                if (nodes != null) NodeIterPool.release(nodes);\n                evaluator.reset();\n            }\n        }\n\n        private boolean findMatch(Element context, Element subject, Node start, @Nullable NodeIterator<Node> nodes) {\n            return traverseNodes(context, subject, start, nodes);\n        }\n\n        private boolean traverseNodes(Element context, Element subject, Node start, @Nullable NodeIterator<Node> nodes) {\n            while (start != null) {\n                if (nodes != null) {\n                    nodes.restart(start);\n                    if (!startsAtSibling) nodes.next(); // search the whole tree, excluding the subject\n                }\n                if (checkCandidate(context, subject, nodes)) {\n                    return true;\n                }\n                start = next(start);\n            }\n            return false;\n        }\n\n        private boolean checkCandidate(Element context, Element subject, @Nullable NodeIterator<Node> nodes) {\n            Node candidate = nodes != null ? nodes.next() : start;\n            return evaluator.matches(context, candidate, subject);\n        }\n\n        private @Nullable Node first(Element subject) {\n            if (!startsAtSibling) {\n                Node child = subject.firstChild();\n                return descend && child != null ? subject : child;\n            }\n            return nextSiblingOnly || !descend && !wantsNodes ? subject.nextElementSibling() : subject.nextSibling();\n        }\n\n        private @Nullable Node next(Node start) {\n            if (nextSiblingOnly || descend && !startsAtSibling) return null;\n            return startsAtSibling && !descend && !wantsNodes ? start.nextElementSibling() : start.nextSibling();\n        }\n    }\n}\n```"
+}

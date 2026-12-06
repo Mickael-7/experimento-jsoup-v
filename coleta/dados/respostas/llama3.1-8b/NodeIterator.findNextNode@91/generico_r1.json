@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeIterator.findNextNode@91|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeIterator.findNextNode@91",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 799200536,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 799200536,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:03:46",
+ "duracao_s": 4.42,
+ "tokens_prompt_contados": 998,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 999,
+ "tokens_resposta": 342,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 969,
+  "prompt_ms": 95.884,
+  "prompt_per_token_ms": 0.0989514963880289,
+  "prompt_per_second": 10105.961369988738,
+  "predicted_n": 342,
+  "predicted_ms": 3772.808,
+  "predicted_per_token_ms": 11.063953079178885,
+  "predicted_per_second": 90.38360817725155
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate @Nullable T findNextNode() {\n    Node node = current;\n    while (true) {\n        if (hasChildren(node)) {\n            node = getNodeFirstChild(node); // descend children\n        } else if (node == root) {\n            node = null; // complete when all children of root are fully visited\n        } else if (nodeHasNextSibling(node)) {\n            node = getNextSibling(node); // in a descendant with no more children; traverse\n        } else {\n            while (true) {\n                node = node.getParent(); // pop out of descendants\n                if (node == null || node == root) {\n                    return null; // got back to root; complete\n                }\n                if (nodeHasNextSibling(node)) {\n                    node = getNextSibling(node); // traverse\n                    break;\n                }\n            }\n        }\n        if (node == null) {\n            return null; // reached the end\n        }\n        if (type.isInstance(node)) {\n            return type.cast(node);\n        }\n    }\n}\n\nprivate boolean hasChildren(Node node) {\n    return node.childNodeSize() > 0;\n}\n\nprivate Node getNodeFirstChild(Node node) {\n    return node.childNode(0);\n}\n\nprivate boolean nodeHasNextSibling(Node node) {\n    return node.nextSibling() != null;\n}\n\nprivate Node getNextSibling(Node node) {\n    return node.nextSibling();\n}\n```\n\nAgora o método `findNextNode()` está mais organizado e fácil de entender. Cada operação de navegação é encapsulada em um método próprio, tornando o código mais manutenável e sujeito a refatoração."
+}

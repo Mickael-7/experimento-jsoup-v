@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokeniserState.handleDataEndTag@1771|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataEndTag@1771",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 718374360,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 718374360,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T04:35:44",
+ "duracao_s": 4.25,
+ "tokens_prompt_contados": 12534,
+ "tokens_metodo": 249,
+ "n_predict": 2048,
+ "tokens_prompt": 12534,
+ "tokens_resposta": 256,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 12531,
+  "prompt_ms": 1578.08,
+  "prompt_per_token_ms": 0.12593408347298699,
+  "prompt_per_second": 7940.6620703639865,
+  "predicted_n": 256,
+  "predicted_ms": 2164.499,
+  "predicted_per_token_ms": 8.488231372549018,
+  "predicted_per_second": 117.81017223847182
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {\n    if (r.matchesAsciiAlpha()) {\n        String name = r.consumeLetterSequence();\n        t.tagPending.appendTagName(name);\n        return;\n    }\n\n    if (!r.isEmpty()) {\n        char c = r.current();\n        if (isCustomEndTagNameChar(c) && t.isAppropriateEndTagPrefix(c)) {\n            r.advance();\n            t.tagPending.appendTagName(c);\n            return;\n        }\n    }\n\n    if (t.isAppropriateEndTagToken() && !r.isEmpty()) {\n        switch (r.current()) {\n            case '\\t':\n            case '\\n':\n            case '\\r':\n            case '\\f':\n            case ' ':\n                r.advance();\n                t.transition(BeforeAttributeName);\n                return;\n            case '/':\n                r.advance();\n                t.transition(SelfClosingStartTag);\n                return;\n            case '>':\n                r.advance();\n                t.emitTagPending();\n                t.transition(Data);\n                return;\n        }\n    }\n\n    t.emit(\"</\");\n    t.emit(t.tagPending.name());\n    t.transition(elseTransition); // reconsume the current character in the text state\n}\n```"
+}

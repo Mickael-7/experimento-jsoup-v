@@ -1,0 +1,33 @@
+{
+ "id": "llama3.1-8b|QueryParser.cssAttribute@485|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "alvo": "QueryParser.cssAttribute@485",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 2137942579,
+ "stop_type": "eos",
+ "tokens_prompt": 6988,
+ "tokens_resposta": 890,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 3,
+  "novos": [
+   "attributeEvaluator(TokenQueue,boolean,AttributeOperator)",
+   "parseAttributeValue(String,TokenQueue,AttributeOperator,boolean)",
+   "attributeWithValue(AttributeOperator,String,String,CaseSensitivity)"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/QueryParser.cssAttribute_485/especifico_r1",
+ "commit": "9c726b9dda495c8a65344c59d0311eddd928192b",
+ "classe": "insegura",
+ "motivo": "compilacao",
+ "detalhe": {
+  "erros": [
+   "/workspace/experimento-jsoup/ferramentas/wt/w3/src/main/java/org/jsoup/select/QueryParser.java:[505,12] no suitable constructor found for AttributeWithValue(java.lang.String,java.lang.String,org.jsoup.internal.CssMatching.CaseSensitivity,org.jsoup.internal.CssMatching.AttributeOperator)",
+   "/workspace/experimento-jsoup/ferramentas/wt/w3/src/main/java/org/jsoup/select/QueryParser.java:[505,12] no suitable constructor found for AttributeWithValue(java.lang.String,java.lang.String,org.jsoup.internal.CssMatching.CaseSensitivity,org.jsoup.internal.CssMatching.AttributeOperator)"
+  ]
+ }
+}

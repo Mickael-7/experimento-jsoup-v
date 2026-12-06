@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.useCurrentOrForeignInsert@257|especifico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.useCurrentOrForeignInsert@257",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1168704435,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1168704435,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:28:15",
+ "duracao_s": 8.07,
+ "tokens_prompt_contados": 11020,
+ "tokens_metodo": 382,
+ "n_predict": 2048,
+ "tokens_prompt": 11020,
+ "tokens_resposta": 579,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 11017,
+  "prompt_ms": 2230.384,
+  "prompt_per_token_ms": 0.20244930561858945,
+  "prompt_per_second": 4939.508174377148,
+  "predicted_n": 579,
+  "predicted_ms": 5004.801,
+  "predicted_per_token_ms": 8.658825259515572,
+  "predicted_per_second": 115.48910735911377
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.CDataNode;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.FormElement;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.ProcessingInstruction;\nimport org.jsoup.nodes.TextNode;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.List;\n\nimport static org.jsoup.internal.StringUtil.inSorted;\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.Headings;\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.InTableFoster;\nimport static org.jsoup.parser.HtmlTreeBuilderState.ForeignContent;\nimport static org.jsoup.parser.Parser.*;\n\n/**\n * HTML Tree Builder; creates a DOM from Tokens.\n */\npublic class HtmlTreeBuilder extends TreeBuilder {\n    // ... (rest of the class remains unchanged)\n\n    /**\n     * Refactored method with extracted functions, decomposed conditionals, and guarded clauses.\n     */\n    public boolean useCurrentOrForeignInsert(Token token) {\n        return checkStackEmpty(token)\n                || checkHtmlNamespace(token)\n                || checkMathmlTextIntegration(token)\n                || checkMathmlAnnotationXml(token)\n                || checkHtmlIntegration(token)\n                || checkEofToken(token);\n    }\n\n    private boolean checkStackEmpty(Token token) {\n        return stack.isEmpty();\n    }\n\n    private boolean checkHtmlNamespace(Token token) {\n        Element el = adjustedCurrentElement();\n        return NamespaceHtml.equals(el.tag().namespace());\n    }\n\n    private boolean checkMathmlTextIntegration(Token token) {\n        Element el = adjustedCurrentElement();\n        return isMathmlTextIntegration(el) && (token.isStartTag() && !isExcludedMathmlTag(token) || token.isCharacter());\n    }\n\n    private boolean checkMathmlAnnotationXml(Token token) {\n        Element el = adjustedCurrentElement();\n        return Parser.NamespaceMathml.equals(el.tag().namespace())\n                && el.nameIs(\"annotation-xml\")\n                && token.isStartTag()\n                && \"svg\".equals(token.asStartTag().normalName);\n    }\n\n    private boolean checkHtmlIntegration(Token token) {\n        Element el = adjustedCurrentElement();\n        return isHtmlIntegration(el) && (token.isStartTag() || token.isCharacter());\n    }\n\n    private boolean checkEofToken(Token token) {\n        return token.isEOF();\n    }\n\n    private boolean isExcludedMathmlTag(Token token) {\n        String name = token.asStartTag().normalName();\n        return \"mglyph\".equals(name) || \"malignmark\".equals(name);\n    }\n\n    // ... (rest of the class remains unchanged)\n}\n```"
+}

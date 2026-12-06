@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|W3CDom.asString@126|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "W3CDom.asString@126",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1902409886,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1902409886,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:45:40",
+ "duracao_s": 2.38,
+ "tokens_prompt_contados": 5458,
+ "tokens_metodo": 253,
+ "n_predict": 2048,
+ "tokens_prompt": 5459,
+ "tokens_resposta": 251,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5458,
+  "prompt_n": 1,
+  "prompt_ms": 15.099,
+  "prompt_per_token_ms": 15.099,
+  "prompt_per_second": 66.22955162593549,
+  "predicted_n": 251,
+  "predicted_ms": 2338.401,
+  "predicted_per_token_ms": 9.353603999999999,
+  "predicted_per_second": 106.91066245695242
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic static String asString(Document doc, @Nullable Map<String, String> properties) {\n    try {\n        Document w3cDoc = toW3CDom(doc);\n        StringWriter writer = new StringWriter();\n        Transformer transformer = createTransformer(w3cDoc, properties);\n        transformer.transform(new DOMSource(w3cDoc), new StreamResult(writer));\n        return writer.toString();\n    } catch (TransformerException e) {\n        throw new IllegalStateException(e);\n    }\n}\n\nprivate Document toW3CDom(Document doc) {\n    Validate.notNull(doc);\n    DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n    factory.setNamespaceAware(true);\n    try {\n        return factory.newDocumentBuilder().newDocument();\n    } catch (ParserConfigurationException e) {\n        throw new IllegalStateException(e);\n    }\n}\n\nprivate Transformer createTransformer(Document w3cDoc, @Nullable Map<String, String> properties) {\n    TransformerFactory tf = TransformerFactory.newInstance();\n    Transformer transformer = tf.newTransformer();\n    if (properties != null)\n        transformer.setOutputProperties(propertiesFromMap(properties));\n    return transformer;\n}\n\nprivate Properties propertiesFromMap(Map<String, String> map) {\n    Properties props = new Properties();\n    props.putAll(map);\n    return props;\n}\n```"
+}

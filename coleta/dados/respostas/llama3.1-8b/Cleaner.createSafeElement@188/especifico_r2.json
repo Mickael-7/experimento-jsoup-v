@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Cleaner.createSafeElement@188|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Cleaner.createSafeElement@188",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 828536916,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 828536916,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:04:44",
+ "duracao_s": 5.76,
+ "tokens_prompt_contados": 2626,
+ "tokens_metodo": 494,
+ "n_predict": 2048,
+ "tokens_prompt": 2627,
+ "tokens_resposta": 599,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2626,
+  "prompt_n": 1,
+  "prompt_ms": 14.594,
+  "prompt_per_token_ms": 14.594,
+  "prompt_per_second": 68.52131012744964,
+  "predicted_n": 599,
+  "predicted_ms": 5734.914,
+  "predicted_per_token_ms": 9.590157190635452,
+  "predicted_per_second": 104.27357759854813
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `createSafeElement(Element)` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate boolean isSafeAttribute(String sourceTag, Element sourceEl, Attribute sourceAttr) {\n    return safelist.isSafeAttribute(sourceTag, sourceEl, sourceAttr);\n}\n\nprivate boolean isAbsUrlAttribute(String sourceTag, String key) {\n    return safelist.shouldAbsUrl(sourceTag, key);\n}\n\nprivate boolean needsNofollowAttribute(String sourceTag, String href) {\n    return sourceTag.equals(\"a\") && enforcedAttrs.get(\"rel\").equals(\"nofollow\") &&\n        href != null && !href.isEmpty() && href.startsWith(\"http\");\n}\n\nprivate void applyEnforcedAttributes(Element destEl, Attributes destAttrs, Attributes enforcedAttrs) {\n    for (Attribute enforcedAttr : enforcedAttrs) {\n        destAttrs.removeIgnoreCase(enforcedAttr.getKey());\n        destAttrs.put(enforcedAttr.getKey(), enforcedAttr.getValue());\n    }\n    destEl.attributes().addAll(destAttrs); // re-attach, if removed in clear\n}\n\nprivate ElementMeta createSafeElementInternal(Element sourceEl) {\n    Element dest = sourceEl.shallowClone(); // reuses tag, clones attributes and preserves any user data\n    Attributes destAttrs = dest.attributes();\n    dest.clearAttributes(); // clear all non-internal attributes, ready for safe copy\n\n    int numDiscarded = 0;\n    Attributes sourceAttrs = sourceEl.attributes();\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (isSafeAttribute(sourceEl.normalName(), sourceEl, sourceAttr)) { // will keep this attr\n            String key = sourceAttr.getKey();\n            String value = sourceAttr.getValue();\n\n            if (isAbsUrlAttribute(sourceEl.normalName(), key)) { // configured to make absolute urls for this key (href)\n                value = sourceEl.absUrl(key);\n                if (value.isEmpty()) // could not be made abs; leave as-is to allow custom unknown protocols\n                    value = sourceAttr.getValue();\n            }\n            Range.AttributeRange range = sourceAttrs.sourceRange(key);\n            destAttrs.put(key, value);\n            NodeInternals.attributeRange(destAttrs, key, range);\n        } else\n            numDiscarded++;\n    }\n\n    applyEnforcedAttributes(dest, destAttrs, safelist.getEnforcedAttributes(sourceEl.normalName()));\n\n    return new ElementMeta(dest, numDiscarded);\n}\n\nprivate ElementMeta createSafeElement(Element sourceEl) {\n    ElementMeta meta = createSafeElementInternal(sourceEl);\n    // special case for <a href rel=nofollow>, only apply to external links:\n    if (needsNofollowAttribute(sourceEl.normalName(), sourceEl.absUrl(\"href\"))) {\n        Attributes destAttrs = meta.el.attributes();\n        destAttrs.remove(\"rel\");\n    }\n    return meta;\n}\n```"
+}

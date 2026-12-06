@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Entities.appendEscaped@231|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Entities.appendEscaped@231",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1323624379,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1323624379,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:59:07",
+ "duracao_s": 4.69,
+ "tokens_prompt_contados": 3957,
+ "tokens_metodo": 511,
+ "n_predict": 2048,
+ "tokens_prompt": 3958,
+ "tokens_resposta": 532,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3957,
+  "prompt_n": 1,
+  "prompt_ms": 12.549,
+  "prompt_per_token_ms": 12.549,
+  "prompt_per_second": 79.6876245119133,
+  "predicted_n": 532,
+  "predicted_ms": 4656.189,
+  "predicted_per_token_ms": 8.768717514124294,
+  "predicted_per_second": 114.04176248000242
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `appendEscaped` da classe `Entities`:\n\n```java\nprivate static void appendEscaped(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode,\n    CoreCharset coreCharset, CharsetEncoder fallback) {\n    if (escapeMode == EscapeMode.xhtml && !isValidXmlChar(codePoint)) {\n        return;\n    }\n\n    if (codePoint < Character.MIN_SUPPLEMENTARY_CODE_POINT) {\n        handleAsciiCodePoint(codePoint, accum, options, escapeMode);\n    } else {\n        appendEncodedOrDirect(accum, codePoint, fallback, coreCharset);\n    }\n}\n\nprivate static void handleAsciiCodePoint(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode) {\n    switch (codePoint) {\n        case '&':\n            accum.append(\"&amp;\");\n            break;\n        case 0xA0:\n            appendNbsp(accum, escapeMode);\n            break;\n        case '<':\n            accum.append(\"&lt;\");\n            break;\n        case '>':\n            accum.append(\"&gt;\");\n            break;\n        case '\"':\n            if ((options & ForAttribute) != 0) accum.append(\"&quot;\");\n            else accum.append((char) codePoint);\n            break;\n        case '\\'':\n            appendApos(accum, options, escapeMode);\n            break;\n        case 0x9:\n        case 0xA:\n        case 0xD:\n            accum.append((char) codePoint);\n            break;\n        default:\n            if (canEncode(coreCharset, codePoint, fallback)) {\n                accum.append((char) codePoint);\n            } else {\n                appendEncoded(accum, escapeMode, codePoint);\n            }\n    }\n}\n\nprivate static void appendEncodedOrDirect(QuietAppendable accum, int codePoint, CharsetEncoder fallback, CoreCharset coreCharset) {\n    if (canEncode(coreCharset, codePoint, fallback)) {\n        char[] chars = charBuf.get();\n        int len = Character.toChars(codePoint, chars, 0);\n        accum.append(chars, 0, len);\n    } else {\n        appendEncoded(accum, escapeMode, codePoint);\n    }\n}\n```\n\nEssa refatoração separou o tratamento de código pontos ASCII em um método próprio (`handleAsciiCodePoint`), tornando o código mais fácil de entender e manter. Além disso, criou um novo método (`appendEncodedOrDirect`) para tratar os casos em que o caractere não é ASCII, tornando o código mais modular e fácil de entender."
+}

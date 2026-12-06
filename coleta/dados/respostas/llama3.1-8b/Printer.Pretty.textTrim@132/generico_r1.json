@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.textTrim@132|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.textTrim@132",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 2064975420,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2064975420,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:04:40",
+ "duracao_s": 4.42,
+ "tokens_prompt_contados": 2041,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 2042,
+ "tokens_resposta": 329,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2012,
+  "prompt_ms": 442.097,
+  "prompt_per_token_ms": 0.21973011928429423,
+  "prompt_per_second": 4551.037442009333,
+  "predicted_n": 329,
+  "predicted_ms": 3883.278,
+  "predicted_per_token_ms": 11.83926219512195,
+  "predicted_per_second": 84.46472284497789
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `textTrim`:\n\n```java\nprivate static final int LEADING_WHITESPACE = Entities.TrimLeading;\nprivate static final int TRAILING_WHITESPACE = Entities.TrimTrailing;\n\nprivate int textTrim(TextNode node, int options) {\n    if (!isBlockEl(node.parentNode)) return options; // don't trim inline, whitespace significant\n\n    Node prev = node.previousSibling();\n    Node next = node.nextSibling();\n\n    if (!shouldTrimLeading(prev, node)) {\n        options = options & ~LEADING_WHITESPACE;\n    }\n\n    if (!shouldTrimTrailing(next, node)) {\n        options = options & ~TRAILING_WHITESPACE;\n    }\n\n    return options;\n}\n\nprivate boolean shouldTrimLeading(@Nullable Node prev, @Nullable TextNode node) {\n    return prev == null || !(prev instanceof TextNode) && shouldIndent(prev);\n}\n\nprivate boolean shouldTrimTrailing(@Nullable Node next, @Nullable TextNode node) {\n    if (next == null) return true;\n    if (!(next instanceof TextNode)) return shouldIndent(next);\n    TextNode nextTextNode = (TextNode) next;\n    return !StringUtil.isWhitespace(nextTextNode.nodeValue().codePointAt(0));\n}\n```\n\nEssa refatoração torna o método `textTrim` mais simples e fácil de entender. Além disso, foi criado dois métodos auxiliares, `shouldTrimLeading` e `shouldTrimTrailing`, para verificar se é necessário remover o espaço em branco da frente e trás do texto, respectivamente."
+}

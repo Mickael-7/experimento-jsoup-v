@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.AfterAttributeValue_quoted.read@810|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.AfterAttributeValue_quoted.read@810",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1820345106,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1820345106,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:43:33",
+ "duracao_s": 2.53,
+ "tokens_prompt_contados": 12555,
+ "tokens_metodo": 172,
+ "n_predict": 2048,
+ "tokens_prompt": 12556,
+ "tokens_resposta": 256,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12555,
+  "prompt_n": 1,
+  "prompt_ms": 14.639,
+  "prompt_per_token_ms": 14.639,
+  "prompt_per_second": 68.31067695880867,
+  "predicted_n": 256,
+  "predicted_ms": 2472.461,
+  "predicted_per_token_ms": 9.695925490196078,
+  "predicted_per_second": 103.13610609024775
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.DocumentType;\n\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\n\n/**\n * States and transition activations for the Tokeniser.\n */\nenum TokeniserState {\n    // ... (remaining states)\n\n    AfterAttributeValue_quoted {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readAfterAttributeValue_quoted(t, r);\n        }\n    };\n\n    private static void readAfterAttributeValue_quoted(Tokeniser t, CharacterReader r) {\n        char c = r.consume();\n        switch (c) {\n            case '\\t':\n            case '\\n':\n            case '\\r':\n            case '\\f':\n            case ' ':\n                t.transition(BeforeAttributeName);\n                break;\n            case '/':\n                t.transition(SelfClosingStartTag);\n                break;\n            case '>':\n                t.emitTagPending();\n                t.transition(Data);\n                break;\n            case eof:\n                t.eofError(this);\n                t.transition(Data);\n                break;\n            default:\n                r.unconsume();\n                t.error(this);\n                t.transition(BeforeAttributeName);\n        }\n    }\n}\n```"
+}

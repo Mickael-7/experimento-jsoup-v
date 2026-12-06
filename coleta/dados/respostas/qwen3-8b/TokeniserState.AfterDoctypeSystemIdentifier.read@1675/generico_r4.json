@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokeniserState.AfterDoctypeSystemIdentifier.read@1675|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokeniserState.AfterDoctypeSystemIdentifier.read@1675",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1559964461,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1559964461,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:10:57",
+ "duracao_s": 3.27,
+ "tokens_prompt_contados": 12537,
+ "tokens_metodo": 212,
+ "n_predict": 2048,
+ "tokens_prompt": 12537,
+ "tokens_resposta": 382,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12536,
+  "prompt_n": 1,
+  "prompt_ms": 14.489,
+  "prompt_per_token_ms": 14.489,
+  "prompt_per_second": 69.01787562978811,
+  "predicted_n": 382,
+  "predicted_ms": 3189.061,
+  "predicted_per_token_ms": 8.370238845144357,
+  "predicted_per_second": 119.47090381776957
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    AfterDoctypeSystemIdentifier {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            char c = r.consume();\n            switch (c) {\n                case '\\t':\n                case '\\n':\n                case '\\r':\n                case '\\f':\n                case ' ':\n                    break;\n                case '>':\n                    t.emitDoctypePending();\n                    t.transition(Data);\n                    break;\n                case '[':\n                    if (t.syntax == xml) {\n                        t.doctypePending.sawInternalSubset = true;\n                        t.transition(DoctypeInternalSubset);\n                        break;\n                    }\n                    r.unconsume();\n                    t.error(this);\n                    t.transition(BogusDoctype);\n                    // NOT force quirks\n                    break;\n                case eof:\n                    t.eofError(this);\n                    t.doctypePending.forceQuirks = true;\n                    t.emitDoctypePending();\n                    t.transition(Data);\n                    break;\n                default:\n                    r.unconsume();\n                    t.error(this);\n                    t.transition(BogusDoctype);\n                    // NOT force quirks\n            }\n        }\n    },\n\n    BogusDoctype {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            char c = r.current();\n            switch (c) {\n                case '>':\n                    r.advance();\n                    t.emitDoctypePending();\n                    t.transition(Data);\n                    break;\n                case nullChar:\n                    t.error(this);\n                    r.advance();\n                    break;\n                case eof:\n                    t.emitDoctypePending();\n                    t.transition(Data);\n                    break;\n                default:\n                    r.advance(); // ignore char\n            }\n        }\n    },\n\n    DoctypeInternalSubset {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readDoctypeInternalSubset(t, r, this);\n        }\n    },\n}\n```"
+}

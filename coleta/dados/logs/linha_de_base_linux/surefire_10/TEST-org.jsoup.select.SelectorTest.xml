@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="org.jsoup.select.SelectorTest" time="0.198" tests="220" errors="0" skipped="0" failures="0" flakes="0">
+  <properties>
+    <property name="jsoup.useHttpClient" value="false"/>
+    <property name="java.specification.version" value="17"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/test-classes:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes:/root/.m2/repository/org/junit/jupiter/junit-jupiter/5.14.4/junit-jupiter-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.14.4/junit-jupiter-api-5.14.4.jar:/root/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/root/.m2/repository/org/junit/platform/junit-platform-commons/1.14.4/junit-platform-commons-1.14.4.jar:/root/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.14.4/junit-jupiter-params-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.14.4/junit-jupiter-engine-5.14.4.jar:/root/.m2/repository/org/junit/platform/junit-platform-engine/1.14.4/junit-platform-engine-1.14.4.jar:/root/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/root/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/root/.m2/repository/io/netty/netty-codec-http/4.2.19.Final/netty-codec-http-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-common/4.2.19.Final/netty-common-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-buffer/4.2.19.Final/netty-buffer-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport/4.2.19.Final/netty-transport-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-base/4.2.19.Final/netty-codec-base-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-compression/4.2.19.Final/netty-codec-compression-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-handler/4.2.19.Final/netty-handler-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-resolver/4.2.19.Final/netty-resolver-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport-native-unix-common/4.2.19.Final/netty-transport-native-unix-common-4.2.19.Final.jar:/root/.m2/repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/root/.m2/repository/com/google/re2j/re2j/1.8/re2j-1.8.jar:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes/META-INF/versions/11"/>
+    <property name="java.vm.vendor" value="Ubuntu"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://ubuntu.com/"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="17"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/java-17-openjdk-amd64/lib"/>
+    <property name="sun.java.command" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/surefire/surefirebooter-20261206025427133_3.jar /workspace/experimento-jsoup/ferramentas/jsoup/target/surefire 2026-12-06T02-54-27_021-jvmRun1 surefire-20261206025427133_1tmp surefire_0-20261206025427133_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/test-classes:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes:/root/.m2/repository/org/junit/jupiter/junit-jupiter/5.14.4/junit-jupiter-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.14.4/junit-jupiter-api-5.14.4.jar:/root/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/root/.m2/repository/org/junit/platform/junit-platform-commons/1.14.4/junit-platform-commons-1.14.4.jar:/root/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.14.4/junit-jupiter-params-5.14.4.jar:/root/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.14.4/junit-jupiter-engine-5.14.4.jar:/root/.m2/repository/org/junit/platform/junit-platform-engine/1.14.4/junit-platform-engine-1.14.4.jar:/root/.m2/repository/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/root/.m2/repository/com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar:/root/.m2/repository/io/netty/netty-codec-http/4.2.19.Final/netty-codec-http-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-common/4.2.19.Final/netty-common-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-buffer/4.2.19.Final/netty-buffer-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport/4.2.19.Final/netty-transport-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-base/4.2.19.Final/netty-codec-base-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-codec-compression/4.2.19.Final/netty-codec-compression-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-handler/4.2.19.Final/netty-handler-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-resolver/4.2.19.Final/netty-resolver-4.2.19.Final.jar:/root/.m2/repository/io/netty/netty-transport-native-unix-common/4.2.19.Final/netty-transport-native-unix-common-4.2.19.Final.jar:/root/.m2/repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/root/.m2/repository/com/google/re2j/re2j/1.8/re2j-1.8.jar:/workspace/experimento-jsoup/ferramentas/jsoup/target/classes/META-INF/versions/11"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/root"/>
+    <property name="user.language" value="en"/>
+    <property name="jdk.http.auth.tunneling.disabledSchemes" value=""/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-11-17"/>
+    <property name="java.home" value="/usr/lib/jvm/java-17-openjdk-amd64"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/workspace/experimento-jsoup/ferramentas/jsoup"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="surefire.real.class.path" value="/workspace/experimento-jsoup/ferramentas/jsoup/target/surefire/surefirebooter-20261206025427133_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="17.0.21.1+2-1-24.04.1-Ubuntu"/>
+    <property name="user.name" value="root"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="6.8.0-149-generic"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="sun.net.http.allowRestrictedHeaders" value="true"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="jsoup.useRe2j" value="true"/>
+    <property name="localRepository" value="/root/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://bugs.launchpad.net/ubuntu/+source/openjdk-17"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="java.version" value="17.0.21.1"/>
+    <property name="user.dir" value="/workspace/experimento-jsoup/ferramentas/jsoup"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/local/cuda/lib64::/usr/java/packages/lib:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="java.vendor" value="Ubuntu"/>
+    <property name="java.vm.version" value="17.0.21.1+2-1-24.04.1-Ubuntu"/>
+    <property name="java.specification.maintenance.version" value="1"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="61.0"/>
+  </properties>
+  <testcase name="containsData(Locale)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="containsData(Locale)[2]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="html_mixed_case_simple_name" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="classChecksRetainUnicodeFolding" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="wildcardNamespaceMatchesNoNamespace" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="selectFirstLevelChildrenOnly" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="parseExceptionOnEmptyAbsKey(String)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="parseExceptionOnEmptyAbsKey(String)[2]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="nestedMultiHas" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="matchesWholeText" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="precedingComment" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasSiblingContinuation" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testWildcardNamespacedXmlTag" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testByAttributeStarting(Locale)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testByAttributeStarting(Locale)[2]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="deeperDescendant" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="elementsViaNodeInterface" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="selectSameElements" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="parseExceptionOnEmptyKeyVal" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="negativeNthChild" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="explicitFlagsOverrideDefaultsInBothModes" classname="org.jsoup.select.SelectorTest" time="0.003"/>
+  <testcase name="selectProcessingInstructions" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="selectTextNodes" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="nameMatchingUsesAsciiButTextMatchingUsesUnicode" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="emptyAttributePrefix" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testPseudoEquals" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasDirectChildren" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hasSiblingDescendantNotSelfOrPrevious(String)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasSiblingDescendantNotSelfOrPrevious(String)[2]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="attributeTokenOperatorUsesRegex" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="nodeContains" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="unescapeCssIdentifier" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="xml_lowercase_simple_name" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hexDigitUnescape" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="nonBlankText" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hasComment" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testByClassCaseInsensitive" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="divHasDivPreceding" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testByAttributeRegexCharacterClass" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testAllWithClass" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testByTag" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testWildCardNamespacedCaseVariations" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="html_lowercase_wildcard_name" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hasCommentWithText" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="selectorExceptionNotStringFormatException" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testById" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="descendantComment" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="descendant" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="handlesCommasInSelector" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="byEscapedTag" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="notAll" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testByAttribute(Locale)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testByAttribute(Locale)[2]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="literalFlagSuffixesRoundTrip" classname="org.jsoup.select.SelectorTest" time="0.004"/>
+  <testcase name="xml_lowercase_wildcard_name" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="nodeWithElementAncestor" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testHasSibling" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="byEscapedClass" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testNamespacedWildcardTag" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="aLoneOperandIsNotAnExplicitFlag" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="anyAttribute" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hyphenatedAttributeValueAtBufferBoundary(boolean)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hyphenatedAttributeValueAtBufferBoundary(boolean)[2]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="startsWithBeginsWithSpace" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="selectClassWithSpace" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="notAdjacent" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testCombinedWithContains" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="containsWithQuote" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testPseudoGreaterThan" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="scopeSyntaxIsAvailableInBothModes" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testAllElements" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testByAttributeRegex" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="blankNodes" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="evaluatorMemosAreReset" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasDirectChildWithNestedHas" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="nestedNodeSelectorKeepsOuterContext" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasSiblingNodes" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="malformedIdentifierAtBufferBoundary(boolean)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="malformedIdentifierAtBufferBoundary(boolean)[2]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="blankElements" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="parentFromSpecifiedDescender" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="mixCombinator" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testRelaxedTags" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasSiblingDescendant(String)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasSiblingDescendant(String)[2]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasSiblingDescendant(String)[3]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testPseudoBetween" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="leafNodeContains" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasDirectChildNodes" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="regexSyntaxWorksInBothModes" classname="org.jsoup.select.SelectorTest" time="0.005"/>
+  <testcase name="blankTextNodesAreConsideredEmpty" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testPseudoLessThan" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="elelemtDescendantSkipsNodes" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testGroupOr" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testByClass" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="containsWholeOwnText" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="is" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="and" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="rootImmediateParentSubquery" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="attributeWithBrackets" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testPsuedoContainsWithParentheses" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testGroupOrAttribute" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="caseInsensitive" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="selectFirst" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="containsOwn(Locale)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="containsOwn(Locale)[2]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="unknownPseudoNodeSelectError" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hasCompiledBranches" classname="org.jsoup.select.SelectorTest" time="0.005"/>
+  <testcase name="invalidFlagProbesRetainLiteralValues" classname="org.jsoup.select.SelectorTest" time="0.002"/>
+  <testcase name="xml_mixed_case_wildcard_name" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="html_mixed_case_wildcard_name" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testCharactersInIdAndClass" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="multiChildDescent" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="adjacentSiblingsWithId" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasSiblingChildNotGrandchild(String)[1]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hasSiblingChildNotGrandchild(String)[2]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testMatches" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[2]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[3]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[4]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[5]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[6]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[7]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[8]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[9]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[10]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[11]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[12]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[13]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[14]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[15]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[16]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[17]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[18]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[19]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[20]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[21]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[22]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[23]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[24]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[25]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[26]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[27]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[28]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[29]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[30]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[31]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[32]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[33]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[34]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[35]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[36]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="functionalSelectorsRejectMalformedArgumentsInBothModes(String)[37]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="notResetCascades" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="selectFirstWithOr" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="notMatchesNodeValues" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="siblingsSkipNodes" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="endsWithEndsWithSpaces" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="evaluatorOf" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testImmediateParentRunCascades" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hasDirectChildAlternatives" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="byEscapedId" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="parentWithClassChild" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="qualifiedAttributeNamesUseTheSameLiteralAndRegexParsing" classname="org.jsoup.select.SelectorTest" time="0.002"/>
+  <testcase name="containsTextQueryIsNormalized" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="xml_mixed_case_simple_name" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="emptyPseudo" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="generalSiblings" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="parentChildStar" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="attributeSelectorQuotedWhitespace" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="matchesWholeOwnText" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hasAdjacentSiblingNotLaterSibling" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasSiblingDeepDescendant(String)[1]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hasSiblingDeepDescendant(String)[2]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasSiblingAlternatives(String)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="hasSiblingAlternatives(String)[2]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="rejectsMatchText" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hasSeparateBranchScopes" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="divHasSpanPreceding" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="absoluteAttributeLookupIgnoresKeyCase" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="attributeSelectorHandlesInternalData" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="nthLastChildWithNoParent" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testPseudoCombined" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="canSelectBlankAttribute" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testPseudoContains(Locale)[1]" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testPseudoContains(Locale)[2]" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="xmlWildcardNamespaceTest" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testPseudoHas" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="notClass" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="html_lowercase_simple_name" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="notParas" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="leafNode" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="selectSupplementaryCharacter" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="cdataNodes" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="nodeMatches" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="escapeCssIdentifier" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="streamParentChildStar" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="adjacentSiblings" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="selectComment" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testNamespacedTag" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="selectTextSplitByBr" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testNestedHas" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="trimSelector" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="datanode" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="parentChildElement" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="childElements" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testByAttributeRegexCombined" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="matchesOwn" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="parsedAttributeValuesRoundTrip" classname="org.jsoup.select.SelectorTest" time="0.032"/>
+  <testcase name="testSupportsLeadingCombinator" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="processingInstructionAttributesRequireNodeSelection" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="orAfterClass" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="hasLaterSiblingDescendant" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="mixCombinatorGroup" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="testAncestorChain" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="containsWholeText" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="documentRelativeTraversalsAnchorAtTheDocument" classname="org.jsoup.select.SelectorTest" time="0.001"/>
+  <testcase name="testWildcardNamespacedTag" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+  <testcase name="selectFirstWithAnd" classname="org.jsoup.select.SelectorTest" time="0.0"/>
+</testsuite>

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.looksLikeUtf8@1241|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.looksLikeUtf8@1241",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1901924406,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1901924406,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:42:13",
+ "duracao_s": 5.52,
+ "tokens_prompt_contados": 10381,
+ "tokens_metodo": 320,
+ "n_predict": 2048,
+ "tokens_prompt": 10382,
+ "tokens_resposta": 556,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10381,
+  "prompt_n": 1,
+  "prompt_ms": 17.406,
+  "prompt_per_token_ms": 17.406,
+  "prompt_per_second": 57.451453521774106,
+  "predicted_n": 556,
+  "predicted_ms": 5461.834,
+  "predicted_per_token_ms": 9.841142342342343,
+  "predicted_per_second": 101.61421969250621
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static boolean looksLikeUtf8(byte[] input) {\n    if (input.length < 3) {\n        return false;\n    }\n    if (input[0] == (byte) 0xEF && input[1] == (byte) 0xBB && input[2] == (byte) 0xBF) {\n        return true;\n    }\n    int i = 0;\n    while (i < input.length) {\n        int o = input[i];\n        if ((o & 0x80) == 0) {\n            i++;\n            continue;\n        }\n        if ((o & 0xE0) == 0xC0) {\n            i += 1;\n        } else if ((o & 0xF0) == 0xE0) {\n            i += 2;\n        } else if ((o & 0xF8) == 0xF0) {\n            i += 3;\n        } else {\n            return false;\n        }\n        while (i < input.length) {\n            i++;\n            o = input[i];\n            if ((o & 0xC0) != 0x80) {\n                return false;\n            }\n        }\n    }\n    return true;\n}\n\nprivate static final int UTF8_BOM = 0xEF0xBB0xBF;\nprivate static final int UTF8_BOM_LENGTH = 3;\n\nprivate static boolean looksLikeUtf8(byte[] input) {\n    if (input.length < UTF8_BOM_LENGTH) {\n        return false;\n    }\n    int i = 0;\n    if (input[i] == (byte) 0xEF && input[i + 1] == (byte) 0xBB && input[i + 2] == (byte) 0xBF) {\n        return true;\n    }\n    i = UTF8_BOM_LENGTH;\n    while (i < input.length) {\n        int o = input[i];\n        if ((o & 0x80) == 0) {\n            i++;\n            continue;\n        }\n        if ((o & 0xE0) == 0xC0) {\n            i += 1;\n        } else if ((o & 0xF0) == 0xE0) {\n            i += 2;\n        } else if ((o & 0xF8) == 0xF0) {\n            i += 3;\n        } else {\n            return false;\n        }\n        while (i < input.length) {\n            i++;\n            o = input[i];\n            if ((o & 0xC0) != 0x80) {\n                return false;\n            }\n        }\n    }\n    return true;\n}\n```"
+}

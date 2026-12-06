@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CharacterReader.nextIndexOf@319|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CharacterReader.nextIndexOf@319",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 584269387,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 584269387,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:07:46",
+ "duracao_s": 6.59,
+ "tokens_prompt_contados": 5438,
+ "tokens_metodo": 185,
+ "n_predict": 2048,
+ "tokens_prompt": 5439,
+ "tokens_resposta": 410,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 5409,
+  "prompt_ms": 1104.185,
+  "prompt_per_token_ms": 0.20413847291551118,
+  "prompt_per_second": 4898.635645294946,
+  "predicted_n": 410,
+  "predicted_ms": 5198.262,
+  "predicted_per_token_ms": 12.709687041564791,
+  "predicted_per_second": 78.68014347872423
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nint nextIndexOf(CharSequence seq) {\n    bufferUp();\n    if (seq.length() == 0)\n        throw new IllegalArgumentException(\"Sequence cannot be empty\");\n    \n    char startChar = seq.charAt(0);\n    int offset = bufPos;\n    for (; offset < bufLength; offset++) {\n        if (startChar == charBuf[offset])\n            break;\n    }\n    \n    int i = offset + 1;\n    int last = i + seq.length() - 1;\n    if (offset < bufLength && last <= bufLength) {\n        for (int j = 1; i < last && seq.charAt(j) == charBuf[i]; i++, j++) { /* empty */ }\n        if (i == last) // found full sequence\n            return offset - bufPos;\n    }\n    return -1;\n}\n```\n\nEste método foi refatorado para melhorar a clareza e a eficiência. Aqui estão as alterações feitas:\n\n1. Foi adicionado um verificador para garantir que a sequência não seja vazia, pois isso poderia causar problemas de lógica.\n2. Foi criada uma variável `offset` para armazenar a posição atual no buffer, tornando o código mais fácil de ler e entender.\n3. Foi criada uma variável `last` para armazenar o último índice da sequência, tornando o código mais fácil de ler e entender.\n4. Foi criada uma variável `i` para armazenar o índice atual da sequência, tornando o código mais fácil de ler e entender.\n5. Foi criada uma variável `j` para armazenar o índice atual do caractere da sequência, tornando o código mais fácil de ler e entender.\n\nEssas alterações melhoraram a clareza e a eficiência do código, tornando-o mais fácil de entender e manter."
+}

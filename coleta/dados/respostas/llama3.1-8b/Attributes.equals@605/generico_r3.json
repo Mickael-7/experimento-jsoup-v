@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attributes.equals@605|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attributes.equals@605",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1949834812,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1949834812,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:55:09",
+ "duracao_s": 2.63,
+ "tokens_prompt_contados": 5900,
+ "tokens_metodo": 208,
+ "n_predict": 2048,
+ "tokens_prompt": 5901,
+ "tokens_resposta": 292,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5900,
+  "prompt_n": 1,
+  "prompt_ms": 12.56,
+  "prompt_per_token_ms": 12.56,
+  "prompt_per_second": 79.61783439490445,
+  "predicted_n": 292,
+  "predicted_ms": 2599.231,
+  "predicted_per_token_ms": 8.93206529209622,
+  "predicted_per_second": 111.95619011930835
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\npublic boolean equals(@Nullable Object o) {\n    if (this == o) return true;\n    if (o == null || getClass() != o.getClass()) return false;\n\n    Attributes that = (Attributes) o;\n    if (size() != that.size()) return false;\n\n    Map<String, String> thisMap = new HashMap<>();\n    for (int i = 0; i < size; i++) {\n        String key = keys[i];\n        assert key != null;\n        if (isInternalKey(key)) continue;\n\n        thisMap.put(key, vals[i] != null ? (String) vals[i] : \"\");\n    }\n\n    Map<String, String> thatMap = new HashMap<>();\n    for (int i = 0; i < that.size; i++) {\n        String key = that.keys[i];\n        assert key != null;\n        if (isInternalKey(key)) continue;\n\n        thatMap.put(key, that.vals[i] != null ? (String) that.vals[i] : \"\");\n    }\n\n    return thisMap.equals(thatMap);\n}\n```\n\nEsse código foi refatorado para melhorar a qualidade do código e evitar possíveis problemas. Foi criado um mapa para armazenar as chaves e valores das atribuições e comparado os dois mapas. Isso é mais eficiente e fácil de entender do que comparar cada atribuição individualmente."
+}

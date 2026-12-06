@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.useCurrentOrForeignInsert@257|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.useCurrentOrForeignInsert@257",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 426227209,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 426227209,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:16:05",
+ "duracao_s": 5.84,
+ "tokens_prompt_contados": 11030,
+ "tokens_metodo": 382,
+ "n_predict": 2048,
+ "tokens_prompt": 11031,
+ "tokens_resposta": 278,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 11001,
+  "prompt_ms": 2092.162,
+  "prompt_per_token_ms": 0.1901792564312335,
+  "prompt_per_second": 5258.197022983881,
+  "predicted_n": 278,
+  "predicted_ms": 2972.484,
+  "predicted_per_token_ms": 10.73098916967509,
+  "predicted_per_second": 93.1880541661452
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean useCurrentOrForeignInsert(Token token) {\n    return useCurrentInsert(token) || useForeignInsert(token);\n}\n\nprivate boolean useCurrentInsert(Token token) {\n    if (stack.isEmpty())\n        return true;\n    Element el = currentElement();\n    if (isHtmlElement(el))\n        return true;\n    return false;\n}\n\nprivate boolean useForeignInsert(Token token) {\n    if (stack.isEmpty())\n        return true;\n    Element el = currentElement();\n    return isForeignElement(el);\n}\n\nprivate boolean isHtmlElement(Element el) {\n    return NamespaceHtml.equals(el.tag().namespace());\n}\n\nprivate boolean isForeignElement(Element el) {\n    return !isHtmlElement(el);\n}\n\nprivate boolean isMathmlTextIntegration(Element el) {\n    return (Parser.NamespaceMathml.equals(el.tag().namespace())\n            && StringUtil.inSorted(el.normalName(), TagMathMlTextIntegration));\n}\n\nprivate boolean isHtmlIntegration(Element el) {\n    if (Parser.NamespaceMathml.equals(el.tag().namespace())\n            && el.nameIs(\"annotation-xml\")) {\n        String encoding = Normalizer.asciiLowerCase(el.attr(\"encoding\"));\n        if (encoding.equals(\"text/html\") || encoding.equals(\"application/xhtml+xml\"))\n            return true;\n    }\n    return Parser.NamespaceSvg.equals(el.tag().namespace()) && StringUtil.in(el.tagName(), TagSvgHtmlIntegration);\n}\n```"
+}

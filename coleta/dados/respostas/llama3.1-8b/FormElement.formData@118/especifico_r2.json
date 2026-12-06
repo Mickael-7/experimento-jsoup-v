@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|FormElement.formData@118|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "FormElement.formData@118",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1873908446,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1873908446,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:00:51",
+ "duracao_s": 4.81,
+ "tokens_prompt_contados": 1602,
+ "tokens_metodo": 349,
+ "n_predict": 2048,
+ "tokens_prompt": 1603,
+ "tokens_resposta": 571,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1602,
+  "prompt_n": 1,
+  "prompt_ms": 11.328,
+  "prompt_per_token_ms": 11.328,
+  "prompt_per_second": 88.2768361581921,
+  "predicted_n": 571,
+  "predicted_ms": 4793.163,
+  "predicted_per_token_ms": 8.409057894736842,
+  "predicted_per_second": 118.9193858001491
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate List<Connection.KeyVal> getFormData(Elements formEls) {\n    ArrayList<Connection.KeyVal> data = new ArrayList<>();\n\n    for (Element el : formEls) {\n        if (!el.tag().isFormSubmittable()) continue; // contents are form listable, superset de submitável\n        if (el.hasAttr(\"disabled\")) continue; // pula campos de formulário desabilitados\n        String name = el.attr(\"name\");\n        if (name.length() == 0) continue;\n        String type = el.attr(\"type\");\n\n        if (type.equalsIgnoreCase(\"button\") || type.equalsIgnoreCase(\"image\")) continue; // navegadores não submetem esses campos\n\n        if (el.nameIs(\"select\")) {\n            Elements options = el.select(\"option[selected]\");\n            boolean set = false;\n            for (Element option : options) {\n                data.add(HttpConnection.KeyVal.create(name, option.val()));\n                set = true;\n            }\n            if (!set) {\n                Element option = el.selectFirst(\"option\");\n                if (option != null)\n                    data.add(HttpConnection.KeyVal.create(name, option.val()));\n            }\n        } else if (\"checkbox\".equalsIgnoreCase(type) || \"radio\".equalsIgnoreCase(type)) {\n            // apenas adicione checkbox ou radio se eles tiverem o atributo checked\n            if (el.hasAttr(\"checked\")) {\n                final String val = el.val().length() > 0 ? el.val() : \"on\";\n                data.add(HttpConnection.KeyVal.create(name, val));\n            }\n        } else {\n            data.add(HttpConnection.KeyVal.create(name, el.val()));\n        }\n    }\n\n    return data;\n}\n\nprivate boolean isFormSubmittable(String type) {\n    return !\"button\".equalsIgnoreCase(type) && !\"image\".equalsIgnoreCase(type);\n}\n\nprivate List<Connection.KeyVal> extractCheckboxRadioValues(Elements formEls) {\n    ArrayList<Connection.KeyVal> data = new ArrayList<>();\n\n    for (Element el : formEls) {\n        if (el.nameIs(\"select\")) continue;\n        if (\"checkbox\".equalsIgnoreCase(el.attr(\"type\")) || \"radio\".equalsIgnoreCase(el.attr(\"type\"))) {\n            if (el.hasAttr(\"checked\")) {\n                final String val = el.val().length() > 0 ? el.val() : \"on\";\n                data.add(HttpConnection.KeyVal.create(el.attr(\"name\"), val));\n            }\n        }\n    }\n\n    return data;\n}\n\npublic List<Connection.KeyVal> formData() {\n    Elements formEls = select(submittable); // filhos atuais do formulário\n    List<Connection.KeyVal> data = getFormData(formEls);\n    data.addAll(extractCheckboxRadioValues(formEls));\n\n    return data;\n}\n```"
+}

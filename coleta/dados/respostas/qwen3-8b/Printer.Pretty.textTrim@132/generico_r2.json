@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Printer.Pretty.textTrim@132|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.textTrim@132",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 760301468,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 760301468,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:20:24",
+ "duracao_s": 5.92,
+ "tokens_prompt_contados": 2019,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 2019,
+ "tokens_resposta": 703,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2018,
+  "prompt_n": 1,
+  "prompt_ms": 15.187,
+  "prompt_per_token_ms": 15.187,
+  "prompt_per_second": 65.8457891617831,
+  "predicted_n": 703,
+  "predicted_ms": 5895.646,
+  "predicted_per_token_ms": 8.398356125356125,
+  "predicted_per_second": 119.07092115096464
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    int textTrim(TextNode node, int options) {\n        if (!isBlockEl(node.parentNode)) return options;\n\n        Node prev = node.previousSibling();\n        Node next = node.nextSibling();\n\n        if (prev == null || !(prev instanceof TextNode) && shouldIndent(prev)) {\n            options |= Entities.TrimLeading;\n        }\n\n        if (next == null || !(next instanceof TextNode) && shouldIndent(next)) {\n            options |= Entities.TrimTrailing;\n        } else {\n            next = nextNonBlank(next);\n            if (next instanceof TextNode && StringUtil.isWhitespace(next.nodeValue().codePointAt(0))) {\n                options |= Entities.TrimTrailing;\n            }\n        }\n\n        return options;\n    }\n\n    boolean shouldIndent(@Nullable Node node) {\n        if (node == null || node == root || preserveWhitespace || isBlankText(node)) {\n            return false;\n        }\n\n        if (isBlockEl(node)) {\n            return true;\n        }\n\n        Node prevSib = previousNonblank(node);\n        if (isBlockEl(prevSib)) {\n            return true;\n        }\n\n        Element parent = node.parentNode;\n        if (!isBlockEl(parent) || parent.tag().is(Tag.InlineContainer) || !hasNonTextNodes(parent)) {\n            return false;\n        }\n\n        return prevSib == null ||\n               (!(prevSib instanceof TextNode) &&\n                (isBlockEl(prevSib) || !(prevSib instanceof Element)));\n    }\n\n    boolean isBlockEl(@Nullable Node node) {\n        if (node == null) return false;\n        if (node instanceof Element) {\n            Element el = (Element) node;\n            if (el.nameIs(\"br\")) return true; // treat <br> as block for indentation purposes\n            return el.isBlock() || (!el.tag.isKnownTag() && (el.parentNode instanceof Document || hasChildBlocks(el)));\n        }\n        return false;\n    }\n\n    static boolean hasChildBlocks(Element el) {\n        Element child = el.firstElementChild();\n        for (int i = 0; i < maxScan && child != null; i++) {\n            if (child.isBlock() || !child.tag.isKnownTag()) {\n                return true;\n            }\n            child = child.nextElementSibling();\n        }\n        return false;\n    }\n\n    static private final int maxScan = 5;\n\n    static boolean hasNonTextNodes(Element el) {\n        Node child = el.firstChild();\n        for (int i = 0; i < maxScan && child != null; i++) {\n            if (!(child instanceof TextNode)) {\n                return true;\n            }\n            child = child.nextSibling();\n        }\n        return false;\n    }\n\n    static @Nullable Node previousNonblank(Node node) {\n        Node prev = node.previousSibling();\n        while (isBlankText(prev)) {\n            prev = prev.previousSibling();\n        }\n        return prev;\n    }\n\n    static @Nullable Node nextNonBlank(@Nullable Node node) {\n        while (isBlankText(node)) {\n            node = node.nextSibling();\n        }\n        return node;\n    }\n\n    static boolean isBlankText(@Nullable Node node) {\n        return node instanceof TextNode && ((TextNode) node).isBlank();\n    }\n\n    static boolean tagIs(int option, @Nullable Node node) {\n        return node instanceof Element && ((Element) node).tag.is(option);\n    }\n```"
+}

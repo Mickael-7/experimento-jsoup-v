@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokenQueue.consumeCssIdentifier@353|generico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssIdentifier@353",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1067333865,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1067333865,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:16:12",
+ "duracao_s": 1.65,
+ "tokens_prompt_contados": 4680,
+ "tokens_metodo": 325,
+ "n_predict": 2048,
+ "tokens_prompt": 4680,
+ "tokens_resposta": 216,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4679,
+  "prompt_n": 1,
+  "prompt_ms": 11.786,
+  "prompt_per_token_ms": 11.786,
+  "prompt_per_second": 84.84642796538266,
+  "predicted_n": 216,
+  "predicted_ms": 1610.517,
+  "predicted_per_token_ms": 7.490776744186046,
+  "predicted_per_second": 133.49750421758975
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npublic String consumeCssIdentifier() {\n    if (isEmpty()) throw new IllegalArgumentException(\"CSS identifier expected, but end of input found\");\n\n    String identifier = reader.consumeMatching(TokenQueue::isIdent);\n    char c = current();\n    if (c != Esc && c != Unicode_Null) {\n        return identifier;\n    }\n\n    StringBuilder out = StringUtil.borrowBuilder();\n    if (!identifier.isEmpty()) {\n        out.append(identifier);\n    }\n\n    while (!isEmpty()) {\n        c = current();\n        if (isIdent(c)) {\n            out.append(consume());\n        } else if (c == Unicode_Null) {\n            advance();\n            out.append(Replacement);\n        } else if (c == Esc) {\n            reader.mark();\n            advance();\n            if (!isEmpty() && isNewline(current())) {\n                reader.rewindToMark();\n                break;\n            } else {\n                reader.unmark();\n                consumeCssEscapeSequenceInto(out);\n            }\n        } else {\n            break;\n        }\n    }\n    return StringUtil.releaseBuilder(out);\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.reconstructFormattingElements@1208|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.reconstructFormattingElements@1208",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 103133392,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 103133392,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:23:26",
+ "duracao_s": 17.89,
+ "tokens_prompt_contados": 11027,
+ "tokens_metodo": 331,
+ "n_predict": 2048,
+ "tokens_prompt": 11028,
+ "tokens_resposta": 1659,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 10998,
+  "prompt_ms": 1521.712,
+  "prompt_per_token_ms": 0.13836261138388797,
+  "prompt_per_second": 7227.385996824629,
+  "predicted_n": 1659,
+  "predicted_ms": 15689.204,
+  "predicted_per_token_ms": 9.462728588661037,
+  "predicted_per_second": 105.67776414915632
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o código refatorado:\n```java\nprivate void reconstructFormattingElements() {\n    int size = formattingElements.size();\n    int ceil = size - MaxUsedFormattingElements; if (ceil <0) ceil = 0;\n    Element last = lastFormattingElement();\n    if (last == null || onStack(last))\n        return;\n\n    int pos = size - 1;\n    while (true) {\n        if (pos == ceil) { // step 4. if none before, skip to 8\n            break;\n        }\n        Element entry = formattingElements.get(--pos); // step 5. one earlier than entry\n        if (entry == null || onStack(entry)) // step 6 - neither marker nor on stack\n            break; // jump to 8, else continue back to 4\n    }\n    while(true) {\n        Element entry = formattingElements.get(++pos);\n        entry = Validate.expectNotNull(entry); // should not occur, as we break at last element\n\n        // 8. create new element from element, 9 insert into current node, onto stack\n        Element newEl = recreateElement(entry);\n        doInsertElement(newEl);\n\n        // 10. replace entry with new entry\n        formattingElements.set(pos, newEl);\n\n        // 11\n        if (pos == size-1) // if not last entry in list, jump to 7\n            break;\n    }\n}\n\nprivate Element recreateElement(Element source) {\n    if (source == null) {\n        return null;\n    }\n    Element element = new Element(source.tag(), null, source.attributes().clone());\n    NodeInternals.clearEndSourceRange(element);\n    return element;\n}\n\nprivate void checkActiveFormattingElements(Element in) {\n    int numSeen = 0;\n    final int size = formattingElements.size() -1;\n    int ceil = size - MaxUsedFormattingElements; if (ceil <0) ceil = 0;\n\n    for (int pos = size; pos >= ceil; pos--) {\n        Element el = formattingElements.get(pos);\n        if (el == null) // marker\n            break;\n\n        if (isSameFormattingElement(in, el))\n            numSeen++;\n\n        if (numSeen == 3) {\n            formattingElements.remove(pos);\n            break;\n        }\n    }\n}\n\nprivate static boolean isSameFormattingElement(Element a, Element b) {\n    // same if: same namespace, tag, and attributes. Element.equals only checks tag, might in future check children\n    return a.normalName().equals(b.normalName()) &&\n            // a.namespace().equals(b.namespace()) &&\n            a.attributes().equals(b.attributes());\n    // todo: namespaces\n}\n\nprivate void addFormattingElement(int pos, @Nullable Element element) {\n    if (element == null) {\n        addNullScopeMarker(pos);\n    } else {\n        formattingElements.add(pos, element);\n        if (formattingElements.size() > MaxFormattingElements)\n            formattingElements.remove(0);\n    }\n}\n\nprivate void addNullScopeMarker(int pos) {\n    formattingElements.add(pos, null);\n    if (formattingElements.size() > MaxFormattingElements)\n        formattingElements.remove(0);\n}\n\nprivate boolean isOnStackNotFormattingElement(Element in) {\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        final String elName = stack.get(pos).normalName();\n        if (!inSorted(elName, Constants.Headings))\n            return true;\n    }\n    return false;\n}\n\nprivate void removeFromActiveFormattingElements(Element el) {\n    for (int pos = formattingElements.size() -1; pos >= 0; pos--) {\n        Element next = formattingElements.get(pos);\n        if (next == el) {\n            formattingElements.remove(pos);\n            break;\n        }\n    }\n}\n\nprivate boolean isInActiveFormattingElements(Element el) {\n    return formattingElements.contains(el);\n}\n\nprivate @Nullable Element getActiveFormattingElement(String nodeName) {\n    for (int pos = formattingElements.size() -1; pos >= 0; pos--) {\n        Element next = formattingElements.get(pos);\n        if (next == null) // scope marker\n            break;\n        else if (next.nameIs(nodeName))\n            return next;\n    }\n    return null;\n}\n\nprivate void replaceActiveFormattingElement(Element out, Element in) {\n    replaceInQueue(formattingElements, out, in);\n}\n\nprivate void insertMarkerToFormattingElements() {\n    addFormattingElement(formattingElements.size(), null);\n}\n```\n\nE aqui estão os novos métodos privados:\n```java\nprivate void addNullScopeMarker(int pos) {\n    formattingElements.add(pos, null);\n    if (formattingElements.size() > MaxFormattingElements)\n        formattingElements.remove(0);\n}\n\nprivate boolean isOnStackNotFormattingElement(Element in) {\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        final String elName = stack.get(pos).normalName();\n        if (!inSorted(elName, Constants.Headings))\n            return true;\n    }\n    return false;\n}\n\nprivate void replaceInQueue(ArrayList<@Nullable Element> queue, Element out, Element in) {\n    int i = queue.lastIndexOf(out);\n    Validate.isTrue(i != -1);\n    queue.set(i, in);\n}\n```\n\nE aqui está a refatoração do método `reconstructFormattingElements()`:\n```java\nprivate void reconstructFormattingElements() {\n    // ...\n    while(true) {\n        Element entry = formattingElements.get(++pos);\n        entry = Validate.expectNotNull(entry); // should not occur, as we break at last element\n\n        // 8. create new element from element, 9 insert into current node, onto stack\n        Element newEl = recreateElement(entry);\n        doInsertElement(newEl);\n\n        // 10. replace entry with new entry\n        formattingElements.set(pos, newEl);\n\n        // 11\n        if (pos == size-1) // if not last entry in list, jump to 7\n            break;\n    }\n}\n```\n\nE aqui está a refatoração do método `checkActiveFormattingElements()`:\n```java\nprivate void checkActiveFormattingElements(Element in){\n    int numSeen = 0;\n    final int size = formattingElements.size() -1;\n    int ceil = size - MaxUsedFormattingElements; if (ceil <0) ceil = 0;\n\n    for (int pos = size; pos >= ceil; pos--) {\n        Element el = formattingElements.get(pos);\n        if (el == null) // marker\n            break;\n\n        if (isSameFormattingElement(in, el))\n            numSeen++;\n\n        if (numSeen == 3) {\n            formattingElements.remove(pos);\n            break;\n        }\n    }\n}\n```\n\nE aqui está a refatoração do método `addFormattingElement()`:\n```java\nprivate void addFormattingElement(int pos, @Nullable Element element) {\n    if (element == null) {\n        addNullScopeMarker(pos);\n    } else {\n        formattingElements.add(pos, element);\n        if (formattingElements.size() > MaxFormattingElements)\n            formattingElements.remove(0);\n    }\n}\n```\n\nE aqui está a refatoração do método `recreateElement()`:\n```java\nprivate Element recreateElement(Element source) {\n    if (source == null) {\n        return null;\n    }\n    Element element = new Element(source.tag(), null, source.attributes().clone());\n    NodeInternals.clearEndSourceRange(element);\n    return element;\n}\n```\n\nE aqui está a refatoração do método `isSameFormattingElement()`:\n```java\nprivate static boolean isSameFormattingElement(Element a, Element b) {\n    // same if: same namespace, tag, and attributes. Element.equals only checks tag, might in future check children\n    return a.normalName().equals(b.normalName()) &&\n            // a.namespace().equals(b.namespace()) &&\n            a.attributes().equals(b.attributes());\n    // todo: namespaces\n}\n```"
+}

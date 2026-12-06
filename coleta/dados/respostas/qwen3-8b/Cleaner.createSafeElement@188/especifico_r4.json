@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Cleaner.createSafeElement@188|especifico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Cleaner.createSafeElement@188",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 1626350129,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1626350129,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:22:57",
+ "duracao_s": 9.68,
+ "tokens_prompt_contados": 2608,
+ "tokens_metodo": 494,
+ "n_predict": 2048,
+ "tokens_prompt": 2608,
+ "tokens_resposta": 1323,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2607,
+  "prompt_n": 1,
+  "prompt_ms": 11.215,
+  "prompt_per_token_ms": 11.215,
+  "prompt_per_second": 89.16629514043692,
+  "predicted_n": 1323,
+  "predicted_ms": 9650.061,
+  "predicted_per_token_ms": 7.299592284417549,
+  "predicted_per_second": 136.99395268071365
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.safety;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.nodes.Range;\nimport org.jsoup.nodes.TextNode;\nimport org.jsoup.parser.ParseErrorList;\nimport org.jsoup.parser.Parser;\nimport org.jsoup.select.NodeVisitor;\n\nimport java.net.MalformedURLException;\nimport java.net.URL;\nimport java.util.List;\n\nimport static org.jsoup.internal.SharedConstants.DummyUri;\n\npublic class Cleaner {\n    private final Safelist safelist;\n\n    public Cleaner(Safelist safelist) {\n        Validate.notNull(safelist);\n        this.safelist = safelist;\n    }\n\n    public Document clean(Document dirtyDocument) {\n        Validate.notNull(dirtyDocument);\n\n        Document clean = Document.createShell(dirtyDocument.baseUri());\n        copySafeNodes(dirtyDocument.body(), clean.body());\n        clean.outputSettings(dirtyDocument.outputSettings().clone());\n\n        return clean;\n    }\n\n    public boolean isValid(Document dirtyDocument) {\n        Validate.notNull(dirtyDocument);\n\n        Document clean = Document.createShell(dirtyDocument.baseUri());\n        int numDiscarded = copySafeNodes(dirtyDocument.body(), clean.body());\n        return numDiscarded == 0\n            && dirtyDocument.head().childNodes().isEmpty();\n    }\n\n    public boolean isValidBodyHtml(String bodyHtml) {\n        String baseUri = (safelist.preserveRelativeLinks()) ? DummyUri : \"\";\n        Document clean = Document.createShell(baseUri);\n        Document dirty = Document.createShell(baseUri);\n        ParseErrorList errorList = ParseErrorList.tracking(1);\n        List<Node> nodes = Parser.parseFragment(bodyHtml, dirty.body(), baseUri, errorList);\n        dirty.body().insertChildren(0, nodes);\n        int numDiscarded = copySafeNodes(dirty.body(), clean.body());\n        return numDiscarded == 0 && errorList.isEmpty();\n    }\n\n    private int copySafeNodes(Element source, Element dest) {\n        CleaningVisitor cleaningVisitor = new CleaningVisitor(source, dest);\n        cleaningVisitor.traverse(source);\n        return cleaningVisitor.numDiscarded;\n    }\n\n    private ElementMeta createSafeElement(Element sourceEl) {\n        Element dest = sourceEl.shallowClone();\n        String sourceTag = sourceEl.tagName();\n        Attributes destAttrs = dest.attributes();\n        dest.clearAttributes();\n\n        int numDiscarded = 0;\n        Attributes sourceAttrs = sourceEl.attributes();\n        for (Attribute sourceAttr : sourceAttrs) {\n            if (isSafeAttribute(sourceTag, sourceEl, sourceAttr)) {\n                String key = sourceAttr.getKey();\n                String value = sourceAttr.getValue();\n\n                if (shouldAbsUrl(sourceTag, key)) {\n                    value = sourceEl.absUrl(key);\n                    if (value.isEmpty()) {\n                        value = sourceAttr.getValue();\n                    }\n                }\n                Range.AttributeRange range = sourceAttrs.sourceRange(key);\n                destAttrs.put(key, value);\n                NodeInternals.attributeRange(destAttrs, key, range);\n            } else {\n                numDiscarded++;\n            }\n        }\n\n        applyEnforcedAttributes(destAttrs, sourceTag);\n        dest.attributes().addAll(destAttrs);\n        return new ElementMeta(dest, numDiscarded);\n    }\n\n    private boolean isSafeAttribute(String sourceTag, Element sourceEl, Attribute sourceAttr) {\n        return safelist.isSafeAttribute(sourceTag, sourceEl, sourceAttr);\n    }\n\n    private boolean shouldAbsUrl(String sourceTag, String key) {\n        return safelist.shouldAbsUrl(sourceTag, key);\n    }\n\n    private void applyEnforcedAttributes(Attributes destAttrs, String sourceTag) {\n        Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceTag);\n        if (sourceTag.equals(\"a\") && enforcedAttrs.get(\"rel\").equals(\"nofollow\")) {\n            String href = sourceEl.absUrl(\"href\");\n            if (!href.isEmpty()) {\n                try {\n                    URL baseUrl = new URL(sourceEl.baseUri());\n                    URL linkUrl = new URL(href);\n                    String baseHost = baseUrl.getHost();\n                    if (!baseHost.isEmpty() && baseHost.equalsIgnoreCase(linkUrl.getHost())) {\n                        enforcedAttrs.remove(\"rel\");\n                    }\n                } catch (MalformedURLException ignored) {\n                }\n            }\n        }\n\n        for (Attribute enforcedAttr : enforcedAttrs) {\n            destAttrs.removeIgnoreCase(enforcedAttr.getKey());\n            destAttrs.put(enforcedAttr.getKey(), enforcedAttr.getValue());\n        }\n    }\n\n    private static class ElementMeta {\n        Element el;\n        int numAttribsDiscarded;\n\n        ElementMeta(Element el, int numAttribsDiscarded) {\n            this.el = el;\n            this.numAttribsDiscarded = numAttribsDiscarded;\n        }\n    }\n\n    private final class CleaningVisitor implements NodeVisitor {\n        private int numDiscarded = 0;\n        private final Element root;\n        private Element destination;\n\n        private CleaningVisitor(Element root, Element destination) {\n            this.root = root;\n            this.destination = destination;\n        }\n\n        @Override\n        public void head(Node source, int depth) {\n            if (source instanceof Element) {\n                Element sourceEl = (Element) source;\n\n                if (isSafeTag(sourceEl.normalName())) {\n                    ElementMeta meta = createSafeElement(sourceEl);\n                    Element destChild = meta.el;\n                    destination.appendChild(destChild);\n\n                    numDiscarded += meta.numAttribsDiscarded;\n                    destination = destChild;\n                } else if (source != root) {\n                    numDiscarded++;\n                }\n            } else if (source instanceof TextNode) {\n                TextNode sourceText = (TextNode) source;\n                TextNode destText = new TextNode(sourceText.getWholeText());\n                destination.appendChild(destText);\n            } else if (source instanceof DataNode && isSafeTag(source.parent().normalName())) {\n                DataNode sourceData = (DataNode) source;\n                DataNode destData = new DataNode(sourceData.getWholeData());\n                destination.appendChild(destData);\n            } else {\n                numDiscarded++;\n            }\n        }\n\n        @Override\n        public void tail(Node source, int depth) {\n            if (source instanceof Element && isSafeTag(source.normalName())) {\n                destination = destination.parent();\n            }\n        }\n\n        private boolean isSafeTag(String tagName) {\n            return safelist.isSafeTag(tagName);\n        }\n    }\n}\n```"
+}

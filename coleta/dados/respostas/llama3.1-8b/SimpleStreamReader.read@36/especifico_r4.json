@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|SimpleStreamReader.read@36|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "SimpleStreamReader.read@36",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 766433398,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 766433398,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:52:43",
+ "duracao_s": 6.96,
+ "tokens_prompt_contados": 1008,
+ "tokens_metodo": 264,
+ "n_predict": 2048,
+ "tokens_prompt": 1009,
+ "tokens_resposta": 766,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1008,
+  "prompt_n": 1,
+  "prompt_ms": 20.876,
+  "prompt_per_token_ms": 20.876,
+  "prompt_per_second": 47.90189691511784,
+  "predicted_n": 766,
+  "predicted_ms": 6932.772,
+  "predicted_per_token_ms": 9.06244705882353,
+  "predicted_per_second": 110.34547220073011
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.internal;\n\nimport org.jsoup.helper.Validate;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.IOException;\nimport java.io.InputStream;\nimport java.nio.ByteBuffer;\nimport java.nio.CharBuffer;\nimport java.nio.charset.Charset;\nimport java.nio.charset.CharsetDecoder;\nimport java.nio.charset.CoderResult;\nimport java.nio.charset.CodingErrorAction;\n\nimport static org.jsoup.internal.SimpleBufferedInput.BufferPool;\n\n/**\n A simple decoding InputStreamReader that recycles internal buffers.\n */\npublic class SimpleStreamReader extends Reader {\n    private final InputStream in;\n    private final CharsetDecoder decoder;\n    private @Nullable ByteBuffer byteBuf; // null after close\n\n    public SimpleStreamReader(InputStream in, Charset charset) {\n        this.in = in;\n        this.decoder = charset.newDecoder()\n            .onMalformedInput(CodingErrorAction.REPLACE)\n            .onUnmappableCharacter(CodingErrorAction.REPLACE);\n        byte[] buf = BufferPool.borrow(); // shared w/ SimpleBufferedInput, ControllableInput\n        byteBuf = ByteBuffer.wrap(buf);\n        byteBuf.flip(); // limit(0)\n    }\n\n    @Override\n    public int read(char[] charArray, int off, int len) throws IOException {\n        Validate.notNull(byteBuf); // can't read after close\n        CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);\n        if (charBuf.position() != 0) charBuf = charBuf.slice();\n\n        return readFully(charBuf) != 0 ? charBuf.position() : (charBuf.position() == 0 ? 0 : -1);\n    }\n\n    private int readFully(CharBuffer charBuf) throws IOException {\n        int position = charBuf.position();\n        while (true) {\n            CoderResult result = decoder.decode(byteBuf, charBuf, position != 0);\n            if (result.isUnderflow()) {\n                if (position != 0 && !charBuf.hasRemaining() && !hasAvailableBytes()) {\n                    return position;\n                }\n                position = fillBuffer(charBuf);\n                if (position < 0) {\n                    return -1;\n                }\n            }\n            if (result.isOverflow()) break;\n            result.throwException();\n        }\n        decoder.reset();\n        return position;\n    }\n\n    private int fillBuffer(CharBuffer charBuf) throws IOException {\n        int position = charBuf.position();\n        if (position == 0) {\n            if (!byteBuf.hasRemaining()) {\n                return -1;\n            }\n        }\n        int read = bufferUp();\n        if (read < 0) {\n            return -1;\n        }\n        return position;\n    }\n\n    private boolean hasAvailableBytes() {\n        try {\n            return in.available() > 0;\n        } catch (IOException e) {\n            return false; // available() is advisory; a real read can still consume buffered bytes or reach EOF\n        }\n    }\n\n    private int bufferUp() throws IOException {\n        assert byteBuf != null; // already validated ^\n        byteBuf.compact();\n        try {\n            int pos = byteBuf.position();\n            int remaining = (byteBuf.limit() - pos);\n            int read = in.read(byteBuf.array(), byteBuf.arrayOffset() + pos, remaining);\n            if (read < 0) return read;\n            if (read == 0) throw new IOException(\"Underlying input stream returned zero bytes\");\n            byteBuf.position(pos + read);\n        } finally {\n            byteBuf.flip();\n        }\n        return byteBuf.remaining();\n    }\n\n    @Override\n    public void close() throws IOException {\n        if (byteBuf == null) return;\n        BufferPool.release(byteBuf.array());\n        byteBuf = null;\n        in.close();\n    }\n}\n```"
+}

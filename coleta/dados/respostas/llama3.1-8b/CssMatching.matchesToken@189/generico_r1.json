@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CssMatching.matchesToken@189|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1076512085,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1076512085,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:49:19",
+ "duracao_s": 3.85,
+ "tokens_prompt_contados": 2147,
+ "tokens_metodo": 292,
+ "n_predict": 2048,
+ "tokens_prompt": 2148,
+ "tokens_resposta": 402,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 2118,
+  "prompt_ms": 220.911,
+  "prompt_per_token_ms": 0.10430169971671388,
+  "prompt_per_second": 9587.57146543178,
+  "predicted_n": 402,
+  "predicted_ms": 3456.512,
+  "predicted_per_token_ms": 8.619730673316708,
+  "predicted_per_second": 116.01290549548214
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n    int len = tokens.length();\n    if (len == 0 || value.length() == 0) return false;\n\n    if (len == value.length()) {\n        if (tokenCase == TokenCase.Sensitive) return value.equals(tokens);\n        if (tokenCase == TokenCase.UnicodeInsensitive) return value.equalsIgnoreCase(tokens);\n        return matchesAsciiRegion(tokens, 0, value);\n    }\n\n    boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;\n    for (int i = 0; i < len; ) {\n        while (i < len && StringUtil.isWhitespace(tokens.charAt(i))) i++;\n        int start = i;\n        if (start == len) return false;\n        while (i < len && !StringUtil.isWhitespace(tokens.charAt(i))) i++;\n        if (i - start == value.length()) {\n            if (tokenCase == TokenCase.AsciiInsensitive) {\n                if (matchesAsciiRegion(tokens, start, value)) return true;\n            } else {\n                if (tokens.regionMatches(unicodeInsensitive, start, value, 0, value.length())) return true;\n            }\n        }\n    }\n    return false;\n}\n```\n\nO método foi modificado para melhorar a qualidade do código. As alterações incluem:\n\n1. Simplificação da lógica condicional: remoção de condicionais desnecessárias e melhoramento da estrutura condicional.\n2. Remoção de variáveis desnecessárias: a variável `wantLen` foi removida pois não era necessária.\n3. Melhoria da legibilidade: a lógica do método foi reorganizada para melhorar a compreensão da lógica de funcionamento do método.\n4. Aumento da consistência: a lógica condicional foi padronizada para melhorar a consistência do código."
+}

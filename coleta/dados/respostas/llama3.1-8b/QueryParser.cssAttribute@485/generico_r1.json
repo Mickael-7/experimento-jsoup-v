@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.cssAttribute@485|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.cssAttribute@485",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 481989080,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 481989080,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:18:42",
+ "duracao_s": 9.31,
+ "tokens_prompt_contados": 6793,
+ "tokens_metodo": 355,
+ "n_predict": 2048,
+ "tokens_prompt": 6794,
+ "tokens_resposta": 876,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 6764,
+  "prompt_ms": 861.823,
+  "prompt_per_token_ms": 0.1274132170313424,
+  "prompt_per_second": 7848.479328121899,
+  "predicted_n": 876,
+  "predicted_ms": 7896.204,
+  "predicted_per_token_ms": 9.024233142857142,
+  "predicted_per_second": 110.81273989375148
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate Evaluator cssAttribute(TokenQueue cq, boolean extendedValues) {\n    return attribute(cq, cq.consumeWhitespace() ? \" \" : cq.consume(), extendedValues);\n}\n\nprivate Evaluator attribute(TokenQueue cq, char prefix, boolean extendedValues) {\n    Validate.isFalse(cq.isEmpty(), \"Attribute name expected\");\n    String key = consumeAttributeName(cq, cq.matchChomp('*') ? \"*\" : cq.consumeCssIdentifier());\n    cq.consumeWhitespace();\n    if (cq.isEmpty()) return prefix == '^' ? new Evaluator.AttributeStarting(key) : key.equals(\"*\") ?\n        new Evaluator.AttributeStarting(\"\") : new Evaluator.Attribute(key);\n    Validate.isFalse(prefix || key.equals(\"*\"), \"Attribute value comparison requires an attribute name\");\n    AttributeOperator operator = null;\n    for (AttributeOperator candidate : AttributeOperators) {\n        if (cq.matchChomp(candidate.symbol)) { operator = candidate; break; }\n    }\n    Validate.notNull(operator, \"Attribute operator expected\");\n    AttributeValue operand = consumeAttributeValue(cq, extendedValues);\n    String value = operand.value;\n    CaseSensitivity flag = operand.flag;\n    switch (operator) {\n        case Equals: return new Evaluator.AttributeWithValue(key, value, flag);\n        case NotEquals: return new Evaluator.AttributeWithValueNot(key, value, flag);\n        case StartsWith: return new Evaluator.AttributeWithValueStarting(key, value, flag);\n        case EndsWith: return new Evaluator.AttributeWithValueEnding(key, value, flag);\n        case Contains: return new Evaluator.AttributeWithValueContaining(key, value, flag);\n        case ContainsToken: return new Evaluator.AttributeWithValueContainingToken(key, value, flag);\n        case DashMatch: return new Evaluator.AttributeWithValueDashPrefix(key, value, flag);\n        default: throw new IllegalArgumentException(\"Unknown attribute operator: \" + operator);\n    }\n}\n\nprivate static class AttributeValue {\n    final String value;\n    final CaseSensitivity flag;\n\n    AttributeValue(String value, CaseSensitivity flag) {\n        this.value = value;\n        this.flag = flag;\n    }\n}\n\nprivate static CaseSensitivity attributeCase(String value) {\n    String name = asciiLowerCase(value);\n    return name.equals(\"i\") ? CaseSensitivity.Insensitive :\n        name.equals(\"s\") ? CaseSensitivity.Sensitive : CaseSensitivity.Default;\n}\n\nprivate static String consumeAttributeName(TokenQueue cq, String key) {\n    Validate.notEmpty(key, \"Attribute name expected\");\n    if (cq.matchChomp(':')) {\n        String local = cq.consumeCssIdentifier();\n        Validate.isFalse(key.equals(\"abs\") && local.isEmpty(), \"Absolute attribute key must have a name\");\n        Validate.notEmpty(local, \"Attribute name expected\");\n        key += \":\" + local;\n    }\n    return key;\n}\n\nprivate static AttributeValue consumeAttributeValue(TokenQueue cq, boolean extendedValues) {\n    cq.consumeWhitespace();\n    boolean quoted = cq.matches('\\'') || cq.matches('\"');\n    String value;\n    CaseSensitivity flag = CaseSensitivity.Default;\n    if (extendedValues && !quoted) {\n        StringBuilder out = new StringBuilder();\n        String whitespace = \"\";\n        while (!cq.isEmpty()) {\n            String part = cq.consumeCssValue(true);\n            StringBuilder nextWhitespace = new StringBuilder();\n            while (cq.matchesWhitespace()) nextWhitespace.append(cq.consume());\n            CaseSensitivity nextFlag = attributeCase(part);\n            if (cq.isEmpty() && out.length() != 0 && nextFlag != CaseSensitivity.Default)\n                flag = nextFlag;\n            else\n                out.append(whitespace).append(part);\n            whitespace = nextWhitespace.toString();\n        }\n        value = out.toString();\n    } else {\n        Validate.isFalse(cq.isEmpty(), \"Attribute value expected\");\n        value = cq.consumeCssValue();\n        boolean separated = cq.consumeWhitespace();\n        if (!cq.isEmpty()) {\n            Validate.isTrue(quoted || separated, \"Attribute flag must follow a quoted value or whitespace\");\n            String name = cq.consumeCssIdentifier();\n            flag = attributeCase(name);\n            Validate.isTrue(flag != CaseSensitivity.Default, \"Unknown attribute case flag: \" + asciiLowerCase(name));\n            cq.consumeWhitespace();\n        }\n    }\n    Validate.isTrue(cq.isEmpty(), \"Unexpected token after attribute value\");\n    return new AttributeValue(value, flag);\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InFrameset.process@1504|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InFrameset.process@1504",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 59495534,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 59495534,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:09:29",
+ "duracao_s": 13.51,
+ "tokens_prompt_contados": 15217,
+ "tokens_metodo": 339,
+ "n_predict": 2048,
+ "tokens_prompt": 15218,
+ "tokens_resposta": 1317,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15217,
+  "prompt_n": 1,
+  "prompt_ms": 15.422,
+  "prompt_per_token_ms": 15.422,
+  "prompt_per_second": 64.84243288808196,
+  "predicted_n": 1317,
+  "predicted_ms": 13467.663,
+  "predicted_per_token_ms": 10.233786474164134,
+  "predicted_per_second": 97.71554277828305
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.DocumentType;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.nodes.Range;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.internal.StringUtil.inSorted;\nimport static org.jsoup.parser.HtmlTreeBuilder.isHtmlEl;\nimport static org.jsoup.parser.HtmlTreeBuilder.isSpecial;\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.*;\n\n/**\n * The Tree Builder's current state. Each state embodies the processing for the state, and transitions to other states.\n */\nenum HtmlTreeBuilderState {\n    // ...\n\n    InFrameset {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            if (t.isCharacter()) {\n                processFramesetCharacters(t.asCharacter(), tb, this);\n            } else if (t.isComment()) {\n                tb.insertCommentNode(t.asComment());\n            } else if (t.isDoctype()) {\n                tb.error(this);\n                return false;\n            } else if (t.isStartTag()) {\n                Token.StartTag start = t.asStartTag();\n                switch (start.normalName()) {\n                    case \"html\":\n                        return tb.process(start, InBody);\n                    case \"frameset\":\n                        tb.insertElementFor(start);\n                        break;\n                    case \"frame\":\n                        tb.insertEmptyElementFor(start);\n                        break;\n                    case \"noframes\":\n                        return tb.process(start, InHead);\n                    default:\n                        tb.error(this);\n                        return false;\n                }\n            } else if (t.isEndTag() && t.asEndTag().normalName().equals(\"frameset\")) {\n                if (!tb.currentElementIs(\"frameset\")) {\n                    tb.error(this);\n                    return false;\n                } else {\n                    tb.pop();\n                    if (!tb.isFragmentParsing() && !tb.currentElementIs(\"frameset\")) {\n                        tb.transition(AfterFrameset);\n                    }\n                }\n            } else if (t.isEOF()) {\n                if (!tb.currentElementIs(\"html\")) {\n                    tb.error(this);\n                    return true;\n                }\n            } else {\n                tb.error(this);\n                return false;\n            }\n            return true;\n        }\n    },\n\n    AfterFrameset {\n        @Override boolean process(Token t, HtmlTreeBuilder tb) {\n            if (t.isCharacter()) {\n                processFramesetCharacters(t.asCharacter(), tb, this);\n            } else if (t.isComment()) {\n                tb.insertCommentNode(t.asComment());\n            } else if (t.isDoctype()) {\n                tb.error(this);\n                return false;\n            } else if (t.isStartTag() && t.asStartTag().normalName().equals(\"html\")) {\n                return tb.process(t, InBody);\n            } else if (t.isEndTag() && t.asEndTag().normalName().equals(\"html\")) {\n                tb.transition(AfterAfterFrameset);\n            } else if (t.isStartTag() && t.asStartTag().normalName().equals(\"noframes\")) {\n                return tb.process(t, InHead);\n            } else if (t.isEOF()) {\n                // cool your heels, we're complete\n            } else {\n                tb.error(this);\n                return false;\n            }\n            return true;\n        }\n    },\n    \n    // ...\n\n    private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        String data = character.getData();\n        if (StringUtil.isBlank(data)) {\n            tb.insertCharacterNode(character); // keep the token and its source range; no filtering needed\n            return;\n        }\n\n        tb.error(state);\n        String whitespace = data.replaceAll(\"[^\\\\t\\\\n\\\\f\\\\r ]\", \"\"); // ignore text, but keep whitespace in the same token\n        if (!whitespace.isEmpty()) {\n            character.data(whitespace); // reuse the token to keep its source range\n            tb.insertCharacterNode(character);\n        }\n    }\n\n    // lists of tags to search through\n    static final class Constants {\n        // ...\n    }\n}\n\npublic class HtmlTreeBuilder {\n    // ...\n\n    private void process(Token t) {\n        HtmlTreeBuilderState currentState = this.state();\n        boolean result = currentState.process(t, this);\n        if (!result) {\n            // handle error and reset to initial state\n            reset();\n        } else if (t.isEOF()) {\n            // stop parsing\n            this.stopParsing();\n        }\n    }\n\n    // ...\n}\n```\n\n```java\npublic class HtmlTreeBuilderState {\n    // ...\n\n    private static void mergeAttributes(Token.StartTag source, Element dest) {\n        if (!source.hasAttributes()) return;\n        Attributes destAttrs = dest.attributes();\n        source.finaliseAttributeRanges(source.treeBuilder.settings);\n        for (Attribute attr : source.attributes) { // only iterates public attributes\n            if (destAttrs.size() >= Token.Tag.MaxAttributes) break; // repeated html and body tags share the same limit as a single start tag\n            if (!destAttrs.hasKey(attr.getKey())) {\n                Range.AttributeRange range = attr.sourceRange(); // grab before its parent changes\n                destAttrs.put(attr);\n                NodeInternals.attributeRange(destAttrs, attr.getKey(), range);\n            }\n        }\n    }\n\n    // ...\n}\n```\n\n```java\npublic class HtmlTreeBuilder {\n    // ...\n\n    public void reset() {\n        this.state().reset();\n    }\n\n    private void resetBody() {\n        this.getDocument().appendChild(new DocumentType(\"html\", null, null));\n        this.getDocument().appendChild(new Element(\"html\"));\n        this.getDocument().appendChild(new Element(\"body\"));\n    }\n\n    private void reset() {\n        this.resetBody();\n        this.setHeadElement(null);\n        this.setFormElement(null);\n        this.setFramesetOk(true);\n        this.setBodyReset(true);\n        this.setDocument(new Document());\n        this.setTemplateModeSize(0);\n        this.clearStack();\n    }\n\n    private void stopParsing() {\n        this.getDocument().appendChild(new Element(\"html\"));\n        this.getDocument().appendChild(new Element(\"body\"));\n        this.setBodyReset(true);\n    }\n\n    // ...\n}\n```"
+}

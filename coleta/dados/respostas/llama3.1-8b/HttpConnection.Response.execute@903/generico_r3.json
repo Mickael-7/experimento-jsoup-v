@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.execute@903|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.execute@903",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 2030826903,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2030826903,
+  "n_predict": 2498,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:40:48",
+ "duracao_s": 8.76,
+ "tokens_prompt_contados": 10382,
+ "tokens_metodo": 999,
+ "n_predict": 2498,
+ "tokens_prompt": 10383,
+ "tokens_resposta": 885,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10382,
+  "prompt_n": 1,
+  "prompt_ms": 14.179,
+  "prompt_per_token_ms": 14.179,
+  "prompt_per_second": 70.52683546089287,
+  "predicted_n": 885,
+  "predicted_ms": 8708.754,
+  "predicted_per_token_ms": 9.851531674208145,
+  "predicted_per_second": 101.50705830018852
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic class HttpConnection implements Connection {\n\n    // ...\n\n    @Override\n    public Connection.Response execute() throws IOException {\n        return Response.execute(this.request());\n    }\n\n    // ...\n\n    private static class RequestExecutor {\n        // ...\n    }\n\n    private static RequestExecutor getExecutor(HttpConnection.Request req) {\n        return RequestExecutorFactory.getExecutor(req);\n    }\n\n    private static class RequestExecutorFactory {\n        public static RequestExecutor getExecutor(HttpConnection.Request req) {\n            // ...\n        }\n    }\n\n    private static class RequestExecutor {\n        // ...\n\n        public Connection.Response execute() throws IOException {\n            // ...\n        }\n\n        public void safeClose() {\n            // ...\n        }\n    }\n}\n```\n\n```java\npublic class Response extends HttpConnection.Base<Connection.Response> implements Connection.Response {\n    // ...\n\n    static Response execute(HttpConnection.Request req) throws IOException {\n        // ...\n\n        RequestExecutor executor = getExecutor(req);\n        Response res = null;\n        try {\n            res = executor.execute();\n\n            // ...\n        } catch (IOException e) {\n            // ...\n        } finally {\n            // ...\n        }\n\n        // ...\n    }\n\n    // ...\n\n    public static class RequestExecutor {\n        // ...\n\n        public Connection.Response execute() throws IOException {\n            // ...\n        }\n\n        public void safeClose() {\n            // ...\n        }\n    }\n\n    public static class RequestExecutorFactory {\n        public static RequestExecutor getExecutor(HttpConnection.Request req) {\n            // ...\n        }\n    }\n}\n```\n\n```java\npublic class KeyVal implements Connection.KeyVal {\n    // ...\n\n    public static KeyVal create(String key, String value) {\n        return new KeyVal(key, value);\n    }\n\n    public static KeyVal create(String key, String filename, InputStream stream) {\n        return new KeyVal(key, filename)\n            .inputStream(stream);\n    }\n\n    // ...\n\n    public static class KeyVal {\n        // ...\n\n        public static KeyVal create(String key, String value) {\n            return new KeyVal(key, value);\n        }\n\n        public static KeyVal create(String key, String filename, InputStream stream) {\n            return new KeyVal(key, filename)\n                .inputStream(stream);\n        }\n\n        private KeyVal(String key, String value) {\n            // ...\n        }\n\n        // ...\n    }\n}\n```\n\n```java\npublic class DataUtil {\n    // ...\n\n    public static ControllableInputStream wrap(InputStream stream, int max) {\n        return new ControllableInputStream(stream, max);\n    }\n\n    public static ControllableInputStream wrap(InputStream stream, int max, int timeout) {\n        return new ControllableInputStream(stream, max, timeout);\n    }\n\n    // ...\n\n    public static class ControllableInputStream {\n        // ...\n\n        public void timeout(long startTime, int timeout) {\n            // ...\n        }\n\n        // ...\n    }\n}\n```\n\n```java\npublic class CookieManager {\n    // ...\n\n    public CookieStore getCookieStore() {\n        return cookieStore;\n    }\n\n    // ...\n}\n```\n\n```java\npublic class CookieStore {\n    // ...\n\n    public void add(Cookie cookie) {\n        // ...\n    }\n\n    public void remove(String name) {\n        // ...\n    }\n\n    public void clear() {\n        // ...\n    }\n}\n```\n\n```java\npublic class CookieUtil {\n    // ...\n\n    public static void storeCookies(HttpConnection.Request request, Response response, URL url, Map<String, List<String>> headers) {\n        // ...\n    }\n\n    // ...\n}\n```\n\n```java\npublic class AuthenticationHandler {\n    // ...\n\n    public static void remove() {\n        // ...\n    }\n\n    // ...\n}\n```\n\n```java\npublic class RequestAuthenticator {\n    // ...\n\n    public boolean authenticate(HttpConnection.Request request) {\n        // ...\n    }\n\n    // ...\n}\n```\n\n```java\npublic class RequestDispatch {\n    // ...\n\n    public static RequestExecutor get(HttpConnection.Request request, @Nullable Response previousResponse) {\n        // ...\n    }\n\n    // ...\n}\n```\n\n```java\npublic class Parser {\n    // ...\n\n    public Document parse(InputStream stream, String charset, String baseUri) throws IOException {\n        // ...\n    }\n\n    // ...\n}\n```\n\n```java\npublic class StreamParser {\n    // ...\n\n    public void parse(BufferedReader reader, String baseUri) throws IOException {\n        // ...\n    }\n\n    // ...\n}\n```"
+}

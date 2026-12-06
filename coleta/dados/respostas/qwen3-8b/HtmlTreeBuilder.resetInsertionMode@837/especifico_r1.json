@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.resetInsertionMode@837|especifico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.resetInsertionMode@837",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1422616106,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1422616106,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:31:37",
+ "duracao_s": 11.06,
+ "tokens_prompt_contados": 11022,
+ "tokens_metodo": 459,
+ "n_predict": 2048,
+ "tokens_prompt": 11022,
+ "tokens_resposta": 990,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 11019,
+  "prompt_ms": 1991.39,
+  "prompt_per_token_ms": 0.18072329612487523,
+  "prompt_per_second": 5533.320946675438,
+  "predicted_n": 990,
+  "predicted_ms": 8285.233,
+  "predicted_per_token_ms": 8.377384226491406,
+  "predicted_per_second": 119.36900265810267
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.CDataNode;\nimport org.jsoup.nodes.Comment;\nimport org.jsoup.nodes.DataNode;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.FormElement;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.TextNode;\nimport org.jspecify.annotations.Nullable;\n\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.List;\n\nimport static org.jsoup.parser.HtmlTreeBuilderState.Constants.Headings;\nimport static org.jsoup.parser.HtmlTreeBuilderState.ForeignContent;\nimport static org.jsoup.parser.Parser.*;\n\n/**\n * HTML Tree Builder; creates a DOM from Tokens.\n */\npublic class HtmlTreeBuilder extends TreeBuilder {\n    // ... (other fields and methods remain unchanged)\n\n    /**\n     * Refactored method to reduce cyclomatic complexity and cognitive complexity.\n     */\n    public void resetInsertionMode() {\n        boolean stateChanged = false;\n        HtmlTreeBuilderState originalState = this.state;\n        HtmlTreeBuilderState newState = determineInsertionMode();\n        if (newState != originalState) {\n            this.state = newState;\n            stateChanged = true;\n        }\n        if (stateChanged) {\n            handleStateTransition();\n        }\n    }\n\n    private HtmlTreeBuilderState determineInsertionMode() {\n        if (stack.isEmpty()) {\n            return HtmlTreeBuilderState.InBody;\n        }\n\n        for (int pos = stack.size() - 1; pos >= 0; pos--) {\n            Element node = stack.get(pos);\n            String name = node.normalName();\n\n            switch (name) {\n                case \"td\":\n                case \"th\":\n                    return HtmlTreeBuilderState.InCell;\n                case \"tr\":\n                    return HtmlTreeBuilderState.InRow;\n                case \"tbody\":\n                case \"thead\":\n                case \"tfoot\":\n                    return HtmlTreeBuilderState.InTableBody;\n                case \"caption\":\n                    return HtmlTreeBuilderState.InCaption;\n                case \"colgroup\":\n                    return HtmlTreeBuilderState.InColumnGroup;\n                case \"table\":\n                    return HtmlTreeBuilderState.InTable;\n                case \"template\":\n                    return currentTemplateMode();\n                case \"head\":\n                    return HtmlTreeBuilderState.InHead;\n                case \"body\":\n                    return HtmlTreeBuilderState.InBody;\n                case \"frameset\":\n                    return HtmlTreeBuilderState.InFrameset;\n                case \"html\":\n                    return headElement == null ? HtmlTreeBuilderState.BeforeHead : HtmlTreeBuilderState.AfterHead;\n            }\n        }\n\n        return HtmlTreeBuilderState.InBody;\n    }\n\n    private void handleStateTransition() {\n        switch (state) {\n            case InTable:\n                if (onStack(\"thead\") || onStack(\"tbody\") || onStack(\"tfoot\")) {\n                    transition(HtmlTreeBuilderState.InTableBody);\n                }\n                break;\n            case InTableBody:\n                if (onStack(\"tbody\") || onStack(\"tfoot\") || onStack(\"thead\")) {\n                    transition(HtmlTreeBuilderState.InTableBody);\n                } else if (onStack(\"table\")) {\n                    transition(HtmlTreeBuilderState.InTable);\n                }\n                break;\n            case InCaption:\n                if (onStack(\"table\")) {\n                    transition(HtmlTreeBuilderState.InTable);\n                }\n                break;\n            case InColumnGroup:\n                if (onStack(\"table\")) {\n                    transition(HtmlTreeBuilderState.InTable);\n                }\n                break;\n            case InCell:\n                if (onStack(\"tr\")) {\n                    transition(HtmlTreeBuilderState.InRow);\n                }\n                break;\n            case InRow:\n                if (onStack(\"table\")) {\n                    transition(HtmlTreeBuilderState.InTable);\n                }\n                break;\n            case InHead:\n                if (onStack(\"html\")) {\n                    transition(HtmlTreeBuilderState.AfterHead);\n                }\n                break;\n            case AfterHead:\n                if (onStack(\"html\")) {\n                    transition(HtmlTreeBuilderState.InBody);\n                }\n                break;\n            case InBody:\n                if (onStack(\"body\")) {\n                    transition(HtmlTreeBuilderState.InBody);\n                }\n                break;\n            case InFrameset:\n                if (onStack(\"html\")) {\n                    transition(HtmlTreeBuilderState.InFrameset);\n                }\n                break;\n            case AfterBody:\n                if (onStack(\"html\")) {\n                    transition(HtmlTreeBuilderState.AfterBody);\n                }\n                break;\n            case AfterAfterBody:\n                if (onStack(\"html\")) {\n                    transition(HtmlTreeBuilderState.AfterAfterBody);\n                }\n                break;\n            case AfterAfterFrameset:\n                if (onStack(\"html\")) {\n                    transition(HtmlTreeBuilderState.AfterAfterFrameset);\n                }\n                break;\n        }\n    }\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.AfterHead.process@197|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.AfterHead.process@197",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 2025183025,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2025183025,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:27:32",
+ "duracao_s": 14.9,
+ "tokens_prompt_contados": 15216,
+ "tokens_metodo": 353,
+ "n_predict": 2048,
+ "tokens_prompt": 15217,
+ "tokens_resposta": 1493,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15216,
+  "prompt_n": 1,
+  "prompt_ms": 15.438,
+  "prompt_per_token_ms": 15.438,
+  "prompt_per_second": 64.77522995206633,
+  "predicted_n": 1493,
+  "predicted_ms": 14831.087,
+  "predicted_per_token_ms": 9.940406836461126,
+  "predicted_per_second": 100.59950427099511
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.nodes.Range;\nimport org.jsoup.nodes.Token;\nimport org.jsoup.nodes.Document;\n\nimport java.util.ArrayList;\n\npublic enum HtmlTreeBuilderState {\n    Initial {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    BeforeHtml {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    BeforeHead {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InHead {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    AfterHead {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InBody {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    Text {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InTable {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InTableText {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InCaption {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InColumnGroup {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InTableBody {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InRow {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InCell {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InTemplate {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    AfterBody {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    InFrameset {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    AfterFrameset {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    AfterAfterBody {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    AfterAfterFrameset {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    },\n    ForeignContent {\n        @Override\n        boolean process(Token t, HtmlTreeBuilder tb) {\n            return processToken(t, tb);\n        }\n    };\n\n    private boolean processToken(Token t, HtmlTreeBuilder tb) {\n        if (t == null) {\n            throw new NullPointerException(\"Token cannot be null\");\n        }\n        if (tb == null) {\n            throw new NullPointerException(\"HtmlTreeBuilder cannot be null\");\n        }\n\n        switch (t.type) {\n            case Character:\n                if (t.asCharacter() == null) {\n                    throw new NullPointerException(\"Character token cannot be null\");\n                }\n                return processCharacterToken(t, tb);\n            case Comment:\n                if (t.asComment() == null) {\n                    throw new NullPointerException(\"Comment token cannot be null\");\n                }\n                return processCommentToken(t, tb);\n            case Doctype:\n                if (t.asDoctype() == null) {\n                    throw new NullPointerException(\"Doctype token cannot be null\");\n                }\n                return processDoctypeToken(t, tb);\n            case EOF:\n                return processEoftoken(t, tb);\n            case StartTag:\n                if (t.asStartTag() == null) {\n                    throw new NullPointerException(\"Start tag token cannot be null\");\n                }\n                return processStartTagToken(t, tb);\n            case EndTag:\n                if (t.asEndTag() == null) {\n                    throw new NullPointerException(\"End tag token cannot be null\");\n                }\n                return processEndTagToken(t, tb);\n            default:\n                throw new UnsupportedOperationException(\"Unsupported token type: \" + t.type);\n        }\n    }\n\n    private boolean processCharacterToken(Token.Character c, HtmlTreeBuilder tb) {\n        if (c == null) {\n            throw new NullPointerException(\"Character token cannot be null\");\n        }\n        if (tb == null) {\n            throw new NullPointerException(\"HtmlTreeBuilder cannot be null\");\n        }\n\n        if (c.hasNull) {\n            c.data(c.getData().replace(\"\\u0000\", \"\"));\n        }\n\n        tb.insertCharacterNode(c);\n\n        return true;\n    }\n\n    private boolean processCommentToken(Token.Comment c, HtmlTreeBuilder tb) {\n        if (c == null) {\n            throw new NullPointerException(\"Comment token cannot be null\");\n        }\n        if (tb == null) {\n            throw new NullPointerException(\"HtmlTreeBuilder cannot be null\");\n        }\n\n        tb.insertCommentNode(c);\n\n        return true;\n    }\n\n    private boolean processDoctypeToken(Token.Doctype d, HtmlTreeBuilder tb) {\n        if (d == null) {\n            throw new NullPointerException(\"Doctype token cannot be null\");\n        }\n        if (tb == null) {\n            throw new NullPointerException(\"HtmlTreeBuilder cannot be null\");\n        }\n\n        tb.error(this);\n\n        return false;\n    }\n\n    private boolean processEoftoken(Token.EOF e, HtmlTreeBuilder tb) {\n        if (e == null) {\n            throw new NullPointerException(\"EOF token cannot be null\");\n        }\n        if (tb == null) {\n            throw new NullPointerException(\"HtmlTreeBuilder cannot be null\");\n        }\n\n        tb.error(this);\n\n        return true;\n    }\n\n    private boolean processStartTagToken(Token.StartTag start, HtmlTreeBuilder tb) {\n        if (start == null) {\n            throw new NullPointerException(\"Start tag token cannot be null\");\n        }\n        if (tb == null) {\n            throw new NullPointerException(\"HtmlTreeBuilder cannot be null\");\n        }\n\n        tb.insertElementFor(start);\n\n        return true;\n    }\n\n    private boolean processEndTagToken(Token.EndTag end, HtmlTreeBuilder tb) {\n        if (end == null) {\n            throw new NullPointerException(\"End tag token cannot be null\");\n        }\n        if (tb == null) {\n            throw new NullPointerException(\"HtmlTreeBuilder cannot be null\");\n        }\n\n        tb.error(this);\n\n        return false;\n    }\n}\n```"
+}

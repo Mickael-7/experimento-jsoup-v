@@ -1,0 +1,90 @@
+package org.jsoup.parser;
+
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Attributes;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.parser.Parser.NamespaceMathml;
+import static org.jsoup.parser.Parser.NamespaceSvg;
+
+public class ForeignNames {
+
+    private static final String[] SvgTags = {
+        "altGlyph", "altGlyphDef", "altGlyphItem", "animateColor", "animateMotion",
+        "animateTransform", "clipPath", "feBlend", "feColorMatrix", "feComponentTransfer",
+        "feComposite", "feConvolveMatrix", "feDiffuseLighting", "feDisplacementMap", "feDistantLight",
+        "feDropShadow", "feFlood", "feFuncA", "feFuncB", "feFuncG", "feFuncR",
+        "feGaussianBlur", "feImage", "feMerge", "feMergeNode", "feMorphology",
+        "feOffset", "fePointLight", "feSpecularLighting", "feSpotLight", "feTile",
+        "feTurbulence", "foreignObject", "glyphRef", "linearGradient", "radialGradient", "textPath"
+    };
+
+    private static final String[] SvgAttributes = {
+        "attributeName", "attributeType", "baseFrequency", "baseProfile", "calcMode",
+        "clipPathUnits", "diffuseConstant", "edgeMode", "filterUnits", "glyphRef",
+        "gradientTransform", "gradientUnits", "kernelMatrix", "kernelUnitLength", "keyPoints",
+        "keySplines", "keyTimes", "lengthAdjust", "limitingConeAngle", "markerHeight",
+        "markerUnits", "markerWidth", "maskContentUnits", "maskUnits", "numOctaves",
+        "pathLength", "patternContentUnits", "patternTransform", "patternUnits", "pointsAtX",
+        "pointsAtY", "pointsAtZ", "preserveAlpha", "preserveAspectRatio", "primitiveUnits",
+        "refX", "refY", "repeatCount", "repeatDur", "requiredExtensions",
+        "requiredFeatures", "specularConstant", "specularExponent", "spreadMethod", "startOffset",
+        "stdDeviation", "stitchTiles", "surfaceScale", "systemLanguage", "tableValues",
+        "targetX", "targetY", "textLength", "viewBox", "viewTarget",
+        "xChannelSelector", "yChannelSelector", "zoomAndPan"
+    };
+
+    private ForeignNames() {}
+
+    /**
+     * Use the defined case if there is one, otherwise lowercase.
+     */
+    static String tagName(String name, String namespace) {
+        return useDefinedCase(name, namespace, SvgTags, asciiLowerCase);
+    }
+
+    /**
+     * Use the defined case if there is one, otherwise lowercase.
+     */
+    static String attributeTag(String name, String namespace) {
+        return useDefinedCase(name, namespace, SvgAttributes, asciiLowerCase);
+    }
+
+    /**
+     * Use the defined case if there is one, otherwise lowercase.
+     */
+    private static String useDefinedCase(String name, String namespace, String[] definedCases, String fallback) {
+        if (NamespaceSvg.equals(namespace)) {
+            for (String definedCase : definedCases) {
+                if (equalsIgnoreAsciiCase(definedCase, name)) return definedCase;
+            }
+        }
+        return fallback(name);
+    }
+
+    /**
+     * Use the defined case if there is one, otherwise lowercase.
+     */
+    static String adjustDefinitionUrl(String name, String namespace) {
+        return namespace.equals(NamespaceMathml) && equalsIgnoreAsciiCase(name, "definitionURL") ? "definitionURL" : asciiLowerCase(name);
+    }
+
+    /**
+     * Use the defined case if there is one, otherwise lowercase.
+     */
+    static String adjustKey(String orig, String namespace) {
+        return useDefinedCase(orig, namespace, SvgAttributes, asciiLowerCase(orig));
+    }
+
+    /**
+     * Use the defined case if there is one, otherwise lowercase.
+     */
+    static void normalizeAttributes(Attributes attributes, String namespace) {
+        for (Attribute attribute : attributes) {
+            String orig = attribute.getKey();
+            String adjusted = adjustKey(orig, namespace);
+            if (!adjusted.equals(orig)) attribute.setKey(adjusted);
+        }
+    }
+}

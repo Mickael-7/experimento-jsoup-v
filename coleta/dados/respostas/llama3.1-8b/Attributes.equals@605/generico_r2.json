@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attributes.equals@605|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attributes.equals@605",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 413722973,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 413722973,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:55:05",
+ "duracao_s": 3.65,
+ "tokens_prompt_contados": 5900,
+ "tokens_metodo": 208,
+ "n_predict": 2048,
+ "tokens_prompt": 5901,
+ "tokens_resposta": 405,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5900,
+  "prompt_n": 1,
+  "prompt_ms": 16.067,
+  "prompt_per_token_ms": 16.067,
+  "prompt_per_second": 62.23937262712392,
+  "predicted_n": 405,
+  "predicted_ms": 3613.651,
+  "predicted_per_token_ms": 8.944680693069307,
+  "predicted_per_second": 111.79828932013633
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\npublic boolean equals(@Nullable Object o) {\n    if (this == o) return true;\n    if (o == null || getClass() != o.getClass()) return false;\n\n    Attributes that = (Attributes) o;\n    if (size() != that.size()) return false;\n\n    // Create a map of attribute names to their indices in the keys array\n    Map<String, Integer> keyToIndex = new HashMap<>();\n    for (int i = 0; i < size; i++) {\n        keyToIndex.put(keys[i], i);\n    }\n\n    // Compare the attributes of this and the other attributes\n    for (int i = 0; i < size; i++) {\n        String key = keys[i];\n        if (isInternalKey(key)) continue;\n\n        // Get the index of the key in the other attributes\n        Integer index = keyToIndex.get(that.keys[i]);\n        if (index == null) return false;\n\n        // Compare the values at the indices\n        if (!Objects.equals(vals[i], that.vals[index])) return false;\n    }\n\n    // If all attributes match, return true\n    return true;\n}\n```\n\n```java\n@Override\npublic int hashCode() {\n    int result = 0;\n    Map<String, Integer> keyToIndex = new HashMap<>();\n    for (int i = 0; i < size; i++) {\n        keyToIndex.put(keys[i], i);\n    }\n\n    for (int i = 0; i < size; i++) {\n        String key = keys[i];\n        if (isInternalKey(key)) continue;\n\n        // Get the index of the key in the other attributes\n        Integer index = keyToIndex.get(keys[i]);\n        if (index == null) continue;\n\n        // Add the hash code of the key and value to the result\n        result += 31 * key.hashCode() + Objects.hashCode(vals[i]);\n    }\n\n    return result;\n}\n```"
+}

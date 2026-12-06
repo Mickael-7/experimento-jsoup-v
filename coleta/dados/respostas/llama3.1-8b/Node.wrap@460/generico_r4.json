@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Node.wrap@460|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Node.wrap@460",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 2103790700,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2103790700,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:01:30",
+ "duracao_s": 6.79,
+ "tokens_prompt_contados": 8636,
+ "tokens_metodo": 312,
+ "n_predict": 2048,
+ "tokens_prompt": 8637,
+ "tokens_resposta": 735,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 8636,
+  "prompt_n": 1,
+  "prompt_ms": 13.529,
+  "prompt_per_token_ms": 13.529,
+  "prompt_per_second": 73.91529307413704,
+  "predicted_n": 735,
+  "predicted_ms": 6737.88,
+  "predicted_per_token_ms": 9.179673024523161,
+  "predicted_per_second": 108.93634199481141
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Wrap the supplied HTML around this node.\n\n * @param html HTML to wrap around this node, e.g. {@code <div class=\"head\"></div>}. Can be arbitrarily deep. If\n * the input HTML does not parse to a result starting with an Element, this will be a no-op.\n * @return this node, for chaining.\n */\npublic Node wrap(String html) {\n    Validate.notEmpty(html);\n\n    // Parse context - parent (because wrapping), this, or null\n    Element context =\n        parentNode != null && parentNode instanceof Element ? (Element) parentNode :\n            this instanceof Element ? (Element) this :\n                null;\n    List<Node> wrapChildren = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());\n    Node wrapNode = wrapChildren.get(0);\n    if (!(wrapNode instanceof Element)) // nothing to wrap with; noop\n        return this;\n\n    Element wrap = (Element) wrapNode;\n    Element deepest = getDeepChild(wrap);\n    if (parentNode != null)\n        parentNode.replaceChild(this, wrap);\n    deepest.addChildren(this); // side effect of tricking wrapChildren to lose first\n\n    // remainder (unbalanced wrap, like <div></div><p></p> -- The <p> is remainder\n    if (wrapChildren.size() > 0) {\n        //noinspection ForLoopReplaceableByForEach (beacause it allocates an Iterator which is wasteful here)\n        for (int i = 0; i < wrapChildren.size(); i++) {\n            Node remainder = wrapChildren.get(i);\n            // if no parent, this could be the wrap node, so skip\n            if (wrap == remainder)\n                continue;\n\n            if (remainder.parentNode != null)\n                remainder.parentNode.removeChild(remainder);\n            wrap.after(remainder);\n        }\n    }\n\n    // new method to perform actual wrapping\n    wrapAround(this, wrap, wrapChildren.subList(1, wrapChildren.size()));\n    return this;\n}\n\n/**\n * Wrap the supplied nodes around the specified node.\n\n * @param node node to wrap around\n * @param wrap wrap node\n * @param remainders remaining nodes to wrap around\n */\nprivate void wrapAround(Node node, Element wrap, List<Node> remainders) {\n    if (wrap == null || remainders == null || remainders.isEmpty()) return;\n\n    // Check if the wrap node has a parent\n    if (wrap.parentNode != null) {\n        // If the wrap node has a parent, remove the wrap node from its parent\n        wrap.parentNode.removeChild(wrap);\n    }\n\n    // Move the wrap node to the node's parent\n    wrap.parentNode = (Element) node.parentNode;\n\n    // Re-index the wrap node's children to make room for the remainders\n    wrap.reindexChildren(node.siblingIndex());\n\n    // Add the remainders to the wrap node\n    wrap.addChildren(node.siblingIndex(), remainders.toArray(new Node[0]));\n\n    // Update the node's parent and sibling index\n    node.parentNode = wrap;\n    node.siblingIndex = 0;\n}\n```\n\nNote that I extracted a new method `wrapAround` to perform the actual wrapping, which simplifies the `wrap` method and makes it easier to understand. The `wrapAround` method checks if the wrap node has a parent, removes the wrap node from its parent, moves the wrap node to the node's parent, re-indexes the wrap node's children, adds the remainders to the wrap node, and updates the node's parent and sibling index."
+}

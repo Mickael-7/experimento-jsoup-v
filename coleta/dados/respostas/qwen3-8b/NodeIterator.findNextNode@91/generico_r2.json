@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|NodeIterator.findNextNode@91|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "NodeIterator.findNextNode@91",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 483440021,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 483440021,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:19:50",
+ "duracao_s": 1.67,
+ "tokens_prompt_contados": 977,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 977,
+ "tokens_resposta": 212,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 976,
+  "prompt_n": 1,
+  "prompt_ms": 10.552,
+  "prompt_per_token_ms": 10.552,
+  "prompt_per_second": 94.76876421531463,
+  "predicted_n": 212,
+  "predicted_ms": 1656.347,
+  "predicted_per_token_ms": 7.849985781990521,
+  "predicted_per_second": 127.38876575983171
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate @Nullable T findNextNode() {\n    Node node = current;\n    while (true) {\n        if (node.childNodeSize() > 0) {\n            node = node.childNode(0);\n        } else if (root.equals(node)) {\n            return null;\n        } else if (node.nextSibling() != null) {\n            node = node.nextSibling();\n        } else {\n            while (true) {\n                node = node.parent();\n                if (node == null || root.equals(node)) {\n                    return null;\n                }\n                if (node.nextSibling() != null) {\n                    node = node.nextSibling();\n                    break;\n                }\n            }\n        }\n        if (type.isInstance(node)) {\n            return type.cast(node);\n        }\n    }\n}\n\nprivate void maybeFindNext() {\n    if (next != null) {\n        return;\n    }\n\n    if (currentParent != null && !current.hasParent()) {\n        current = previous;\n    }\n\n    next = findNextNode();\n}\n```"
+}

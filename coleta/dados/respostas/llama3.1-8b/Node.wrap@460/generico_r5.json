@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Node.wrap@460|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Node.wrap@460",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 1427990519,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1427990519,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:01:37",
+ "duracao_s": 6.38,
+ "tokens_prompt_contados": 8636,
+ "tokens_metodo": 312,
+ "n_predict": 2048,
+ "tokens_prompt": 8637,
+ "tokens_resposta": 690,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 8636,
+  "prompt_n": 1,
+  "prompt_ms": 15.231,
+  "prompt_per_token_ms": 15.231,
+  "prompt_per_second": 65.65557087518876,
+  "predicted_n": 690,
+  "predicted_ms": 6340.04,
+  "predicted_per_token_ms": 9.201799709724238,
+  "predicted_per_second": 108.67439322149386
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic Node wrap(String html) {\n    Validate.notEmpty(html);\n\n    // Parse context - parent (because wrapping), this, or null\n    Element context =\n        parentNode != null && parentNode instanceof Element ? (Element) parentNode :\n            this instanceof Element ? (Element) this :\n                null;\n    List<Node> wrapChildren = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());\n    Node wrapNode = wrapChildren.get(0);\n    if (!(wrapNode instanceof Element)) // nothing to wrap with; noop\n        return this;\n\n    Element wrap = (Element) wrapNode;\n    Element deepest = getDeepChild(wrap);\n    if (parentNode != null)\n        parentNode.replaceChild(this, wrap);\n    deepest.addChildren(this); // side effect of tricking wrapChildren to lose first\n\n    // remainder (unbalanced wrap, like <div></div><p></p> -- The <p> is remainder\n    if (wrapChildren.size() > 0) {\n        //noinspection ForLoopReplaceableByForEach (beacuse it allocates an Iterator which is wasteful here)\n        for (int i = 0; i < wrapChildren.size(); i++) {\n            Node remainder = wrapChildren.get(i);\n            // if no parent, this could be the wrap node, so skip\n            if (wrap == remainder)\n                continue;\n\n            if (remainder.parentNode != null)\n                remainder.parentNode.removeChild(remainder);\n            wrap.after(remainder);\n        }\n    }\n    return this;\n}\n```\n\n```java\nprivate static class NodeUtils {\n    // existing code...\n\n    public static Node wrap(Node node, String html) {\n        Validate.notNull(node);\n        Validate.notEmpty(html);\n\n        // Parse context - parent (because wrapping), this, or null\n        Element context =\n            node.parentNode != null && node.parentNode instanceof Element ? (Element) node.parentNode :\n                node instanceof Element ? (Element) node :\n                    null;\n        List<Node> wrapChildren = parser(node).parseFragmentInput(html, context, node.baseUri());\n        Node wrapNode = wrapChildren.get(0);\n        if (!(wrapNode instanceof Element)) // nothing to wrap with; noop\n            return node;\n\n        Element wrap = (Element) wrapNode;\n        Element deepest = getDeepChild(wrap);\n        if (node.parentNode != null)\n            node.parentNode.replaceChild(node, wrap);\n        deepest.addChildren(node); // side effect of tricking wrapChildren to lose first\n\n        // remainder (unbalanced wrap, like <div></div><p></p> -- The <p> is remainder\n        if (wrapChildren.size() > 0) {\n            //noinspection ForLoopReplaceableByForEach (beacuse it allocates an Iterator which is wasteful here)\n            for (int i = 0; i < wrapChildren.size(); i++) {\n                Node remainder = wrapChildren.get(i);\n                // if no parent, this could be the wrap node, so skip\n                if (wrap == remainder)\n                    continue;\n\n                if (remainder.parentNode != null)\n                    remainder.parentNode.removeChild(remainder);\n                wrap.after(remainder);\n            }\n        }\n        return node;\n    }\n\n    // existing code...\n}\n```\n\n```java\npublic Node wrap(String html) {\n    Validate.notEmpty(html);\n\n    return NodeUtils.wrap(this, html);\n}\n```"
+}

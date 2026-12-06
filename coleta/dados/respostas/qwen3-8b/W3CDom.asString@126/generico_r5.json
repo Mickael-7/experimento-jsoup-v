@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|W3CDom.asString@126|generico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "W3CDom.asString@126",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 2044433566,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 2044433566,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:59:43",
+ "duracao_s": 2.49,
+ "tokens_prompt_contados": 5438,
+ "tokens_metodo": 253,
+ "n_predict": 2048,
+ "tokens_prompt": 5438,
+ "tokens_resposta": 280,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5437,
+  "prompt_n": 1,
+  "prompt_ms": 11.966,
+  "prompt_per_token_ms": 11.966,
+  "prompt_per_second": 83.57011532675915,
+  "predicted_n": 280,
+  "predicted_ms": 2432.176,
+  "predicted_per_token_ms": 8.71747670250896,
+  "predicted_per_second": 114.71209320378131
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npublic static String asString(Document doc, @Nullable Map<String, String> properties) {\n    try {\n        DOMSource domSource = new DOMSource(doc);\n        StringWriter writer = new StringWriter();\n        StreamResult result = new StreamResult(writer);\n        TransformerFactory tf = TransformerFactory.newInstance();\n        Transformer transformer = tf.newTransformer();\n        if (properties != null)\n            transformer.setOutputProperties(propertiesFromMap(properties));\n\n        if (doc.getDoctype() != null) {\n            DocumentType doctype = doc.getDoctype();\n            if (!StringUtil.isBlank(doctype.getPublicId()))\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_PUBLIC, doctype.getPublicId());\n            if (!StringUtil.isBlank(doctype.getSystemId()))\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, doctype.getSystemId());\n            else if (doctype.getName().equalsIgnoreCase(\"html\")\n                && StringUtil.isBlank(doctype.getPublicId())\n                && StringUtil.isBlank(doctype.getSystemId()))\n                transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, \"about:legacy-compat\");\n        }\n\n        transformer.transform(domSource, result);\n        return writer.toString();\n\n    } catch (TransformerException e) {\n        throw new IllegalStateException(e);\n    }\n}\n\nstatic Properties propertiesFromMap(Map<String, String> map) {\n    Properties props = new Properties();\n    props.putAll(map);\n    return props;\n}\n```"
+}

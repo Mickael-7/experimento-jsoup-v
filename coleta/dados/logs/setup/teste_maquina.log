@@ -1,0 +1,14 @@
+qwen3-8b: b1-7f6ead1; n_ctx=32768
+  generico   prompt=15220 (csv 15220) n_predict=6643 resposta=6643 finish=length 64.36s (leitura 7254 tk/s, geração 106.8 tk/s)
+    aviso: a resposta atingiu o n_predict (seria classificada como truncada)
+  especifico prompt=15429 (csv 15429) n_predict=6643 resposta=6643 finish=length 66.24s (leitura 6936 tk/s, geração 106.4 tk/s)
+    aviso: a resposta atingiu o n_predict (seria classificada como truncada)
+llama3.1-8b: b1-7f6ead1; n_ctx=32768
+  generico   prompt=15219 (csv 15219) n_predict=6643 resposta=3243 finish=stop 37.43s (leitura 6941 tk/s, geração 92.1 tk/s)
+  especifico prompt=15421 (csv 15421) n_predict=6643 resposta=4596 finish=stop 52.68s (leitura 7584 tk/s, geração 92.8 tk/s)
+verificação:
+  qwen3-8b|HtmlTreeBuilderState.InBody.inBodyStartTag@289|generico|t1: insegura integracao "truncada"
+  qwen3-8b|HtmlTreeBuilderState.InBody.inBodyStartTag@289|especifico|t1: insegura integracao "truncada"
+  llama3.1-8b|HtmlTreeBuilderState.InBody.inBodyStartTag@289|generico|t1: insegura compilacao {"erros": ["/workspace/experimento-jsoup/ferramentas/wt/w1/src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java:[317,9] cannot assign a value to final variable stack", "/workspace/experimento-jsou
+  llama3.1-8b|HtmlTreeBuilderState.InBody.inBodyStartTag@289|especifico|t1: insegura compilacao {"erros": ["/workspace/experimento-jsoup/ferramentas/wt/w1/src/main/java/org/jsoup/parser/HtmlTreeBuilderState.java:[852,25] method anythingElse(org.jsoup.parser.Token,org.jsoup.parser.HtmlTreeBuilder
+problemas: nenhum

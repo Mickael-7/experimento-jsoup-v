@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.implWritePost@1315|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.implWritePost@1315",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 906599944,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 906599944,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:44:25",
+ "duracao_s": 8.48,
+ "tokens_prompt_contados": 10584,
+ "tokens_metodo": 462,
+ "n_predict": 2048,
+ "tokens_prompt": 10585,
+ "tokens_resposta": 855,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10584,
+  "prompt_n": 1,
+  "prompt_ms": 14.42,
+  "prompt_per_token_ms": 14.42,
+  "prompt_per_second": 69.34812760055479,
+  "predicted_n": 855,
+  "predicted_ms": 8422.68,
+  "predicted_per_token_ms": 9.862622950819672,
+  "predicted_per_second": 101.3929058209501
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `implWritePost` refatorado, aplicando as técnicas de Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static void writePost(final HttpConnection.Request req, final OutputStream outputStream) throws IOException {\n    try (OutputStreamWriter osw = new OutputStreamWriter(outputStream, req.postDataCharset());\n         BufferedWriter w = new BufferedWriter(osw)) {\n        implWritePost(req, w, outputStream);\n    }\n}\n\nprivate static void implWritePost(final HttpConnection.Request req, final BufferedWriter w, final OutputStream outputStream) throws IOException {\n    final Collection<Connection.KeyVal> data = req.data();\n    final String boundary = req.mimeBoundary;\n\n    boolean isMultipart = boundary != null;\n    if (isMultipart) {\n        writeMultipartPost(req, w, outputStream, boundary);\n    } else {\n        writeSinglePost(req, w, outputStream);\n    }\n}\n\nprivate static void writeMultipartPost(final HttpConnection.Request req, final BufferedWriter w, final OutputStream outputStream, final String boundary) throws IOException {\n    for (Connection.KeyVal keyVal : req.data()) {\n        w.write(\"--\");\n        w.write(boundary);\n        w.write(\"\\r\\n\");\n        w.write(\"Content-Disposition: form-data; name=\\\"\");\n        w.write(encodeMimeName(keyVal.key()));\n        w.write(\"\\\"\");\n        final InputStream input = keyVal.inputStream();\n        if (input != null) {\n            w.write(\"; filename=\\\"\");\n            w.write(encodeMimeName(keyVal.value()));\n            w.write(\"\\\"\\r\\nContent-Type: \");\n            String contentType = keyVal.contentType();\n            if (contentType != null) {\n                validateMimeContentType(contentType);\n                w.write(contentType);\n            } else {\n                w.write(DefaultUploadType);\n            }\n            w.write(\"\\r\\n\\r\\n\");\n            w.flush();\n            DataUtil.crossStreams(input, outputStream);\n            outputStream.flush();\n        } else {\n            w.write(\"\\r\\n\\r\\n\");\n            w.write(keyVal.value());\n        }\n        w.write(\"\\r\\n\");\n    }\n    w.write(\"--\");\n    w.write(boundary);\n    w.write(\"--\");\n}\n\nprivate static void writeSinglePost(final HttpConnection.Request req, final BufferedWriter w, final OutputStream outputStream) throws IOException {\n    if (req.body instanceof String) {\n        w.write((String) req.body);\n    } else if (req.body instanceof InputStream) {\n        DataUtil.crossStreams((InputStream) req.body, outputStream);\n        outputStream.flush();\n    } else {\n        throw new IllegalStateException();\n    }\n}\n\nprivate static void serialiseRequestUrl(Connection.Request req) throws IOException {\n    UrlBuilder in = new UrlBuilder(req.url());\n\n    for (Connection.KeyVal keyVal : req.data()) {\n        Validate.isFalse(keyVal.hasInputStream(), \"InputStream data not supported in URL query string.\");\n        in.appendKeyVal(keyVal);\n    }\n    req.url(in.build());\n    req.data().clear(); // moved into url as get params\n}\n```\n\nObservações:\n\n*   A função `implWritePost` foi dividida em duas funções mais menores: `writeMultipartPost` e `writeSinglePost`. Isso facilita a leitura e a manutenção do código.\n*   A condição `isMultipart` foi criada para simplificar a lógica da função `implWritePost`. Isso também ajuda a evitar a necessidade de verificar a existência do `boundary` em várias partes do código.\n*   A função `writeMultipartPost` foi implementada para lidar com o caso em que o `boundary` é não nulo. Ela escreve as linhas de cabeçalho e os dados do corpo do formulário.\n*   A função `writeSinglePost` foi implementada para lidar com o caso em que o `boundary` é nulo. Ela escreve apenas o corpo do formulário.\n*   A função `serialiseRequestUrl` permanece inalterada, pois não estava relacionada diretamente com o método `implWritePost`."
+}

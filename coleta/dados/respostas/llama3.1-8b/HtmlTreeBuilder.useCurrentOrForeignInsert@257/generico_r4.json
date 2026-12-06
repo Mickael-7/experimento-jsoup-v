@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.useCurrentOrForeignInsert@257|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.useCurrentOrForeignInsert@257",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1492769289,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1492769289,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:15:52",
+ "duracao_s": 9.52,
+ "tokens_prompt_contados": 10836,
+ "tokens_metodo": 382,
+ "n_predict": 2048,
+ "tokens_prompt": 10837,
+ "tokens_resposta": 950,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10836,
+  "prompt_n": 1,
+  "prompt_ms": 35.882,
+  "prompt_per_token_ms": 35.882,
+  "prompt_per_second": 27.869126581572935,
+  "predicted_n": 950,
+  "predicted_ms": 9459.764,
+  "predicted_per_token_ms": 9.968139093782929,
+  "predicted_per_second": 100.3196274241091
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está o método `useCurrentOrForeignInsert(Token)` refatorado, junto com os novos métodos necessários:\n\n```java\n/**\n * Handles tokens in a noscript island as plain contained markup. This diverges from the spec intentionally so that\n * content is available in the DOM and round-trip serializable, but errant content won't change the parser's context\n * (e.g. an `a` won't kick out of InHead).\n *\n * @param token the token to process\n * @return true if the token should be processed using the current insertion mode, false otherwise\n */\nprivate boolean useCurrentOrForeignInsert(Token token) {\n    // https://html.spec.whatwg.org/multipage/parsing.html#tree-construction\n    // If the stack of open elements is empty\n    if (stack.isEmpty())\n        return true;\n    final Element el = adjustedCurrentElement();\n    final String ns = el.tag().namespace();\n\n    // If the adjusted current node is an element in the HTML namespace\n    if (NamespaceHtml.equals(ns))\n        return true;\n\n    // If the adjusted current node is a MathML text integration point and the token is a start tag whose tag name is neither \"mglyph\" nor \"malignmark\"\n    // If the adjusted current node is a MathML text integration point and the token is a character token\n    if (isMathmlTextIntegration(el)) {\n        if (token.isStartTag()\n                && !\"mglyph\".equals(token.asStartTag().normalName)\n                && !\"malignmark\".equals(token.asStartTag().normalName))\n                return true;\n        if (token.isCharacter())\n                return true;\n    }\n    // If the adjusted current node is a MathML annotation-xml element and the token is a start tag whose tag name is \"svg\"\n    if (Parser.NamespaceMathml.equals(ns)\n        && el.nameIs(\"annotation-xml\")\n        && token.isStartTag()\n        && \"svg\".equals(token.asStartTag().normalName))\n        return true;\n\n    // If the adjusted current node is an HTML integration point and the token is a start tag\n    // If the adjusted current node is an HTML integration point and the token is a character token\n    if (isHtmlIntegration(el)\n        && (token.isStartTag() || token.isCharacter()))\n        return true;\n\n    // If the token is an end-of-file token\n    return token.isEOF();\n}\n\n// Novo método para verificar se um elemento é um ponto de integração de texto MathML\nprivate static boolean isMathmlTextIntegration(Element el) {\n    /*\n    A node é um ponto de integração de texto MathML se for um dos seguintes elementos:\n    Um MathML mi elemento\n    Um MathML mo elemento\n    Um MathML mn elemento\n    Um MathML ms elemento\n    Um MathML mtext elemento\n     */\n    return (Parser.NamespaceMathml.equals(el.tag().namespace())\n        && StringUtil.inSorted(el.normalName(), TagMathMlTextIntegration));\n}\n\n// Novo método para verificar se um elemento é um ponto de integração de HTML\nprivate static boolean isHtmlIntegration(Element el) {\n    /*\n    A node é um ponto de integração de HTML se for um dos seguintes elementos:\n    Um MathML annotation-xml elemento cujo token de início tinha um atributo com o nome \"encoding\" cujo valor era uma ASCII case-insensitive match para a string \"text/html\"\n    Um MathML annotation-xml elemento cujo token de início tinha um atributo com o nome \"encoding\" cujo valor era uma ASCII case-insensitive match para a string \"application/xhtml+xml\"\n    Um elemento de objeto estrangeiro SVG\n    Um elemento de descrição SVG\n    Um elemento de título SVG\n     */\n    if (Parser.NamespaceMathml.equals(el.tag().namespace())\n        && el.nameIs(\"annotation-xml\")) {\n        String encoding = Normalizer.asciiLowerCase(el.attr(\"encoding\"));\n        if (encoding.equals(\"text/html\") || encoding.equals(\"application/xhtml+xml\"))\n            return true;\n    }\n    // nota usando .tagName para atingir o nome do elemento estrangeiro para o caso sensível aqui de foreignObject\n    return Parser.NamespaceSvg.equals(el.tag().namespace()) && StringUtil.in(el.tagName(), TagSvgHtmlIntegration);\n}\n```\n\nEsse refatoramento move a lógica de verificação de integração de texto MathML e HTML para dois métodos separados, facilitando a manutenção e a leitura do código."
+}

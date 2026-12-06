@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.consumeAttributeValue@514|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.consumeAttributeValue@514",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 2080552465,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 2080552465,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:35:03",
+ "duracao_s": 3.48,
+ "tokens_prompt_contados": 6774,
+ "tokens_metodo": 309,
+ "n_predict": 2048,
+ "tokens_prompt": 6774,
+ "tokens_resposta": 441,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6773,
+  "prompt_n": 1,
+  "prompt_ms": 12.618,
+  "prompt_per_token_ms": 12.618,
+  "prompt_per_second": 79.25186241876683,
+  "predicted_n": 441,
+  "predicted_ms": 3424.674,
+  "predicted_per_token_ms": 7.7833499999999995,
+  "predicted_per_second": 128.47938227113002
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\nprivate AttributeValue consumeAttributeValue(TokenQueue cq, boolean extendedValues) {\n    cq.consumeWhitespace();\n    boolean quoted = cq.matches('\\'') || cq.matches('\"');\n    String value;\n    CaseSensitivity flag = CaseSensitivity.Default;\n    if (extendedValues && !quoted) {\n        value = parseExtendedAttributeValue(cq);\n    } else {\n        value = parseQuotedAttributeValue(cq, quoted);\n        if (!quoted) {\n            boolean separated = cq.consumeWhitespace();\n            if (!cq.isEmpty()) {\n                Validate.isTrue(quoted || separated, \"Attribute flag must follow a quoted value or whitespace\");\n                String name = cq.consumeCssIdentifier();\n                flag = attributeCase(name);\n                Validate.isTrue(flag != CaseSensitivity.Default, \"Unknown attribute case flag: \" + asciiLowerCase(name));\n                cq.consumeWhitespace();\n            }\n        }\n    }\n    Validate.isTrue(cq.isEmpty(), \"Unexpected token after attribute value\");\n    return new AttributeValue(value, flag);\n}\n\nprivate String parseExtendedAttributeValue(TokenQueue cq) {\n    StringBuilder out = new StringBuilder();\n    String whitespace = \"\";\n    while (!cq.isEmpty()) {\n        String part = cq.consumeCssValue(true);\n        StringBuilder nextWhitespace = new StringBuilder();\n        while (cq.matchesWhitespace()) nextWhitespace.append(cq.consume());\n        CaseSensitivity nextFlag = attributeCase(part);\n        if (cq.isEmpty() && out.length() != 0 && nextFlag != CaseSensitivity.Default) {\n            flag = nextFlag;\n        } else {\n            out.append(whitespace).append(part);\n            whitespace = nextWhitespace.toString();\n        }\n    }\n    return out.toString();\n}\n\nprivate String parseQuotedAttributeValue(TokenQueue cq, boolean quoted) {\n    Validate.isTrue(!cq.isEmpty(), \"Attribute value expected\");\n    char quote = quoted ? cq.consume() : '\"';\n    StringBuilder value = new StringBuilder();\n    while (!cq.isEmpty()) {\n        char c = cq.consume();\n        if (c == '\\\\' && !cq.isEmpty()) {\n            c = cq.consume();\n        }\n        if (c == quote) {\n            break;\n        }\n        value.append(c);\n    }\n    return value.toString();\n}\n```"
+}

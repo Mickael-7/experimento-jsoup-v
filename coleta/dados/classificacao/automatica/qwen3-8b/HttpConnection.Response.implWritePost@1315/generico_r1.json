@@ -1,0 +1,102 @@
+{
+ "id": "qwen3-8b|HttpConnection.Response.implWritePost@1315|generico|r1",
+ "modelo": "qwen3-8b",
+ "alvo": "HttpConnection.Response.implWritePost@1315",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 241855527,
+ "stop_type": "eos",
+ "tokens_prompt": 10438,
+ "tokens_resposta": 636,
+ "marcas": [
+  "piora_classe"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "writeMultipartFormData(BufferedWriter,OutputStream,Collection<Connection.KeyVal>,String)",
+   "writeMultipartPart(BufferedWriter,OutputStream,Connection.KeyVal,String)",
+   "writeRequestBody(BufferedWriter,OutputStream,Object)",
+   "writeUrlEncodedFormData(BufferedWriter,Collection<Connection.KeyVal>,String)"
+  ],
+  "membros_existentes_ignorados": 0,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/qwen3-8b/HttpConnection.Response.implWritePost_1315/generico_r1",
+ "commit": "54a07391d1b178be21132e427a96198d093d5587",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 12,
+   "cog": 29,
+   "ncss": 51
+  },
+  "metodo_depois": {
+   "cc": 3,
+   "cog": 3,
+   "ncss": 10
+  },
+  "criados": [
+   {
+    "assinatura": "writeMultipartFormData(BufferedWriter,OutputStream,Collection<Connection.KeyVal>,String)",
+    "cc": 2,
+    "cog": 1,
+    "ncss": 8,
+    "alertas": []
+   },
+   {
+    "assinatura": "writeMultipartPart(BufferedWriter,OutputStream,Connection.KeyVal,String)",
+    "cc": 4,
+    "cog": 6,
+    "ncss": 24,
+    "alertas": []
+   },
+   {
+    "assinatura": "writeRequestBody(BufferedWriter,OutputStream,Object)",
+    "cc": 4,
+    "cog": 3,
+    "ncss": 9,
+    "alertas": []
+   },
+   {
+    "assinatura": "writeUrlEncodedFormData(BufferedWriter,Collection<Connection.KeyVal>,String)",
+    "cc": 3,
+    "cog": 4,
+    "ncss": 10,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 276,
+   "soma_cog": 173,
+   "soma_ncss": 749,
+   "n_metodos": 144,
+   "alertas_projeto": 8,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 3,
+    "CyclomaticComplexity": 3,
+    "GodClass": 1,
+    "NcssCount": 1
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 280,
+   "soma_cog": 161,
+   "soma_ncss": 759,
+   "n_metodos": 148,
+   "alertas_projeto": 6,
+   "alertas_por_regra": {
+    "CognitiveComplexity": 2,
+    "CyclomaticComplexity": 2,
+    "GodClass": 1,
+    "NcssCount": 1
+   }
+  }
+ },
+ "classe": "bem_sucedida",
+ "motivo": "",
+ "reduz": [
+  "cc",
+  "cog"
+ ]
+}

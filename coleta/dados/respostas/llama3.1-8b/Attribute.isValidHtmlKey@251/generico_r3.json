@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Attribute.isValidHtmlKey@251|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Attribute.isValidHtmlKey@251",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1457952018,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1457952018,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:54:25",
+ "duracao_s": 2.1,
+ "tokens_prompt_contados": 2862,
+ "tokens_metodo": 138,
+ "n_predict": 2048,
+ "tokens_prompt": 2863,
+ "tokens_resposta": 245,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2862,
+  "prompt_n": 1,
+  "prompt_ms": 11.846,
+  "prompt_per_token_ms": 11.846,
+  "prompt_per_second": 84.41668073611345,
+  "predicted_n": 245,
+  "predicted_ms": 2075.252,
+  "predicted_per_token_ms": 8.505131147540983,
+  "predicted_per_second": 117.57608232638735
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Checks if the key is a valid HTML key.\n *\n * @param key the key to check\n * @return true if the key is valid, false otherwise\n */\npublic static boolean isValidHtmlKey(String key) {\n    return isValidHtmlKey(key, null);\n}\n\n/**\n * Checks if the key is a valid HTML key for the given output settings.\n *\n * @param key the key to check\n * @param out the output settings\n * @return true if the key is valid, false otherwise\n */\npublic static boolean isValidHtmlKey(String key, @Nullable Document.OutputSettings out) {\n    return !htmlKeyReplace.matcher(key).find();\n}\n\nprivate static final Pattern htmlKeyReplace = Pattern.compile(\"[\\\\x00-\\\\x1f\\\\x7f-\\\\x9f \\\"'/=]+\");\n```\n\nAjuste o método `isValidHtmlKey` para chamar o novo método `isValidHtmlKey(String, Document.OutputSettings)`, que agora aceita um objeto `Document.OutputSettings` como parâmetro. O novo método `isValidHtmlKey` verifica se a cadeia de caracteres é válida como chave HTML, ignorando caracteres inválidos."
+}

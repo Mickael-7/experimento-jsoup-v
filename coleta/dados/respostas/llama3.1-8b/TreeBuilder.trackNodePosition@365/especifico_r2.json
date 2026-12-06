@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TreeBuilder.trackNodePosition@365|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TreeBuilder.trackNodePosition@365",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 2076886343,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2076886343,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:03:31",
+ "duracao_s": 7.42,
+ "tokens_prompt_contados": 3168,
+ "tokens_metodo": 318,
+ "n_predict": 2048,
+ "tokens_prompt": 3169,
+ "tokens_resposta": 738,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3168,
+  "prompt_n": 1,
+  "prompt_ms": 12.291,
+  "prompt_per_token_ms": 12.291,
+  "prompt_per_second": 81.36034496786266,
+  "predicted_n": 738,
+  "predicted_ms": 7391.587,
+  "predicted_per_token_ms": 10.029290366350068,
+  "predicted_per_second": 99.7079517565037
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "### Refatoração do método `trackNodePosition(Node, boolean)`\n\n```java\nvoid trackNodePosition(Node node, boolean isStart) {\n    if (!trackSourceRange) return;\n\n    if (isStart && node.sourceRange().isTracked())\n        return; // recreated nodes retain the position of their originating token\n    if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked())\n        return; // an element's first close is its source close\n\n    int startPos = currentToken.startPos();\n    int endPos = currentToken.endPos();\n\n    // handle implicit element open / closes.\n    if (node instanceof Element) {\n        final Element el = (Element) node;\n        if (currentToken.isEOF()) {\n            startPos = endPos = reader.pos();\n        } else if (isStart) { // opening tag\n            if  (!currentToken.isStartTag() || !el.normalName().equals(currentToken.asStartTag().normalName)) {\n                endPos = startPos;\n            }\n        } else { // closing tag\n            if (!el.tag().isEmpty() && !el.tag().isSelfClosing()) {\n                if (!currentToken.isEndTag() || !el.normalName().equals(currentToken.asEndTag().normalName)) {\n                    endPos = startPos;\n                }\n            }\n        }\n    }\n\n    if (isStart)\n        NodeInternals.sourceRange(node, lineMap(), startPos, endPos);\n    else if (node instanceof Element)\n        NodeInternals.endSourceRange((Element) node, lineMap(), startPos, endPos);\n}\n```\n\n### Novo método `getStartPos()` e `getEndPos()`\n\n```java\nint startPos() {\n    return currentToken.startPos();\n}\n\nint endPos() {\n    return currentToken.endPos();\n}\n```\n\n### Novo método `isStartTagMatching()` e `isEndTagMatching()`\n\n```java\nboolean isStartTagMatching(Element el) {\n    return currentToken.isStartTag() && el.normalName().equals(currentToken.asStartTag().normalName);\n}\n\nboolean isEndTagMatching(Element el) {\n    return currentToken.isEndTag() && el.normalName().equals(currentToken.asEndTag().normalName);\n}\n```\n\n### Refatoração do método `trackNodePosition(Node, boolean)`\n\n```java\nvoid trackNodePosition(Node node, boolean isStart) {\n    if (!trackSourceRange) return;\n\n    if (isStart && node.sourceRange().isTracked())\n        return; // recreated nodes retain the position of their originating token\n    if (!isStart && node instanceof Element && ((Element) node).endSourceRange().isTracked())\n        return; // an element's first close is its source close\n\n    int startPos = startPos();\n    int endPos = endPos();\n\n    // handle implicit element open / closes.\n    if (node instanceof Element) {\n        final Element el = (Element) node;\n        if (currentToken.isEOF()) {\n            startPos = endPos = reader.pos();\n        } else {\n            if (isStart && !isStartTagMatching(el)) {\n                endPos = startPos;\n            } else if (!isStart && !isEndTagMatching(el)) {\n                endPos = startPos;\n            }\n        }\n    }\n\n    if (isStart)\n        NodeInternals.sourceRange(node, lineMap(), startPos, endPos);\n    else if (node instanceof Element)\n        NodeInternals.endSourceRange((Element) node, lineMap(), startPos, endPos);\n}\n```"
+}

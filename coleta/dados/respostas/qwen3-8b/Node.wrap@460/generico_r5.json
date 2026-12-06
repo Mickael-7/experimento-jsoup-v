@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Node.wrap@460|generico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Node.wrap@460",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 52059629,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 52059629,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:17:42",
+ "duracao_s": 3.44,
+ "tokens_prompt_contados": 8628,
+ "tokens_metodo": 312,
+ "n_predict": 2048,
+ "tokens_prompt": 8628,
+ "tokens_resposta": 428,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 8627,
+  "prompt_n": 1,
+  "prompt_ms": 15.201,
+  "prompt_per_token_ms": 15.201,
+  "prompt_per_second": 65.78514571409775,
+  "predicted_n": 428,
+  "predicted_ms": 3376.578,
+  "predicted_per_token_ms": 7.907676814988291,
+  "predicted_per_second": 126.45939172736422
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    /**\n     * Wrap the supplied HTML around this node.\n     *\n     * @param html HTML to wrap around this node, e.g. {@code <div class=\"head\"></div>}. Can be arbitrarily deep. If\n     *             the input HTML does not parse to a result starting with an Element, this will be a no-op.\n     * @return this node, for chaining.\n     */\n    public Node wrap(String html) {\n        Validate.notEmpty(html);\n\n        Element context = getContextElement();\n        List<Node> wrapChildren = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());\n        Node wrapNode = wrapChildren.get(0);\n        if (!(wrapNode instanceof Element)) // nothing to wrap with; noop\n            return this;\n\n        Element wrap = (Element) wrapNode;\n        Element deepest = getDeepChild(wrap);\n        Node parent = parentNode;\n\n        if (parent != null) {\n            parent.replaceChild(this, wrap);\n        }\n\n        deepest.addChildren(this); // side effect of tricking wrapChildren to lose first\n\n        // remainder (unbalanced wrap, like <div></div><p></p> -- The <p> is remainder\n        if (wrapChildren.size() > 0) {\n            for (int i = 0; i < wrapChildren.size(); i++) {\n                Node remainder = wrapChildren.get(i);\n                if (remainder == wrap) continue;\n\n                if (remainder.parentNode != null) {\n                    remainder.parentNode.removeChild(remainder);\n                }\n                wrap.after(remainder);\n            }\n        }\n\n        return this;\n    }\n\n    private Element getContextElement() {\n        return parentNode != null && parentNode instanceof Element\n            ? (Element) parentNode\n            : this instanceof Element\n                ? (Element) this\n                : null;\n    }\n\n    private static Element getDeepChild(Element el) {\n        Element child = el.firstElementChild();\n        while (child != null) {\n            el = child;\n            child = child.firstElementChild();\n        }\n        return el;\n    }\n```"
+}

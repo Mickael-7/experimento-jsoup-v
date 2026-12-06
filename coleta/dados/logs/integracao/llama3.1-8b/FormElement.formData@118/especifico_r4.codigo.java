@@ -1,0 +1,53 @@
+/**
+ * Get the data that this form submits. The returned list is a copy of the data, and changes to the contents of the
+ * list will not be reflected in the DOM.
+ * @return a list of key vals
+ */
+public List<Connection.KeyVal> formData() {
+    return accumulateFormData(elements());
+}
+
+private List<Connection.KeyVal> accumulateFormData(Elements formEls) {
+    ArrayList<Connection.KeyVal> data = new ArrayList<>();
+
+    // iterate the form control elements and accumulate their values
+    for (Element el : formEls) {
+        if (!el.tag().isFormSubmittable()) continue; // contents are form listable, superset of submitable
+        if (el.hasAttr("disabled")) continue; // skip disabled form inputs
+        String name = el.attr("name");
+        if (name.length() == 0) continue;
+        String type = el.attr("type");
+
+        if (type.equalsIgnoreCase("button") || type.equalsIgnoreCase("image")) continue; // browsers don't submit these
+
+        if (el.nameIs("select")) {
+            data.addAll(accumulateSelectData(el));
+        } else if ("checkbox".equalsIgnoreCase(type) || "radio".equalsIgnoreCase(type)) {
+            // only add checkbox or radio if they have the checked attribute
+            if (el.hasAttr("checked")) {
+                final String val = el.val().length() > 0 ? el.val() : "on";
+                data.add(HttpConnection.KeyVal.create(name, val));
+            }
+        } else {
+            data.add(HttpConnection.KeyVal.create(name, el.val()));
+        }
+    }
+    return data;
+}
+
+private List<Connection.KeyVal> accumulateSelectData(Element el) {
+    ArrayList<Connection.KeyVal> data = new ArrayList<>();
+
+    Elements options = el.select("option[selected]");
+    boolean set = false;
+    for (Element option : options) {
+        data.add(HttpConnection.KeyVal.create(el.attr("name"), option.val()));
+        set = true;
+    }
+    if (!set) {
+        Element option = el.selectFirst("option");
+        if (option != null)
+            data.add(HttpConnection.KeyVal.create(el.attr("name"), option.val()));
+    }
+    return data;
+}

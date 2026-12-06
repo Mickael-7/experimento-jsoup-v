@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.parsePseudoSelector@281|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.parsePseudoSelector@281",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 961944487,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 961944487,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:15:38",
+ "duracao_s": 14.76,
+ "tokens_prompt_contados": 6989,
+ "tokens_metodo": 526,
+ "n_predict": 2048,
+ "tokens_prompt": 6990,
+ "tokens_resposta": 1611,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6989,
+  "prompt_n": 1,
+  "prompt_ms": 13.477,
+  "prompt_per_token_ms": 13.477,
+  "prompt_per_second": 74.20048972323217,
+  "predicted_n": 1611,
+  "predicted_ms": 14721.427,
+  "predicted_per_token_ms": 9.14374347826087,
+  "predicted_per_second": 109.36439789430739
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a versão refatorada do método `parsePseudoSelector()`:\n```java\nprivate Evaluator parsePseudoSelector() {\n    final String pseudo = tq.consumeCssIdentifier();\n    return switch (pseudo) {\n        case \"lt\" -> new Evaluator.IndexLessThan(consumeIndex());\n        case \"gt\" -> new Evaluator.IndexGreaterThan(consumeIndex());\n        case \"eq\" -> new Evaluator.IndexEquals(consumeIndex());\n        case \"has\" -> has();\n        case \"is\" -> is();\n        case \"contains\" -> contains(false);\n        case \"containsOwn\" -> contains(true);\n        case \"containsWholeText\" -> containsWholeText(false);\n        case \"containsWholeOwnText\" -> containsWholeText(true);\n        case \"containsData\" -> containsData();\n        case \"matches\" -> matches(false);\n        case \"matchesAttr\" -> matchesAttr();\n        case \"matchesOwn\" -> matches(true);\n        case \"matchesWholeText\" -> matchesWholeText(false);\n        case \"matchesWholeOwnText\" -> matchesWholeText(true);\n        case \"not\" -> not();\n        case \"nth-child\" -> cssNthChild(false, false);\n        case \"nth-last-child\" -> cssNthChild(true, false);\n        case \"nth-of-type\" -> cssNthChild(false, true);\n        case \"nth-last-of-type\" -> cssNthChild(true, true);\n        case \"first-child\" -> new Evaluator.IsFirstChild();\n        case \"last-child\" -> new Evaluator.IsLastChild();\n        case \"first-of-type\" -> new Evaluator.IsFirstOfType();\n        case \"last-of-type\" -> new Evaluator.IsLastOfType();\n        case \"only-child\" -> new Evaluator.IsOnlyChild();\n        case \"only-of-type\" -> new Evaluator.IsOnlyOfType();\n        case \"empty\" -> new Evaluator.IsEmpty();\n        case \"blank\" -> new NodeEvaluator.BlankValue();\n        case \"scope\" -> new Evaluator.IsScope();\n        case \"root\" -> new Evaluator.IsRoot();\n        case \"matchText\" -> throw new Selector.SelectorParseException(\":matchText is no longer supported. Use Element#selectNodes(String, Class) with selector ::text and class TextNode instead.\"); // todo remove this in 1.25.1\n        default -> {\n            throw new Selector.SelectorParseException(\"Could not parse query '%s': unexpected token at '%s'\", query, tq.remainder());\n        }\n    };\n}\n```\nE aqui estão as novas classes e métodos criados para refatorar o código:\n```java\nprivate static final class AttributeValue {\n    final String value;\n    final CaseSensitivity flag;\n\n    AttributeValue(String value, CaseSensitivity flag) {\n        this.value = value;\n        this.flag = flag;\n    }\n}\n\nstatic Evaluator matchesAttr() {\n    Validate.isTrue(tq.matchChomp('('), \":matchesAttr requires an attribute name and regex\");\n    tq.consumeWhitespace();\n    String key = consumeAttributeName(tq, tq.consumeCssIdentifier());\n    tq.consumeWhitespace();\n    Validate.isTrue(tq.matchChomp(','), \":matchesAttr requires an attribute name and regex\");\n    tq.consumeWhitespace();\n    String pattern = tq.chompBalancedRemainder('(', ')');\n    Validate.notEmpty(pattern, \":matchesAttr requires a regex\");\n    return new Evaluator.AttributeWithValueMatching(key, Regex.compile(pattern));\n}\n\nprivate Evaluator has() {\n    String err = \":has() must have a selector\";\n    SelectorGroup group = parseNestedSelectorGroup(err);\n    return new HasEvaluator(group.toString(), planTraversals(group));\n}\n\nprivate List<Traversal> planTraversals(SelectorGroup group) {\n    List<Traversal> traversals = new ArrayList<>();\n    ArrayList<Evaluator> alternatives = new ArrayList<>();\n    boolean startsAtSibling = false, descend = false, nextSiblingOnly = false;\n    for (ComplexSelector selector : group.selectors) {\n        char leading = selector.leadingCombinator;\n        boolean siblings = leading == '+' || leading == '~';\n        boolean trees = selector.compounds.size() > 1 || !siblings && leading != '>';\n        boolean nextOnly = leading == '+' && !selector.wantsNodes() &&\n            !selector.combinators.contains('+') && !selector.combinators.contains('~');\n        if (!alternatives.isEmpty() &&\n            (siblings != startsAtSibling || trees != descend || nextOnly != nextSiblingOnly)) {\n            traversals.add(new Traversal(alternatives, startsAtSibling, descend, nextSiblingOnly));\n            alternatives = new ArrayList<>();\n        }\n        alternatives.add(selector.relativeEvaluator());\n        startsAtSibling = siblings;\n        descend = trees;\n        nextSiblingOnly = nextOnly;\n    }\n    traversals.add(new Traversal(alternatives, startsAtSibling, descend, nextSiblingOnly));\n    return traversals;\n}\n\nprivate Evaluator is() {\n    return parseNested(StructuralEvaluator.Is::new, \":is() must have a selector\");\n}\n\nprivate Evaluator parseNested(Function<Evaluator, Evaluator> func, String err) {\n    return func.apply(parseNestedSelectorGroup(err).evaluator());\n}\n\nprivate SelectorGroup parseNestedSelectorGroup(String err) {\n    Validate.isTrue(tq.matchChomp('('), err);\n    tq.consumeWhitespace();\n    Validate.isTrue(!tq.isEmpty() && !tq.matches(')'), err);\n    consumeStructuralStep();\n    SelectorGroup group = parseSelectorGroup();\n    Validate.isTrue(tq.matchChomp(')'), err);\n    return group;\n}\n\nprivate void consumeStructuralStep() {\n    Validate.isTrue(++complexity <= MaxQueryComplexity, \"Query complexity exceeds maximum of \" + MaxQueryComplexity);\n}\n```\nE aqui estão as novas classes e métodos criados para refatorar o código:\n```java\nstatic Evaluator contains(boolean own) {\n    String query = own ? \":containsOwn\" : \":contains\";\n    String searchText = TokenQueue.unescape(consumeParens());\n    Validate.notEmpty(searchText, query + \"(text) query must not be empty\");\n\n    if (inNodeContext)\n        return new NodeEvaluator.ContainsValue(searchText);\n\n    return own\n        ? new Evaluator.ContainsOwnText(searchText)\n        : new Evaluator.ContainsText(searchText);\n}\n\nstatic Evaluator containsWholeText(boolean own) {\n    String query = own ? \":containsWholeOwnText\" : \":containsWholeText\";\n    String searchText = TokenQueue.unescape(consumeParens());\n    Validate.notEmpty(searchText, query + \"(text) query must not be empty\");\n    return own\n        ? new Evaluator.ContainsWholeOwnText(searchText)\n        : new Evaluator.ContainsWholeText(searchText);\n}\n\nstatic Evaluator containsData() {\n    String searchText = TokenQueue.unescape(consumeParens());\n    Validate.notEmpty(searchText, \":containsData(text) query must not be empty\");\n    return new Evaluator.ContainsData(searchText);\n}\n\nstatic Evaluator matches(boolean own) {\n    String query = own ? \":matchesOwn\" : \":matches\";\n    Regex pattern = consumeRegex(query);\n\n    if (inNodeContext)\n        return new NodeEvaluator.MatchesValue(pattern);\n\n    return own\n        ? new Evaluator.MatchesOwn(pattern)\n        : new Evaluator.Matches(pattern);\n}\n\nstatic Evaluator matchesWholeText(boolean own) {\n    String query = own ? \":matchesWholeOwnText\" : \":matchesWholeText\";\n    Regex pattern = consumeRegex(query);\n    return own\n        ? new Evaluator.MatchesWholeOwnText(pattern)\n        : new Evaluator.MatchesWholeText(pattern);\n}\n\nstatic Regex consumeRegex(String pseudo) {\n    String regex = consumeParens();\n    Validate.notEmpty(regex, pseudo + \"(regex) query must not be empty\");\n    return Regex.compile(regex);\n}\n```"
+}

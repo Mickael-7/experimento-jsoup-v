@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Node.addChildren@618|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Node.addChildren@618",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 125645461,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 125645461,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:02:55",
+ "duracao_s": 3.23,
+ "tokens_prompt_contados": 8639,
+ "tokens_metodo": 371,
+ "n_predict": 2048,
+ "tokens_prompt": 8640,
+ "tokens_resposta": 346,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 8639,
+  "prompt_n": 1,
+  "prompt_ms": 15.11,
+  "prompt_per_token_ms": 15.11,
+  "prompt_per_second": 66.18133686300463,
+  "predicted_n": 346,
+  "predicted_ms": 3193.083,
+  "predicted_per_token_ms": 9.25531304347826,
+  "predicted_per_second": 108.04604828624873
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprotected void addChildren(int index, Node... children) {\n    Validate.notNull(children);\n    if (children.length == 0) return;\n    validateChildren(children);\n\n    final List<Node> nodes = ensureChildNodes();\n    assert this instanceof Element;\n    Element parent = (Element) this;\n\n    // fast path - if used as a wrap (index=0, children = child[0].parent.children - do inplace\n    final Node firstParent = children[0].parent();\n    if (firstParent != null && firstParent.childNodeSize() == children.length) {\n        boolean sameList = true;\n        final List<Node> firstParentNodes = firstParent.ensureChildNodes();\n        // identity check contents to see if same\n        int i = children.length;\n        while (i-- > 0) {\n            if (children[i] != firstParentNodes.get(i)) {\n                sameList = false;\n                break;\n            }\n        }\n        if (sameList) { // moving, so OK to empty firstParent and short-circuit\n            firstParent.empty();\n            nodes.addAll(index, Arrays.asList(children));\n            i = children.length;\n            while (i-- > 0) {\n                children[i].setParentNodeUnchecked(parent);\n            }\n            if (parent.hasValidChildren())\n                parent.reindexChildren(index);\n            return;\n        }\n    }\n\n    nodes.addAll(index, Arrays.asList(children));\n    // detaching incoming siblings may have invalidated the unchanged prefix\n    if (parent.hasValidChildren())\n        parent.reindexChildren(index);\n\n    // Reparent each child\n    for (Node child : children) {\n        child.setParentNodeUnchecked(parent);\n    }\n}\n```"
+}

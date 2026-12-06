@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InFrameset.process@1504|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InFrameset.process@1504",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 333876893,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 333876893,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:09:10",
+ "duracao_s": 19.47,
+ "tokens_prompt_contados": 15217,
+ "tokens_metodo": 339,
+ "n_predict": 2048,
+ "tokens_prompt": 15218,
+ "tokens_resposta": 1601,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 15188,
+  "prompt_ms": 2068.144,
+  "prompt_per_token_ms": 0.13616960758493546,
+  "prompt_per_second": 7343.782637959447,
+  "predicted_n": 1601,
+  "predicted_ms": 16314.916,
+  "predicted_per_token_ms": 10.1968225,
+  "predicted_per_second": 98.06976634142647
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Attributes;\nimport org.jsoup.nodes.Document;\nimport org.jsoup.nodes.DocumentType;\nimport org.jsoup.nodes.Element;\nimport org.jsoup.nodes.Node;\nimport org.jsoup.nodes.NodeInternals;\nimport org.jsoup.nodes.Range;\nimport org.jsoup.nodes.Token;\nimport org.jsoup.nodes.TreeBuilder;\nimport org.jsoup.nodes.TreeBuilderState;\nimport org.jsoup.nodes.TreeBuilderFactory;\nimport org.jsoup.nodes.TreeBuilderState.Constants;\nimport org.jsoup.nodes.TreeBuilderStateState;\nimport org.jsoup.nodes.TokeniserState;\nimport org.jsoup.nodes.TreeBuilderStateState.Constants;\n\nimport java.util.ArrayList;\n\npublic class HtmlTreeBuilderState {\n    private final TokeniserState originalState;\n    private final TreeBuilderStateState state;\n\n    public HtmlTreeBuilderState(TokeniserState originalState, TreeBuilderStateState state) {\n        this.originalState = originalState;\n        this.state = state;\n    }\n\n    public boolean process(Token t, HtmlTreeBuilder tb) {\n        return state.process(t, tb);\n    }\n\n    public static class Constants {\n        static final String[] InHeadEmpty = new String[]{\"base\", \"basefont\", \"bgsound\", \"link\"};\n        static final String[] InHeadRaw = new String[]{\"noframes\", \"style\"};\n        static final String[] InHeadEnd = new String[]{\"body\", \"br\", \"html\"};\n        static final String[] AfterHeadBody = new String[]{\"body\", \"br\", \"html\"};\n        static final String[] BeforeHtmlToHead = new String[]{\"body\", \"br\", \"head\", \"html\", };\n        static final String[] InBodyStartToHead = new String[]{\"base\", \"basefont\", \"bgsound\", \"link\", \"meta\", \"noframes\", \"script\", \"style\", \"template\", \"title\"};\n        static final String[] InBodyStartPClosers = new String[]{\"address\", \"article\", \"aside\", \"blockquote\", \"center\", \"details\", \"dialog\", \"dir\", \"div\", \"dl\",\n            \"fieldset\", \"figcaption\", \"figure\", \"footer\", \"header\", \"hgroup\", \"main\", \"menu\", \"nav\", \"ol\",\n            \"p\", \"search\", \"section\", \"summary\", \"ul\"};\n        static final String[] Headings = new String[]{\"h1\", \"h2\", \"h3\", \"h4\", \"h5\", \"h6\"};\n        static final String[] InBodyStartLiBreakers = new String[]{\"address\", \"div\", \"p\"};\n        static final String[] DdDt = new String[]{\"dd\", \"dt\"};\n        static final String[] InBodyStartApplets = new String[]{\"applet\", \"marquee\", \"object\"};\n        static final String[] InBodyStartMedia = new String[]{\"param\", \"source\", \"track\"};\n        static final String[] InBodyStartInputAttribs = new String[]{\"action\", \"name\", \"prompt\"};\n        static final String[] InBodyStartDrop = new String[]{\"caption\", \"col\", \"colgroup\", \"frame\", \"head\", \"tbody\", \"td\", \"tfoot\", \"th\", \"thead\", \"tr\"};\n        static final String[] InBodyEndClosers = new String[]{\"address\", \"article\", \"aside\", \"blockquote\", \"button\", \"center\", \"details\", \"dialog\", \"dir\", \"div\",\n            \"dl\", \"fieldset\", \"figcaption\", \"figure\", \"footer\", \"header\", \"hgroup\", \"listing\", \"main\", \"menu\",\n            \"nav\", \"ol\", \"pre\", \"search\", \"section\", \"select\", \"summary\", \"ul\"};\n        static final String[] InBodyEndOtherErrors = new String[] {\"body\", \"dd\", \"dt\", \"html\", \"li\", \"optgroup\", \"option\", \"p\", \"rb\", \"rp\", \"rt\", \"rtc\", \"tbody\", \"td\", \"tfoot\", \"th\", \"thead\", \"tr\"};\n        static final String[] InBodyEndAdoptionFormatters = new String[]{\"a\", \"b\", \"big\", \"code\", \"em\", \"font\", \"i\", \"nobr\", \"s\", \"small\", \"strike\", \"strong\", \"tt\", \"u\"};\n        static final String[] InTableToBody = new String[]{\"tbody\", \"tfoot\", \"thead\"};\n        static final String[] InTableAddBody = new String[]{\"td\", \"th\", \"tr\"};\n        static final String[] InTableToHead = new String[]{\"script\", \"style\", \"template\"};\n        static final String[] InCellNames = new String[]{\"td\", \"th\"};\n        static final String[] InCellBody = new String[]{\"body\", \"caption\", \"col\", \"colgroup\", \"html\"};\n        static final String[] InCellTable = new String[]{ \"table\", \"tbody\", \"tfoot\", \"thead\", \"tr\"};\n        static final String[] InCellCol = new String[]{\"caption\", \"col\", \"colgroup\", \"tbody\", \"td\", \"tfoot\", \"th\", \"thead\", \"tr\"};\n        static final String[] InTableEndErr = new String[]{\"body\", \"caption\", \"col\", \"colgroup\", \"html\", \"tbody\", \"td\", \"tfoot\", \"th\", \"thead\", \"tr\"};\n        static final String[] InTableFoster = new String[]{\"table\", \"tbody\", \"tfoot\", \"thead\", \"tr\"};\n        static final String[] InTableBodyExit = new String[]{\"caption\", \"col\", \"colgroup\", \"tbody\", \"tfoot\", \"thead\"};\n        static final String[] InTableBodyEndIgnore = new String[]{\"body\", \"caption\", \"col\", \"colgroup\", \"html\", \"td\", \"th\", \"tr\"};\n        static final String[] InRowMissing = new String[]{\"caption\", \"col\", \"colgroup\", \"tbody\", \"tfoot\", \"thead\", \"tr\"};\n        static final String[] InRowIgnore = new String[]{\"body\", \"caption\", \"col\", \"colgroup\", \"html\", \"td\", \"th\"};\n        static final String[] InTableEndIgnore = new String[]{\"tbody\", \"tfoot\", \"thead\"};\n        static final String[] InCaptionIgnore = new String[]{\"body\", \"col\", \"colgroup\", \"html\", \"tbody\", \"td\", \"tfoot\", \"th\", \"thead\", \"tr\"};\n        static final String[] InTemplateToHead = new String[] {\"base\", \"basefont\", \"bgsound\", \"link\", \"meta\", \"noframes\", \"script\", \"style\", \"template\", \"title\"};\n        static final String[] InTemplateToTable = new String[] {\"caption\", \"colgroup\", \"tbody\", \"tfoot\", \"thead\"};\n        static final String[] InForeignToHtml = new String[] {\"b\", \"big\", \"blockquote\", \"body\", \"br\", \"center\", \"code\", \"dd\", \"div\", \"dl\", \"dt\", \"em\", \"embed\", \"h1\", \"h2\", \"h3\", \"h4\", \"h5\", \"h6\", \"head\", \"hr\", \"i\", \"img\", \"li\", \"listing\", \"menu\", \"meta\", \"nobr\", \"ol\", \"p\", \"pre\", \"ruby\", \"s\", \"small\", \"span\", \"strike\", \"strong\", \"sub\", \"sup\", \"table\", \"tt\", \"u\", \"ul\", \"var\"};\n    }\n\n    public static HtmlTreeBuilderState getInitialState() {\n        return new HtmlTreeBuilderState(TokeniserState.Initial, TreeBuilderStateState.Initial);\n    }\n}\n```"
+}

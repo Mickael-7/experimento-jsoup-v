@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.insertAdopted@542|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.insertAdopted@542",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 591060451,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 591060451,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:16:56",
+ "duracao_s": 8.99,
+ "tokens_prompt_contados": 10837,
+ "tokens_metodo": 188,
+ "n_predict": 2048,
+ "tokens_prompt": 10838,
+ "tokens_resposta": 715,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 10808,
+  "prompt_ms": 1507.341,
+  "prompt_per_token_ms": 0.1394653034789045,
+  "prompt_per_second": 7170.242168162348,
+  "predicted_n": 715,
+  "predicted_ms": 6683.372,
+  "predicted_per_token_ms": 9.360464985994398,
+  "predicted_per_second": 106.83229962360318
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Inserts a node into the target, applying foster parenting when required.\n *\n * @param node the node to insert\n * @param target the target element\n */\nvoid insertNode(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        insertInFosterParent(node);\n    } else {\n        insertionTarget(target).appendChild(node);\n    }\n}\n\n/**\n * Inserts a node at the foster parenting location.\n *\n * @param node the node to insert\n */\nvoid insertInFosterParent(Node node) {\n    for (int pos = stack.size() - 1; pos >= 0; pos--) {\n        Element el = stack.get(pos);\n        if (isHtmlEl(el, \"template\")) {\n            el.appendChild(node);\n            return;\n        }\n        if (isHtmlEl(el, \"table\")) {\n            Element parent = el.parent();\n            if (parent != null) {\n                el.before(node);\n            } else {\n                insertionTarget(stack.get(pos - 1)).appendChild(node);\n            }\n            return;\n        }\n    }\n    // https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node\n    // fragment case: insert into the first element on the stack (the html element)\n    insertionTarget(stack.get(0)).appendChild(node);\n}\n\n/**\n * Inserts a node into the target, without foster parenting.\n *\n * @param node the node to insert\n * @param target the target element\n */\nvoid insertNodeWithoutFoster(Node node, Element target) {\n    insertionTarget(target).appendChild(node);\n}\n```\n\n```java\nvoid insertAdopted(Node node, Element target) {\n    if (fosterInserts && isHtmlEl(target, InTableFoster)) {\n        insertAdopted(node, target, null);\n    } else {\n        insertAdopted(node, target, null);\n    }\n}\n```\n\n```java\n/**\n * Moves a node for adoption agency recovery to its adjusted insertion location.\n *\n * @param node the node to insert\n * @param target the target element\n * @param before the node to insert before, or null to append\n */\nstatic void insertAdopted(Node node, Element target, @Nullable Node before) {\n    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm\n    // 4.15: If lastNode's parent is non-null, then remove lastNode.\n    if (node.parent() != null) {\n        node.remove();\n    }\n    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.\n    if (node.parent() != null || (before != null && before.parent() != target)) {\n        return;\n    }\n    if (target instanceof Document && target.childrenSize() != 0) {\n        return;\n    }\n    for (Node ancestor = target; ancestor != null; ancestor = ancestor.parent()) {\n        if (ancestor == node) {\n            return;\n        }\n    }\n    if (before == null) {\n        target.appendChild(node);\n    } else {\n        before.before(node);\n    }\n}\n```\n\n```java\n/**\n * Inserts a node for adoption agency recovery to its adjusted insertion location.\n *\n * @param node the node to insert\n */\nvoid insertAdopted(Node node) {\n    insertAdopted(node, insertionTarget(node));\n}\n```"
+}

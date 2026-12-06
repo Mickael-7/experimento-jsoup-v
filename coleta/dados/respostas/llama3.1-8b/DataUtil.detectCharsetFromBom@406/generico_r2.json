@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|DataUtil.detectCharsetFromBom@406|generico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "DataUtil.detectCharsetFromBom@406",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1030075774,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1030075774,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:39:21",
+ "duracao_s": 4.18,
+ "tokens_prompt_contados": 4400,
+ "tokens_metodo": 366,
+ "n_predict": 2048,
+ "tokens_prompt": 4401,
+ "tokens_resposta": 475,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4400,
+  "prompt_n": 1,
+  "prompt_ms": 12.325,
+  "prompt_per_token_ms": 12.325,
+  "prompt_per_second": 81.13590263691684,
+  "predicted_n": 475,
+  "predicted_ms": 4158.24,
+  "predicted_per_token_ms": 8.772658227848101,
+  "predicted_per_second": 113.99053445688561
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Read the first 4 bytes of the stream to detect the charset from a BOM.\n * @param input input stream to detect BOM from\n * @return detected charset, or null if no BOM was found\n * @throws IOException if an exception occurs whilst reading from the input stream\n */\nprivate static @Nullable String detectCharsetFromBom(ControllableInputStream input) throws IOException {\n    byte[] bom = new byte[4];\n    input.mark(bom.length);\n    //noinspection ResultOfMethodCallIgnored\n    input.read(bom, 0, 4);\n    input.reset();\n\n    // 16 and 32 decoders consume the BOM to determine be/le; utf-8 should be consumed here\n    if (bom[0] == 0x00 && bom[1] == 0x00 && bom[2] == (byte) 0xFE && bom[3] == (byte) 0xFF || // BE\n        bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE && bom[2] == 0x00 && bom[3] == 0x00) { // LE\n        return \"UTF-32\"; // and I hope it's on your system\n    } else if (bom[0] == (byte) 0xFE && bom[1] == (byte) 0xFF || // BE\n        bom[0] == (byte) 0xFF && bom[1] == (byte) 0xFE) {\n        return \"UTF-16\"; // in all Javas\n    } else if (bom[0] == (byte) 0xEF && bom[1] == (byte) 0xBB && bom[2] == (byte) 0xBF) {\n        input.mark(3); // mark the position where the BOM ends\n        input.reset(); // reset the stream to the beginning\n        return \"UTF-8\"; // in all Javas\n    }\n    return null;\n}\n```\n\nNovos métodos:\n\nNenhum novo método foi criado. O método `detectCharsetFromBom` foi refatorado para melhorar a qualidade do código."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.readToken@154|especifico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.readToken@154",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 2086590869,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 2086590869,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:27:50",
+ "duracao_s": 4.84,
+ "tokens_prompt_contados": 11015,
+ "tokens_metodo": 135,
+ "n_predict": 2048,
+ "tokens_prompt": 11015,
+ "tokens_resposta": 191,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 11012,
+  "prompt_ms": 2136.512,
+  "prompt_per_token_ms": 0.19401670904467855,
+  "prompt_per_second": 5154.195249078872,
+  "predicted_n": 191,
+  "predicted_ms": 1928.763,
+  "predicted_per_token_ms": 10.151384210526315,
+  "predicted_per_second": 98.50873331767563
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\nToken readToken() {\n    if (noscriptState == null && useCurrentOrForeignInsert(tokeniser.charPending)) {\n        switch (state) {\n            case Initial:\n            case BeforeHtml:\n            case BeforeHead:\n            case InHead:\n            case AfterHead:\n            case InColumnGroup:\n            case AfterBody:\n            case AfterAfterBody:\n            case AfterAfterFrameset:\n                return readWhitespaceToken();\n        }\n    }\n    return tokeniser.read();\n}\n\nprivate Token readWhitespaceToken() {\n    return tokeniser.readWhitespace();\n}\n\n@Override\nprotected boolean process(Token token) {\n    if (noscriptState != null && state != HtmlTreeBuilderState.Text) {\n        return processNoscriptToken(token);\n    }\n    return dispatchProcess(token, this);\n}\n\nprivate boolean dispatchProcess(Token token, HtmlTreeBuilderState state) {\n    return state.process(token, this);\n}\n```"
+}

@@ -1,0 +1,40 @@
+{
+ "id": "qwen3-8b|Printer.Pretty.textTrim@132|especifico|r2",
+ "modelo": "qwen3-8b",
+ "alvo": "Printer.Pretty.textTrim@132",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1739167876,
+ "stop_type": "eos",
+ "tokens_prompt": 2217,
+ "tokens_resposta": 2017,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 2,
+  "novos": [
+   "trimLeadingWhitespace(TextNode,int)",
+   "trimTrailingWhitespace(TextNode,int)"
+  ],
+  "membros_existentes_ignorados": 13,
+  "forma_resposta": "unidade_completa"
+ },
+ "ramo": "sol/qwen3-8b/Printer.Pretty.textTrim_132/especifico_r2",
+ "commit": "b838a1103b937d6cfb3c075668a10cbb5f6bc84e",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "2",
+   "0",
+   "0"
+  ],
+  "testes_falhos": [
+   "PrinterTest.spaceAfterSpanInBlock",
+   "XmlTreeBuilderTest.prettyFormatsTextInline",
+   "org.jsoup.nodes.PrinterTest.spaceAfterSpanInBlock",
+   "org.jsoup.parser.XmlTreeBuilderTest.prettyFormatsTextInline"
+  ]
+ }
+}

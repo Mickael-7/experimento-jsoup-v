@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|UrlBuilder.appendToAscii@88|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "UrlBuilder.appendToAscii@88",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1188665335,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1188665335,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:44:51",
+ "duracao_s": 2.96,
+ "tokens_prompt_contados": 1058,
+ "tokens_metodo": 267,
+ "n_predict": 2048,
+ "tokens_prompt": 1059,
+ "tokens_resposta": 351,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1058,
+  "prompt_n": 1,
+  "prompt_ms": 11.431,
+  "prompt_per_token_ms": 11.431,
+  "prompt_per_second": 87.48141020033243,
+  "predicted_n": 351,
+  "predicted_ms": 2947.558,
+  "predicted_per_token_ms": 8.421594285714285,
+  "predicted_per_second": 118.74236232162352
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n    for (int i = 0; i < s.length(); i++) {\n        int c = s.codePointAt(i);\n        if (c == ' ') {\n            appendSpace(sb, spaceAsPlus);\n        } else if (c == '%') { // if already a valid escape, pass; otherwise, escape\n            if (i < s.length() - 2 && isHex(s.charAt(i + 1)) && isHex(s.charAt(i + 2))) {\n                appendEscape(sb, s.charAt(i + 1), s.charAt(i + 2));\n                i += 2; // skip the next two characters\n            } else {\n                appendEscape(sb, '2', '5');\n            }\n        } else if (c < 0x20 || c >= 0x7f || unsafeCharacters.indexOf(c) != -1) { // ascii control, past ascii, or otherwise unsafe\n            appendEscape(sb, c);\n            if (Character.charCount(c) == 2) i++; // advance past supplemental\n        } else {\n            appendChar(sb, (char) c);\n        }\n    }\n}\n\nprivate static void appendSpace(StringBuilder sb, boolean spaceAsPlus) throws UnsupportedEncodingException {\n    if (spaceAsPlus) {\n        sb.append('+');\n    } else {\n        sb.append(\"%20\");\n    }\n}\n\nprivate static void appendEscape(StringBuilder sb, char... chars) throws UnsupportedEncodingException {\n    sb.append('%').append(String.valueOf(chars));\n}\n\nprivate static void appendChar(StringBuilder sb, char c) {\n    sb.append(c);\n}\n```"
+}

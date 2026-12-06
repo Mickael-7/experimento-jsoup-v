@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|TokenQueue.consumeCssString@446|generico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssString@446",
+ "prompt": "generico",
+ "repeticao": 2,
+ "semente": 1678114640,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1678114640,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:17:48",
+ "duracao_s": 6.74,
+ "tokens_prompt_contados": 4680,
+ "tokens_metodo": 170,
+ "n_predict": 2048,
+ "tokens_prompt": 4680,
+ "tokens_resposta": 892,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4679,
+  "prompt_n": 1,
+  "prompt_ms": 11.944,
+  "prompt_per_token_ms": 11.944,
+  "prompt_per_second": 83.72404554588077,
+  "predicted_n": 892,
+  "predicted_ms": 6701.828,
+  "predicted_per_token_ms": 7.521692480359148,
+  "predicted_per_second": 132.94880143149004
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    /**\n     * Consume a CSS string from the queue, handling escapes and quotes.\n     * @return The consumed CSS string without the surrounding quotes.\n     */\n    public String consumeCssString() {\n        char quote = consume();\n        Validate.isTrue(quote == '\\'' || quote == '\"', \"CSS string must start with a quote\");\n        StringBuilder out = new StringBuilder();\n        while (!isEmpty()) {\n            char c = consume();\n            if (c == quote) {\n                return out.toString();\n            }\n            if (c == '\\\\') {\n                if (isEmpty()) {\n                    out.append(Replacement);\n                    continue;\n                }\n                char next = current();\n                if (isNewline(next)) {\n                    char newline = consume();\n                    if (newline == '\\r' && current() == '\\n') {\n                        advance();\n                    }\n                } else {\n                    consumeCssEscapeSequenceInto(out);\n                }\n            } else {\n                Validate.isFalse(isNewline(c), \"Unescaped newline in CSS string\");\n                out.append(c == Unicode_Null ? Replacement : c);\n            }\n        }\n        throw new IllegalArgumentException(\"Unclosed CSS string\");\n    }\n\n    /**\n     * Helper method to consume a CSS escape sequence and append the result to the given StringBuilder.\n     * @param out The StringBuilder to append the escaped character to.\n     */\n    private void consumeCssEscapeSequenceInto(StringBuilder out) {\n        char firstEscaped = consume();\n        if (!StringUtil.isHexDigit(firstEscaped)) {\n            out.append(firstEscaped);\n            return;\n        }\n        reader.unconsume(); // Put back the first hex digit\n        String hexString = reader.consumeMatching(StringUtil::isHexDigit, 6); // consume up to 6 hex digits\n        int codePoint;\n        try {\n            codePoint = Integer.parseInt(hexString, 16);\n        } catch (NumberFormatException e) {\n            throw new IllegalArgumentException(\"Invalid escape sequence: \" + hexString, e);\n        }\n        if (isValidCodePoint(codePoint)) {\n            out.appendCodePoint(codePoint);\n        } else {\n            out.append(Replacement);\n        }\n\n        if (!isEmpty()) {\n            char c = current();\n            if (c == '\\r') {\n                advance();\n                if (!isEmpty() && current() == '\\n') {\n                    advance();\n                }\n            } else if (c == ' ' || c == '\\t' || isNewline(c)) {\n                advance();\n            }\n        }\n    }\n\n    /**\n     * Helper method to check if a code point is valid for CSS identifiers.\n     * @param codePoint The code point to check.\n     * @return true if the code point is valid, false otherwise.\n     */\n    private static boolean isValidCodePoint(int codePoint) {\n        return codePoint != 0 && Character.isValidCodePoint(codePoint) && !Character.isSurrogate((char) codePoint);\n    }\n\n    /**\n     * Helper method to check if a character is a newline.\n     * @param c The character to check.\n     * @return true if the character is a newline, false otherwise.\n     */\n    private static boolean isNewline(char c) {\n        return c == '\\n' || c == '\\r' || c == '\\f';\n    }\n\n    /**\n     * Helper method to check if a character is a non-ASCII code point.\n     * @param c The character to check.\n     * @return true if the character is non-ASCII, false otherwise.\n     */\n    private static boolean isNonAscii(char c) {\n        return c >= '\\u0080';\n    }\n\n    /**\n     * Helper method to check if a character is an identifier start.\n     * @param c The character to check.\n     * @return true if the character is an identifier start, false otherwise.\n     */\n    private static boolean isIdentStart(char c) {\n        return c == '_' || StringUtil.isAsciiLetter(c) || isNonAscii(c);\n    }\n\n    /**\n     * Helper method to check if a character is an identifier.\n     * @param c The character to check.\n     * @return true if the character is an identifier, false otherwise.\n     */\n    private static boolean isIdent(char c) {\n        return c == Hyphen_Minus || StringUtil.isDigit(c) || isIdentStart(c);\n    }\n```"
+}

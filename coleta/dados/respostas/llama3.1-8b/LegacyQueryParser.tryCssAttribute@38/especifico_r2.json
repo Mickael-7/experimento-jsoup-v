@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|LegacyQueryParser.tryCssAttribute@38|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "LegacyQueryParser.tryCssAttribute@38",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 213119191,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 213119191,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:07:03",
+ "duracao_s": 5.23,
+ "tokens_prompt_contados": 1213,
+ "tokens_metodo": 261,
+ "n_predict": 2048,
+ "tokens_prompt": 1214,
+ "tokens_resposta": 583,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1213,
+  "prompt_n": 1,
+  "prompt_ms": 11.565,
+  "prompt_per_token_ms": 11.565,
+  "prompt_per_second": 86.4677907479464,
+  "predicted_n": 583,
+  "predicted_ms": 5206.886,
+  "predicted_per_token_ms": 8.946539518900344,
+  "predicted_per_second": 111.77506094813675
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `tryCssAttribute` aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\n/**\n * Tries CSS case flags or {@code |=}, leaving the query untouched if legacy parsing is needed.\n */\nprivate static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {\n    String attribute;\n    try {\n        attribute = QueryParser.peekCssAttribute(query, tq.pos(), false);\n    } catch (Selector.SelectorParseException e) {\n        return null; // raw regexes may contain delimiters that aren't balanced CSS\n    }\n    return parseCssAttribute(attribute, tq, query);\n}\n\nprivate static boolean isDashPrefix(String attribute) {\n    return attribute.matches(\"|=\");\n}\n\nprivate static boolean isMatchingAnyFlag(String attribute) {\n    return attribute.matches(\"~=\");\n}\n\nprivate static boolean hasAttributeFlag(String attribute) {\n    return LegacyMatching.hasAttributeFlag(attribute);\n}\n\nprivate static boolean hasCaseFlag(String attribute) {\n    return LegacyMatching.hasCaseFlag(attribute);\n}\n\nprivate static @Nullable Evaluator parseCssAttribute(String attribute, TokenQueue tq, String query) {\n    if (isMatchingAnyFlag(attribute)) return null;\n\n    if (isDashPrefix(attribute)) {\n        try (TokenQueue css = new TokenQueue(attribute)) {\n            return parseCssAttributeWithDashPrefix(css, query);\n        }\n    } else if (hasCaseFlag(attribute)) {\n        try (TokenQueue css = new TokenQueue(attribute)) {\n            return parseCssAttributeWithCaseFlag(css, query);\n        }\n    } else {\n        return null;\n    }\n}\n\nprivate static @Nullable Evaluator parseCssAttributeWithDashPrefix(TokenQueue css, String query) {\n    try {\n        Evaluator eval = QueryParser.cssAttribute(css, false);\n        if (eval instanceof Evaluator.AttributeKeyPair &&\n            ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {\n            QueryParser.consumeAttribute(tq, attribute);\n            return eval;\n        }\n        // [attr= i] has no flag; preserve the leading space in its legacy value\n    } catch (IllegalArgumentException e) {\n        return null;\n    }\n    return null;\n}\n\nprivate static @Nullable Evaluator parseCssAttributeWithCaseFlag(TokenQueue css, String query) {\n    try {\n        Evaluator eval = QueryParser.cssAttribute(css, false);\n        QueryParser.consumeAttribute(tq, attribute);\n        return eval;\n    } catch (IllegalArgumentException e) {\n        return null;\n    }\n}\n```\n\nEssa refatoração extrai funções para cada condição e remove a complexidade ciclomática do método original. Além disso, utiliza cláusulas de guarda para melhorar a leitura e a manutenção do código."
+}

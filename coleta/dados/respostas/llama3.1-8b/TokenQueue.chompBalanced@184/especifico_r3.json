@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.chompBalanced@184|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.chompBalanced@184",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1213972745,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1213972745,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:57:44",
+ "duracao_s": 6.03,
+ "tokens_prompt_contados": 4852,
+ "tokens_metodo": 367,
+ "n_predict": 2048,
+ "tokens_prompt": 4853,
+ "tokens_resposta": 676,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4852,
+  "prompt_n": 1,
+  "prompt_ms": 14.227,
+  "prompt_per_token_ms": 14.227,
+  "prompt_per_second": 70.28888732691361,
+  "predicted_n": 676,
+  "predicted_ms": 6002.848,
+  "predicted_per_token_ms": 8.893108148148148,
+  "predicted_per_second": 112.44662533517425
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `chompBalanced`:\n\n```java\nprivate boolean isEscaped() {\n    if (!isEmpty()) {\n        char c = current();\n        return c == Esc;\n    }\n    return false;\n}\n\nprivate boolean isSingleQuote() {\n    return matches('\\'');\n}\n\nprivate boolean isDoubleQuote() {\n    return matches('\"');\n}\n\nprivate boolean isOpenDelimiter(char c) {\n    return c == current() && !isEscaped() && !isSingleQuote() && !isDoubleQuote();\n}\n\nprivate boolean isCloseDelimiter(char c) {\n    return c == current() && !isEscaped() && !isSingleQuote() && !isDoubleQuote();\n}\n\nprivate String chompBalancedHelper(char open, char close, int depth) {\n    StringBuilder accum = StringUtil.borrowBuilder();\n    char prev = 0;\n\n    do {\n        if (isEmpty()) break;\n        char c = consume();\n        if (prev == Esc) {\n            if (c == 'Q') {\n                accum.append(c);\n                inRegexQE = true;\n            } else if (c == 'E') {\n                accum.append(c);\n                inRegexQE = false;\n            } else {\n                accum.append(c);\n            }\n        } else {\n            if (inSingle || inDouble || inRegexQE) {\n                accum.append(c);\n            } else if (isOpenDelimiter(c)) {\n                depth++;\n                if (depth > 1) accum.append(c); // don't include the outer match pair in the return\n            } else if (isCloseDelimiter(c)) {\n                depth--;\n                if (depth > 0) accum.append(c);\n            } else {\n                accum.append(c);\n            }\n        }\n        prev = c;\n    } while (depth > 0);\n\n    String out = StringUtil.releaseBuilder(accum);\n    if (depth > 0) {\n        reader.rewindToMark(); // restore position if we don't have a balanced string\n        Validate.fail(\"Did not find balanced marker at '\" + out + \"'\");\n    }\n    return out;\n}\n\nprivate String chompBalanced(char open, char close) {\n    return chompBalanced(open, close, 0);\n}\n\nprivate String chompBalancedRemainder(char open, char close) {\n    return chompBalanced(open, close, 1);\n}\n```\n\nE aqui está a refatoração dos métodos relacionados:\n\n```java\nprivate boolean inSingle = false;\nprivate boolean inDouble = false;\nprivate boolean inRegexQE = false;\n\nprivate boolean isOpenDelimiter(char c) {\n    return c == current() && !isEscaped() && !isSingleQuote() && !isDoubleQuote();\n}\n\nprivate boolean isCloseDelimiter(char c) {\n    return c == current() && !isEscaped() && !isSingleQuote() && !isDoubleQuote();\n}\n\nprivate String chompBalancedHelper(char open, char close, int depth) {\n    // ...\n}\n\nprivate String chompBalanced(char open, char close) {\n    return chompBalancedHelper(open, close, 0);\n}\n\nprivate String chompBalancedRemainder(char open, char close) {\n    return chompBalancedHelper(open, close, 1);\n}\n```"
+}

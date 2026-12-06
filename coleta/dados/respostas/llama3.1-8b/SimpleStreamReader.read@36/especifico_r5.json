@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|SimpleStreamReader.read@36|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "SimpleStreamReader.read@36",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 485122580,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 485122580,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:52:50",
+ "duracao_s": 5.43,
+ "tokens_prompt_contados": 1008,
+ "tokens_metodo": 264,
+ "n_predict": 2048,
+ "tokens_prompt": 1009,
+ "tokens_resposta": 600,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1008,
+  "prompt_n": 1,
+  "prompt_ms": 12.055,
+  "prompt_per_token_ms": 12.055,
+  "prompt_per_second": 82.9531314807134,
+  "predicted_n": 600,
+  "predicted_ms": 5411.262,
+  "predicted_per_token_ms": 9.033826377295492,
+  "predicted_per_second": 110.6950652176886
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate int readFully(CharBuffer charBuf, boolean readFully) throws IOException {\n    CoderResult result = decoder.decode(byteBuf, charBuf, readFully);\n    if (result.isUnderflow()) {\n        if (readFully || !charBuf.hasRemaining() || (charBuf.position() > 0) && !hasAvailableBytes())\n            return -1;\n        int read = bufferUp();\n        if (read < 0) {\n            readFully = true;\n            if ((charBuf.position() == 0) && (!byteBuf.hasRemaining()))\n                return -1;\n        }\n    } else if (result.isOverflow()) {\n        return 0;\n    } else {\n        result.throwException();\n    }\n    return 0;\n}\n\nprivate int read(CharBuffer charBuf) throws IOException {\n    Validate.notNull(byteBuf); // can't read after close\n    CoderResult result = decoder.decode(byteBuf, charBuf, false);\n    if (result.isUnderflow()) {\n        if (!charBuf.hasRemaining() || (charBuf.position() > 0) && !hasAvailableBytes())\n            return -1;\n        int read = bufferUp();\n        if (read < 0) {\n            if ((charBuf.position() == 0) && (!byteBuf.hasRemaining()))\n                return -1;\n        }\n    } else if (result.isOverflow()) {\n        return 0;\n    } else {\n        result.throwException();\n    }\n    return 0;\n}\n\nprivate int readIncomplete(CharBuffer charBuf) throws IOException {\n    CoderResult result = decoder.decode(byteBuf, charBuf, false);\n    if (result.isOverflow()) return 0;\n    result.throwException();\n    return 0;\n}\n\n@Override\npublic int read(char[] charArray, int off, int len) throws IOException {\n    Validate.notNull(byteBuf); // can't read after close\n    CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);\n    if (charBuf.position() != 0) charBuf = charBuf.slice();\n\n    int count = 0;\n    while (charBuf.hasRemaining()) {\n        if (charBuf.position() == 0) {\n            count += readFully(charBuf, false);\n        } else {\n            count += readIncomplete(charBuf);\n        }\n    }\n\n    if (count == 0) {\n        if (hasAvailableBytes()) {\n            int read = bufferUp();\n            if (read < 0) {\n                if (count == 0 && (charBuf.position() == 0) && (!byteBuf.hasRemaining()))\n                    return -1;\n            } else {\n                count += read;\n            }\n        }\n    }\n\n    if (count > 0) decoder.reset();\n    if (charBuf.position() == 0) {\n        return count == 0 ? -1 : 0;\n    }\n    return count;\n}\n```"
+}

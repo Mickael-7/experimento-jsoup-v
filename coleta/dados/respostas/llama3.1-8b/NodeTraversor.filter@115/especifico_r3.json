@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.filter@115|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.filter@115",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1098854769,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1098854769,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:11:22",
+ "duracao_s": 6.67,
+ "tokens_prompt_contados": 1731,
+ "tokens_metodo": 395,
+ "n_predict": 2048,
+ "tokens_prompt": 1732,
+ "tokens_resposta": 778,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1731,
+  "prompt_n": 1,
+  "prompt_ms": 11.374,
+  "prompt_per_token_ms": 11.374,
+  "prompt_per_second": 87.91981712678037,
+  "predicted_n": 778,
+  "predicted_ms": 6648.589,
+  "predicted_per_token_ms": 8.5567425997426,
+  "predicted_per_second": 116.86690213517485
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a versão refatorada do método `filter(NodeFilter, Node)` da classe `NodeTraversor`:\n\n```java\n/**\n * Run a depth-first controllable traversal of the root and all of its descendants.\n * @param filter NodeFilter visitor.\n * @param root the root node point to traverse.\n * @return The filter result of the root node, or {@link FilterResult#STOP}.\n\n * @see NodeFilter\n */\npublic static FilterResult filter(NodeFilter filter, Node root) {\n    return traverse(filter, root, 0);\n}\n\nprivate static FilterResult traverse(NodeFilter filter, Node node, int depth) {\n    FilterResult result = filter.head(node, depth);\n    if (result == FilterResult.STOP)\n        return result;\n    if (result == FilterResult.CONTINUE && node.childNodeSize() > 0) {\n        return traverse(filter, node.childNode(0), depth + 1);\n    }\n    return traverseTail(filter, node, depth);\n}\n\nprivate static FilterResult traverseTail(NodeFilter filter, Node node, int depth) {\n    FilterResult result = FilterResult.CONTINUE;\n    while (true) {\n        assert node != null; // depth > 0, so has parent\n        if (!(node.nextSibling() == null && depth > 0)) break;\n        result = filter.tail(node, depth);\n        if (result == FilterResult.STOP)\n            return result;\n        Node prev = node; // In case we need to remove it below.\n        node = node.parentNode();\n        depth--;\n        if (result == FilterResult.REMOVE)\n            prev.remove(); // Remove AFTER finding parent.\n        result = FilterResult.CONTINUE; // Parent was not pruned.\n    }\n    return traverseTailOrSibling(filter, node, depth);\n}\n\nprivate static FilterResult traverseTailOrSibling(NodeFilter filter, Node node, int depth) {\n    FilterResult result = filter.tail(node, depth);\n    if (result == FilterResult.STOP)\n        return result;\n    if (node == root)\n        return result;\n    Node prev = node; // In case we need to remove it below.\n    node = node.nextSibling();\n    if (result == FilterResult.REMOVE)\n        prev.remove(); // Remove AFTER finding sibling.\n    return result;\n}\n```\n\nNesta versão refatorada, o método `filter(NodeFilter, Node)` foi dividido em três métodos privados: `traverse(NodeFilter, Node, int)`, `traverseTail(NodeFilter, Node, int)` e `traverseTailOrSibling(NodeFilter, Node, int)`. Cada um desses métodos tem uma responsabilidade específica e é mais fácil de entender e manter. Além disso, a complexidade ciclomática e cognitiva do método foram reduzidas.\n\nAqui estão as razões pelas quais fui refatorar o código de acordo com as práticas de refatoração:\n\n*   **Extrair Função**: O método `filter(NodeFilter, Node)` era muito grande e complexo, então foi necessário extrair funções menores que tivessem responsabilidades específicas.\n*   **Decompor Condicional**: O método `filter(NodeFilter, Node)` continha um grande condicional, então foi necessário decompor esse condicional em funções menores e mais fáceis de entender.\n*   **Substituir Condicional Aninhada por Cláusulas de Guarda**: Em vez de usar condicionais aninhados, usei cláusulas de guarda para controlar a execução do método.\n\nEssas práticas de refatoração ajudaram a tornar o código mais legível, mantável e escalável."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.AfterAttributeValue_quoted.read@810|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.AfterAttributeValue_quoted.read@810",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 97535950,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 97535950,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:43:00",
+ "duracao_s": 9.81,
+ "tokens_prompt_contados": 12555,
+ "tokens_metodo": 172,
+ "n_predict": 2048,
+ "tokens_prompt": 12556,
+ "tokens_resposta": 766,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 12526,
+  "prompt_ms": 1525.177,
+  "prompt_per_token_ms": 0.12176089733354621,
+  "prompt_per_second": 8212.817266454977,
+  "predicted_n": 766,
+  "predicted_ms": 7384.833,
+  "predicted_per_token_ms": 9.653376470588235,
+  "predicted_per_second": 103.59069731163859
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.Normalizer;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.nodes.DocumentType;\n\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;\n\n/**\n * States and transition activations for the Tokeniser.\n */\nenum TokeniserState {\n    // ... (rest of the enum)\n\n    /**\n     * Reads an XML doctype internal subset as opaque text so it can be re-emitted without parsing declarations.\n     * Only used when in XML mode; HTML spec will drop these as Bogus.\n     */\n    DoctypeInternalSubset {\n        @Override\n        void read(Tokeniser t, CharacterReader r) {\n            readDoctypeInternalSubset(t, r, this);\n        }\n    };\n\n    abstract void read(Tokeniser t, CharacterReader r);\n\n    // ... (rest of the class)\n}\n\n/**\n * Reads an XML doctype internal subset as opaque text so it can be re-emitted without parsing declarations.\n * Only used when in XML mode; HTML spec will drop these as Bogus.\n *\n * @param t Tokeniser.\n * @param r CharacterReader.\n */\nprivate static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {\n    final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;\n    byte context = None;\n    TokenData subset = t.doctypePending.internalSubset;\n\n    while (true) {\n        char c = r.consume();\n        switch (c) {\n            case '\\'':\n                subset.append(c);\n                if (context == None) context = SingleQuote;\n                else if (context == SingleQuote) context = None;\n                break;\n            case '\"':\n                subset.append(c);\n                if (context == None) context = DoubleQuote;\n                else if (context == DoubleQuote) context = None;\n                break;\n            case '<':\n                subset.append(c);\n                if (context == None) {\n                    if (r.matchConsume(\"!--\")) {\n                        subset.append(\"!--\");\n                        context = Comment;\n                    } else if (r.matchConsume(\"?\")) {\n                        subset.append('?');\n                        context = ProcessingInstruction;\n                    }\n                }\n                break;\n            case '-':\n                subset.append(c);\n                if (context == Comment && r.matchConsume(\"->\")) {\n                    subset.append(\"->\");\n                    context = None;\n                }\n                break;\n            case '?':\n                subset.append(c);\n                if (context == ProcessingInstruction && r.matches('>')) {\n                    r.advance();\n                    subset.append('>');\n                    context = None;\n                }\n                break;\n            case ']':\n                if (context == None) {\n                    String ws = r.consumeMatching(StringUtil::isWhitespace);\n                    if (r.matches('>')) {\n                        r.advance();\n                        t.emitDoctypePending();\n                        t.transition(Data);\n                        return;\n                    }\n                    subset.append(c);\n                    subset.append(ws);\n                    break;\n                }\n                subset.append(c);\n                break;\n            case nullChar:\n                t.error(current);\n                subset.append(replacementChar);\n                break;\n            case eof:\n                t.eofError(current);\n                t.emitDoctypePending();\n                t.transition(Data);\n                return;\n            default:\n                subset.append(c);\n                break;\n        }\n    }\n}\n```\n\nNote que o método `readDoctypeInternalSubset` foi movido para uma instância da enumeração `TokeniserState` (`DoctypeInternalSubset`). Isso permite que o método seja chamado apenas quando o estado é `DoctypeInternalSubset`. Além disso, foi adicionada uma docstring para explicar o propósito do método."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.textTrim@132|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.textTrim@132",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1169479335,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1169479335,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:04:50",
+ "duracao_s": 5.42,
+ "tokens_prompt_contados": 2041,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 2042,
+ "tokens_resposta": 495,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2041,
+  "prompt_n": 1,
+  "prompt_ms": 11.786,
+  "prompt_per_token_ms": 11.786,
+  "prompt_per_second": 84.84642796538266,
+  "predicted_n": 495,
+  "predicted_ms": 5401.688,
+  "predicted_per_token_ms": 10.93459109311741,
+  "predicted_per_second": 91.45289398425085
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `textTrim(TextNode, int)` e dos novos métodos criados para melhorar a qualidade do código:\n```java\n// Criamos um método para verificar se um elemento é um bloco\nprivate boolean isBlockElement(Element element) {\n    return element.isBlock() || element.tag().preserveWhitespace();\n}\n\n// Criamos um método para verificar se um texto é em branco\nprivate boolean isBlankText(TextNode textNode) {\n    return textNode.isBlank();\n}\n\n// Criamos um método para calcular a opção de trim do texto\nint calculateTrimOptions(TextNode node) {\n    // Se o elemento pai não é um bloco, não trim o texto\n    if (!isBlockElement(node.parentNode())) return Entities.ForText;\n\n    // Se o texto anterior não é um texto em branco, trim o texto\n    if (node.previousSibling() != null && !(node.previousSibling() instanceof TextNode)) {\n        return Entities.TrimLeading;\n    }\n\n    // Se o texto seguinte não é um texto em branco e tem espaço em branco no início, trim o texto\n    TextNode nextTextNode = getNextNonBlankTextNode(node);\n    if (nextTextNode != null && nextTextNode.nodeValue().codePointAt(0) == '\\u0020') {\n        return Entities.TrimTrailing;\n    }\n\n    return Entities.ForText;\n}\n\n// Criamos um método para obter o texto não vazio seguinte\n@Nullable\nTextNode getNextNonBlankTextNode(TextNode node) {\n    while (node != null && isBlankText(node)) {\n        node = node.nextSibling();\n    }\n    return node;\n}\n\n// Refatoramos o método textTrim para usar os métodos criados acima\nint textTrim(TextNode node, int options) {\n    return calculateTrimOptions(node) | options;\n}\n```\nEssa refatoração melhora a qualidade do código ao:\n\n* Criar métodos específicos para verificar se um elemento é um bloco ou se um texto é em branco, tornando o código mais legível e fácil de entender.\n* Criar um método para calcular a opção de trim do texto, tornando o código mais modular e fácil de manter.\n* Usar métodos criados para obter o texto não vazio seguinte, tornando o código mais eficiente e fácil de entender."
+}

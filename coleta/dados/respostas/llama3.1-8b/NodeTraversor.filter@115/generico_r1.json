@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.filter@115|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.filter@115",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 43560044,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 43560044,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:10:46",
+ "duracao_s": 7.92,
+ "tokens_prompt_contados": 1533,
+ "tokens_metodo": 395,
+ "n_predict": 2048,
+ "tokens_prompt": 1534,
+ "tokens_resposta": 883,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1504,
+  "prompt_ms": 140.071,
+  "prompt_per_token_ms": 0.09313231382978723,
+  "prompt_per_second": 10737.411741188398,
+  "predicted_n": 883,
+  "predicted_ms": 7496.773,
+  "predicted_per_token_ms": 8.499742630385487,
+  "predicted_per_second": 117.65062114058944
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Run a depth-first controllable traversal of the root and all of its descendants.\n *\n * @param filter NodeFilter visitor.\n * @param root the root node point to traverse.\n * @return The filter result of the root node, or {@link FilterResult#STOP}.\n *\n * @see NodeFilter\n */\npublic static FilterResult filter(NodeFilter filter, Node root) {\n    NodeNodeState state = NodeNodeState.from(root);\n    return traverse(state, filter);\n}\n\n/**\n * Traverses the nodes in the given state and applies the filter.\n *\n * @param state The current state of the traversal.\n * @param filter The filter to apply.\n * @return The filter result of the root node, or {@link FilterResult#STOP}.\n */\nprivate static FilterResult traverse(NodeNodeState state, NodeFilter filter) {\n    while (state != null) {\n        FilterResult result = filter.head(state.getNode(), state.getDepth());\n        if (result == FilterResult.STOP)\n            return result;\n\n        // Descend into child nodes:\n        if (result == FilterResult.CONTINUE && state.getNode().childNodeSize() > 0) {\n            state = state.getChildNodeState();\n            continue;\n        }\n        // No siblings, move upwards:\n        while (true) {\n            assert state != null; // depth > 0, so has parent\n            if (!(state.getNextSibling() == null && state.getDepth() > 0)) break;\n            // 'tail' current node:\n            if (result == FilterResult.CONTINUE || result == FilterResult.SKIP_CHILDREN) {\n                result = filter.tail(state.getNode(), state.getDepth());\n                if (result == FilterResult.STOP)\n                    return result;\n            }\n            Node prev = state.getNode(); // In case we need to remove it below.\n            state = state.getParentNodeState();\n            state.setDepth(state.getDepth() - 1);\n            if (result == FilterResult.REMOVE)\n                prev.remove(); // Remove AFTER finding parent.\n            result = FilterResult.CONTINUE; // Parent was not pruned.\n        }\n        // 'tail' current node, then proceed with siblings:\n        if (result == FilterResult.CONTINUE || result == FilterResult.SKIP_CHILDREN) {\n            result = filter.tail(state.getNode(), state.getDepth());\n            if (result == FilterResult.STOP)\n                return result;\n        }\n        if (state.getNode() == state.getRoot())\n            return result;\n        Node prev = state.getNode(); // In case we need to remove it below.\n        state = state.getNextSiblingState();\n        if (result == FilterResult.REMOVE)\n            prev.remove(); // Remove AFTER finding sibling.\n    }\n    // root == null?\n    return FilterResult.CONTINUE;\n}\n\nprivate static class NodeNodeState {\n    private final Node node;\n    private final Node parent;\n    private final int depth;\n    private final Node nextSibling;\n\n    private NodeNodeState(Node node, Node parent, int depth, Node nextSibling) {\n        this.node = node;\n        this.parent = parent;\n        this.depth = depth;\n        this.nextSibling = nextSibling;\n    }\n\n    public static NodeNodeState from(Node node) {\n        Node parent = node.parentNode();\n        Node nextSibling = node.nextSibling();\n        return new NodeNodeState(node, parent, 0, nextSibling);\n    }\n\n    public Node getNode() {\n        return node;\n    }\n\n    public Node getParent() {\n        return parent;\n    }\n\n    public int getDepth() {\n        return depth;\n    }\n\n    public Node getNextSibling() {\n        return nextSibling;\n    }\n\n    public NodeNodeState getChildNodeState() {\n        Node child = node.childNode(0);\n        return new NodeNodeState(child, node, depth + 1, child.nextSibling());\n    }\n\n    public NodeNodeState getNextSiblingState() {\n        Node nextSibling = this.nextSibling;\n        if (nextSibling == null) {\n            Node parent = this.parent;\n            if (parent != null) {\n                nextSibling = parent.nextSibling();\n            }\n        }\n        return new NodeNodeState(nextSibling, parent, depth, null);\n    }\n\n    public NodeNodeState getParentNodeState() {\n        return new NodeNodeState(node, null, depth - 1, null);\n    }\n}\n```"
+}

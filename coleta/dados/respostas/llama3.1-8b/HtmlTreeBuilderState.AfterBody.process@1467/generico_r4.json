@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.AfterBody.process@1467|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.AfterBody.process@1467",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 288852027,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 288852027,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:06:54",
+ "duracao_s": 7.19,
+ "tokens_prompt_contados": 15216,
+ "tokens_metodo": 325,
+ "n_predict": 2048,
+ "tokens_prompt": 15217,
+ "tokens_resposta": 698,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 15216,
+  "prompt_n": 1,
+  "prompt_ms": 15.164,
+  "prompt_per_token_ms": 15.164,
+  "prompt_per_second": 65.94566077552098,
+  "predicted_n": 698,
+  "predicted_ms": 7153.978,
+  "predicted_per_token_ms": 10.263956958393113,
+  "predicted_per_second": 97.42831191261702
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void process(Token t, HtmlTreeBuilder tb) {\n    if (t.isCharacter()) {\n        processCharacter(t, tb);\n    } else if (t.isComment()) {\n        processComment(t, tb);\n    } else if (t.isDoctype()) {\n        processDoctype(t, tb);\n    } else if (t.isStartTag()) {\n        processStartTag(t, tb);\n    } else if (t.isEndTag()) {\n        processEndTag(t, tb);\n    } else if (t.isEOF()) {\n        processEof(t, tb);\n    }\n}\n\nprivate void processCharacter(Token.Character character, HtmlTreeBuilder tb) {\n    if (StringUtil.isBlank(character.getData())) {\n        tb.insertCharacterNode(character);\n        return;\n    }\n    tb.error(this);\n    String whitespace = character.getData().replaceAll(\"[^\\\\t\\\\n\\\\f\\\\r ]\", \"\");\n    if (!whitespace.isEmpty()) {\n        character.data(whitespace);\n        tb.insertCharacterNode(character);\n    }\n}\n\nprivate void processComment(Token.Comment comment, HtmlTreeBuilder tb) {\n    tb.insertCommentNode(comment);\n}\n\nprivate void processDoctype(Token.Doctype doctype, HtmlTreeBuilder tb) {\n    tb.error(this);\n}\n\nprivate void processStartTag(Token.StartTag startTag, HtmlTreeBuilder tb) {\n    String namespace = tb.currentElNs();\n    if (tb.isParsingTemplateContents()) {\n        tb.insertForeignElementFor(startTag, namespace);\n    } else {\n        tb.insertElementFor(startTag);\n    }\n    if (startTag.normalName().equals(\"font\") && (\n        startTag.hasAttributeIgnoreCase(\"color\")\n            || startTag.hasAttributeIgnoreCase(\"face\")\n            || startTag.hasAttributeIgnoreCase(\"size\"))) {\n        tb.transition(ForeignContent);\n    }\n}\n\nprivate void processEndTag(Token.EndTag endTag, HtmlTreeBuilder tb) {\n    if (endTag.normalName().equals(\"br\") || endTag.normalName().equals(\"p\")) {\n        tb.transition(ForeignContent);\n        return;\n    }\n    if (endTag.normalName().equals(\"script\") && tb.currentElementIs(\"script\", Parser.NamespaceSvg)) {\n        tb.pop();\n        return;\n    }\n    ArrayList<Element> stack = tb.getStack();\n    if (stack.isEmpty()) {\n        tb.error(this);\n        return;\n    }\n    int i = stack.size() - 1;\n    Element el = stack.get(i);\n    if (!el.nameIs(endTag.normalName)) {\n        tb.error(this);\n        return;\n    }\n    while (i != 0) {\n        if (el.nameIs(endTag.normalName)) {\n            tb.popStackToCloseAnyNamespace(el.normalName());\n            return;\n        }\n        i--;\n        el = stack.get(i);\n        if (isHtmlEl(el)) {\n            tb.transition(ForeignContent);\n            return;\n        }\n    }\n}\n\nprivate void processEof(Token.Eof eof, HtmlTreeBuilder tb) {\n    // do nothing\n}\n```\n\nNote que essas funções são apenas uma parte do método original e podem precisar de ajustes para funcionar corretamente em seu contexto. Além disso, é importante lembrar que a refatoração do código pode afetar a performance, portanto, é recomendável testar o código refatorado antes de implantá-lo."
+}

@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|UrlBuilder.appendToAscii@88|especifico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "UrlBuilder.appendToAscii@88",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1853058408,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1853058408,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:58:49",
+ "duracao_s": 7.91,
+ "tokens_prompt_contados": 1241,
+ "tokens_metodo": 270,
+ "n_predict": 2048,
+ "tokens_prompt": 1241,
+ "tokens_resposta": 888,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 1238,
+  "prompt_ms": 169.654,
+  "prompt_per_token_ms": 0.13703877221324717,
+  "prompt_per_second": 7297.2048993834505,
+  "predicted_n": 888,
+  "predicted_ms": 7634.177,
+  "predicted_per_token_ms": 8.606738444193912,
+  "predicted_per_second": 116.1880317943899
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.helper;\n\nimport org.jsoup.Connection;\nimport org.jsoup.internal.StringUtil;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.UnsupportedEncodingException;\nimport java.net.IDN;\nimport java.net.MalformedURLException;\nimport java.net.URI;\nimport java.net.URISyntaxException;\nimport java.net.URL;\nimport java.net.URLDecoder;\nimport java.net.URLEncoder;\n\nimport static org.jsoup.helper.DataUtil.UTF_8;\n\nfinal class UrlBuilder {\n    URL u;\n    @Nullable StringBuilder q;\n\n    UrlBuilder(URL inputUrl) {\n        this.u = inputUrl;\n        if (u.getQuery() != null)\n            q = StringUtil.borrowBuilder().append(u.getQuery());\n    }\n\n    URL build() {\n        try {\n            URI uri = new URI(\n                u.getProtocol(),\n                u.getUserInfo(),\n                IDN.toASCII(decodePart(u.getHost())),\n                u.getPort(),\n                null, null, null\n            );\n\n            StringBuilder normUrl = StringUtil.borrowBuilder().append(uri.toASCIIString());\n            appendToAscii(u.getPath(), false, normUrl);\n            if (q != null) {\n                normUrl.append('?');\n                String query = StringUtil.releaseBuilder(q);\n                q = null;\n                appendToAscii(query, true, normUrl);\n            }\n            if (u.getRef() != null) {\n                normUrl.append('#');\n                appendToAscii(u.getRef(), false, normUrl);\n            }\n            u = new URL(StringUtil.releaseBuilder(normUrl));\n            return u;\n        } catch (MalformedURLException | URISyntaxException | UnsupportedEncodingException e) {\n            assert Validate.assertFail(e.toString());\n            return u;\n        }\n    }\n\n    void appendKeyVal(Connection.KeyVal kv) throws UnsupportedEncodingException {\n        if (q == null)\n            q = StringUtil.borrowBuilder();\n        else\n            q.append('&');\n        q\n            .append(URLEncoder.encode(kv.key(), UTF_8.name()))\n            .append('=')\n            .append(URLEncoder.encode(kv.value(), UTF_8.name()));\n    }\n\n    private static String decodePart(String encoded) {\n        try {\n            return URLDecoder.decode(encoded, UTF_8.name());\n        } catch (UnsupportedEncodingException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    private static final String unsafeCharacters = \"<>\\\"{}|\\\\^[]`#\";\n\n    private static void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n        processCharacter(s, spaceAsPlus, sb);\n    }\n\n    private static void processCharacter(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n        for (int i = 0; i < s.length(); i++) {\n            int c = s.codePointAt(i);\n            if (c == ' ') {\n                sb.append(spaceAsPlus ? '+' : \"%20\");\n            } else if (c == '%') {\n                handlePercent(s, i, sb);\n            } else if (isUnsafeCharacter(c)) {\n                handleUnsafeCharacter(c, sb);\n            } else {\n                sb.append((char) c);\n            }\n        }\n    }\n\n    private static void handlePercent(String s, int i, StringBuilder sb) {\n        if (i < s.length() - 2 && isHex(s.charAt(i + 1)) && isHex(s.charAt(i + 2))) {\n            sb.append('%').append(s.charAt(i + 1)).append(s.charAt(i + 2));\n            i += 2;\n        } else {\n            sb.append(\"%25\");\n        }\n    }\n\n    private static boolean isUnsafeCharacter(int c) {\n        return c < 0x20 || c >= 0x7f || unsafeCharacters.indexOf((char) c) != -1;\n    }\n\n    private static void handleUnsafeCharacter(int c, StringBuilder sb) throws UnsupportedEncodingException {\n        sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));\n        if (Character.charCount(c) == 2) {\n            // Advance past the second character\n        }\n    }\n\n    private static boolean isHex(char c) {\n        return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f');\n    }\n}\n```"
+}

@@ -1,0 +1,41 @@
+{
+ "id": "llama3.1-8b|TokenQueue.escapeCssIdentifier@256|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "alvo": "TokenQueue.escapeCssIdentifier@256",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 244777552,
+ "stop_type": "eos",
+ "tokens_prompt": 4848,
+ "tokens_resposta": 400,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 5,
+  "novos": [
+   "escapeCssHyphenMinus(StringBuilder,char)",
+   "escapeCssDigit(StringBuilder,char)",
+   "escapeCssNull(StringBuilder,char)",
+   "escapeCssLowSurrogates(StringBuilder,char)",
+   "escapeCssNonAsciiIdentifier(StringBuilder,char)"
+  ],
+  "membros_existentes_ignorados": 0,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/TokenQueue.escapeCssIdentifier_256/especifico_r5",
+ "commit": "46bf233b3929294cf9b2783e1fe3abc42dc3a666",
+ "classe": "insegura",
+ "motivo": "compilacao",
+ "detalhe": {
+  "erros": [
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/parser/TokenQueue.java:[280,14] non-static method isEmpty() cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/parser/TokenQueue.java:[280,46] non-static method current() cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/parser/TokenQueue.java:[281,41] non-static method consume() cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/parser/TokenQueue.java:[288,37] non-static method consume() cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/parser/TokenQueue.java:[280,14] non-static method isEmpty() cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/parser/TokenQueue.java:[280,46] non-static method current() cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/parser/TokenQueue.java:[281,41] non-static method consume() cannot be referenced from a static context",
+   "/workspace/experimento-jsoup/ferramentas/wt/w4/src/main/java/org/jsoup/parser/TokenQueue.java:[288,37] non-static method consume() cannot be referenced from a static context"
+  ]
+ }
+}

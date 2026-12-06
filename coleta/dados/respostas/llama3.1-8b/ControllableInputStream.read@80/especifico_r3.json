@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 96767009,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 96767009,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:48:05",
+ "duracao_s": 11.73,
+ "tokens_prompt_contados": 2958,
+ "tokens_metodo": 372,
+ "n_predict": 2048,
+ "tokens_prompt": 2959,
+ "tokens_resposta": 1360,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2958,
+  "prompt_n": 1,
+  "prompt_ms": 11.726,
+  "prompt_per_token_ms": 11.726,
+  "prompt_per_second": 85.28057308545112,
+  "predicted_n": 1360,
+  "predicted_ms": 11706.157,
+  "predicted_per_token_ms": 8.613802060338484,
+  "predicted_per_second": 116.09275358258053
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate int readSingleByte(byte[] b, int off, int len) {\n    return read(b, off, 1);\n}\n\nprivate int readCappedOrUncapped(byte[] b, int off, int len) {\n    boolean capped = maxSize != 0;\n    if (interrupted)\n        return -1;\n    if (Thread.currentThread().isInterrupted()) {\n        interrupted = true;\n        return -1;\n    }\n    if (capped && remaining <= 0) {\n        if (checkTruncated()) return -1;\n        contentLength = readPos;\n        emitProgress();\n        return -1;\n    }\n\n    if (capped && len > remaining)\n        len = remaining; // don't read more than desired, even if available\n    if (capped) buff.capRemaining(remaining);\n    else buff.uncap();\n\n    return len;\n}\n\nprivate int readCappedThenUncap(byte[] b, int off, int len) {\n    boolean capped = maxSize != 0;\n    if (capped) {\n        buff.capRemaining(remaining);\n    } else {\n        buff.uncap();\n    }\n    return len;\n}\n\nprivate int readCappedThenReapplyCap(byte[] b, int off, int len) {\n    boolean capped = maxSize != 0;\n    if (capped) {\n        if (len > remaining) len = remaining;\n        buff.capRemaining(remaining);\n    } else {\n        buff.uncap();\n    }\n    return len;\n}\n\nprivate int readWithTimeout(byte[] b, int off, int len) throws IOException {\n    if (expired())\n        throw new SocketTimeoutException(\"Read timeout\");\n\n    try {\n        final int read = super.read(b, off, len);\n        if (read == -1) { // completed\n            contentLength = readPos;\n        } else {\n            if (capped && read > 0) {\n                remaining -= read; // track bytes returned to the caller\n            }\n            // todo: use long progress values in the public API; saturate until that is available\n            readPos = read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read;\n        }\n        emitProgress();\n        return read;\n    } catch (SocketTimeoutException e) {\n        if (expired() || timeout == 0)\n            throw e;\n    }\n    return -1;\n}\n\n@Override\npublic int read(byte[] b, int off, int len) throws IOException {\n    if (readPos == 0) emitProgress(); // emits a progress\n\n    len = readCappedOrUncapped(b, off, len);\n\n    if (len <= 0) return -1;\n\n    int read = 0;\n    while (true) { // loop trying to read until we get some data or hit the overall timeout, if we have one\n        read = readWithTimeout(b, off, len);\n        if (read == -1) break;\n\n        if (capped && read > 0) {\n            remaining -= read; // track bytes returned to the caller\n        }\n        // todo: use long progress values in the public API; saturate until that is available\n        readPos = read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read;\n\n        if (capped) {\n            buff.capRemaining(remaining);\n        } else {\n            buff.uncap();\n        }\n\n        if (read == len) break;\n    }\n\n    return read;\n}\n\n@Override\npublic int read() throws IOException {\n    int read = readSingleByte(singleByte, 0, 1);\n    return read == -1 ? -1 : singleByte[0] & 0xff;\n}\n\n@Override\npublic long skip(long requested) throws IOException {\n    // implemented here so our cap accounting aligns\n    if (requested <= 0) return 0;\n\n    byte[] skipBuffer = SimpleBufferedInput.BufferPool.borrow();\n    long skipped = 0;\n    try {\n        while (skipped < requested) {\n            int read = read(skipBuffer, 0, (int) Math.min(requested - skipped, skipBuffer.length));\n            if (read == -1) break;\n            skipped += read;\n        }\n        return skipped;\n    } finally {\n        SimpleBufferedInput.BufferPool.release(skipBuffer);\n    }\n}\n```\n\n```java\nprivate boolean capped() {\n    return maxSize != 0;\n}\n\nprivate boolean uncapped() {\n    return maxSize == 0;\n}\n\n@Override\npublic void reset() throws IOException {\n    if (markPos < 0) throw new IOException(\"Resetting to invalid mark\");\n\n    if (capped()) {\n        buff.rewindToMark();\n        buff.clearMark();\n        truncated = false;\n        remaining = maxSize - markPos;\n        buff.capRemaining(remaining);\n    } else {\n        buff.reset();\n        truncated = false;\n        remaining = 0;\n        buff.uncap();\n    }\n\n    readPos = markPos; // readPos is used for progress emits\n    markPos = -1;\n}\n\n@Override\npublic void mark(int readlimit) {\n    markPos = readPos;\n    if (capped()) {\n        buff.setMark();\n    } else {\n        buff.mark(readlimit);\n    }\n}\n\n@Override\npublic void resetFullyRead() {\n    if (capped()) {\n        buff.resetFullyRead();\n    } else {\n        buff.reset();\n    }\n}\n\npublic void max(int newMax) {\n    if (newMax == 0) {\n        truncated = false;\n        remaining = 0;\n        buff.uncap();\n    } else {\n        remaining += newMax - maxSize;\n        if (remaining < 0) remaining = 0;\n        if (newMax == 0 || newMax > maxSize) truncated = false;\n        maxSize = newMax;\n        if (newMax != 0) buff.capRemaining(remaining);\n    }\n}\n\n@Override\npublic boolean baseReadFully() {\n    if (capped()) {\n        return buff.baseReadFully();\n    } else {\n        return true;\n    }\n}\n\n@Override\npublic boolean isTruncated() {\n    return truncated;\n}\n```\n\n```java\nprivate void checkTruncated() throws IOException {\n    if (capped() && remaining <= 0) {\n        if (expired()) throw new SocketTimeoutException(\"Read timeout\");\n\n        try {\n            truncated = buff.hasMore();\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0) throw e;\n        }\n    }\n}\n```"
+}

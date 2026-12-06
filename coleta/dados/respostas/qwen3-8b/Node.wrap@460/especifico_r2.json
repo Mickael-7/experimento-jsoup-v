@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Node.wrap@460|especifico|r2",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Node.wrap@460",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 1972817172,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1972817172,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:17:50",
+ "duracao_s": 5.58,
+ "tokens_prompt_contados": 8830,
+ "tokens_metodo": 312,
+ "n_predict": 2048,
+ "tokens_prompt": 8830,
+ "tokens_resposta": 689,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 8829,
+  "prompt_n": 1,
+  "prompt_ms": 13.16,
+  "prompt_per_token_ms": 13.16,
+  "prompt_per_second": 75.98784194528875,
+  "predicted_n": 689,
+  "predicted_ms": 5521.33,
+  "predicted_per_token_ms": 8.025188953488373,
+  "predicted_per_second": 124.6076579374897
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.nodes;\n\nimport org.jsoup.helper.Validate;\nimport org.jsoup.internal.QuietAppendable;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.parser.ParseSettings;\nimport org.jsoup.select.NodeFilter;\nimport org.jsoup.select.NodeVisitor;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.IOException;\nimport java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.Collections;\nimport java.util.Iterator;\nimport java.util.LinkedList;\nimport java.util.List;\nimport java.util.function.Consumer;\nimport java.util.stream.Stream;\n\npublic abstract class Node implements Cloneable {\n    // ... (rest of the class remains unchanged)\n\n    public Node wrap(String html) {\n        Validate.notEmpty(html);\n        Node wrapNode = parseAndWrap(html);\n        if (wrapNode == null) {\n            return this;\n        }\n\n        Element wrap = (Element) wrapNode;\n        Element deepest = getDeepChild(wrap);\n        if (parentNode != null) {\n            parentNode.replaceChild(this, wrap);\n        }\n        deepest.addChildren(this);\n\n        if (wrapChildren.size() > 0) {\n            for (int i = 0; i < wrapChildren.size(); i++) {\n                Node remainder = wrapChildren.get(i);\n                if (remainder != wrap) {\n                    if (remainder.parentNode != null) {\n                        remainder.parentNode.removeChild(remainder);\n                    }\n                    wrap.after(remainder);\n                }\n            }\n        }\n        return this;\n    }\n\n    private Node parseAndWrap(String html) {\n        Element context = getContextElement();\n        List<Node> wrapChildren = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());\n        if (wrapChildren.isEmpty()) {\n            return null;\n        }\n        Node wrapNode = wrapChildren.get(0);\n        if (!(wrapNode instanceof Element)) {\n            return null;\n        }\n        return wrapNode;\n    }\n\n    private Element getContextElement() {\n        if (parentNode != null && parentNode instanceof Element) {\n            return (Element) parentNode;\n        }\n        if (this instanceof Element) {\n            return (Element) this;\n        }\n        return null;\n    }\n\n    private void addChildren(Node... children) {\n        // ... (rest of the method remains unchanged)\n    }\n\n    private void replaceChild(Node out, Node in) {\n        // ... (rest of the method remains unchanged)\n    }\n\n    private void removeChild(Node out) {\n        // ... (rest of the method remains unchanged)\n    }\n\n    private void validateChild(Node child) {\n        // ... (rest of the method remains unchanged)\n    }\n\n    private void validateChildren(Node[] children) {\n        // ... (rest of the method remains unchanged)\n    }\n\n    private void reindexChildren(int index) {\n        // ... (rest of the method remains unchanged)\n    }\n\n    private void setParentNodeUnchecked(Element parentNode) {\n        // ... (rest of the method remains unchanged)\n    }\n\n    private void setParentNode(Node parentNode) {\n        // ... (rest of the method remains unchanged)\n    }\n\n    private void setSiblingIndex(int siblingIndex) {\n        // ... (rest of the method remains unchanged)\n    }\n\n    private int siblingIndex() {\n        // ... (rest of the method remains unchanged)\n    }\n\n    private static Element getDeepChild(Element el) {\n        // ... (rest of the method remains unchanged)\n    }\n}\n```"
+}

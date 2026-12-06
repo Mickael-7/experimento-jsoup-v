@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|NodeTraversor.filter@115|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "NodeTraversor.filter@115",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 268451215,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 268451215,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:10:59",
+ "duracao_s": 9.43,
+ "tokens_prompt_contados": 1533,
+ "tokens_metodo": 395,
+ "n_predict": 2048,
+ "tokens_prompt": 1534,
+ "tokens_resposta": 1107,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1533,
+  "prompt_n": 1,
+  "prompt_ms": 12.479,
+  "prompt_per_token_ms": 12.479,
+  "prompt_per_second": 80.13462617196892,
+  "predicted_n": 1107,
+  "predicted_ms": 9413.648,
+  "predicted_per_token_ms": 8.511435804701627,
+  "predicted_per_second": 117.48899045301037
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic class NodeTraversor {\n    // cursor state\n    private static final byte VisitHead = 0;\n    private static final byte AfterHead = 1;\n    private static final byte VisitTail = 2;\n\n    private static class TraverseState {\n        Node node;\n        int depth;\n        byte state;\n    }\n\n    private static TraverseState createTraverseState(Node node, int depth) {\n        return new TraverseState() {{\n            this.node = node;\n            this.depth = depth;\n            this.state = VisitHead;\n        }};\n    }\n\n    private static void traverse(NodeVisitor visitor, Node root) {\n        Validate.notNull(visitor);\n        Validate.notNull(root);\n        Node node = root;\n        final Node rootNext = root.nextSibling(); // don't traverse siblings beyond the original root\n        int depth = 0;\n        byte state = VisitHead;\n\n        while (true) {\n            if (state == VisitHead) {\n                // snapshot the current cursor position so we can recover if head() structurally changes it:\n                Node parent   = node.parentNode();\n                Node next     = node.nextSibling();\n                int  sibIndex = parent != null ? node.siblingIndex() : 0;\n\n                visitor.head(node, depth);\n\n                // any structural changes?\n                if (parent != null && node.parentNode() != parent) { // removed / replaced / moved\n                    Node occupant = sibIndex < parent.childNodeSize() ? parent.childNode(sibIndex) : null;\n                    // ^^ the node now at this node's former position\n                    Node boundary = depth == 0 ? rootNext : next;   // don't advance beyond this node when resuming\n                    if (occupant != null && occupant != boundary) {\n                        node = occupant;\n                        state = AfterHead;                          // continue from that slot without re-heading it\n                    } else if (depth == 0) {                        // root detached or replaced\n                        break;\n                    } else if (next != null && next.parentNode() == parent) {\n                        node = next;                                // old slot is empty or shifted to the original next, visit\n                    } else {                                        // removed last child; tail the parent next\n                        node = parent;\n                        depth--;\n                        state = VisitTail;\n                    }\n                } else {\n                    state = AfterHead;\n                }\n                continue;                                           // next loop handles the updated node/state\n            }\n\n            if (state == AfterHead && node.childNodeSize() > 0) { // descend into current children\n                node = node.childNode(0);\n                depth++;\n                state = VisitHead;\n                continue;\n            }\n\n            visitor.tail(node, depth);\n\n            Node next = node.nextSibling();\n            if (depth == 0) {\n                if (next == null || next == rootNext) break; // done with the original root range\n                node = next;\n                state = VisitHead;\n            } else if (next != null) { // traverse siblings\n                node = next;\n                state = VisitHead;\n            } else {                // no siblings left, ascend\n                node = node.parentNode();\n                depth--;\n                state = VisitTail;\n            }\n        }\n    }\n\n    private static FilterResult traverse(NodeFilter filter, Node root, TraverseState state) {\n        while (state.node != null) {\n            FilterResult result = filter.head(state.node, state.depth);\n            if (result == FilterResult.STOP)\n                return result;\n            // Descend into child nodes:\n            if (result == FilterResult.CONTINUE && state.node.childNodeSize() > 0) {\n                state.node = state.node.childNode(0);\n                state.depth++;\n                continue;\n            }\n            // No siblings, move upwards:\n            while (true) {\n                assert state.node != null; // depth > 0, so has parent\n                if (!(state.node.nextSibling() == null && state.depth > 0)) break;\n                // 'tail' current node:\n                if (result == FilterResult.CONTINUE || result == FilterResult.SKIP_CHILDREN) {\n                    result = filter.tail(state.node, state.depth);\n                    if (result == FilterResult.STOP)\n                        return result;\n                }\n                Node prev = state.node; // In case we need to remove it below.\n                state.node = state.node.parentNode();\n                state.depth--;\n                if (result == FilterResult.REMOVE)\n                    prev.remove(); // Remove AFTER finding parent.\n                result = FilterResult.CONTINUE; // Parent was not pruned.\n            }\n            // 'tail' current node, then proceed with siblings:\n            if (result == FilterResult.CONTINUE || result == FilterResult.SKIP_CHILDREN) {\n                result = filter.tail(state.node, state.depth);\n                if (result == FilterResult.STOP)\n                    return result;\n            }\n            if (state.node == root)\n                return result;\n            Node prev = state.node; // In case we need to remove it below.\n            state.node = state.node.nextSibling();\n            if (result == FilterResult.REMOVE)\n                prev.remove(); // Remove AFTER finding sibling.\n        }\n        // root == null?\n        return FilterResult.CONTINUE;\n    }\n\n    public static FilterResult filter(NodeFilter filter, Node root) {\n        TraverseState state = createTraverseState(root, 0);\n        return traverse(filter, root, state);\n    }\n}\n```"
+}

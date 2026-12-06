@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|CharacterReader.nextIndexOf@319|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "CharacterReader.nextIndexOf@319",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 2005238600,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2005238600,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:08:18",
+ "duracao_s": 8.75,
+ "tokens_prompt_contados": 5636,
+ "tokens_metodo": 185,
+ "n_predict": 2048,
+ "tokens_prompt": 5637,
+ "tokens_resposta": 823,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 5636,
+  "prompt_n": 1,
+  "prompt_ms": 12.559,
+  "prompt_per_token_ms": 12.559,
+  "prompt_per_second": 79.6241738991958,
+  "predicted_n": 823,
+  "predicted_ms": 8722.717,
+  "predicted_per_token_ms": 10.611577858880779,
+  "predicted_per_second": 94.23669253513555
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate boolean isNextIndexOfSequence(char[] charBuf, int bufPos, int bufLength, int startChar, CharSequence seq) {\n    for (int offset = bufPos; offset < bufLength; offset++) {\n        if (startChar != charBuf[offset])\n            while (++offset < bufLength && startChar != charBuf[offset]) {\n                /* empty */\n            }\n        int i = offset + 1;\n        int last = i + seq.length() - 1;\n        if (offset < bufLength && last <= bufLength) {\n            for (int j = 1; i < last && seq.charAt(j) == charBuf[i]; i++, j++) {\n                /* empty */\n            }\n            if (i == last) // found full sequence\n                return true;\n        }\n    }\n    return false;\n}\n\nprivate boolean isNextIndexOfSequenceIgnoreCase(char[] charBuf, int bufPos, int bufLength, int startChar, CharSequence seq) {\n    for (int offset = bufPos; offset < bufLength; offset++) {\n        if (startChar != charBuf[offset])\n            while (++offset < bufLength && startChar != charBuf[offset]) {\n                /* empty */\n            }\n        int i = offset + 1;\n        int last = i + seq.length() - 1;\n        if (offset < bufLength && last <= bufLength) {\n            for (int j = 1; i < last && rangeMatchesIgnoreCase(seq, i); i++, j++) {\n                /* empty */\n            }\n            if (i == last) // found full sequence\n                return true;\n        }\n    }\n    return false;\n}\n\nprivate boolean rangeMatchesIgnoreCase(CharSequence seq, int start) {\n    for (int offset = 0; offset < seq.length(); offset++) {\n        char scan = seq.charAt(offset);\n        char target = charBuf[start + offset];\n        if (scan == target) continue;\n\n        scan = asciiLowerCase(scan);\n        target = asciiLowerCase(target);\n        if (scan != target) return false;\n    }\n    return true;\n}\n\nprivate int nextIndexOf(char c) {\n    bufferUp();\n    for (int i = bufPos; i < bufLength; i++) {\n        if (c == charBuf[i])\n            return i - bufPos;\n    }\n    return -1;\n}\n\nprivate int nextIndexOf(CharSequence seq) {\n    bufferUp();\n    char startChar = seq.charAt(0);\n    for (int offset = bufPos; offset < bufLength; offset++) {\n        if (startChar != charBuf[offset])\n            while (++offset < bufLength && startChar != charBuf[offset]) {\n                /* empty */\n            }\n        int i = offset + 1;\n        int last = i + seq.length() - 1;\n        if (offset < bufLength && last <= bufLength) {\n            for (int j = 1; i < last && seq.charAt(j) == charBuf[i]; i++, j++) {\n                /* empty */\n            }\n            if (i == last) // found full sequence\n                return offset - bufPos;\n        }\n    }\n    return -1;\n}\n\nprivate int nextIndexOfIgnoreCase(CharSequence seq) {\n    bufferUp();\n    char startChar = asciiLowerCase(seq.charAt(0));\n    for (int offset = bufPos; offset < bufLength; offset++) {\n        if (startChar != charBuf[offset])\n            while (++offset < bufLength && startChar != charBuf[offset]) {\n                /* empty */\n            }\n        int i = offset + 1;\n        int last = i + seq.length() - 1;\n        if (offset < bufLength && last <= bufLength) {\n            for (int j = 1; i < last && rangeMatchesIgnoreCase(seq, i); i++, j++) {\n                /* empty */\n            }\n            if (i == last) // found full sequence\n                return offset - bufPos;\n        }\n    }\n    return -1;\n}\n```"
+}

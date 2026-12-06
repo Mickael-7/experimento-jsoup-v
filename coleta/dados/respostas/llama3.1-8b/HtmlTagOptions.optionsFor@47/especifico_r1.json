@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTagOptions.optionsFor@47|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTagOptions.optionsFor@47",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1484614506,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1484614506,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:10:35",
+ "duracao_s": 15.73,
+ "tokens_prompt_contados": 1273,
+ "tokens_metodo": 235,
+ "n_predict": 2048,
+ "tokens_prompt": 1274,
+ "tokens_resposta": 1528,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1244,
+  "prompt_ms": 245.595,
+  "prompt_per_token_ms": 0.19742363344051447,
+  "prompt_per_second": 5065.24969970887,
+  "predicted_n": 1528,
+  "predicted_ms": 15352.903,
+  "predicted_per_token_ms": 10.054291421087099,
+  "predicted_per_second": 99.46001743123108
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.internal.StringUtil;\n\nimport static org.jsoup.parser.Parser.*;\n\n/**\n Parser-only tag options used by the HTML tree builder.\n <p>These are cached on {@link Tag} so hot stack walks can check an option instead of searching\n the same sorted arrays repeatedly.</p>\n */\nfinal class HtmlTagOptions {\n    static final int Scope              = 1;\n    static final int ListScope          = 1 << 1;\n    static final int ButtonScope        = 1 << 2;\n    static final int TableScope         = 1 << 3;\n    static final int ImpliedEnd         = 1 << 4;\n    static final int ThoroughImpliedEnd = 1 << 5;\n    static final int Special            = 1 << 6;\n\n    static final String[] ScopeTags = new String[]{ // a particular element in scope\n            \"applet\", \"caption\", \"html\", \"marquee\", \"object\", \"select\", \"table\", \"td\", \"template\", \"th\"};\n    static final String[] MathScopeTags = new String[]{\"annotation-xml\", \"mi\", \"mn\", \"mo\", \"ms\", \"mtext\"};\n    static final String[] SvgScopeTags = new String[]{\"desc\", \"foreignobject\", \"title\"};\n    static final String[] ListScopeTags = new String[]{\"ol\", \"ul\"};\n    static final String[] ButtonScopeTags = new String[]{\"button\"};\n    static final String[] TableScopeTags = new String[]{\"html\", \"table\", \"template\"};\n    static final String[] ImpliedEndTags = new String[]{\n            \"dd\", \"dt\", \"li\", \"optgroup\", \"option\", \"p\", \"rb\", \"rp\", \"rt\", \"rtc\"};\n    static final String[] ThoroughImpliedEndTags = new String[]{\n            \"caption\", \"colgroup\", \"dd\", \"dt\", \"li\", \"optgroup\", \"option\", \"p\", \"rb\", \"rp\", \"rt\", \"rtc\", \"tbody\", \"td\",\n            \"tfoot\", \"th\", \"thead\", \"tr\"};\n    static final String[] SpecialTags = new String[]{\n            \"address\", \"applet\", \"area\", \"article\", \"aside\", \"base\", \"basefont\", \"bgsound\", \"blockquote\", \"body\", \"br\",\n            \"button\", \"caption\", \"center\", \"col\", \"colgroup\", \"dd\", \"details\", \"dir\", \"div\", \"dl\", \"dt\", \"embed\",\n            \"fieldset\", \"figcaption\", \"figure\", \"footer\", \"form\", \"frame\", \"frameset\", \"h1\", \"h2\", \"h3\", \"h4\", \"h5\",\n            \"h6\", \"head\", \"header\", \"hgroup\", \"hr\", \"html\", \"iframe\", \"img\", \"input\", \"keygen\", \"li\", \"link\", \"listing\",\n            \"main\", \"marquee\", \"menu\", \"meta\", \"nav\", \"noembed\", \"noframes\", \"noscript\", \"object\", \"ol\", \"p\", \"param\",\n            \"plaintext\", \"pre\", \"script\", \"search\", \"section\", \"select\", \"source\", \"style\", \"summary\", \"table\", \"tbody\",\n            \"td\", \"template\", \"textarea\", \"tfoot\", \"th\", \"thead\", \"title\", \"tr\", \"track\", \"ul\", \"wbr\", \"xmp\"};\n\n    private HtmlTagOptions() {}\n\n    /**\n     Get parser options for a tag's normalized name and namespace.\n     */\n    static int optionsFor(String normalName, String namespace) {\n        int options = getNamespaceOptions(namespace);\n        options |= getTagOptions(normalName, namespace);\n        return options;\n    }\n\n    private static int getNamespaceOptions(String namespace) {\n        int options = 0;\n        switch (namespace) {\n            case NamespaceHtml:\n                options |= getHtmlOptions();\n                break;\n            case NamespaceMathml:\n                options |= getMathmlOptions();\n                break;\n            case NamespaceSvg:\n                options |= getSvgOptions();\n                break;\n        }\n        return options;\n    }\n\n    private static int getHtmlOptions() {\n        int options = 0;\n        if (hasImpliedEndTags(normalName)) options |= ImpliedEnd;\n        if (hasThoroughImpliedEndTags(normalName)) options |= ThoroughImpliedEnd;\n        if (hasScopeTags(normalName)) options |= Scope;\n        if (hasListScopeTags(normalName)) options |= ListScope;\n        if (hasButtonScopeTags(normalName)) options |= ButtonScope;\n        if (hasTableScopeTags(normalName)) options |= TableScope;\n        if (hasSpecialTags(normalName)) options |= Special;\n        return options;\n    }\n\n    private static int getMathmlOptions() {\n        int options = 0;\n        if (hasMathScopeTags(normalName)) options |= Scope | Special;\n        return options;\n    }\n\n    private static int getSvgOptions() {\n        int options = 0;\n        if (hasSvgScopeTags(normalName)) options |= Scope | Special;\n        return options;\n    }\n\n    private static int getTagOptions(String normalName, String namespace) {\n        int options = 0;\n        switch (namespace) {\n            case NamespaceHtml:\n                if (hasImpliedEndTags(normalName)) options |= ImpliedEnd;\n                if (hasThoroughImpliedEndTags(normalName)) options |= ThoroughImpliedEnd;\n                if (hasScopeTags(normalName)) options |= Scope;\n                if (hasListScopeTags(normalName)) options |= ListScope;\n                if (hasButtonScopeTags(normalName)) options |= ButtonScope;\n                if (hasTableScopeTags(normalName)) options |= TableScope;\n                if (hasSpecialTags(normalName)) options |= Special;\n                break;\n            case NamespaceMathml:\n                if (hasMathScopeTags(normalName)) options |= Scope | Special;\n                break;\n            case NamespaceSvg:\n                if (hasSvgScopeTags(normalName)) options |= Scope | Special;\n                break;\n        }\n        return options;\n    }\n\n    private static boolean hasImpliedEndTags(String normalName) {\n        return StringUtil.inSorted(normalName, ImpliedEndTags);\n    }\n\n    private static boolean hasThoroughImpliedEndTags(String normalName) {\n        return StringUtil.inSorted(normalName, ThoroughImpliedEndTags);\n    }\n\n    private static boolean hasScopeTags(String normalName) {\n        return StringUtil.inSorted(normalName, ScopeTags);\n    }\n\n    private static boolean hasListScopeTags(String normalName) {\n        return StringUtil.inSorted(normalName, ListScopeTags);\n    }\n\n    private static boolean hasButtonScopeTags(String normalName) {\n        return StringUtil.inSorted(normalName, ButtonScopeTags);\n    }\n\n    private static boolean hasTableScopeTags(String normalName) {\n        return StringUtil.inSorted(normalName, TableScopeTags);\n    }\n\n    private static boolean hasMathScopeTags(String normalName) {\n        return StringUtil.inSorted(normalName, MathScopeTags);\n    }\n\n    private static boolean hasSvgScopeTags(String normalName) {\n        return StringUtil.inSorted(normalName, SvgScopeTags);\n    }\n\n    private static boolean hasSpecialTags(String normalName) {\n        return StringUtil.inSorted(normalName, SpecialTags);\n    }\n}\n```"
+}

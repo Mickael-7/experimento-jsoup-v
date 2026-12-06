@@ -1,0 +1,42 @@
+{
+ "id": "llama3.1-8b|CharacterReader.nextIndexOf@319|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "alvo": "CharacterReader.nextIndexOf@319",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 2005238600,
+ "stop_type": "eos",
+ "tokens_prompt": 5637,
+ "tokens_resposta": 823,
+ "marcas": [],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 4,
+  "novos": [
+   "isNextIndexOfSequence(char[],int,int,int,CharSequence)",
+   "isNextIndexOfSequenceIgnoreCase(char[],int,int,int,CharSequence)",
+   "rangeMatchesIgnoreCase(CharSequence,int)",
+   "nextIndexOfIgnoreCase(CharSequence)"
+  ],
+  "membros_existentes_ignorados": 1,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/CharacterReader.nextIndexOf_319/especifico_r4",
+ "commit": "1b57a1a502b851d91460f6d768b73b4108970168",
+ "classe": "insegura",
+ "motivo": "testes",
+ "detalhe": {
+  "resumo": [
+   "2631",
+   "0",
+   "2",
+   "0"
+  ],
+  "testes_falhos": [
+   "CharacterReaderTest.nextIndexOfString",
+   "CharacterReaderTest.nextIndexOfUnmatched",
+   "org.jsoup.parser.CharacterReaderTest.nextIndexOfString",
+   "org.jsoup.parser.CharacterReaderTest.nextIndexOfUnmatched"
+  ]
+ }
+}

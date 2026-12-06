@@ -1,0 +1,35 @@
+    private Evaluator cssNthChild(boolean last, boolean ofType) {
+        String arg = asciiLowerCase(trimAsciiWhitespace(consumeParens())); // arg is like "odd", or "-n+2", within nth-child(odd)
+        int step = 0;
+        int offset = 0;
+
+        if ("odd".equals(arg)) {
+            step = 2;
+            offset = 1;
+        } else if ("even".equals(arg)) {
+            step = 2;
+            offset = 0;
+        } else {
+            Matcher stepOffsetM = NthStepOffset.matcher(arg);
+            if (stepOffsetM.matches()) {
+                String stepStr = stepOffsetM.group(3);
+                if (stepStr != null) {
+                    step = Integer.parseInt(stepStr.replaceFirst("^\\+", ""));
+                } else {
+                    step = "-".equals(stepOffsetM.group(2)) ? -1 : 1;
+                }
+                offset = stepOffsetM.group(4) != null ? Integer.parseInt(stepOffsetM.group(4).replaceFirst("^\\+", "")) : 0;
+            } else {
+                Matcher stepM = NthOffset.matcher(arg);
+                if (stepM.matches()) {
+                    offset = Integer.parseInt(stepM.group().replaceFirst("^\\+", ""));
+                } else {
+                    throw new Selector.SelectorParseException("Could not parse nth-index '%s': unexpected format", arg);
+                }
+            }
+        }
+
+        return ofType
+            ? (last ? new Evaluator.IsNthLastOfType(step, offset) : new Evaluator.IsNthOfType(step, offset))
+            : (last ? new Evaluator.IsNthLastChild(step, offset) : new Evaluator.IsNthChild(step, offset));
+    }

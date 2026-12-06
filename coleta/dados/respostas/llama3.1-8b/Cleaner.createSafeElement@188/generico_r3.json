@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Cleaner.createSafeElement@188|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Cleaner.createSafeElement@188",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 544709230,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 544709230,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:04:14",
+ "duracao_s": 9.6,
+ "tokens_prompt_contados": 2428,
+ "tokens_metodo": 494,
+ "n_predict": 2048,
+ "tokens_prompt": 2429,
+ "tokens_resposta": 896,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2428,
+  "prompt_n": 1,
+  "prompt_ms": 12.049,
+  "prompt_per_token_ms": 12.049,
+  "prompt_per_second": 82.99443937256204,
+  "predicted_n": 896,
+  "predicted_ms": 9580.454,
+  "predicted_per_token_ms": 10.704417877094972,
+  "predicted_per_second": 93.41937240134966
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Creates a new, clean element, from the original dirty element, containing only attributes allowed by the safelist.\n * The original element is not modified. Only attributes from the dirty element are used.\n *\n * @param sourceEl Untrusted base element to clean.\n * @return cleaned element.\n */\nprivate ElementMeta createSafeElement(Element sourceEl) {\n    Element dest = sourceEl.shallowClone(); // reuses tag, clones attributes and preserves any user data\n    String sourceTag = sourceEl.tagName();\n    Attributes destAttrs = dest.attributes();\n    dest.clearAttributes(); // clear all non-internal attributes, ready for safe copy\n\n    int numDiscarded = 0;\n    Attributes sourceAttrs = sourceEl.attributes();\n    for (Attribute sourceAttr : sourceAttrs) {\n        if (safelist.isSafeAttribute(sourceTag, sourceAttr)) { // will keep this attr\n            String key = sourceAttr.getKey();\n            String value = sourceAttr.getValue();\n\n            if (safelist.shouldAbsUrl(sourceTag, key)) { // configured to make absolute urls for this key (href)\n                value = sourceEl.absUrl(key);\n                if (value.isEmpty()) // could not be made abs; leave as-is to allow custom unknown protocols\n                    value = sourceAttr.getValue();\n            }\n            Range.AttributeRange range = sourceAttrs.sourceRange(key);\n            destAttrs.put(key, value);\n            NodeInternals.attributeRange(destAttrs, key, range);\n        } else\n            numDiscarded++;\n    }\n\n    Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceTag);\n    // special case for <a href rel=nofollow>, only apply to external links:\n    if (sourceEl.nameIs(\"a\") && enforcedAttrs.get(\"rel\").equals(\"nofollow\")) {\n        String href = sourceEl.absUrl(\"href\");\n        if (!href.isEmpty()) {\n            try {\n                URL baseUrl = new URL(sourceEl.baseUri());\n                URL linkUrl = new URL(href);\n                String baseHost = baseUrl.getHost();\n                if (!baseHost.isEmpty() && baseHost.equalsIgnoreCase(linkUrl.getHost())) // same site, so don't set the nofollow\n                    enforcedAttrs.remove(\"rel\");\n            } catch (MalformedURLException ignored) {}\n        }\n    }\n\n    // apply enforced attributes case-insensitively, so a preserved-case source attr is canonicalized to the enforced key\n    for (Attribute enforcedAttr : enforcedAttrs) {\n        destAttrs.removeIgnoreCase(enforcedAttr.getKey());\n        destAttrs.put(enforcedAttr.getKey(), enforcedAttr.getValue());\n    }\n    dest.attributes().addAll(destAttrs); // re-attach, if removed in clear\n    return new ElementMeta(dest, numDiscarded);\n}\n```\n\n```java\nprivate static class ElementMeta {\n    Element el;\n    int numAttribsDiscarded;\n\n    ElementMeta(Element el, int numAttribsDiscarded) {\n        this.el = el;\n        this.numAttribsDiscarded = numAttribsDiscarded;\n    }\n}\n```\n\n```java\n/**\n * Creates a new, clean element, from the original dirty element, containing only elements allowed by the safelist.\n * The original element is not modified. Only elements from the dirty element are used.\n *\n * @param sourceEl Untrusted base element to clean.\n * @return cleaned element.\n */\nprivate ElementMeta createSafeElementSafeTag(Element sourceEl) {\n    ElementMeta elementMeta = createSafeElement(sourceEl);\n    Element dest = elementMeta.el;\n\n    if (safelist.isSafeTag(sourceEl.normalName())) {\n        dest = sourceEl.shallowClone(); // reuses tag, clones attributes and preserves any user data\n    }\n\n    return elementMeta;\n}\n```\n\n```java\nprivate ElementMeta createSafeElement(Element sourceEl) {\n    return createSafeElementSafeTag(sourceEl);\n}\n```\n\nEsse código refatora o método `createSafeElement(Element)` da classe `Cleaner` para melhorar a qualidade do código. O método agora usa um método auxiliar `createSafeElementSafeTag(Element)` para criar um novo elemento limpo a partir do elemento original, considerando apenas o nome do tag como critério de segurança. Se o tag for considerado seguro, o método `createSafeElementSafeTag(Element)` é usado; caso contrário, o método original `createSafeElement(Element)` é usado."
+}

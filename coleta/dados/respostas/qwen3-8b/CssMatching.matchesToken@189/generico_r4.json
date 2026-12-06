@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|CssMatching.matchesToken@189|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "CssMatching.matchesToken@189",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 831045853,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 831045853,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:04:18",
+ "duracao_s": 3.56,
+ "tokens_prompt_contados": 2125,
+ "tokens_metodo": 292,
+ "n_predict": 2048,
+ "tokens_prompt": 2125,
+ "tokens_resposta": 403,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2124,
+  "prompt_n": 1,
+  "prompt_ms": 13.701,
+  "prompt_per_token_ms": 13.701,
+  "prompt_per_second": 72.9873731844391,
+  "predicted_n": 403,
+  "predicted_ms": 3530.427,
+  "predicted_per_token_ms": 8.78215671641791,
+  "predicted_per_second": 113.86724608666317
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    public static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {\n        int len = tokens.length(), wantLen = value.length();\n        if (wantLen == 0 || len < wantLen) return false;\n\n        if (len == wantLen) {\n            // Check if the entire string is a single token\n            if (hasWhitespace(value)) return false;\n            return compareTokens(tokens, value, tokenCase);\n        }\n\n        int start = 0;\n        while (start < len) {\n            start = skipWhitespace(tokens, start);\n            if (start == len) return false;\n\n            int end = findWhitespace(tokens, start);\n            if (end - start == wantLen) {\n                if (compareTokens(tokens, value, tokenCase)) return true;\n            }\n            start = end;\n        }\n        return false;\n    }\n\n    private static boolean hasWhitespace(String value) {\n        for (int i = 0; i < value.length(); i++) {\n            if (StringUtil.isWhitespace(value.charAt(i))) return true;\n        }\n        return false;\n    }\n\n    private static int skipWhitespace(String tokens, int start) {\n        while (start < tokens.length() && StringUtil.isWhitespace(tokens.charAt(start))) {\n            start++;\n        }\n        return start;\n    }\n\n    private static int findWhitespace(String tokens, int start) {\n        while (start < tokens.length() && !StringUtil.isWhitespace(tokens.charAt(start))) {\n            start++;\n        }\n        return start;\n    }\n\n    private static boolean compareTokens(String tokens, String value, TokenCase tokenCase) {\n        switch (tokenCase) {\n            case Sensitive:\n                return tokens.equals(value);\n            case AsciiInsensitive:\n                return asciiLowerCase(tokens).equals(asciiLowerCase(value));\n            case UnicodeInsensitive:\n                return value.equalsIgnoreCase(tokens);\n            default:\n                throw new IllegalArgumentException(\"Unsupported token case: \" + tokenCase);\n        }\n    }\n```"
+}

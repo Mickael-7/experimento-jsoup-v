@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|SimpleBufferedInput.fill@70|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "SimpleBufferedInput.fill@70",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1526699487,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1526699487,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:06:29",
+ "duracao_s": 10.91,
+ "tokens_prompt_contados": 1834,
+ "tokens_metodo": 362,
+ "n_predict": 2048,
+ "tokens_prompt": 1834,
+ "tokens_resposta": 1290,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1833,
+  "prompt_n": 1,
+  "prompt_ms": 11.481,
+  "prompt_per_token_ms": 11.481,
+  "prompt_per_second": 87.10042679209128,
+  "predicted_n": 1290,
+  "predicted_ms": 10885.685,
+  "predicted_per_token_ms": 8.445062063615206,
+  "predicted_per_second": 118.41239205433558
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.internal;\n\nimport org.jsoup.helper.Validate;\nimport org.jspecify.annotations.Nullable;\n\nimport java.io.FilterInputStream;\nimport java.io.IOException;\nimport java.io.InputStream;\n\nimport static org.jsoup.internal.SharedConstants.DefaultBufferSize;\n\nclass SimpleBufferedInput extends FilterInputStream {\n    static final int BufferSize = DefaultBufferSize;\n    static final SoftPool<byte[]> BufferPool = new SoftPool<>(() -> new byte[BufferSize]);\n    private boolean capped;\n    private int capRemaining;\n    private int lookahead = -1;\n\n    private byte @Nullable [] byteBuf;\n    private int bufPos;\n    private int bufLength;\n    private int bufMark = -1;\n    private boolean inReadFully;\n\n    SimpleBufferedInput(@Nullable InputStream in) {\n        super(in);\n        if (in == null) inReadFully = true;\n    }\n\n    @Override\n    public int read() throws IOException {\n        if (bufPos >= bufLength) {\n            fill();\n            if (bufPos >= bufLength) {\n                return -1;\n            }\n        }\n        return getBuf()[bufPos++] & 0xff;\n    }\n\n    @Override\n    public int read(byte[] dest, int offset, int desiredLen) throws IOException {\n        Validate.notNull(dest);\n        if (offset < 0 || desiredLen < 0 || desiredLen > dest.length - offset) {\n            throw new IndexOutOfBoundsException();\n        } else if (desiredLen == 0) {\n            return 0;\n        }\n\n        int bufAvail = bufLength - bufPos;\n        if (bufAvail <= 0) {\n            fill();\n            bufAvail = bufLength - bufPos;\n        }\n\n        int read = Math.min(bufAvail, desiredLen);\n        if (read <= 0) {\n            return -1;\n        }\n\n        System.arraycopy(getBuf(), bufPos, dest, offset, read);\n        bufPos += read;\n        return read;\n    }\n\n    private void fill() throws IOException {\n        if (inReadFully) return;\n        if (byteBuf == null) {\n            byteBuf = BufferPool.borrow();\n        }\n\n        compact();\n        bufLength = bufPos;\n        if (lookahead >= 0) {\n            if (capped && capRemaining <= 0) return;\n            byteBuf[bufLength++] = (byte) lookahead;\n            lookahead = -1;\n            if (capped) capRemaining--;\n        }\n\n        int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n        if (toRead <= 0) return;\n        int read = in.read(byteBuf, bufLength, toRead);\n        if (read > 0) {\n            bufLength += read;\n            if (capped) capRemaining -= read;\n            readMoreIfPossible();\n        }\n        if (read == -1) inReadFully = true;\n    }\n\n    private void readMoreIfPossible() throws IOException {\n        while (byteBuf.length - bufLength > 0 && (!capped || capRemaining > 0)) {\n            try {\n                if (in.available() < 1) break;\n            } catch (IOException e) {\n                break;\n            }\n            int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;\n            if (toRead <= 0) break;\n            int read = in.read(byteBuf, bufLength, toRead);\n            if (read <= 0) break;\n            bufLength += read;\n            if (capped) capRemaining -= read;\n        }\n    }\n\n    byte[] getBuf() {\n        Validate.notNull(byteBuf);\n        return byteBuf;\n    }\n\n    boolean baseReadFully() {\n        return inReadFully;\n    }\n\n    void resetFullyRead() {\n        if (in != null) {\n            inReadFully = false;\n        }\n    }\n\n    @Override\n    public int available() throws IOException {\n        int buffered = (byteBuf != null) ? (bufLength - bufPos) : 0;\n        if (lookahead >= 0 && (!capped || capRemaining > 0)) {\n            buffered++;\n        }\n        if (buffered > 0) {\n            return buffered;\n        }\n        return inReadFully ? 0 : in.available();\n    }\n\n    void capRemaining(int newRemaining) {\n        capped = true;\n        capRemaining = Math.max(0, newRemaining);\n    }\n\n    void uncap() {\n        capped = false;\n    }\n\n    boolean hasMore() throws IOException {\n        if (bufPos < bufLength || lookahead >= 0) {\n            return true;\n        }\n        if (inReadFully) {\n            return false;\n        }\n\n        int next = in.read();\n        if (next == -1) {\n            inReadFully = true;\n            return false;\n        }\n        lookahead = next;\n        return true;\n    }\n\n    void setMark() {\n        bufMark = bufPos;\n    }\n\n    void rewindToMark() throws IOException {\n        if (bufMark < 0) {\n            throw new IOException(\"Resetting to invalid mark\");\n        }\n        bufPos = bufMark;\n    }\n\n    void clearMark() {\n        bufMark = -1;\n    }\n\n    private void compact() {\n        if (byteBuf == null || bufPos == 0) {\n            return;\n        }\n        int keepFrom = bufMark >= 0 ? bufMark : bufPos;\n        if (keepFrom <= 0) {\n            return;\n        }\n\n        int remaining = bufLength - keepFrom;\n        if (remaining > 0) {\n            System.arraycopy(byteBuf, keepFrom, byteBuf, 0, remaining);\n        }\n        bufLength = remaining;\n        bufPos -= keepFrom;\n        if (bufMark >= 0) {\n            bufMark -= keepFrom;\n        }\n    }\n\n    @Override\n    public void close() throws IOException {\n        if (in != null) {\n            super.close();\n        }\n        if (byteBuf == null) {\n            return;\n        }\n        BufferPool.release(byteBuf);\n        byteBuf = null;\n    }\n}\n```"
+}

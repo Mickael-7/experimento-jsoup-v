@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HtmlTreeBuilder.reconstructFormattingElements@1208|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.reconstructFormattingElements@1208",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1975813796,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1975813796,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:32:14",
+ "duracao_s": 5.01,
+ "tokens_prompt_contados": 10819,
+ "tokens_metodo": 333,
+ "n_predict": 2048,
+ "tokens_prompt": 10819,
+ "tokens_resposta": 287,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 10816,
+  "prompt_ms": 1779.718,
+  "prompt_per_token_ms": 0.16454493343195267,
+  "prompt_per_second": 6077.367313248504,
+  "predicted_n": 287,
+  "predicted_ms": 2365.292,
+  "predicted_per_token_ms": 8.270251748251749,
+  "predicted_per_second": 120.9153034805005
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    void reconstructFormattingElements() {\n        Element last = lastFormattingElement();\n        if (last == null || onStack(last)) {\n            return;\n        }\n\n        int size = formattingElements.size();\n        int ceil = size - MaxUsedFormattingElements;\n        if (ceil < 0) {\n            ceil = 0;\n        }\n\n        int pos = size - 1;\n        boolean skip = false;\n\n        while (true) {\n            if (pos == ceil) {\n                skip = true;\n                break;\n            }\n            Element entry = formattingElements.get(--pos);\n            if (entry == null || onStack(entry)) {\n                break;\n            }\n        }\n\n        while (true) {\n            if (!skip) {\n                entry = formattingElements.get(++pos);\n            }\n            entry = Validate.expectNotNull(entry);\n\n            Element newEl = recreateElement(entry);\n            doInsertElement(newEl);\n\n            formattingElements.set(pos, newEl);\n\n            if (pos == size - 1) {\n                break;\n            }\n        }\n    }\n\n    Element recreateElement(Element source) {\n        Element element = new Element(source.tag(), null, source.attributes().clone());\n        NodeInternals.clearEndSourceRange(element);\n        return element;\n    }\n\n    static final int MaxFormattingElements = 512;\n    static final int MaxUsedFormattingElements = 12;\n```"
+}

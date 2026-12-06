@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.handleDataDoubleEscapeTag@1859|especifico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.handleDataDoubleEscapeTag@1859",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 828719482,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 828719482,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:24:12",
+ "duracao_s": 4.01,
+ "tokens_prompt_contados": 12752,
+ "tokens_metodo": 166,
+ "n_predict": 2048,
+ "tokens_prompt": 12753,
+ "tokens_resposta": 409,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12752,
+  "prompt_n": 1,
+  "prompt_ms": 14.647,
+  "prompt_per_token_ms": 14.647,
+  "prompt_per_second": 68.27336655970505,
+  "predicted_n": 409,
+  "predicted_ms": 3954.363,
+  "predicted_per_token_ms": 9.692066176470588,
+  "predicted_per_second": 103.17717417444985
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `handleDataDoubleEscapeTag` aplicando as técnicas Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static void handleDataDoubleEscapeTag(Tokeniser t, CharacterReader r, TokeniserState primary, TokeniserState fallback) {\n    if (r.matchesAsciiAlpha()) {\n        String name = r.consumeLetterSequence();\n        t.dataBuffer.append(Normalizer.asciiLowerCase(name));\n        t.emit(name);\n        return;\n    }\n\n    if (t.dataBuffer.value().equals(\"script\")) {\n        return handleScriptTag(t, r, primary);\n    }\n\n    return handleFallback(t, r, fallback);\n}\n\nprivate static void handleScriptTag(Tokeniser t, CharacterReader r, TokeniserState primary) {\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n        case '/':\n        case '>':\n            t.transition(primary);\n            t.emit(c);\n            break;\n        default:\n            r.unconsume();\n            t.transition(primary);\n    }\n}\n\nprivate static void handleFallback(Tokeniser t, CharacterReader r, TokeniserState fallback) {\n    char c = r.consume();\n    switch (c) {\n        case '\\t':\n        case '\\n':\n        case '\\r':\n        case '\\f':\n        case ' ':\n        case '/':\n        case '>':\n            t.transition(fallback);\n            t.emit(c);\n            break;\n        default:\n            r.unconsume();\n            t.transition(fallback);\n    }\n}\n```\n\nEssa refatoração extrai as condições de cada caminho do método original e coloca-as em métodos menores e mais focados. Isso ajuda a reduzir a complexidade do método original e a torná-lo mais fácil de entender e manter."
+}

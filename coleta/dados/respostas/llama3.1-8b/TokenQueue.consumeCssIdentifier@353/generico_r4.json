@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.consumeCssIdentifier@353|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.consumeCssIdentifier@353",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1005236310,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1005236310,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:00:06",
+ "duracao_s": 9.24,
+ "tokens_prompt_contados": 4648,
+ "tokens_metodo": 325,
+ "n_predict": 2048,
+ "tokens_prompt": 4649,
+ "tokens_resposta": 1045,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4648,
+  "prompt_n": 1,
+  "prompt_ms": 12.635,
+  "prompt_per_token_ms": 12.635,
+  "prompt_per_second": 79.14523149980214,
+  "predicted_n": 1045,
+  "predicted_ms": 9216.92,
+  "predicted_per_token_ms": 8.828467432950191,
+  "predicted_per_second": 113.26994267065355
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `consumeCssIdentifier()`:\n\n```java\n/**\n * Consume a CSS identifier (ID or class) off the queue.\n * <p>Note: For backwards compatibility this method supports improperly formatted CSS identifiers, e.g. {@code 1} instead\n * of {@code \\31}.</p>\n\n * @return The unescaped identifier.\n * @throws IllegalArgumentException if an invalid escape sequence was found. Afterward, the state of the TokenQueue\n * is undefined.\n * @see <a href=\"https://www.w3.org/TR/css-syntax-3/#consume-name\">CSS Syntax Module Level 3, Consume an ident sequence</a>\n * @see <a href=\"https://www.w3.org/TR/css-syntax-3/#typedef-ident-token\">CSS Syntax Module Level 3, ident-token</a>\n */\npublic String consumeCssIdentifier() {\n    if (isEmpty()) {\n        throw new IllegalArgumentException(\"CSS identifier expected, but end of input found\");\n    }\n\n    // Fast path for CSS identifiers that don't contain escape sequences.\n    String identifier = consumeCssIdentifierFastPath();\n    if (!identifier.isEmpty()) {\n        // If we didn't end on an Esc, we consumed the whole identifier\n        return identifier;\n    }\n\n    // An escape sequence was found. Use a StringBuilder to store the decoded CSS identifier.\n    StringBuilder out = StringUtil.borrowBuilder();\n    while (!isEmpty()) {\n        char c = current();\n        if (isIdent(c)) {\n            out.append(consume());\n        } else if (c == Unicode_Null) {\n            // https://www.w3.org/TR/css-syntax-3/#input-preprocessing\n            advance();\n            out.append(Replacement);\n        } else if (c == Esc) {\n            reader.mark(); // keep the backslash available if newline lookahead reaches a buffer boundary\n            advance();\n            if (!isEmpty() && isNewline(current())) {\n                // Not a valid escape sequence. This is treated as the end of the CSS identifier.\n                reader.rewindToMark();\n                break;\n            } else {\n                reader.unmark();\n                consumeCssEscapeSequenceInto(out);\n            }\n        } else {\n            break;\n        }\n    }\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate String consumeCssIdentifierFastPath() {\n    char firstChar = current();\n    if (firstChar == Hyphen_Minus) {\n        advance();\n        if (isEmpty()) {\n            // If the character is the first character and is a \"-\" (U+002D), and there is no second character, then\n            // the escaped character.\n            return String.valueOf(Hyphen_Minus);\n        } else {\n            char secondChar = current();\n            if (StringUtil.isDigit(secondChar)) {\n                // If the character is the second character and is in the range [0-9] (U+0030 to U+0039) and the\n                // first character is a \"-\" (U+002D), then the character escaped as code point.\n                return String.valueOf(secondChar);\n            }\n        }\n    } else if (StringUtil.isDigit(firstChar)) {\n        // If the character is the first character and is in the range [0-9] (U+0030 to U+0039), then the character\n        // escaped as code point.\n        return String.valueOf(firstChar);\n    }\n    return consumeCssIdentifierSlowPath();\n}\n\nprivate String consumeCssIdentifierSlowPath() {\n    return consumeCssIdentifierSlowPathHelper();\n}\n\nprivate String consumeCssIdentifierSlowPathHelper() {\n    StringBuilder out = StringUtil.borrowBuilder();\n    while (!isEmpty()) {\n        char c = current();\n        if (isIdent(c)) {\n            out.append(consume());\n        } else if (c == Unicode_Null) {\n            // https://www.w3.org/TR/css-syntax-3/#input-preprocessing\n            advance();\n            out.append(Replacement);\n        } else if (c == Esc) {\n            reader.mark(); // keep the backslash available if newline lookahead reaches a buffer boundary\n            advance();\n            if (!isEmpty() && isNewline(current())) {\n                // Not a valid escape sequence. This is treated as the end of the CSS identifier.\n                reader.rewindToMark();\n                break;\n            } else {\n                reader.unmark();\n                consumeCssEscapeSequenceInto(out);\n            }\n        } else {\n            break;\n        }\n    }\n    return StringUtil.releaseBuilder(out);\n}\n```\n\nEssa refatoração consiste em criar dois métodos auxiliares: `consumeCssIdentifierFastPath()` e `consumeCssIdentifierSlowPath()`. O método `consumeCssIdentifierFastPath()` é chamado primeiro e tenta consumir a CSS identificador mais rapidamente possível, sem precisar iterar sobre todos os caracteres do identificador. Se isso não for possível, ele chama o método `consumeCssIdentifierSlowPath()`.\n\nO método `consumeCssIdentifierSlowPath()` é o mesmo que o método original `consumeCssIdentifier()`, mas foi movido para um método auxiliar chamado `consumeCssIdentifierSlowPathHelper()`."
+}

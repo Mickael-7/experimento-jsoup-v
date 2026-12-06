@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|ForeignNames.normalizeAttributes@52|especifico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "ForeignNames.normalizeAttributes@52",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 1215241156,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1215241156,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:24:55",
+ "duracao_s": 6.9,
+ "tokens_prompt_contados": 1101,
+ "tokens_metodo": 140,
+ "n_predict": 2048,
+ "tokens_prompt": 1101,
+ "tokens_resposta": 933,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 1098,
+  "prompt_ms": 135.218,
+  "prompt_per_token_ms": 0.12314936247723132,
+  "prompt_per_second": 8120.220680678609,
+  "predicted_n": 933,
+  "predicted_ms": 6623.373,
+  "predicted_per_token_ms": 7.10662339055794,
+  "predicted_per_second": 140.71380246892332
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.parser;\n\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Attributes;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.parser.Parser.NamespaceMathml;\nimport static org.jsoup.parser.Parser.NamespaceSvg;\n\n/** Applies the SVG and MathML name casing rules used when parsing HTML. */\nfinal class ForeignNames {\n    // https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign\n    private static final String[] SvgTags = {\n        \"altGlyph\", \"altGlyphDef\", \"altGlyphItem\", \"animateColor\", \"animateMotion\",\n        \"animateTransform\", \"clipPath\", \"feBlend\", \"feColorMatrix\", \"feComponentTransfer\",\n        \"feComposite\", \"feConvolveMatrix\", \"feDiffuseLighting\", \"feDisplacementMap\", \"feDistantLight\",\n        \"feDropShadow\", \"feFlood\", \"feFuncA\", \"feFuncB\", \"feFuncG\", \"feFuncR\",\n        \"feGaussianBlur\", \"feImage\", \"feMerge\", \"feMergeNode\", \"feMorphology\",\n        \"feOffset\", \"fePointLight\", \"feSpecularLighting\", \"feSpotLight\", \"feTile\",\n        \"feTurbulence\", \"foreignObject\", \"glyphRef\", \"linearGradient\", \"radialGradient\", \"textPath\"\n    };\n    // https://html.spec.whatwg.org/multipage/parsing.html#adjust-svg-attributes\n    private static final String[] SvgAttributes = {\n        \"attributeName\", \"attributeType\", \"baseFrequency\", \"baseProfile\", \"calcMode\",\n        \"clipPathUnits\", \"diffuseConstant\", \"edgeMode\", \"filterUnits\", \"glyphRef\",\n        \"gradientTransform\", \"gradientUnits\", \"kernelMatrix\", \"kernelUnitLength\", \"keyPoints\",\n        \"keySplines\", \"keyTimes\", \"lengthAdjust\", \"limitingConeAngle\", \"markerHeight\",\n        \"markerUnits\", \"markerWidth\", \"maskContentUnits\", \"maskUnits\", \"numOctaves\",\n        \"pathLength\", \"patternContentUnits\", \"patternTransform\", \"patternUnits\", \"pointsAtX\",\n        \"pointsAtY\", \"pointsAtZ\", \"preserveAlpha\", \"preserveAspectRatio\", \"primitiveUnits\",\n        \"refX\", \"refY\", \"repeatCount\", \"repeatDur\", \"requiredExtensions\",\n        \"requiredFeatures\", \"specularConstant\", \"specularExponent\", \"spreadMethod\", \"startOffset\",\n        \"stdDeviation\", \"stitchTiles\", \"surfaceScale\", \"systemLanguage\", \"tableValues\",\n        \"targetX\", \"targetY\", \"textLength\", \"viewBox\", \"viewTarget\",\n        \"xChannelSelector\", \"yChannelSelector\", \"zoomAndPan\"\n    };\n\n    private ForeignNames() {}\n\n    /** Use the defined case if there is one, otherwise lowercase. */\n    static String tagName(String name, String namespace) {\n        if (NamespaceSvg.equals(namespace)) {\n            return findMatchingTagName(name, SvgTags);\n        }\n        return asciiLowerCase(name);\n    }\n\n    /** Use the defined case if there is one, otherwise lowercase. */\n    static void normalizeAttributes(Attributes attributes, String namespace) {\n        for (Attribute attribute : attributes) {\n            String orig = attribute.getKey();\n            String adjusted = findMatchingAttributeName(orig, namespace);\n            if (!adjusted.equals(orig)) {\n                attribute.setKey(adjusted);\n            }\n        }\n    }\n\n    private static String findMatchingTagName(String name, String[] tagNames) {\n        for (String tagName : tagNames) {\n            if (equalsIgnoreAsciiCase(tagName, name)) {\n                return tagName;\n            }\n        }\n        return asciiLowerCase(name);\n    }\n\n    private static String findMatchingAttributeName(String name, String namespace) {\n        String adjusted = null;\n        if (NamespaceSvg.equals(namespace)) {\n            adjusted = findMatchingSvgAttributeName(name);\n        } else if (NamespaceMathml.equals(namespace) && equalsIgnoreAsciiCase(name, \"definitionURL\")) {\n            adjusted = \"definitionURL\";\n        }\n        return adjusted != null ? adjusted : asciiLowerCase(name);\n    }\n\n    private static String findMatchingSvgAttributeName(String name) {\n        for (String attributeName : SvgAttributes) {\n            if (equalsIgnoreAsciiCase(attributeName, name)) {\n                return attributeName;\n            }\n        }\n        return null;\n    }\n}\n```"
+}

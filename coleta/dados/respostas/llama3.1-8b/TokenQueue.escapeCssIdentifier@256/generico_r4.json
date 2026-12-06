@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.escapeCssIdentifier@256|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.escapeCssIdentifier@256",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 622744801,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 622744801,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:58:36",
+ "duracao_s": 6.36,
+ "tokens_prompt_contados": 4649,
+ "tokens_metodo": 595,
+ "n_predict": 2048,
+ "tokens_prompt": 4650,
+ "tokens_resposta": 714,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4649,
+  "prompt_n": 1,
+  "prompt_ms": 12.393,
+  "prompt_per_token_ms": 12.393,
+  "prompt_per_second": 80.69071249899136,
+  "predicted_n": 714,
+  "predicted_ms": 6338.37,
+  "predicted_per_token_ms": 8.889719495091164,
+  "predicted_per_second": 112.48948862246918
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic static String escapeCssIdentifier(String in) {\n    if (in.isEmpty()) {\n        return in;\n    }\n\n    StringBuilder out = StringUtil.borrowBuilder();\n    TokenQueue q = new TokenQueue(in);\n\n    char firstChar = q.current();\n    if (firstChar == Hyphen_Minus) {\n        q.advance();\n        if (q.isEmpty()) {\n            appendEscaped(out, Hyphen_Minus);\n        } else {\n            out.append(Hyphen_Minus);\n\n            char secondChar = q.current();\n            if (StringUtil.isDigit(secondChar)) {\n                appendEscapedCodepoint(out, q.consume());\n            }\n        }\n    } else if (StringUtil.isDigit(firstChar)) {\n        appendEscapedCodepoint(out, q.consume());\n    }\n\n    while (!q.isEmpty()) {\n        char c = q.consume();\n        if (c == Unicode_Null) {\n            out.append(Replacement);\n        } else if (c <= '\\u001F' || c == '\\u007F') {\n            appendEscapedCodepoint(out, c);\n        } else if (isCssIdentifierChar(c) || c >= 0x80) {\n            out.append(c);\n        } else {\n            appendEscaped(out, c);\n        }\n    }\n\n    q.close();\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate static void appendEscaped(StringBuilder out, char c) {\n    out.append(Esc).append(c);\n}\n\nprivate static void appendEscapedCodepoint(StringBuilder out, char c) {\n    out.append(Esc).append(Integer.toHexString(c)).append(' ');\n}\n\nprivate static boolean isCssIdentifierChar(char c) {\n    return c == Hyphen_Minus || c == '_' || StringUtil.isDigit(c) || StringUtil.isAsciiLetter(c);\n}\n\npublic static String unescapeCssIdentifier(String in) {\n    if (in.isEmpty()) {\n        return in;\n    }\n\n    StringBuilder out = StringUtil.borrowBuilder();\n    TokenQueue q = new TokenQueue(in);\n\n    while (!q.isEmpty()) {\n        char c = q.consume();\n        if (c == Esc) {\n            if (q.isEmpty()) {\n                break;\n            }\n            char next = q.current();\n            if (next == 'Q') {\n                q.advance();\n                while (!q.isEmpty()) {\n                    c = q.consume();\n                    if (c == 'E') {\n                        break;\n                    } else if (c == '\\\\') {\n                        if (q.isEmpty()) {\n                            break;\n                        }\n                        char nextChar = q.current();\n                        if (nextChar == 'Q') {\n                            q.advance();\n                            continue;\n                        } else if (nextChar == 'E') {\n                            q.advance();\n                            break;\n                        }\n                    } else {\n                        out.append(c);\n                    }\n                }\n            } else if (StringUtil.isHexDigit(next)) {\n                String hexString = q.consumeMatching(StringUtil::isHexDigit, 6);\n                int codePoint = Integer.parseInt(hexString, 16);\n                if (isValidCodePoint(codePoint)) {\n                    out.appendCodePoint(codePoint);\n                } else {\n                    out.append(Replacement);\n                }\n            } else {\n                out.append(c);\n            }\n        } else {\n            out.append(c);\n        }\n    }\n\n    q.close();\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate static boolean isValidCodePoint(int codePoint) {\n    return codePoint != 0 && Character.isValidCodePoint(codePoint) && !Character.isSurrogate((char) codePoint);\n}\n```"
+}

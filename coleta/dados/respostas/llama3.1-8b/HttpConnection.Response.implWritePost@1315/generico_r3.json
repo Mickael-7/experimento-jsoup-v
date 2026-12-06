@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HttpConnection.Response.implWritePost@1315|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.implWritePost@1315",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 292310926,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 292310926,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:43:41",
+ "duracao_s": 5.15,
+ "tokens_prompt_contados": 10386,
+ "tokens_metodo": 462,
+ "n_predict": 2048,
+ "tokens_prompt": 10387,
+ "tokens_resposta": 541,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 10386,
+  "prompt_n": 1,
+  "prompt_ms": 13.835,
+  "prompt_per_token_ms": 13.835,
+  "prompt_per_second": 72.28044813877845,
+  "predicted_n": 541,
+  "predicted_ms": 5093.634,
+  "predicted_per_token_ms": 9.432655555555556,
+  "predicted_per_second": 106.01468421170426
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void implWritePost(final HttpConnection.Request req, final BufferedWriter w, final OutputStream outputStream) throws IOException {\n    DataUtil.writePost(req, w, outputStream);\n}\n\n// new method in DataUtil class\npublic static void writePost(final HttpConnection.Request req, final BufferedWriter w, final OutputStream outputStream) throws IOException {\n    final Collection<Connection.KeyVal> data = req.data();\n    final String boundary = req.mimeBoundary;\n\n    if (boundary != null) { // a multipart post\n        for (Connection.KeyVal keyVal : data) {\n            w.write(\"--\");\n            w.write(boundary);\n            w.write(\"\\r\\n\");\n            w.write(\"Content-Disposition: form-data; name=\\\"\");\n            w.write(encodeMimeName(keyVal.key())); // encodes \" to %22\n            w.write(\"\\\"\");\n            final InputStream input = keyVal.inputStream();\n            if (input != null) {\n                w.write(\"; filename=\\\"\");\n                w.write(encodeMimeName(keyVal.value()));\n                w.write(\"\\\"\\r\\nContent-Type: \");\n                String contentType = keyVal.contentType();\n                if (contentType != null)\n                    validateMimeContentType(contentType);\n                w.write(contentType != null ? contentType : DefaultUploadType);\n                w.write(\"\\r\\n\\r\\n\");\n                w.flush();\n                DataUtil.crossStreams(input, outputStream);\n                outputStream.flush();\n            } else {\n                w.write(\"\\r\\n\\r\\n\");\n                w.write(keyVal.value());\n            }\n            w.write(\"\\r\\n\");\n        }\n        w.write(\"--\");\n        w.write(boundary);\n        w.write(\"--\");\n    } else if (req.body != null) { // a single body (bytes or plain text);  data will be in query string\n        if (req.body instanceof String) {\n            w.write((String) req.body);\n        } else if (req.body instanceof InputStream) {\n            DataUtil.crossStreams((InputStream) req.body, outputStream);\n            outputStream.flush();\n        } else {\n            throw new IllegalStateException();\n        }\n    } else { // regular form data (application/x-www-form-urlencoded)\n        boolean first = true;\n        for (Connection.KeyVal keyVal : data) {\n            if (!first) w.append('&');\n            else first = false;\n\n            w.write(URLEncoder.encode(keyVal.key(), req.postDataCharset()));\n            w.write('=');\n            w.write(URLEncoder.encode(keyVal.value(), req.postDataCharset()));\n        }\n    }\n}\n```\nNote: The `DataUtil.writePost` method has been moved to a separate method to follow the Single Responsibility Principle. This change also improves code readability and maintainability."
+}

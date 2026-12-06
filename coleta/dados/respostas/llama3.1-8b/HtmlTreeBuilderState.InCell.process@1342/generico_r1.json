@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilderState.InCell.process@1342|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilderState.InCell.process@1342",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 473180814,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 473180814,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:00:27",
+ "duracao_s": 18.68,
+ "tokens_prompt_contados": 15216,
+ "tokens_metodo": 326,
+ "n_predict": 2048,
+ "tokens_prompt": 15217,
+ "tokens_resposta": 1524,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 15187,
+  "prompt_ms": 2128.018,
+  "prompt_per_token_ms": 0.14012102456047937,
+  "prompt_per_second": 7136.687753581032,
+  "predicted_n": 1524,
+  "predicted_ms": 15506.766,
+  "predicted_per_token_ms": 10.181724228496389,
+  "predicted_per_second": 98.21519200070473
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npublic class HtmlTreeBuilder {\n    // ... other code ...\n\n    public boolean process(Token t, HtmlTreeBuilderState state) {\n        return state.process(t, this);\n    }\n\n    // ... other code ...\n\n    private void insertElementFor(Token.StartTag startTag) {\n        // ... code ...\n    }\n\n    private void insertEmptyElementFor(Token.StartTag startTag) {\n        // ... code ...\n    }\n\n    private void insertCommentNode(Token.Comment comment) {\n        // ... code ...\n    }\n\n    private void insertCharacterNode(Token.Character c) {\n        // ... code ...\n    }\n\n    private void insertCharacterNode(Token.Character c, boolean foreign) {\n        // ... code ...\n    }\n\n    private void insertCharacterNode(Token.Character c, Element parent) {\n        // ... code ...\n    }\n\n    private void insertForeignElementFor(Token.StartTag startTag, String namespace) {\n        // ... code ...\n    }\n\n    private void insertAdopted(Element newElement, Element commonAncestor) {\n        // ... code ...\n    }\n\n    private void clearFormattingElementsToLastMarker() {\n        // ... code ...\n    }\n\n    private void clearStackToTableBodyContext() {\n        // ... code ...\n    }\n\n    private void clearStackToTableRowContext() {\n        // ... code ...\n    }\n\n    private void clearStackToTableContext() {\n        // ... code ...\n    }\n\n    private void clearStackToHeadContext() {\n        // ... code ...\n    }\n\n    private void popStackToClose(String name) {\n        // ... code ...\n    }\n\n    private void popStackToCloseAnyNamespace(String name) {\n        // ... code ...\n    }\n\n    private void pushActiveFormattingElements(Element el) {\n        // ... code ...\n    }\n\n    private void pushTemplateMode(HtmlTreeBuilderState state) {\n        // ... code ...\n    }\n\n    private void popTemplateMode() {\n        // ... code ...\n    }\n\n    private void markInsertionMode() {\n        // ... code ...\n    }\n\n    private void transition(HtmlTreeBuilderState state) {\n        // ... code ...\n    }\n\n    private void onNodeInserted(Node node) {\n        // ... code ...\n    }\n\n    private void setHeadElement(Element head) {\n        // ... code ...\n    }\n\n    private void push(Element el) {\n        // ... code ...\n    }\n\n    private void pop() {\n        // ... code ...\n    }\n\n    private void trackNodePosition(Node node, boolean track) {\n        // ... code ...\n    }\n\n    private void maybeSetBaseUri(Element el) {\n        // ... code ...\n    }\n\n    private void startNoscript(Token.StartTag startTag) {\n        // ... code ...\n    }\n\n    private void startNoscript(Token.Character c) {\n        // ... code ...\n    }\n\n    private void insertMarkerToFormattingElements() {\n        // ... code ...\n    }\n\n    private void insertMarkerToFormattingElements(Element parent) {\n        // ... code ...\n    }\n\n    private void error(HtmlTreeBuilderState state) {\n        // ... code ...\n    }\n\n    private void error() {\n        // ... code ...\n    }\n\n    private void error(HtmlTreeBuilderState state, Token t) {\n        // ... code ...\n    }\n\n    private void generateImpliedEndTags(String tagName) {\n        // ... code ...\n    }\n\n    private void generateImpliedEndTags() {\n        // ... code ...\n    }\n\n    private void generateImpliedEndTags(String tagName, String... tagNames) {\n        // ... code ...\n    }\n\n    private void generateImpliedEndTags(String... tagNames) {\n        // ... code ...\n    }\n\n    private boolean isInActiveFormattingElements(Element el) {\n        // ... code ...\n    }\n\n    private void removeFromActiveFormattingElements(Element el) {\n        // ... code ...\n    }\n\n    private void replaceActiveFormattingElement(Element el, Element newEl) {\n        // ... code ...\n    }\n\n    private Element recreateElement(Element el) {\n        // ... code ...\n    }\n\n    private Element recreateElement(Element el, String namespace) {\n        // ... code ...\n    }\n\n    private String namespace(Element el) {\n        // ... code ...\n    }\n\n    private String namespace(Element el, String namespace) {\n        // ... code ...\n    }\n\n    private void replaceFormattingElement(Element oldEl, Element newEl, int index) {\n        // ... code ...\n    }\n\n    private boolean isInActiveFormattingElements(Element el, String namespace) {\n        // ... code ...\n    }\n\n    private boolean isParsingTemplateContents() {\n        // ... code ...\n    }\n\n    private void setFormElement(Element el) {\n        // ... code ...\n    }\n\n    private void insertFormElement(Token.StartTag startTag, boolean isTemplate) {\n        // ... code ...\n    }\n\n    private void insertFormElement(Token.StartTag startTag, String namespace, boolean isTemplate) {\n        // ... code ...\n    }\n\n    private void insertFormElement(Token.StartTag startTag, Element parent, boolean isTemplate) {\n        // ... code ...\n    }\n\n    private void insertFormElement(Token.StartTag startTag, String namespace, Element parent, boolean isTemplate) {\n        // ... code ...\n    }\n\n    private void processFramesetCharacters(Token.Character character) {\n        // ... code ...\n    }\n\n    private void processFramesetCharacters(Token.Character character, HtmlTreeBuilderState state) {\n        // ... code ...\n    }\n\n    private void processFramesetCharacters(Token.Character character, HtmlTreeBuilderState state, HtmlTreeBuilderState currentState) {\n        // ... code ...\n    }\n\n    private void processWithFosterInserts(Token t) {\n        // ... code ...\n    }\n\n    private void processWithFosterInserts(Token t, HtmlTreeBuilderState state) {\n        // ... code ...\n    }\n\n    private void processWithFosterInserts(Token t, HtmlTreeBuilderState state, HtmlTreeBuilderState currentState) {\n        // ... code ...\n    }\n\n    private void processStartTag(String tagName) {\n        // ... code ...\n    }\n\n    private void processEndTag(String tagName) {\n        // ... code ...\n    }\n\n    private void processStartTag(Token.StartTag startTag) {\n        // ... code ...\n    }\n\n    private void processEndTag(Token.EndTag endTag) {\n        // ... code ...\n    }\n\n    private void process(Token t) {\n        // ... code ...\n    }\n\n    private void process(Token t, HtmlTreeBuilderState state) {\n        // ... code ...\n    }\n\n    private void process(Token t, HtmlTreeBuilderState state, HtmlTreeBuilderState currentState) {\n        // ... code ...\n    }\n\n    private void trackNodePosition(Node node, boolean track) {\n        // ... code ...\n    }\n\n    private void trackNodePosition(Node node, boolean track, HtmlTreeBuilderState state) {\n        // ... code ...\n    }\n\n    private void trackNodePosition(Node node, boolean track, HtmlTreeBuilderState state, HtmlTreeBuilderState currentState) {\n        // ... code ...\n    }\n}\n```\n\n```java\npublic enum HtmlTreeBuilderState {\n    // ... other states ...\n\n    private boolean process(Token t, HtmlTreeBuilder tb) {\n        // ... code ...\n        return true;\n    }\n\n    private boolean process(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {\n        // ... code ...\n        return true;\n    }\n\n    private boolean process(Token t, HtmlTreeBuilder tb, HtmlTreeBuilderState state, HtmlTreeBuilderState currentState) {\n        // ... code ...\n        return true;\n    }\n}\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|StructuralEvaluator.ImmediateParentRun.evaluateMatch@205|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "StructuralEvaluator.ImmediateParentRun.evaluateMatch@205",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 1030389174,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1030389174,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:23:25",
+ "duracao_s": 4.85,
+ "tokens_prompt_contados": 1853,
+ "tokens_metodo": 175,
+ "n_predict": 2048,
+ "tokens_prompt": 1854,
+ "tokens_resposta": 441,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 1824,
+  "prompt_ms": 285.194,
+  "prompt_per_token_ms": 0.1563563596491228,
+  "prompt_per_second": 6395.6464722259225,
+  "predicted_n": 441,
+  "predicted_ms": 4105.691,
+  "predicted_per_token_ms": 9.331115909090908,
+  "predicted_per_second": 107.16831831718461
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n/**\n * Evaluates a match for an element in the context of its immediate parent run.\n */\nstatic class ImmediateParentRun extends StructuralEvaluator {\n    final ArrayList<Evaluator> evaluators = new ArrayList<>();\n    int cost = 2;\n\n    public ImmediateParentRun(Evaluator evaluator) {\n        super(evaluator);\n        evaluators.add(evaluator);\n        cost += evaluator.cost();\n    }\n\n    void add(Evaluator evaluator) {\n        evaluators.add(evaluator);\n        cost += evaluator.cost();\n        wantsNodes |= evaluator.wantsNodes();\n    }\n\n    /**\n     * Evaluates the match for the given element, node and anchor.\n     *\n     * @param root        the root element\n     * @param element     the element to match\n     * @param anchor      the anchor element\n     * @return true if the element matches, false otherwise\n     */\n    @Override\n    boolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {\n        if (!web && node == root) {\n            return false; // cannot match as the second eval (first parent test) would be above the root\n        }\n\n        Node currentNode = node;\n        for (int i = evaluators.size() - 1; i >= 0; --i) {\n            Evaluator eval = evaluators.get(i);\n            boolean matches;\n            if (anchor != null && node instanceof LeafNode) {\n                matches = eval.matchesRelative(root, node, anchor);\n            } else {\n                matches = eval.matches(root, node, anchor);\n            }\n            if (!matches) {\n                return false;\n            }\n            if (i > 0) {\n                if (anchor != null && !web && node == root) {\n                    return false;\n                }\n                currentNode = currentNode.parent();\n            }\n        }\n        return true;\n    }\n\n    // ... (rest of the class remains the same)\n}\n```\n\nNote: I've extracted the logic of the `evaluateMatch` method into a more readable and maintainable form. I've also added a variable `currentNode` to keep track of the current node being evaluated, which makes the code easier to follow."
+}

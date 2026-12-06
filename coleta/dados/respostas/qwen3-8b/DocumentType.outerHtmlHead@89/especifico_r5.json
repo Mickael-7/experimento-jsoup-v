@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|DocumentType.outerHtmlHead@89|especifico|r5",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "DocumentType.outerHtmlHead@89",
+ "prompt": "especifico",
+ "repeticao": 5,
+ "semente": 462640496,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 462640496,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:12:15",
+ "duracao_s": 7.09,
+ "tokens_prompt_contados": 1148,
+ "tokens_metodo": 276,
+ "n_predict": 2048,
+ "tokens_prompt": 1148,
+ "tokens_resposta": 784,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1147,
+  "prompt_n": 1,
+  "prompt_ms": 40.427,
+  "prompt_per_token_ms": 40.427,
+  "prompt_per_second": 24.735943799935686,
+  "predicted_n": 784,
+  "predicted_ms": 7043.931,
+  "predicted_per_token_ms": 8.996080459770115,
+  "predicted_per_second": 111.1595215796407
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\npackage org.jsoup.nodes;\n\nimport org.jsoup.internal.QuietAppendable;\nimport org.jsoup.internal.StringUtil;\nimport org.jsoup.helper.Validate;\nimport org.jsoup.nodes.Document.OutputSettings.Syntax;\nimport org.jspecify.annotations.Nullable;\n\npublic class DocumentType extends LeafNode {\n    public static final String PUBLIC_KEY = \"PUBLIC\";\n    public static final String SYSTEM_KEY = \"SYSTEM\";\n    private static final String NameKey = \"name\";\n    private static final String PubSysKey = \"pubSysKey\";\n    private static final String PublicId = \"publicId\";\n    private static final String SystemId = \"systemId\";\n    private static final String InternalSubsetKey = Attributes.internalKey(\"doctypeInternalSubset\");\n\n    public DocumentType(String name, String publicId, String systemId) {\n        super(name);\n        Validate.notNull(publicId);\n        Validate.notNull(systemId);\n        attributes()\n            .add(NameKey, name)\n            .add(PublicId, publicId)\n            .add(SystemId, systemId);\n        updatePubSyskey();\n    }\n\n    public void setPubSysKey(@Nullable String value) {\n        if (value != null)\n            attr(PubSysKey, value);\n    }\n\n    public void setInternalSubset(String value) {\n        attributes().put(InternalSubsetKey, value);\n    }\n\n    private void updatePubSyskey() {\n        if (has(PublicId)) {\n            attributes().add(PubSysKey, PUBLIC_KEY);\n        } else if (has(SystemId)) {\n            attributes().add(PubSysKey, SYSTEM_KEY);\n        }\n    }\n\n    public String name() {\n        return attr(NameKey);\n    }\n\n    public String publicId() {\n        return attr(PublicId);\n    }\n\n    public String systemId() {\n        return attr(SystemId);\n    }\n\n    @Override\n    public String nodeName() {\n        return \"#doctype\";\n    }\n\n    void outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {\n        appendDoctypeStart(accum, out);\n        appendDoctypeName(accum);\n        appendPubSysKey(accum);\n        appendPublicId(accum);\n        appendSystemId(accum);\n        appendInternalSubset(accum);\n        accum.append('>');\n    }\n\n    private void appendDoctypeStart(QuietAppendable accum, Document.OutputSettings out) {\n        if (out.syntax() == Syntax.html && !has(PublicId) && !has(SystemId)) {\n            accum.append(\"<!doctype\");\n        } else {\n            accum.append(\"<!DOCTYPE\");\n        }\n    }\n\n    private void appendDoctypeName(QuietAppendable accum) {\n        if (has(NameKey)) {\n            accum.append(\" \").append(attr(NameKey));\n        }\n    }\n\n    private void appendPubSysKey(QuietAppendable accum) {\n        if (has(PubSysKey)) {\n            accum.append(\" \").append(attr(PubSysKey));\n        }\n    }\n\n    private void appendPublicId(QuietAppendable accum) {\n        if (has(PublicId)) {\n            accum.append(\" \\\"\").append(attr(PublicId)).append('\"');\n        }\n    }\n\n    private void appendSystemId(QuietAppendable accum) {\n        if (has(SystemId)) {\n            String systemId = attr(SystemId);\n            char quote = systemId.indexOf('\"') >= 0 ? '\\'' : '\"';\n            accum.append(' ').append(quote).append(systemId).append(quote);\n        }\n    }\n\n    private void appendInternalSubset(QuietAppendable accum) {\n        if (attributes().hasKey(InternalSubsetKey)) {\n            accum.append(\" [\").append(attr(InternalSubsetKey)).append(']');\n        }\n    }\n\n    private boolean has(final String attribute) {\n        return !StringUtil.isBlank(attr(attribute));\n    }\n}\n```"
+}

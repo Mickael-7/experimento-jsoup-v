@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokenQueue.escapeCssIdentifier@256|generico|r5",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokenQueue.escapeCssIdentifier@256",
+ "prompt": "generico",
+ "repeticao": 5,
+ "semente": 2130962447,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 2130962447,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:58:42",
+ "duracao_s": 4.9,
+ "tokens_prompt_contados": 4649,
+ "tokens_metodo": 595,
+ "n_predict": 2048,
+ "tokens_prompt": 4650,
+ "tokens_resposta": 546,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 4649,
+  "prompt_n": 1,
+  "prompt_ms": 12.466,
+  "prompt_per_token_ms": 12.466,
+  "prompt_per_second": 80.21819348628269,
+  "predicted_n": 546,
+  "predicted_ms": 4872.477,
+  "predicted_per_token_ms": 8.940324770642201,
+  "predicted_per_second": 111.85275990014935
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `escapeCssIdentifier(String)` da classe `TokenQueue`. Além disso, foi criado um novo método `matchesAny(String... seq)` para melhorar a legibilidade do código.\n\n```java\nprivate static String escapeCssIdentifier(String in) {\n    if (in.isEmpty()) return in;\n\n    StringBuilder out = StringUtil.borrowBuilder();\n    TokenQueue q = new TokenQueue(in);\n\n    char firstChar = q.current();\n    if (firstChar == Hyphen_Minus) {\n        q.advance();\n        if (q.isEmpty()) {\n            appendEscaped(out, Hyphen_Minus);\n        } else {\n            out.append(Hyphen_Minus);\n\n            char secondChar = q.current();\n            if (StringUtil.isDigit(secondChar)) {\n                appendEscapedCodepoint(out, q.consume());\n            }\n        }\n    } else if (StringUtil.isDigit(firstChar)) {\n        appendEscapedCodepoint(out, q.consume());\n    }\n\n    while (!q.isEmpty()) {\n        char c = q.consume();\n        if (c == Unicode_Null) {\n            appendReplacement(out, Replacement);\n        } else if (c <= '\\u001F' || c == '\\u007F') {\n            appendEscapedCodepoint(out, c);\n        } else if (isIdent(c)) {\n            out.append(c);\n        } else {\n            appendEscaped(out, c);\n        }\n    }\n\n    q.close();\n    return StringUtil.releaseBuilder(out);\n}\n\nprivate static void appendEscaped(StringBuilder out, char c) {\n    out.append(Esc).append(c);\n}\n\nprivate static void appendEscapedCodepoint(StringBuilder out, char c) {\n    out.append(Esc).append(Integer.toHexString(c)).append(' ');\n}\n\nprivate static void appendReplacement(StringBuilder out, char c) {\n    out.append(c == Unicode_Null ? Replacement : c);\n}\n\nprivate static final char[] CssIdentifierChars = {'-', '_'};\n\nprivate static boolean isIdent(char c) {\n    return c == Hyphen_Minus || StringUtil.isDigit(c) || isIdentStart(c);\n}\n\nprivate static boolean isIdentStart(char c) {\n    return c == '_' || StringUtil.isAsciiLetter(c) || isNonAscii(c);\n}\n\nprivate static boolean isNonAscii(char c) {\n    return c >= '\\u0080';\n}\n```\n\nTambém foi criado um novo método `appendReplacement(StringBuilder out, char c)` para melhorar a legibilidade do código.\n\nAlém disso, o método `consumeCssIdentifier()` foi substituído pelo método `escapeCssIdentifier(String)` para evitar duplicação de código e melhorar a legibilidade."
+}

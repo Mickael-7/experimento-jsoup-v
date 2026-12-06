@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HttpConnection.Response.execute@903|especifico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HttpConnection.Response.execute@903",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 591478627,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 591478627,
+  "n_predict": 2513,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T02:55:05",
+ "duracao_s": 9.48,
+ "tokens_prompt_contados": 10640,
+ "tokens_metodo": 1005,
+ "n_predict": 2513,
+ "tokens_prompt": 10640,
+ "tokens_resposta": 662,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 10637,
+  "prompt_ms": 2257.088,
+  "prompt_per_token_ms": 0.21219215944345213,
+  "prompt_per_second": 4712.70947344543,
+  "predicted_n": 662,
+  "predicted_ms": 6236.128,
+  "predicted_per_token_ms": 9.434384266263237,
+  "predicted_per_second": 105.99525859635979
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n@Override\npublic Connection.Response execute() throws IOException {\n    res = execute(req);\n    return res;\n}\n\nprivate Connection.Response execute(HttpConnection.Request req) throws IOException {\n    return executeWithRedirectHandling(req);\n}\n\nprivate Connection.Response executeWithRedirectHandling(HttpConnection.Request req) throws IOException {\n    if (req.executing.tryLock()) {\n        try {\n            return handleRedirects(req);\n        } finally {\n            req.executing.unlock();\n        }\n    } else {\n        throw new IllegalStateException(\"Multiple threads attempting to execute the same request concurrently.\");\n    }\n}\n\nprivate Connection.Response handleRedirects(HttpConnection.Request req) throws IOException {\n    Response res = executeRequest(req);\n    if (shouldRedirect(res, req)) {\n        return handleRedirect(res, req);\n    }\n    return res;\n}\n\nprivate Connection.Response executeRequest(HttpConnection.Request req) throws IOException {\n    RequestExecutor executor = RequestDispatch.get(req, null);\n    Response res = executor.execute();\n    return res;\n}\n\nprivate boolean shouldRedirect(Response res, HttpConnection.Request req) {\n    return res.statusCode >= 300 && res.statusCode < 400 && req.followRedirects();\n}\n\nprivate Connection.Response handleRedirect(Response res, HttpConnection.Request req) throws IOException {\n    Method nextMethod = redirectMethod(res.statusCode, req.method());\n    if (nextMethod != null && res.hasHeader(LOCATION)) {\n        return handleRedirectLocation(res, req, nextMethod);\n    }\n    throw new IOException(\"Redirect not handled properly.\");\n}\n\nprivate Connection.Response handleRedirectLocation(Response res, HttpConnection.Request req, Method nextMethod) throws IOException {\n    String location = res.header(LOCATION);\n    if (location == null) {\n        throw new IOException(\"Location header missing in redirect response.\");\n    }\n    URL redir = StringUtil.resolve(req.url(), location);\n    if (!sameOrigin(req.url(), redir)) {\n        clearSensitiveHeaders(req);\n        req.cookies().clear();\n    }\n    req.url(redir);\n    req.method(nextMethod);\n    req.data().clear();\n    req.requestBody(null);\n    for (String header : REDIRECT_CONTENT_HEADERS) {\n        req.removeHeader(header);\n    }\n    return executeWithRedirectHandling(req);\n}\n\nprivate void clearSensitiveHeaders(HttpConnection.Request req) {\n    req.removeHeader(\"Authorization\");\n    req.removeHeader(\"Cookie\");\n    req.removeHeader(\"Cookie2\");\n}\n\nprivate static Method redirectMethod(int statusCode, Method method) {\n    switch (statusCode) {\n        case 301:\n        case 302:\n            return method == Method.POST ? Method.GET : method;\n        case 303:\n            return method == Method.HEAD ? Method.HEAD : Method.GET;\n        case 307:\n        case 308:\n            return method;\n        default:\n            return null;\n    }\n}\n\nprivate static boolean sameOrigin(URL first, URL second) {\n    int firstPort = first.getPort() != -1 ? first.getPort() : first.getDefaultPort();\n    int secondPort = second.getPort() != -1 ? second.getPort() : second.getDefaultPort();\n    return first.getProtocol().equalsIgnoreCase(second.getProtocol())\n        && first.getHost().equalsIgnoreCase(second.getHost())\n        && firstPort == secondPort;\n}\n```"
+}

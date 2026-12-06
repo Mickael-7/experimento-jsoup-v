@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ForeignNames.normalizeAttributes@52|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ForeignNames.normalizeAttributes@52",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 1558768326,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1558768326,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:09:04",
+ "duracao_s": 8.59,
+ "tokens_prompt_contados": 927,
+ "tokens_metodo": 140,
+ "n_predict": 2048,
+ "tokens_prompt": 928,
+ "tokens_resposta": 790,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 927,
+  "prompt_n": 1,
+  "prompt_ms": 11.686,
+  "prompt_per_token_ms": 11.686,
+  "prompt_per_second": 85.57247989046722,
+  "predicted_n": 790,
+  "predicted_ms": 8569.892,
+  "predicted_per_token_ms": 10.861713561470216,
+  "predicted_per_second": 92.06650445536536
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\npackage org.jsoup.parser;\n\nimport org.jsoup.nodes.Attribute;\nimport org.jsoup.nodes.Attributes;\n\nimport static org.jsoup.internal.Normalizer.asciiLowerCase;\nimport static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;\nimport static org.jsoup.parser.Parser.NamespaceMathml;\nimport static org.jsoup.parser.Parser.NamespaceSvg;\n\n/** Applies the SVG and MathML name casing rules used when parsing HTML. */\nfinal class ForeignNames {\n\n    // ...\n\n    private static final String[] SvgTags = {\n        \"altGlyph\", \"altGlyphDef\", \"altGlyphItem\", \"animateColor\", \"animateMotion\",\n        \"animateTransform\", \"clipPath\", \"feBlend\", \"feColorMatrix\", \"feComponentTransfer\",\n        \"feComposite\", \"feConvolveMatrix\", \"feDiffuseLighting\", \"feDisplacementMap\", \"feDistantLight\",\n        \"feDropShadow\", \"feFlood\", \"feFuncA\", \"feFuncB\", \"feFuncG\", \"feFuncR\",\n        \"feGaussianBlur\", \"feImage\", \"feMerge\", \"feMergeNode\", \"feMorphology\",\n        \"feOffset\", \"fePointLight\", \"feSpecularLighting\", \"feSpotLight\", \"feTile\",\n        \"feTurbulence\", \"foreignObject\", \"glyphRef\", \"linearGradient\", \"radialGradient\", \"textPath\"\n    };\n\n    // ...\n\n    private static final String[] SvgAttributes = {\n        \"attributeName\", \"attributeType\", \"baseFrequency\", \"baseProfile\", \"calcMode\",\n        \"clipPathUnits\", \"diffuseConstant\", \"edgeMode\", \"filterUnits\", \"glyphRef\",\n        \"gradientTransform\", \"gradientUnits\", \"kernelMatrix\", \"kernelUnitLength\", \"keyPoints\",\n        \"keySplines\", \"keyTimes\", \"lengthAdjust\", \"limitingConeAngle\", \"markerHeight\",\n        \"markerUnits\", \"markerWidth\", \"maskContentUnits\", \"maskUnits\", \"numOctaves\",\n        \"pathLength\", \"patternContentUnits\", \"patternTransform\", \"patternUnits\", \"pointsAtX\",\n        \"pointsAtY\", \"pointsAtZ\", \"preserveAlpha\", \"preserveAspectRatio\", \"primitiveUnits\",\n        \"refX\", \"refY\", \"repeatCount\", \"repeatDur\", \"requiredExtensions\",\n        \"requiredFeatures\", \"specularConstant\", \"specularExponent\", \"spreadMethod\", \"startOffset\",\n        \"stdDeviation\", \"stitchTiles\", \"surfaceScale\", \"systemLanguage\", \"tableValues\",\n        \"targetX\", \"targetY\", \"textLength\", \"viewBox\", \"viewTarget\",\n        \"xChannelSelector\", \"yChannelSelector\", \"zoomAndPan\"\n    };\n\n    private static boolean isSvgAttribute(String name) {\n        return contains(SvgAttributes, name);\n    }\n\n    private static boolean isSvgTag(String name) {\n        return contains(SvgTags, name);\n    }\n\n    private static boolean contains(String[] array, String value) {\n        for (String element : array) {\n            if (equalsIgnoreAsciiCase(element, value)) return true;\n        }\n        return false;\n    }\n\n    private static String adjustAttributeName(String attribute, String namespace) {\n        if (NamespaceSvg.equals(namespace)) {\n            return isSvgAttribute(attribute) ? attribute : asciiLowerCase(attribute);\n        } else if (NamespaceMathml.equals(namespace) && equalsIgnoreAsciiCase(attribute, \"definitionURL\")) {\n            return \"definitionURL\";\n        } else {\n            return asciiLowerCase(attribute);\n        }\n    }\n\n    static void normalizeAttributes(Attributes attributes, String namespace) {\n        for (Attribute attribute : attributes) {\n            String orig = attribute.getKey();\n            String adjusted = adjustAttributeName(orig, namespace);\n            if (!adjusted.equals(orig)) attribute.setKey(adjusted);\n        }\n    }\n}\n```"
+}

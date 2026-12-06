@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.consumeAttributeValue@514|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.consumeAttributeValue@514",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 712173484,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 712173484,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:20:41",
+ "duracao_s": 2.99,
+ "tokens_prompt_contados": 6793,
+ "tokens_metodo": 309,
+ "n_predict": 2048,
+ "tokens_prompt": 6794,
+ "tokens_resposta": 319,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6793,
+  "prompt_n": 1,
+  "prompt_ms": 15.239,
+  "prompt_per_token_ms": 15.239,
+  "prompt_per_second": 65.62110374696502,
+  "predicted_n": 319,
+  "predicted_ms": 2957.135,
+  "predicted_per_token_ms": 9.299166666666668,
+  "predicted_per_second": 107.53651760910475
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate AttributeValue consumeAttributeValue(TokenQueue cq, boolean extendedValues) {\n    cq.consumeWhitespace();\n    String key = consumeAttributeName(cq, cq.matchChomp(':') ? \"*\" : cq.consumeCssIdentifier());\n    cq.consumeWhitespace();\n    Validate.isTrue(cq.isEmpty() || cq.matchesAny(SequenceEnders), \"Attribute value expected\");\n    return extendedValues\n        ? consumeAttributeValueExtended(cq)\n        : consumeAttributeValueSimple(cq);\n}\n\nprivate AttributeValue consumeAttributeValueSimple(TokenQueue cq) {\n    Validate.isTrue(cq.matchesAny(SequenceEnders), \"Attribute value expected\");\n    String value = cq.consumeCssValue();\n    Validate.isTrue(cq.isEmpty(), \"Attribute flag must follow a value\");\n    return new AttributeValue(value, CaseSensitivity.Default);\n}\n\nprivate AttributeValue consumeAttributeValueExtended(TokenQueue cq) {\n    Validate.isTrue(cq.matchesAny(SequenceEnders), \"Attribute value expected\");\n    StringBuilder out = new StringBuilder();\n    String whitespace = \"\";\n    while (!cq.isEmpty()) {\n        String part = cq.consumeCssValue(true);\n        StringBuilder nextWhitespace = new StringBuilder();\n        while (cq.matchesWhitespace()) nextWhitespace.append(cq.consume());\n        CaseSensitivity nextFlag = attributeCase(part);\n        if (cq.isEmpty() && out.length() != 0 && nextFlag != CaseSensitivity.Default)\n            return new AttributeValue(out.toString(), nextFlag);\n        else\n            out.append(whitespace).append(part);\n        whitespace = nextWhitespace.toString();\n    }\n    return new AttributeValue(out.toString(), CaseSensitivity.Default);\n}\n```"
+}

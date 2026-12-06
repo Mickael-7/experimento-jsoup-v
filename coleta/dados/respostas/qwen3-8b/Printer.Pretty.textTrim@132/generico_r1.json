@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|Printer.Pretty.textTrim@132|generico|r1",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.textTrim@132",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 2061479306,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 2061479306,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T03:20:22",
+ "duracao_s": 1.91,
+ "tokens_prompt_contados": 2019,
+ "tokens_metodo": 211,
+ "n_predict": 2048,
+ "tokens_prompt": 2019,
+ "tokens_resposta": 155,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 3,
+  "prompt_n": 2016,
+  "prompt_ms": 428.181,
+  "prompt_per_token_ms": 0.21239136904761904,
+  "prompt_per_second": 4708.289251508124,
+  "predicted_n": 155,
+  "predicted_ms": 1355.806,
+  "predicted_per_token_ms": 8.803935064935065,
+  "predicted_per_second": 113.58557197711177
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    int textTrim(TextNode node, int options) {\n        if (!isBlockEl(node.parentNode)) return options;\n\n        Node prev = node.previousSibling();\n        Node next = node.nextSibling();\n\n        if (prev == null || !(prev instanceof TextNode) && shouldIndent(prev)) {\n            options |= Entities.TrimLeading;\n        }\n\n        if (next == null || !(next instanceof TextNode) && shouldIndent(next)) {\n            options |= Entities.TrimTrailing;\n        } else {\n            next = nextNonBlank(next);\n            if (next instanceof TextNode && StringUtil.isWhitespace(next.nodeValue().codePointAt(0))) {\n                options |= Entities.TrimTrailing;\n            }\n        }\n\n        return options;\n    }\n```"
+}

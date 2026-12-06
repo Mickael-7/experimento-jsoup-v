@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|HasEvaluator.Traversal.findMatch@98|generico|r4",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "HasEvaluator.Traversal.findMatch@98",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1392378618,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1392378618,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:23:29",
+ "duracao_s": 4.39,
+ "tokens_prompt_contados": 1040,
+ "tokens_metodo": 122,
+ "n_predict": 2048,
+ "tokens_prompt": 1040,
+ "tokens_resposta": 501,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1039,
+  "prompt_n": 1,
+  "prompt_ms": 41.403,
+  "prompt_per_token_ms": 41.403,
+  "prompt_per_second": 24.152839166243993,
+  "predicted_n": 501,
+  "predicted_ms": 4338.557,
+  "predicted_per_token_ms": 8.677114,
+  "predicted_per_second": 115.24569113647695
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    static final class Traversal {\n        static final SoftPool<NodeIterator<Node>> NodeIterPool =\n            new SoftPool<>(() -> new NodeIterator<>(new TextNode(\"\"), Node.class)); // restart() replaces the placeholder root\n\n        final Evaluator evaluator;\n\n        final boolean startsAtSibling;\n        final boolean descend;\n        final boolean nextSiblingOnly;\n        private final boolean wantsNodes;\n\n        Traversal(ArrayList<Evaluator> alternatives, boolean startsAtSibling, boolean descend, boolean nextSiblingOnly) {\n            evaluator = alternatives.size() == 1 ? alternatives.get(0) : new CombiningEvaluator.Or(alternatives);\n            this.startsAtSibling = startsAtSibling;\n            this.descend = descend;\n            this.nextSiblingOnly = nextSiblingOnly;\n            wantsNodes = evaluator.wantsNodes();\n        }\n\n        boolean matchesAny(Element context, Element subject) {\n            Node start = first(subject);\n            if (start == null) return false;\n            NodeIterator<Node> nodes = descend ? NodeIterPool.borrow() : null;\n            try {\n                return findMatch(context, subject, start, nodes);\n            } finally {\n                if (nodes != null) NodeIterPool.release(nodes);\n                evaluator.reset();\n            }\n        }\n\n        private boolean findMatch(Element context, Element subject, Node start, @Nullable NodeIterator<Node> nodes) {\n            Node current = start;\n            while (current != null) {\n                if (nodes != null) {\n                    nodes.restart(current);\n                    if (!startsAtSibling) nodes.next(); // skip the subject itself\n                }\n                do {\n                    Node candidate = nodes != null ? nodes.next() : current;\n                    if (evaluator.matches(context, candidate, subject)) return true;\n                } while (nodes != null && nodes.hasNext());\n                current = next(current);\n            }\n            return false;\n        }\n\n        private @Nullable Node first(Element subject) {\n            if (!startsAtSibling) {\n                Node child = subject.firstChild();\n                return descend && child != null ? subject : child;\n            }\n            return nextSiblingOnly || !descend && !wantsNodes ? subject.nextElementSibling() : subject.nextSibling();\n        }\n\n        private @Nullable Node next(Node start) {\n            if (nextSiblingOnly || descend && !startsAtSibling) return null;\n            return startsAtSibling && !descend && !wantsNodes ? start.nextElementSibling() : start.nextSibling();\n        }\n    }\n```"
+}

@@ -1,0 +1,43 @@
+{
+ "id": "qwen3-8b|QueryParser.parsePseudoSelector@281|especifico|r3",
+ "modelo": "qwen3-8b",
+ "gguf": "Qwen3-8B-Q4_K_M.gguf",
+ "alvo": "QueryParser.parsePseudoSelector@281",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 1634513219,
+ "parametros": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "min_p": 0.0,
+  "seed": 1634513219,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:31:45",
+ "duracao_s": 7.9,
+ "tokens_prompt_contados": 6973,
+ "tokens_metodo": 527,
+ "n_predict": 2048,
+ "tokens_prompt": 6973,
+ "tokens_resposta": 950,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 6972,
+  "prompt_n": 1,
+  "prompt_ms": 13.266,
+  "prompt_per_token_ms": 13.266,
+  "prompt_per_second": 75.38067239559777,
+  "predicted_n": 950,
+  "predicted_ms": 7847.289,
+  "predicted_per_token_ms": 8.269008429926238,
+  "predicted_per_second": 120.9334841624923
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "<think>\n\n</think>\n\n```java\n    private Evaluator parsePseudoSelector() {\n        final String pseudo = tq.consumeCssIdentifier();\n        return handlePseudoSelector(pseudo);\n    }\n\n    private Evaluator handlePseudoSelector(String pseudo) {\n        switch (pseudo) {\n            case \"lt\":\n                return new Evaluator.IndexLessThan(consumeIndex());\n            case \"gt\":\n                return new Evaluator.IndexGreaterThan(consumeIndex());\n            case \"eq\":\n                return new Evaluator.IndexEquals(consumeIndex());\n            case \"has\":\n                return has();\n            case \"is\":\n                return is();\n            case \"contains\":\n                return contains(false);\n            case \"containsOwn\":\n                return contains(true);\n            case \"containsWholeText\":\n                return containsWholeText(false);\n            case \"containsWholeOwnText\":\n                return containsWholeText(true);\n            case \"containsData\":\n                return containsData();\n            case \"matches\":\n                return matches(false);\n            case \"matchesAttr\":\n                return matchesAttr();\n            case \"matchesOwn\":\n                return matches(true);\n            case \"matchesWholeText\":\n                return matchesWholeText(false);\n            case \"matchesWholeOwnText\":\n                return matchesWholeText(true);\n            case \"not\":\n                return not();\n            case \"nth-child\":\n                return cssNthChild(false, false);\n            case \"nth-last-child\":\n                return cssNthChild(true, false);\n            case \"nth-of-type\":\n                return cssNthChild(false, true);\n            case \"nth-last-of-type\":\n                return cssNthChild(true, true);\n            case \"first-child\":\n                return new Evaluator.IsFirstChild();\n            case \"last-child\":\n                return new Evaluator.IsLastChild();\n            case \"first-of-type\":\n                return new Evaluator.IsFirstOfType();\n            case \"last-of-type\":\n                return new Evaluator.IsLastOfType();\n            case \"only-child\":\n                return new Evaluator.IsOnlyChild();\n            case \"only-of-type\":\n                return new Evaluator.IsOnlyOfType();\n            case \"empty\":\n                return new Evaluator.IsEmpty();\n            case \"blank\":\n                return new NodeEvaluator.BlankValue();\n            case \"scope\":\n                return new Evaluator.IsScope();\n            case \"root\":\n                return new Evaluator.IsRoot();\n            case \"matchText\": {\n                throw new Selector.SelectorParseException(\":matchText is no longer supported. Use Element#selectNodes(String, Class) with selector ::text and class TextNode instead.\"); // todo remove this in 1.25.1\n            }\n            default:\n                throw new Selector.SelectorParseException(\"Could not parse query '%s': unexpected token at '%s'\", query, tq.remainder());\n        }\n    }\n\n    private Evaluator parseNodeSelector() {\n        consumeStructuralStep();\n        final String pseudo = tq.consumeCssIdentifier();\n        Evaluator nodeType;\n        switch (pseudo) {\n            case \"node\":\n                nodeType = new NodeEvaluator.InstanceType(Node.class, pseudo);\n                break;\n            case \"leafnode\":\n                nodeType = new NodeEvaluator.InstanceType(LeafNode.class, pseudo);\n                break;\n            case \"text\":\n                nodeType = new NodeEvaluator.InstanceType(TextNode.class, pseudo);\n                break;\n            case \"comment\":\n                nodeType = new NodeEvaluator.InstanceType(Comment.class, pseudo);\n                break;\n            case \"data\":\n                nodeType = new NodeEvaluator.InstanceType(DataNode.class, pseudo);\n                break;\n            case \"cdata\":\n                nodeType = new NodeEvaluator.InstanceType(CDataNode.class, pseudo);\n                break;\n            case \"pi\":\n                nodeType = piSelector();\n                break;\n            default:\n                throw new Selector.SelectorParseException(\n                    \"Could not parse query '%s': unknown node type '::%s'\", query, pseudo);\n        }\n\n        boolean previousNodeContext = inNodeContext;\n        inNodeContext = true;\n        try {\n            return parseRemainingSubclasses(nodeType);\n        } finally {\n            inNodeContext = previousNodeContext;\n        }\n    }\n\n    private Evaluator piSelector() {\n        if (!tq.matches('('))\n            return new NodeEvaluator.InstanceType(ProcessingInstruction.class, \"pi\");\n\n        String argument = trimAsciiWhitespace(consumeParens());\n        Validate.notEmpty(argument, \"::pi target must not be empty\");\n        try (TokenQueue targetQueue = new TokenQueue(argument)) {\n            String target = targetQueue.consumeCssIdentifier();\n            targetQueue.consumeWhitespace();\n            Validate.isTrue(targetQueue.isEmpty(), \"::pi target must be a CSS identifier\");\n            return new NodeEvaluator.ProcessingInstructionTarget(target);\n        }\n    }\n```"
+}

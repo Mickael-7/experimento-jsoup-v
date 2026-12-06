@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|TokeniserState.AfterAttributeValue_quoted.read@810|generico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "TokeniserState.AfterAttributeValue_quoted.read@810",
+ "prompt": "generico",
+ "repeticao": 3,
+ "semente": 421189827,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 421189827,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T07:43:25",
+ "duracao_s": 7.94,
+ "tokens_prompt_contados": 12555,
+ "tokens_metodo": 172,
+ "n_predict": 2048,
+ "tokens_prompt": 12556,
+ "tokens_resposta": 819,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 12555,
+  "prompt_n": 1,
+  "prompt_ms": 16.111,
+  "prompt_per_token_ms": 16.111,
+  "prompt_per_second": 62.0693935820247,
+  "predicted_n": 819,
+  "predicted_ms": 7898.462,
+  "predicted_per_token_ms": 9.655821515892422,
+  "predicted_per_second": 103.56446609479161
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate static final String[] STATE_NAMES = new String[] {\n    \"Data\",\n    \"DataWhitespace\",\n    \"CharacterReferenceInData\",\n    \"Rcdata\",\n    \"CharacterReferenceInRcdata\",\n    \"Rawtext\",\n    \"ScriptData\",\n    \"PLAINTEXT\",\n    \"TagOpen\",\n    \"EndTagOpen\",\n    \"TagName\",\n    \"RcdataLessthanSign\",\n    \"RCDATAEndTagOpen\",\n    \"RCDATAEndTagName\",\n    \"RawtextLessthanSign\",\n    \"RawtextEndTagOpen\",\n    \"RawtextEndTagName\",\n    \"ScriptDataLessthanSign\",\n    \"ScriptDataEndTagOpen\",\n    \"ScriptDataEndTagName\",\n    \"ScriptDataEscapeStart\",\n    \"ScriptDataEscapeStartDash\",\n    \"ScriptDataEscaped\",\n    \"ScriptDataEscapedDash\",\n    \"ScriptDataEscapedDashDash\",\n    \"ScriptDataEscapedLessthanSign\",\n    \"ScriptDataEscapedEndTagOpen\",\n    \"ScriptDataEscapedEndTagName\",\n    \"ScriptDataDoubleEscapeStart\",\n    \"ScriptDataDoubleEscaped\",\n    \"ScriptDataDoubleEscapedDash\",\n    \"ScriptDataDoubleEscapedDashDash\",\n    \"ScriptDataDoubleEscapedLessthanSign\",\n    \"ScriptDataDoubleEscapeEnd\",\n    \"BeforeAttributeName\",\n    \"AttributeName\",\n    \"AfterAttributeName\",\n    \"BeforeAttributeValue\",\n    \"AttributeValue_doubleQuoted\",\n    \"AttributeValue_singleQuoted\",\n    \"AttributeValue_unquoted\",\n    \"AfterAttributeValue_quoted\",\n    \"SelfClosingStartTag\",\n    \"BogusComment\",\n    \"MarkupDeclarationOpen\",\n    \"ProcessingInstructionOpen\",\n    \"ProcessingInstructionTarget\",\n    \"AfterProcessingInstructionTarget\",\n    \"ProcessingInstructionData\",\n    \"ProcessingInstructionQuestionable\",\n    \"CommentStart\",\n    \"CommentStartDash\",\n    \"Comment\",\n    \"CommentEndDash\",\n    \"CommentEnd\",\n    \"CommentEndBang\",\n    \"Doctype\",\n    \"BeforeDoctypeName\",\n    \"DoctypeName\",\n    \"AfterDoctypeName\",\n    \"BetweenDoctypePublicAndSystemIdentifiers\",\n    \"AfterDoctypePublicKeyword\",\n    \"BeforeDoctypePublicIdentifier\",\n    \"DoctypePublicIdentifier_doubleQuoted\",\n    \"DoctypePublicIdentifier_singleQuoted\",\n    \"AfterDoctypePublicIdentifier\",\n    \"AfterDoctypeSystemKeyword\",\n    \"BeforeDoctypeSystemIdentifier\",\n    \"DoctypeSystemIdentifier_doubleQuoted\",\n    \"DoctypeSystemIdentifier_singleQuoted\",\n    \"AfterDoctypeSystemIdentifier\",\n    \"BogusDoctype\",\n    \"DoctypeInternalSubset\",\n    \"CdataSection\"\n};\n\nprivate static final TokeniserState[] TOKENISER_STATES = TokeniserState.values();\n\nprivate void read(Tokeniser t, CharacterReader r) {\n    String stateName = getStateName();\n    int stateIndex = getEnumIndex(stateName);\n    if (stateIndex == -1) {\n        throw new RuntimeException(\"Unknown state name: \" + stateName);\n    }\n    TokeniserState state = TOKENISER_STATES[stateIndex];\n    state.read(t, r);\n}\n\nprivate String getStateName() {\n    return STATE_NAMES[getEnumIndex(getCurrentState())];\n}\n\nprivate int getEnumIndex(String stateName) {\n    for (int i = 0; i < STATE_NAMES.length; i++) {\n        if (STATE_NAMES[i].equals(stateName)) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nprivate TokeniserState getCurrentState() {\n    return TOKENISER_STATES[getEnumIndex(getStateName())];\n}\n```\n\nNeste código, criamos um método `read` que utiliza o nome da classe do estado atual e uma tabela de nomes de estados para determinar o estado atual. O método `getEnumIndex` é usado para encontrar o índice do estado atual na tabela de estados. O método `getStateName` é usado para encontrar o nome do estado atual."
+}

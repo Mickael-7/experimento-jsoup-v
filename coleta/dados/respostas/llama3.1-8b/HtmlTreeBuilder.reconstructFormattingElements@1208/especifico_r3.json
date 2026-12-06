@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|HtmlTreeBuilder.reconstructFormattingElements@1208|especifico|r3",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "HtmlTreeBuilder.reconstructFormattingElements@1208",
+ "prompt": "especifico",
+ "repeticao": 3,
+ "semente": 230990997,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 230990997,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:23:45",
+ "duracao_s": 3.03,
+ "tokens_prompt_contados": 11027,
+ "tokens_metodo": 331,
+ "n_predict": 2048,
+ "tokens_prompt": 11028,
+ "tokens_resposta": 320,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 11027,
+  "prompt_n": 1,
+  "prompt_ms": 11.441,
+  "prompt_per_token_ms": 11.441,
+  "prompt_per_second": 87.40494712000698,
+  "predicted_n": 320,
+  "predicted_ms": 2982.696,
+  "predicted_per_token_ms": 9.350144200626959,
+  "predicted_per_second": 106.95022221506987
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nprivate void reconstructFormattingElements() {\n    int pos = formattingElements.size() - 1;\n    boolean skip = false;\n    Element lastEntry = null;\n    while (true) {\n        if (pos == -1) {\n            skip = true;\n            break;\n        }\n        Element entry = formattingElements.get(pos--);\n        if (entry == null)\n            break;\n        lastEntry = entry;\n    }\n    Element newEntry = null;\n    while (true) {\n        if (skip) {\n            pos++;\n            skip = false;\n        }\n        if (pos == formattingElements.size() - 1) {\n            break;\n        }\n        Element entry = formattingElements.get(++pos);\n        newEntry = entry;\n        Element newEl = recreateElement(entry);\n        doInsertElement(newEl);\n        formattingElements.set(pos, newEl);\n        if (pos == formattingElements.size() - 1) {\n            break;\n        }\n    }\n    if (newEntry != null) {\n        newEl = recreateElement(newEntry);\n        doInsertElement(newEl);\n    }\n}\n\nprivate Element recreateElement(Element source) {\n    Element element = new Element(source.tag(), null, source.attributes().clone());\n    NodeInternals.clearEndSourceRange(element);\n    return element;\n}\n```\nEssa refatoração utiliza o princípio de Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda para melhorar a estrutura e a legibilidade do código."
+}

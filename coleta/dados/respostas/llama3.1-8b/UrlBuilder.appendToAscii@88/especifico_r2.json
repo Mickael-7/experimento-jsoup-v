@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|UrlBuilder.appendToAscii@88|especifico|r2",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "UrlBuilder.appendToAscii@88",
+ "prompt": "especifico",
+ "repeticao": 2,
+ "semente": 279785572,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 279785572,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:45:05",
+ "duracao_s": 3.58,
+ "tokens_prompt_contados": 1256,
+ "tokens_metodo": 267,
+ "n_predict": 2048,
+ "tokens_prompt": 1257,
+ "tokens_resposta": 422,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 1256,
+  "prompt_n": 1,
+  "prompt_ms": 13.168,
+  "prompt_per_token_ms": 13.168,
+  "prompt_per_second": 75.94167679222357,
+  "predicted_n": 422,
+  "predicted_ms": 3554.152,
+  "predicted_per_token_ms": 8.442166270783849,
+  "predicted_per_second": 118.45300932543121
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "Aqui está a refatoração do método `appendToAscii` com Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:\n\n```java\nprivate static void appendPercentEncoded(String s, StringBuilder sb) throws UnsupportedEncodingException {\n    for (int i = 0; i < s.length(); i++) {\n        int c = s.codePointAt(i);\n        if (c == '%') {\n            if (i < s.length() - 2 && isHex(s.charAt(i + 1)) && isHex(s.charAt(i + 2))) {\n                sb.append('%').append(s.charAt(i + 1)).append(s.charAt(i + 2));\n                i += 2; // skip the next two characters\n            } else {\n                sb.append(\"%25\");\n            }\n        } else {\n            sb.append('%').append(String.format(\"%02x\", c));\n        }\n    }\n}\n\nprivate static void appendNonPercentEncoded(String s, StringBuilder sb, boolean spaceAsPlus) throws UnsupportedEncodingException {\n    for (int i = 0; i < s.length(); i++) {\n        int c = s.codePointAt(i);\n        if (c == ' ') {\n            sb.append(spaceAsPlus ? '+' : \"%20\");\n        } else if (c < 0x20 || c >= 0x7f || unsafeCharacters.indexOf(c) != -1) { // ascii control, past ascii, or otherwise unsafe\n            sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));\n            if (Character.charCount(c) == 2) i++; // advance past supplemental\n        } else {\n            sb.append((char) c);\n        }\n    }\n}\n\nprivate static void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {\n    if (s.contains(\"%\")) {\n        appendPercentEncoded(s, sb);\n    } else {\n        appendNonPercentEncoded(s, sb, spaceAsPlus);\n    }\n}\n```"
+}

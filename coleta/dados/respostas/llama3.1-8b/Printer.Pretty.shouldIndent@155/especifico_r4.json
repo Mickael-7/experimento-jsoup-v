@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|Printer.Pretty.shouldIndent@155|especifico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "Printer.Pretty.shouldIndent@155",
+ "prompt": "especifico",
+ "repeticao": 4,
+ "semente": 894289509,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 894289509,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T06:07:16",
+ "duracao_s": 14.63,
+ "tokens_prompt_contados": 2232,
+ "tokens_metodo": 143,
+ "n_predict": 2048,
+ "tokens_prompt": 2233,
+ "tokens_resposta": 1291,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2232,
+  "prompt_n": 1,
+  "prompt_ms": 41.015,
+  "prompt_per_token_ms": 41.015,
+  "prompt_per_second": 24.381323905888088,
+  "predicted_n": 1291,
+  "predicted_ms": 14582.255,
+  "predicted_per_token_ms": 11.304073643410852,
+  "predicted_per_second": 88.46368411469969
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nvoid shouldIndent(Node node) {\n    return node != null && node.getClass() != TextNode.class && !preserveWhitespace\n        && (node instanceof Element && ((Element) node).isBlock() || node instanceof Element && ((Element) node).tag().is(Tag.InlineContainer));\n}\n\nvoid addHead(Element el, int depth) {\n    if (shouldIndent(el))\n        indent(depth);\n    el.outerHtmlHead(accum, settings);\n    if (tagIs(Tag.PreserveWhitespace, el)) preserveWhitespace = true;\n}\n\nvoid addTail(Element el, int depth) {\n    if (shouldIndent(nextNonBlank(el.firstChild())))\n        indent(depth);\n    el.outerHtmlTail(accum, settings);\n\n    // clear the preserveWhitespace if this element is not, and there are none on the stack above\n    if (preserveWhitespace && el.tag.is(Tag.PreserveWhitespace)) {\n        for (Element parent = el.parent(); parent != null; parent = parent.parent()) {\n            if (parent.tag().preserveWhitespace()) return; // keep\n        }\n        preserveWhitespace = false;\n    }\n}\n\nvoid addNode(LeafNode node, int depth) {\n    if (shouldIndent(node))\n        indent(depth);\n    node.outerHtmlHead(accum, settings);\n}\n\nvoid addText(TextNode node, int textOptions, int depth) {\n    int options = Entities.ForText | textOptions;\n    if (!preserveWhitespace) {\n        options |= Entities.Normalise;\n        options = textTrim(node, options);\n\n        if (!node.isBlank() && isBlockEl(node.parentNode) && shouldIndent(node))\n            indent(depth);\n    }\n\n    Entities.escape(accum, node.coreValue(), settings, options);\n}\n\nint textTrim(TextNode node, int options) {\n    if (!isBlockEl(node.parentNode)) return options; // don't trim inline, whitespace significant\n    Node prev = node.previousSibling();\n    Node next = node.nextSibling();\n\n    // if previous is not an inline element\n    if (!(prev instanceof Element && !isBlockEl(prev))) {\n        // if there is no previous sib; or not a text node and should be indented\n        if (prev == null || !(prev instanceof TextNode) && shouldIndent(prev))\n            options |= Entities.TrimLeading;\n    }\n\n    if (next == null || !(next instanceof TextNode) && shouldIndent(next)) {\n        options |= Entities.TrimTrailing;\n    } else { // trim trailing whitespace if the next non-empty TextNode has leading whitespace\n        next = nextNonBlank(next);\n        if (next instanceof TextNode && StringUtil.isWhitespace(next.nodeValue().codePointAt(0)))\n            options |= Entities.TrimTrailing;\n    }\n\n    return options;\n}\n\nboolean shouldIndent(Node node) {\n    if (node == null || node == root || preserveWhitespace || isBlankText(node))\n        return false;\n    if (node instanceof Element) {\n        Element el = (Element) node;\n        return el.isBlock() || el.tag().is(Tag.InlineContainer);\n    }\n    return false;\n}\n\nboolean isBlockEl(@Nullable Node node) {\n    if (node == null) return false;\n    if (node instanceof Element) {\n        Element el = (Element) node;\n        if (el.nameIs(\"br\")) return true; // give <br> a newline; actually an inline tag\n        return el.isBlock() || el.tag().is(Tag.InlineContainer);\n    }\n\n    return false;\n}\n\nstatic boolean hasNonTextNodes(Element el) {\n    Node child = el.firstChild();\n    for (int i = 0; i < maxScan && child != null; i++) {\n        if (!(child instanceof TextNode)) return true;\n        child = child.nextSibling();\n    }\n    return false;\n}\n\nstatic @Nullable Node previousNonblank(Node node) {\n    Node prev = node.previousSibling();\n    while (isBlankText(prev)) prev = prev.previousSibling();\n    return prev;\n}\n\nstatic @Nullable Node nextNonBlank(@Nullable Node node) {\n    while (isBlankText(node)) node = node.nextSibling();\n    return node;\n}\n\nstatic boolean isBlankText(@Nullable Node node) {\n    return node instanceof TextNode && ((TextNode) node).isBlank();\n}\n\nstatic boolean tagIs(int option, @Nullable Node node) {\n    return node instanceof Element && ((Element) node).tag.is(option);\n}\n```\n\n```java\nclass Pretty extends Printer {\n    boolean preserveWhitespace = false;\n\n    Pretty(Node root, QuietAppendable accum, OutputSettings settings) {\n        super(root, accum, settings);\n\n        // check if there is a pre on stack\n        for (Node node = root; node != null; node = node.parentNode()) {\n            if (tagIs(Tag.PreserveWhitespace, node)) {\n                preserveWhitespace = true;\n                break;\n            }\n        }\n    }\n\n    @Override\n    void addHead(Element el, int depth) {\n        if (shouldIndent(el))\n            indent(depth);\n        super.addHead(el, depth);\n        if (tagIs(Tag.PreserveWhitespace, el)) preserveWhitespace = true;\n    }\n\n    @Override\n    void addTail(Element el, int depth) {\n        if (shouldIndent(nextNonBlank(el.firstChild())))\n            indent(depth);\n        super.addTail(el, depth);\n\n        // clear the preserveWhitespace if this element is not, and there are none on the stack above\n        if (preserveWhitespace && el.tag.is(Tag.PreserveWhitespace)) {\n            for (Element parent = el.parent(); parent != null; parent = parent.parent()) {\n                if (parent.tag().preserveWhitespace()) return; // keep\n            }\n            preserveWhitespace = false;\n        }\n    }\n\n    @Override\n    void addNode(LeafNode node, int depth) {\n        if (shouldIndent(node))\n            indent(depth);\n        super.addNode(node, depth);\n    }\n\n    @Override\n    void addText(TextNode node, int textOptions, int depth) {\n        if (!preserveWhitespace) {\n            textOptions |= Entities.Normalise;\n            textOptions = textTrim(node, textOptions);\n\n            if (!node.isBlank() && isBlockEl(node.parentNode) && shouldIndent(node))\n                indent(depth);\n        }\n\n        super.addText(node, textOptions, depth);\n    }\n}\n```"
+}

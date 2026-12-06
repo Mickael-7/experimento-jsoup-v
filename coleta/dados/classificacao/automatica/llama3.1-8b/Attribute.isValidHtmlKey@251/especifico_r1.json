@@ -1,0 +1,110 @@
+{
+ "id": "llama3.1-8b|Attribute.isValidHtmlKey@251|especifico|r1",
+ "modelo": "llama3.1-8b",
+ "alvo": "Attribute.isValidHtmlKey@251",
+ "prompt": "especifico",
+ "repeticao": 1,
+ "semente": 2049376043,
+ "stop_type": "eos",
+ "tokens_prompt": 3057,
+ "tokens_resposta": 1180,
+ "marcas": [
+  "piora_classe"
+ ],
+ "extracao": "blocos_markdown:1",
+ "integracao": {
+  "metodos_novos": 6,
+  "novos": [
+   "xmlKey(String)",
+   "htmlKey(String)",
+   "xmlKeyReplace(String)",
+   "htmlKeyReplace(String)",
+   "getValidKeyForXml(String)",
+   "getValidKeyForHtml(String)"
+  ],
+  "membros_existentes_ignorados": 9,
+  "forma_resposta": "membros"
+ },
+ "ramo": "sol/llama3.1-8b/Attribute.isValidHtmlKey_251/especifico_r1",
+ "commit": "01cb2d39dd8495e19092df8d976993684bbce5c7",
+ "metricas": {
+  "metodo_antes": {
+   "cc": 11,
+   "cog": 6,
+   "ncss": 9
+  },
+  "metodo_depois": {
+   "cc": 11,
+   "cog": 6,
+   "ncss": 9
+  },
+  "criados": [
+   {
+    "assinatura": "xmlKey(String)",
+    "cc": 1,
+    "cog": 0,
+    "ncss": 2,
+    "alertas": []
+   },
+   {
+    "assinatura": "htmlKey(String)",
+    "cc": 1,
+    "cog": 0,
+    "ncss": 2,
+    "alertas": []
+   },
+   {
+    "assinatura": "xmlKeyReplace(String)",
+    "cc": 1,
+    "cog": 0,
+    "ncss": 2,
+    "alertas": []
+   },
+   {
+    "assinatura": "htmlKeyReplace(String)",
+    "cc": 1,
+    "cog": 0,
+    "ncss": 2,
+    "alertas": []
+   },
+   {
+    "assinatura": "getValidKeyForXml(String)",
+    "cc": 4,
+    "cog": 4,
+    "ncss": 8,
+    "alertas": []
+   },
+   {
+    "assinatura": "getValidKeyForHtml(String)",
+    "cc": 3,
+    "cog": 2,
+    "ncss": 6,
+    "alertas": []
+   }
+  ],
+  "classe_antes": {
+   "soma_cc": 72,
+   "soma_cog": 47,
+   "soma_ncss": 130,
+   "n_metodos": 28,
+   "alertas_projeto": 2,
+   "alertas_por_regra": {
+    "CyclomaticComplexity": 2
+   }
+  },
+  "classe_depois": {
+   "soma_cc": 83,
+   "soma_cog": 53,
+   "soma_ncss": 152,
+   "n_metodos": 34,
+   "alertas_projeto": 3,
+   "alertas_por_regra": {
+    "CyclomaticComplexity": 2,
+    "GodClass": 1
+   }
+  }
+ },
+ "classe": "sem_efeito",
+ "motivo": "",
+ "reduz": []
+}

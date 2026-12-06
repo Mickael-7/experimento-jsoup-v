@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|QueryParser.parsePseudoSelector@281|generico|r1",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "QueryParser.parsePseudoSelector@281",
+ "prompt": "generico",
+ "repeticao": 1,
+ "semente": 980304275,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 980304275,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T08:14:26",
+ "duracao_s": 7.38,
+ "tokens_prompt_contados": 6791,
+ "tokens_metodo": 526,
+ "n_predict": 2048,
+ "tokens_prompt": 6792,
+ "tokens_resposta": 544,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 30,
+  "prompt_n": 6762,
+  "prompt_ms": 1349.064,
+  "prompt_per_token_ms": 0.1995066548358474,
+  "prompt_per_second": 5012.364128017647,
+  "predicted_n": 544,
+  "predicted_ms": 5525.415,
+  "predicted_per_token_ms": 10.175718232044199,
+  "predicted_per_second": 98.27316138244821
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\nEvaluator parsePseudoSelector() {\n    final String pseudo = tq.consumeCssIdentifier();\n    Validate.isTrue(tq.matchChomp(':'), \": must be followed by a pseudo-class name\");\n    Validate.isTrue(tq.matchesWord() || tq.matches(\"*|\"), \": must be followed by a pseudo-class name\");\n    Validate.isTrue(tq.matchChomp('('), \": pseudo-class must have a selector\");\n\n    return parseNestedPseudo(pseudo);\n}\n\nprivate Evaluator parseNestedPseudo(String pseudo) {\n    switch (pseudo) {\n        case \"lt\":\n            return new Evaluator.IndexLessThan(consumeIndex());\n        case \"gt\":\n            return new Evaluator.IndexGreaterThan(consumeIndex());\n        case \"eq\":\n            return new Evaluator.IndexEquals(consumeIndex());\n        case \"has\":\n            return has();\n        case \"is\":\n            return is();\n        case \"contains\":\n            return contains(false);\n        case \"containsOwn\":\n            return contains(true);\n        case \"containsWholeText\":\n            return containsWholeText(false);\n        case \"containsWholeOwnText\":\n            return containsWholeText(true);\n        case \"containsData\":\n            return containsData();\n        case \"matches\":\n            return matches(false);\n        case \"matchesAttr\":\n            return matchesAttr();\n        case \"matchesOwn\":\n            return matches(true);\n        case \"matchesWholeText\":\n            return matchesWholeText(false);\n        case \"matchesWholeOwnText\":\n            return matchesWholeText(true);\n        case \"not\":\n            return not();\n        case \"nth-child\":\n            return cssNthChild(false, false);\n        case \"nth-last-child\":\n            return cssNthChild(true, false);\n        case \"nth-of-type\":\n            return cssNthChild(false, true);\n        case \"nth-last-of-type\":\n            return cssNthChild(true, true);\n        case \"first-child\":\n            return new Evaluator.IsFirstChild();\n        case \"last-child\":\n            return new Evaluator.IsLastChild();\n        case \"first-of-type\":\n            return new Evaluator.IsFirstOfType();\n        case \"last-of-type\":\n            return new Evaluator.IsLastOfType();\n        case \"only-child\":\n            return new Evaluator.IsOnlyChild();\n        case \"only-of-type\":\n            return new Evaluator.IsOnlyOfType();\n        case \"empty\":\n            return new Evaluator.IsEmpty();\n        case \"blank\":\n            return new NodeEvaluator.BlankValue();\n        case \"scope\":\n            return new Evaluator.IsScope();\n        case \"root\":\n            return new Evaluator.IsRoot();\n        default:\n            throw new Selector.SelectorParseException(\"Unknown pseudo-class: \" + pseudo);\n    }\n}\n```"
+}

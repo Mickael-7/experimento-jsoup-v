@@ -1,0 +1,43 @@
+{
+ "id": "llama3.1-8b|ControllableInputStream.read@80|generico|r4",
+ "modelo": "llama3.1-8b",
+ "gguf": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "alvo": "ControllableInputStream.read@80",
+ "prompt": "generico",
+ "repeticao": 4,
+ "semente": 1564223408,
+ "parametros": {
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "top_k": 0,
+  "min_p": 0.0,
+  "seed": 1564223408,
+  "n_predict": 2048,
+  "cache_prompt": true,
+  "stream": false
+ },
+ "inicio": "2026-12-06T05:47:38",
+ "duracao_s": 6.9,
+ "tokens_prompt_contados": 2760,
+ "tokens_metodo": 372,
+ "n_predict": 2048,
+ "tokens_prompt": 2761,
+ "tokens_resposta": 800,
+ "stop_type": "eos",
+ "finish_reason": "stop",
+ "truncado": false,
+ "stopping_word": "",
+ "timings": {
+  "cache_n": 2760,
+  "prompt_n": 1,
+  "prompt_ms": 12.445,
+  "prompt_per_token_ms": 12.445,
+  "prompt_per_second": 80.35355564483729,
+  "predicted_n": 800,
+  "predicted_ms": 6874.054,
+  "predicted_per_token_ms": 8.603321652065082,
+  "predicted_per_second": 116.23417564074998
+ },
+ "build": "b1-7f6ead1",
+ "resposta": "```java\n@Override\npublic int read(byte[] b, int off, int len) throws IOException {\n    if (readPos == 0) {\n        emitProgress(); // emits a progress\n    }\n\n    boolean capped = maxSize != 0;\n    if (interrupted) {\n        return -1;\n    }\n    if (Thread.currentThread().isInterrupted()) {\n        // interrupted latches, because parse() may call twice\n        interrupted = true;\n        return -1;\n    }\n    if (capped && remaining <= 0) {\n        if (checkTruncated()) {\n            return -1;\n        }\n        contentLength = readPos;\n        emitProgress();\n        return -1;\n    }\n\n    if (capped && len > remaining) {\n        len = remaining; // don't read more than desired, even if available\n    }\n    if (capped) {\n        buff.capRemaining(remaining);\n    } else {\n        buff.uncap();\n    }\n\n    int bytesRead = 0;\n    while (true) { // loop trying to read until we get some data or hit the overall timeout, if we have one\n        if (expired()) {\n            throw new SocketTimeoutException(\"Read timeout\");\n        }\n\n        try {\n            final int read = super.read(b, off, len);\n            if (read == -1) { // completed\n                contentLength = readPos;\n            } else {\n                if (capped && read > 0) {\n                    remaining -= read; // track bytes returned to the caller\n                }\n                // todo: use long progress values in the public API; saturate until that is available\n                readPos = read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read;\n            }\n            emitProgress();\n            bytesRead = read;\n            break;\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0) {\n                throw e;\n            }\n        }\n    }\n\n    if (bytesRead == -1) {\n        return -1;\n    } else if (capped && remaining > 0) {\n        // Read remaining bytes if the maximum size has not been reached\n        return readRemainingBytes(b, off, len);\n    } else {\n        return bytesRead;\n    }\n}\n\nprivate int readRemainingBytes(byte[] b, int off, int len) throws IOException {\n    int bytesRead = 0;\n    while (true) { // loop trying to read until we get some data or hit the overall timeout, if we have one\n        if (expired()) {\n            throw new SocketTimeoutException(\"Read timeout\");\n        }\n\n        try {\n            final int read = super.read(b, off, len);\n            if (read == -1) { // completed\n                contentLength = readPos;\n                break;\n            } else {\n                if (capped && read > 0) {\n                    remaining -= read; // track bytes returned to the caller\n                }\n                // todo: use long progress values in the public API; saturate until that is available\n                readPos = read > Integer.MAX_VALUE - readPos ? Integer.MAX_VALUE : readPos + read;\n                bytesRead += read;\n            }\n            emitProgress();\n        } catch (SocketTimeoutException e) {\n            if (expired() || timeout == 0) {\n                throw e;\n            }\n        }\n    }\n\n    return bytesRead;\n}\n```\n\nNovos métodos:\n\n```java\n/**\n * Reads the remaining bytes in the input stream.\n *\n * @param b the byte array to read into\n * @param off the starting index of the byte array\n * @param len the maximum number of bytes to read\n * @return the number of bytes read\n * @throws IOException if an I/O error occurs\n */\nprivate int readRemainingBytes(byte[] b, int off, int len) throws IOException;\n```"
+}
