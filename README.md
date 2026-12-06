@@ -1,6 +1,7 @@
 # Refatoração de Software com Inteligência Artificial: Aplicação de Achados Empíricos ao Projeto jsoup
 
-Artefatos do experimento descrito em `artigo_cleiej.tex`: seleção dos alvos no jsoup (commit `b85c4ab2`),
+Artefatos do experimento do artigo "Refatoração de Software com Inteligência Artificial: Aplicação de
+Achados Empíricos ao Projeto jsoup": seleção dos alvos no jsoup (commit `b85c4ab2`),
 geração de refatorações com Qwen3 8B e Llama 3.1 8B servidos pelo llama.cpp, verificação automática
 (integração, compilação e testes) e análise.
 
