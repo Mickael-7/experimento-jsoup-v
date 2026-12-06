@@ -1,0 +1,76 @@
+O método normalizeAttributes(Attributes, String) da classe Java a seguir foi sinalizado pelo PMD com os alertas CognitiveComplexity, com complexidade ciclomática 9, complexidade cognitiva 16 e NCSS 16, o que caracteriza o smell Função Longa. Refatore-o aplicando Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda, sem alterar seu comportamento observável. Mantenha a assinatura pública; novos métodos devem ser privados e pertencer à mesma classe.
+
+Restrições de versão (obrigatórias): o código deve compilar com Java 8 (release 8), sem var, records, switch com seta (->) ou text blocks; não use APIs posteriores ao Java 8, como List.of, Set.of, Map.of, String.isBlank, String.strip ou Optional.isEmpty; não declare métodos static em classes internas nem em constantes de enum; use apenas as dependências já declaradas no pom.xml. Responda apenas com o código Java do método refatorado e dos novos métodos.
+
+```java
+package org.jsoup.parser;
+
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Attributes;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.parser.Parser.NamespaceMathml;
+import static org.jsoup.parser.Parser.NamespaceSvg;
+
+/** Applies the SVG and MathML name casing rules used when parsing HTML. */
+final class ForeignNames {
+    // https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign
+    private static final String[] SvgTags = {
+        "altGlyph", "altGlyphDef", "altGlyphItem", "animateColor", "animateMotion",
+        "animateTransform", "clipPath", "feBlend", "feColorMatrix", "feComponentTransfer",
+        "feComposite", "feConvolveMatrix", "feDiffuseLighting", "feDisplacementMap", "feDistantLight",
+        "feDropShadow", "feFlood", "feFuncA", "feFuncB", "feFuncG", "feFuncR",
+        "feGaussianBlur", "feImage", "feMerge", "feMergeNode", "feMorphology",
+        "feOffset", "fePointLight", "feSpecularLighting", "feSpotLight", "feTile",
+        "feTurbulence", "foreignObject", "glyphRef", "linearGradient", "radialGradient", "textPath"
+    };
+    // https://html.spec.whatwg.org/multipage/parsing.html#adjust-svg-attributes
+    private static final String[] SvgAttributes = {
+        "attributeName", "attributeType", "baseFrequency", "baseProfile", "calcMode",
+        "clipPathUnits", "diffuseConstant", "edgeMode", "filterUnits", "glyphRef",
+        "gradientTransform", "gradientUnits", "kernelMatrix", "kernelUnitLength", "keyPoints",
+        "keySplines", "keyTimes", "lengthAdjust", "limitingConeAngle", "markerHeight",
+        "markerUnits", "markerWidth", "maskContentUnits", "maskUnits", "numOctaves",
+        "pathLength", "patternContentUnits", "patternTransform", "patternUnits", "pointsAtX",
+        "pointsAtY", "pointsAtZ", "preserveAlpha", "preserveAspectRatio", "primitiveUnits",
+        "refX", "refY", "repeatCount", "repeatDur", "requiredExtensions",
+        "requiredFeatures", "specularConstant", "specularExponent", "spreadMethod", "startOffset",
+        "stdDeviation", "stitchTiles", "surfaceScale", "systemLanguage", "tableValues",
+        "targetX", "targetY", "textLength", "viewBox", "viewTarget",
+        "xChannelSelector", "yChannelSelector", "zoomAndPan"
+    };
+
+    private ForeignNames() {}
+
+    /** Use the defined case if there is one, otherwise lowercase. */
+    static String tagName(String name, String namespace) {
+        if (NamespaceSvg.equals(namespace)) {
+            for (String svgName : SvgTags) {
+                if (equalsIgnoreAsciiCase(svgName, name)) return svgName;
+            }
+        }
+        return asciiLowerCase(name);
+    }
+
+    /** Use the defined case if there is one, otherwise lowercase. */
+    static void normalizeAttributes(Attributes attributes, String namespace) {
+        for (Attribute attribute : attributes) {
+            String orig = attribute.getKey();
+            String adjusted = null;
+            if (NamespaceSvg.equals(namespace)) {
+                for (String name : SvgAttributes) {
+                    if (equalsIgnoreAsciiCase(name, orig)) {
+                        adjusted = name;
+                        break;
+                    }
+                }
+            } else if (NamespaceMathml.equals(namespace) && equalsIgnoreAsciiCase(orig, "definitionURL")) {
+                adjusted = "definitionURL";
+            }
+            if (adjusted == null) adjusted = asciiLowerCase(orig);
+            if (!adjusted.equals(orig)) attribute.setKey(adjusted);
+        }
+    }
+}
+```

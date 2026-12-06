@@ -1,0 +1,36 @@
+# Ferramentas, modelos e cópias de trabalho do jsoup: instalados por setup_linux.sh
+/ferramentas/
+*.gguf
+*.gguf.parcial
+*.gguf.invalido
+
+# Ambiente Python e compilados
+.venv/
+__pycache__/
+*.pyc
+experimento/scripts/refatool/target/
+
+# Dados: só entram os insumos da coleta (alvos selecionados e prompts com as contagens de tokens).
+# Respostas, logs, métricas, classificação, piloto e dados descartados ficam fora.
+experimento/dados/*
+!experimento/dados/alvos/
+!experimento/dados/prompts/
+
+# Pacotes gerados ao fim do rodar_coleta.sh
+/coleta_*.tar.gz
+/coleta_*.tar.gz.sha256
+
+# Auxiliares do LaTeX
+/*.aux
+/*.log
+/*.out
+/*.toc
+/*.bbl
+/*.blg
+/*.fls
+/*.fdb_latexmk
+/*.synctex.gz
+
+# Editores
+.vscode/
+.idea/

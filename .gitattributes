@@ -1,0 +1,13 @@
+# Texto com LF no repositório e nas cópias de trabalho (os scripts .sh não rodam com CRLF no Linux).
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+
+# Binários
+*.jar binary
+*.exec binary
+*.gguf binary
+*.pdf binary
+
+# Dados ficam byte a byte como foram gravados (sem conversão de fim de linha).
+experimento/dados/** -text
