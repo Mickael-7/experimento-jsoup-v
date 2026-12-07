@@ -1,0 +1,518 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I008</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I007.html>&larr; I007</a><a href=I009.html>I009 &rarr;</a></nav>
+<h1>Conferência da integração: I008</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|QueryParser.parseSelector@116|generico|r5</code><br><b>Método-alvo:</b> <code>QueryParser.parseSelector()</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>6790</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>205</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>private ComplexSelector parseSelector() {
+    tq.consumeWhitespace();
+    char leading = tq.matchesAny(Combinators) ? tq.consume() : 0;
+    if (leading != 0) consumeStructuralStep();
+    List&lt;Evaluator&gt; compounds = Collections.singletonList(parseSimpleSequence());
+    List&lt;Character&gt; combinators = Collections.emptyList();
+    while (true) {
+        char combinator = tq.consumeWhitespace() ? &#x27; &#x27; : 0;
+        if (tq.matchesAny(Combinators)) combinator = tq.consume();
+        else if (tq.matchesAny(SequenceEnders) || tq.isEmpty()) break;
+        if (combinator == 0) break;
+        consumeStructuralStep();
+        if (combinators.isEmpty()) {
+            compounds = new ArrayList&lt;&gt;(compounds);
+            combinators = new ArrayList&lt;&gt;();
+        }
+        combinators.add(combinator);
+        compounds.add(parseSimpleSequence());
+    }
+    return new ComplexSelector(compounds, combinators, leading);
+}
+
+private Evaluator parseSimpleSequence() {
+    Evaluator first = null;
+    tq.consumeWhitespace();
+
+    // one optional type selector
+    if (tq.matchesWord() || tq.matches(&quot;*|&quot;))
+        first = byTag();
+    else if (tq.matchChomp(&#x27;*&#x27;))
+        first = new Evaluator.AllElements();
+
+    // use the first subclass when there is no type selector
+    if (first == null)
+        first = parseSubclass();
+
+    if (first == null)
+        throw new Selector.SelectorParseException(&quot;Could not parse query &#x27;%s&#x27;: unexpected token at &#x27;%s&#x27;&quot;, query, tq.remainder());
+
+    return parseRemainingSubclasses(first);
+}
+
+private Evaluator parseRemainingSubclasses(Evaluator first) {
+    Evaluator next = parseSubclass();
+    if (next == null)
+        return first;
+
+    ArrayList&lt;Evaluator&gt; evaluators = new ArrayList&lt;&gt;(4);
+    evaluators.add(first);
+    do {
+        evaluators.add(next);
+    } while ((next = parseSubclass()) != null);
+    return new CombiningEvaluator.And(evaluators);
+}
+
+private Evaluator parseSubclass() {
+    //  Subclass: ID | Class | Attribute | Pseudo
+    if      (tq.matchChomp(&#x27;#&#x27;))    return byId();
+    else if (tq.matchChomp(&#x27;.&#x27;))    return byClass();
+    else if (tq.matches(&#x27;[&#x27;))       return byAttribute();
+    else if (tq.matchChomp(&quot;::&quot;))   return parseNodeSelector(); // ::comment etc
+    else if (tq.matchChomp(&#x27;:&#x27;))    return parsePseudoSelector();
+    else                            return null;
+}
+
+private Evaluator parsePseudoSelector() {
+    final String pseudo = tq.consumeCssIdentifier();
+    switch (pseudo) {
+        case &quot;lt&quot;:
+            return new Evaluator.IndexLessThan(consumeIndex());
+        case &quot;gt&quot;:
+            return new Evaluator.IndexGreaterThan(consumeIndex());
+        case &quot;eq&quot;:
+            return new Evaluator.IndexEquals(consumeIndex());
+        case &quot;has&quot;:
+            return has();
+        case &quot;is&quot;:
+            return is();
+        case &quot;contains&quot;:
+            return contains(false);
+        case &quot;containsOwn&quot;:
+            return contains(true);
+        case &quot;containsWholeText&quot;:
+            return containsWholeText(false);
+        case &quot;containsWholeOwnText&quot;:
+            return containsWholeText(true);
+        case &quot;containsData&quot;:
+            return containsData();
+        case &quot;matches&quot;:
+            return matches(false);
+        case &quot;matchesAttr&quot;:
+            return matchesAttr();
+        case &quot;matchesOwn&quot;:
+            return matches(true);
+        case &quot;matchesWholeText&quot;:
+            return matchesWholeText(false);
+        case &quot;matchesWholeOwnText&quot;:
+            return matchesWholeText(true);
+        case &quot;not&quot;:
+            return not();
+        case &quot;nth-child&quot;:
+            return cssNthChild(false, false);
+        case &quot;nth-last-child&quot;:
+            return cssNthChild(true, false);
+        case &quot;nth-of-type&quot;:
+            return cssNthChild(false, true);
+        case &quot;nth-last-of-type&quot;:
+            return cssNthChild(true, true);
+        case &quot;first-child&quot;:
+            return new Evaluator.IsFirstChild();
+        case &quot;last-child&quot;:
+            return new Evaluator.IsLastChild();
+        case &quot;first-of-type&quot;:
+            return new Evaluator.IsFirstOfType();
+        case &quot;last-of-type&quot;:
+            return new Evaluator.IsLastOfType();
+        case &quot;only-child&quot;:
+            return new Evaluator.IsOnlyChild();
+        case &quot;only-of-type&quot;:
+            return new Evaluator.IsOnlyOfType();
+        case &quot;empty&quot;:
+            return new Evaluator.IsEmpty();
+        case &quot;blank&quot;:
+            return new NodeEvaluator.BlankValue();
+        case &quot;scope&quot;:
+            return new Evaluator.IsScope();
+        case &quot;root&quot;:
+            return new Evaluator.IsRoot();
+        case &quot;matchText&quot;: {
+            throw new Selector.SelectorParseException(&quot;:matchText is no longer supported. Use Element#selectNodes(String, Class) with selector ::text and class TextNode instead.&quot;); // todo remove this in 1.25.1
+        }
+        default:
+            throw new Selector.SelectorParseException(&quot;Could not parse query &#x27;%s&#x27;: unexpected token at &#x27;%s&#x27;&quot;, query, tq.remainder());
+    }
+}
+
+private Evaluator parseNodeSelector() {
+    consumeStructuralStep();
+    final String pseudo = tq.consumeCssIdentifier();
+    Evaluator nodeType;
+    switch (pseudo) {
+        case &quot;node&quot;:
+            nodeType = new NodeEvaluator.InstanceType(Node.class, pseudo);
+            break;
+        case &quot;leafnode&quot;:
+            nodeType = new NodeEvaluator.InstanceType(LeafNode.class, pseudo);
+            break;
+        case &quot;text&quot;:
+            nodeType = new NodeEvaluator.InstanceType(TextNode.class, pseudo);
+            break;
+        case &quot;comment&quot;:
+            nodeType = new NodeEvaluator.InstanceType(Comment.class, pseudo);
+            break;
+        case &quot;data&quot;:
+            nodeType = new NodeEvaluator.InstanceType(DataNode.class, pseudo);
+            break;
+        case &quot;cdata&quot;:
+            nodeType = new NodeEvaluator.InstanceType(CDataNode.class, pseudo);
+            break;
+        case &quot;pi&quot;:
+            nodeType = piSelector();
+            break;
+        default:
+            throw new Selector.SelectorParseException(
+                &quot;Could not parse query &#x27;%s&#x27;: unknown node type &#x27;::%s&#x27;&quot;, query, pseudo);
+    }
+
+    // nested selectors can enter node context again, e.g. ::comment:not(::text):contains(foo)
+    // restore the caller&#x27;s context even if parsing a subclass throws
+    boolean previousNodeContext = inNodeContext;
+    inNodeContext = true;
+    try {
+        return parseRemainingSubclasses(nodeType);
+    } finally {
+        inNodeContext = previousNodeContext;
+    }
+}
+
+private Evaluator byId() {
+    String id = tq.consumeCssIdentifier();
+    Validate.notEmpty(id);
+    return new Evaluator.Id(id);
+}
+
+private Evaluator byClass() {
+    String className = tq.consumeCssIdentifier();
+    Validate.notEmpty(className);
+    return new Evaluator.Class(className.trim());
+}
+
+private Evaluator byTag() {
+    String tagName = tq.consumeElementSelector();
+    Validate.notEmpty(tagName);
+
+    // namespaces:
+    if (tagName.startsWith(&quot;*|&quot;)) { // namespaces: wildcard match equals(tagName) or ending in &quot;:&quot;+tagName
+        String plainTag = tagName.substring(2); // strip *|
+        return new CombiningEvaluator.Or(
+            new Evaluator.Tag(plainTag),
+            new Evaluator.TagEndsWith(&quot;:&quot; + plainTag)
+        );
+    } else if (tagName.endsWith(&quot;|*&quot;)) { // ns|*
+        String ns = tagName.substring(0, tagName.length() - 2) + &quot;:&quot;; // strip |*, to ns:
+        return new Evaluator.TagStartsWith(ns);
+    } else if (tagName.contains(&quot;|&quot;)) { // flip &quot;abc|def&quot; to &quot;abc:def&quot;
+        tagName = tagName.replace(&quot;|&quot;, &quot;:&quot;);
+    }
+
+    return new Evaluator.Tag(tagName);
+}
+
+private Evaluator byAttribute() {
+    if (!web) return LegacyQueryParser.attribute(tq, query);
+    String attribute = peekCssAttribute(query, tq.pos(), true);
+    try (TokenQueue css = new TokenQueue(attribute)) {
+        Evaluator eval = cssAttribute(css, true);
+        consumeAttribute(tq, attribute);
+        return eval;
+    }
+}
+
+private Evaluator cssAttribute(TokenQueue cq, boolean extendedValues) {
+    cq.consumeWhitespace();
+    boolean prefix = cq.matchChomp(&#x27;^&#x27;);
+    if (prefix &amp;&amp; cq.isEmpty()) return new Evaluator.AttributeStarting(&quot;&quot;);
+    String key = consumeAttributeName(cq, cq.matchChomp(&#x27;*&#x27;) ? &quot;*&quot; : cq.consumeCssIdentifier());
+    cq.consumeWhitespace();
+    if (cq.isEmpty()) return prefix ? new Evaluator.AttributeStarting(key) : key.equals(&quot;*&quot;) ?
+        new Evaluator.AttributeStarting(&quot;&quot;) : new Evaluator.Attribute(key);
+    Validate.isFalse(prefix || key.equals(&quot;*&quot;), &quot;Attribute value comparison requires an attribute name&quot;);
+    AttributeOperator operator = null;
+    for (AttributeOperator candidate : AttributeOperators) {
+        if (cq.matchChomp(candidate.symbol)) { operator = candidate; break; }
+    }
+    Validate.notNull(operator, &quot;Attribute operator expected&quot;);
+    AttributeValue operand = consumeAttributeValue(cq, extendedValues);
+    String value = operand.value;
+    CaseSensitivity flag = operand.flag;
+    switch (operator) {
+        case Equals: return new Evaluator.AttributeWithValue(key, value, flag);
+        case NotEquals: return new Evaluator.AttributeWithValueNot(key, value, flag);
+        case StartsWith: return new Evaluator.AttributeWithValueStarting(key, value, flag);
+        case EndsWith: return new Evaluator.AttributeWithValueEnding(key, value, flag);
+        case Contains: return new Evaluator.AttributeWithValueContaining(key, value, flag);
+        case ContainsToken: return new Evaluator.AttributeWithValueContainingToken(key, value, flag);
+        case DashMatch: return new Evaluator.AttributeWithValueDashPrefix(key, value, flag);
+        default: throw new IllegalArgumentException</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+private ComplexSelector parseSelector() {
+    tq.consumeWhitespace();
+    char leading = tq.matchesAny(Combinators) ? tq.consume() : 0;
+    if (leading != 0) consumeStructuralStep();
+    List&lt;Evaluator&gt; compounds = Collections.singletonList(parseSimpleSequence());
+    List&lt;Character&gt; combinators = Collections.emptyList();
+    while (true) {
+        char combinator = tq.consumeWhitespace() ? &#x27; &#x27; : 0;
+        if (tq.matchesAny(Combinators)) combinator = tq.consume();
+        else if (tq.matchesAny(SequenceEnders) || tq.isEmpty()) break;
+        if (combinator == 0) break;
+        consumeStructuralStep();
+        if (combinators.isEmpty()) {
+            compounds = new ArrayList&lt;&gt;(compounds);
+            combinators = new ArrayList&lt;&gt;();
+        }
+        combinators.add(combinator);
+        compounds.add(parseSimpleSequence());
+    }
+    return new ComplexSelector(compounds, combinators, leading);
+}
+
+private Evaluator parseSimpleSequence() {
+    Evaluator first = null;
+    tq.consumeWhitespace();
+
+    // one optional type selector
+    if (tq.matchesWord() || tq.matches(&quot;*|&quot;))
+        first = byTag();
+    else if (tq.matchChomp(&#x27;*&#x27;))
+        first = new Evaluator.AllElements();
+
+    // use the first subclass when there is no type selector
+    if (first == null)
+        first = parseSubclass();
+
+    if (first == null)
+        throw new Selector.SelectorParseException(&quot;Could not parse query &#x27;%s&#x27;: unexpected token at &#x27;%s&#x27;&quot;, query, tq.remainder());
+
+    return parseRemainingSubclasses(first);
+}
+
+private Evaluator parseRemainingSubclasses(Evaluator first) {
+    Evaluator next = parseSubclass();
+    if (next == null)
+        return first;
+
+    ArrayList&lt;Evaluator&gt; evaluators = new ArrayList&lt;&gt;(4);
+    evaluators.add(first);
+    do {
+        evaluators.add(next);
+    } while ((next = parseSubclass()) != null);
+    return new CombiningEvaluator.And(evaluators);
+}
+
+private Evaluator parseSubclass() {
+    //  Subclass: ID | Class | Attribute | Pseudo
+    if      (tq.matchChomp(&#x27;#&#x27;))    return byId();
+    else if (tq.matchChomp(&#x27;.&#x27;))    return byClass();
+    else if (tq.matches(&#x27;[&#x27;))       return byAttribute();
+    else if (tq.matchChomp(&quot;::&quot;))   return parseNodeSelector(); // ::comment etc
+    else if (tq.matchChomp(&#x27;:&#x27;))    return parsePseudoSelector();
+    else                            return null;
+}
+
+private Evaluator parsePseudoSelector() {
+    final String pseudo = tq.consumeCssIdentifier();
+    switch (pseudo) {
+        case &quot;lt&quot;:
+            return new Evaluator.IndexLessThan(consumeIndex());
+        case &quot;gt&quot;:
+            return new Evaluator.IndexGreaterThan(consumeIndex());
+        case &quot;eq&quot;:
+            return new Evaluator.IndexEquals(consumeIndex());
+        case &quot;has&quot;:
+            return has();
+        case &quot;is&quot;:
+            return is();
+        case &quot;contains&quot;:
+            return contains(false);
+        case &quot;containsOwn&quot;:
+            return contains(true);
+        case &quot;containsWholeText&quot;:
+            return containsWholeText(false);
+        case &quot;containsWholeOwnText&quot;:
+            return containsWholeText(true);
+        case &quot;containsData&quot;:
+            return containsData();
+        case &quot;matches&quot;:
+            return matches(false);
+        case &quot;matchesAttr&quot;:
+            return matchesAttr();
+        case &quot;matchesOwn&quot;:
+            return matches(true);
+        case &quot;matchesWholeText&quot;:
+            return matchesWholeText(false);
+        case &quot;matchesWholeOwnText&quot;:
+            return matchesWholeText(true);
+        case &quot;not&quot;:
+            return not();
+        case &quot;nth-child&quot;:
+            return cssNthChild(false, false);
+        case &quot;nth-last-child&quot;:
+            return cssNthChild(true, false);
+        case &quot;nth-of-type&quot;:
+            return cssNthChild(false, true);
+        case &quot;nth-last-of-type&quot;:
+            return cssNthChild(true, true);
+        case &quot;first-child&quot;:
+            return new Evaluator.IsFirstChild();
+        case &quot;last-child&quot;:
+            return new Evaluator.IsLastChild();
+        case &quot;first-of-type&quot;:
+            return new Evaluator.IsFirstOfType();
+        case &quot;last-of-type&quot;:
+            return new Evaluator.IsLastOfType();
+        case &quot;only-child&quot;:
+            return new Evaluator.IsOnlyChild();
+        case &quot;only-of-type&quot;:
+            return new Evaluator.IsOnlyOfType();
+        case &quot;empty&quot;:
+            return new Evaluator.IsEmpty();
+        case &quot;blank&quot;:
+            return new NodeEvaluator.BlankValue();
+        case &quot;scope&quot;:
+            return new Evaluator.IsScope();
+        case &quot;root&quot;:
+            return new Evaluator.IsRoot();
+        case &quot;matchText&quot;: {
+            throw new Selector.SelectorParseException(&quot;:matchText is no longer supported. Use Element#selectNodes(String, Class) with selector ::text and class TextNode instead.&quot;); // todo remove this in 1.25.1
+        }
+        default:
+            throw new Selector.SelectorParseException(&quot;Could not parse query &#x27;%s&#x27;: unexpected token at &#x27;%s&#x27;&quot;, query, tq.remainder());
+    }
+}
+
+private Evaluator parseNodeSelector() {
+    consumeStructuralStep();
+    final String pseudo = tq.consumeCssIdentifier();
+    Evaluator nodeType;
+    switch (pseudo) {
+        case &quot;node&quot;:
+            nodeType = new NodeEvaluator.InstanceType(Node.class, pseudo);
+            break;
+        case &quot;leafnode&quot;:
+            nodeType = new NodeEvaluator.InstanceType(LeafNode.class, pseudo);
+            break;
+        case &quot;text&quot;:
+            nodeType = new NodeEvaluator.InstanceType(TextNode.class, pseudo);
+            break;
+        case &quot;comment&quot;:
+            nodeType = new NodeEvaluator.InstanceType(Comment.class, pseudo);
+            break;
+        case &quot;data&quot;:
+            nodeType = new NodeEvaluator.InstanceType(DataNode.class, pseudo);
+            break;
+        case &quot;cdata&quot;:
+            nodeType = new NodeEvaluator.InstanceType(CDataNode.class, pseudo);
+            break;
+        case &quot;pi&quot;:
+            nodeType = piSelector();
+            break;
+        default:
+            throw new Selector.SelectorParseException(
+                &quot;Could not parse query &#x27;%s&#x27;: unknown node type &#x27;::%s&#x27;&quot;, query, pseudo);
+    }
+
+    // nested selectors can enter node context again, e.g. ::comment:not(::text):contains(foo)
+    // restore the caller&#x27;s context even if parsing a subclass throws
+    boolean previousNodeContext = inNodeContext;
+    inNodeContext = true;
+    try {
+        return parseRemainingSubclasses(nodeType);
+    } finally {
+        inNodeContext = previousNodeContext;
+    }
+}
+
+private Evaluator byId() {
+    String id = tq.consumeCssIdentifier();
+    Validate.notEmpty(id);
+    return new Evaluator.Id(id);
+}
+
+private Evaluator byClass() {
+    String className = tq.consumeCssIdentifier();
+    Validate.notEmpty(className);
+    return new Evaluator.Class(className.trim());
+}
+
+private Evaluator byTag() {
+    String tagName = tq.consumeElementSelector();
+    Validate.notEmpty(tagName);
+
+    // namespaces:
+    if (tagName.startsWith(&quot;*|&quot;)) { // namespaces: wildcard match equals(tagName) or ending in &quot;:&quot;+tagName
+        String plainTag = tagName.substring(2); // strip *|
+        return new CombiningEvaluator.Or(
+            new Evaluator.Tag(plainTag),
+            new Evaluator.TagEndsWith(&quot;:&quot; + plainTag)
+        );
+    } else if (tagName.endsWith(&quot;|*&quot;)) { // ns|*
+        String ns = tagName.substring(0, tagName.length() - 2) + &quot;:&quot;; // strip |*, to ns:
+        return new Evaluator.TagStartsWith(ns);
+    } else if (tagName.contains(&quot;|&quot;)) { // flip &quot;abc|def&quot; to &quot;abc:def&quot;
+        tagName = tagName.replace(&quot;|&quot;, &quot;:&quot;);
+    }
+
+    return new Evaluator.Tag(tagName);
+}
+
+private Evaluator byAttribute() {
+    if (!web) return LegacyQueryParser.attribute(tq, query);
+    String attribute = peekCssAttribute(query, tq.pos(), true);
+    try (TokenQueue css = new TokenQueue(attribute)) {
+        Evaluator eval = cssAttribute(css, true);
+        consumeAttribute(tq, attribute);
+        return eval;
+    }
+}
+
+private Evaluator cssAttribute(TokenQueue cq, boolean extendedValues) {
+    cq.consumeWhitespace();
+    boolean prefix = cq.matchChomp(&#x27;^&#x27;);
+    if (prefix &amp;&amp; cq.isEmpty()) return new Evaluator.AttributeStarting(&quot;&quot;);
+    String key = consumeAttributeName(cq, cq.matchChomp(&#x27;*&#x27;) ? &quot;*&quot; : cq.consumeCssIdentifier());
+    cq.consumeWhitespace();
+    if (cq.isEmpty()) return prefix ? new Evaluator.AttributeStarting(key) : key.equals(&quot;*&quot;) ?
+        new Evaluator.AttributeStarting(&quot;&quot;) : new Evaluator.Attribute(key);
+    Validate.isFalse(prefix || key.equals(&quot;*&quot;), &quot;Attribute value comparison requires an attribute name&quot;);
+    AttributeOperator operator = null;
+    for (AttributeOperator candidate : AttributeOperators) {
+        if (cq.matchChomp(candidate.symbol)) { operator = candidate; break; }
+    }
+    Validate.notNull(operator, &quot;Attribute operator expected&quot;);
+    AttributeValue operand = consumeAttributeValue(cq, extendedValues);
+    String value = operand.value;
+    CaseSensitivity flag = operand.flag;
+    switch (operator) {
+        case Equals: return new Evaluator.AttributeWithValue(key, value, flag);
+        case NotEquals: return new Evaluator.AttributeWithValueNot(key, value, flag);
+        case StartsWith: return new Evaluator.AttributeWithValueStarting(key, value, flag);
+        case EndsWith: return new Evaluator.AttributeWithValueEnding(key, value, flag);
+        case Contains: return new Evaluator.AttributeWithValueContaining(key, value, flag);
+        case ContainsToken: return new Evaluator.AttributeWithValueContainingToken(key, value, flag);
+        case DashMatch: return new Evaluator.AttributeWithValueDashPrefix(key, value, flag);
+        default: throw new IllegalArgumentException</pre>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S045</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S044.html>&larr; S044</a><a href=S046.html>S046 &rarr;</a></nav>
+<h1>Ficha S045</h1>
+<p><b>Método-alvo:</b> <code>HttpConnection.Response.looksLikeUtf8(byte[])</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/helper/HttpConnection.java</code>, linhas 1241 a 1283 na linha de base (commit b85c4ab2)<br><a href=classes/S045_integrada.html>Classe integrada completa</a> · <a href=classes/S045_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>        private static boolean looksLikeUtf8(byte[] input) {
+            int i = 0;
+            // BOM:
+            if (input.length &gt;= 3
+                &amp;&amp; (input[0] &amp; 0xFF) == 0xEF
+                &amp;&amp; (input[1] &amp; 0xFF) == 0xBB
+                &amp;&amp; (input[2] &amp; 0xFF) == 0xBF) {
+                i = 3;
+            }
+
+            int end;
+            boolean foundNonAscii = false;
+            for (int j = input.length; i &lt; j; ++i) {
+                int o = input[i];
+                if ((o &amp; 0x80) == 0) {
+                    continue; // ASCII
+                }
+                foundNonAscii = true;
+
+                // UTF-8 leading:
+                if ((o &amp; 0xE0) == 0xC0) {
+                    end = i + 1;
+                } else if ((o &amp; 0xF0) == 0xE0) {
+                    end = i + 2;
+                } else if ((o &amp; 0xF8) == 0xF0) {
+                    end = i + 3;
+                } else {
+                    return false;
+                }
+
+                if (end &gt;= input.length)
+                    return false;
+
+                while (i &lt; end) {
+                    i++;
+                    o = input[i];
+                    if ((o &amp; 0xC0) != 0x80) {
+                        return false;
+                    }
+                }
+            }
+            return foundNonAscii;
+        }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>        private static boolean looksLikeUtf8(byte[] input) {
+    int i = 0;
+    // BOM:
+    if (input.length &gt;= 3
+        &amp;&amp; (input[0] &amp; 0xFF) == 0xEF
+        &amp;&amp; (input[1] &amp; 0xFF) == 0xBB
+        &amp;&amp; (input[2] &amp; 0xFF) == 0xBF) {
+        i = 3;
+    }
+
+    int end;
+    boolean foundNonAscii = false;
+    for (int j = input.length; i &lt; j; ++i) {
+        int o = input[i];
+        if ((o &amp; 0x80) == 0) {
+            continue; // ASCII
+        }
+        foundNonAscii = true;
+
+        // UTF-8 leading:
+        if ((o &amp; 0xE0) == 0xC0) {
+            end = i + 1;
+        } else if ((o &amp; 0xF0) == 0xE0) {
+            end = i + 2;
+        } else if ((o &amp; 0xF8) == 0xF0) {
+            end = i + 3;
+        } else {
+            return false;
+        }
+
+        if (end &gt;= input.length)
+            return false;
+
+        while (i &lt; end) {
+            i++;
+            o = input[i];
+            if ((o &amp; 0xC0) != 0x80) {
+                return false;
+            }
+        }
+    }
+    return foundNonAscii;
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p><p class=aviso>As diferenças são apenas de espaços e quebras de linha.</p>
+
+    <table class="diff" id="difflib_chg_to43__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to43__0"></td><td class="diff_header" id="from43_1239">1239</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to43_1239">1239</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1240">1240</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1240">1240</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1241">1241</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;looksLikeUtf8(byte[]&nbsp;input)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to43_1241">1241</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;looksLikeUtf8(byte[]&nbsp;input)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to43__1">n</a></td><td class="diff_header" id="from43_1242">1242</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;i&nbsp;=&nbsp;0;</td><td class="diff_next"><a href="#difflib_chg_to43__1">n</a></td><td class="diff_header" id="to43_1242">1242</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;i&nbsp;=&nbsp;0;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1243">1243</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;BOM:</span></td><td class="diff_next"></td><td class="diff_header" id="to43_1243">1243</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;BOM:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1244">1244</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(input.length&nbsp;&gt;=&nbsp;3</td><td class="diff_next"></td><td class="diff_header" id="to43_1244">1244</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(input.length&nbsp;&gt;=&nbsp;3</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1245">1245</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;(input[0]&nbsp;&amp;&nbsp;0xFF)&nbsp;==&nbsp;0xEF</td><td class="diff_next"></td><td class="diff_header" id="to43_1245">1245</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;(input[0]&nbsp;&amp;&nbsp;0xFF)&nbsp;==&nbsp;0xEF</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1246">1246</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;(input[1]&nbsp;&amp;&nbsp;0xFF)&nbsp;==&nbsp;0xBB</td><td class="diff_next"></td><td class="diff_header" id="to43_1246">1246</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;(input[1]&nbsp;&amp;&nbsp;0xFF)&nbsp;==&nbsp;0xBB</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1247">1247</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;(input[2]&nbsp;&amp;&nbsp;0xFF)&nbsp;==&nbsp;0xBF)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to43_1247">1247</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;(input[2]&nbsp;&amp;&nbsp;0xFF)&nbsp;==&nbsp;0xBF)&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to43__1"></td><td class="diff_header" id="from43_1248">1248</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i&nbsp;=&nbsp;3;</td><td class="diff_next"></td><td class="diff_header" id="to43_1248">1248</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i&nbsp;=&nbsp;3;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1249">1249</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to43_1249">1249</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1250">1250</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1250">1250</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to43__2">n</a></td><td class="diff_header" id="from43_1251">1251</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;end;</td><td class="diff_next"><a href="#difflib_chg_to43__2">n</a></td><td class="diff_header" id="to43_1251">1251</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;end;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1252">1252</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;foundNonAscii&nbsp;=&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to43_1252">1252</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;foundNonAscii&nbsp;=&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1253">1253</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;j&nbsp;=&nbsp;input.length;&nbsp;i&nbsp;&lt;&nbsp;j;&nbsp;++i)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to43_1253">1253</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;j&nbsp;=&nbsp;input.length;&nbsp;i&nbsp;&lt;&nbsp;j;&nbsp;++i)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1254">1254</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;o&nbsp;=&nbsp;input[i];</td><td class="diff_next"></td><td class="diff_header" id="to43_1254">1254</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;o&nbsp;=&nbsp;input[i];</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1255">1255</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((o&nbsp;&amp;&nbsp;0x80)&nbsp;==&nbsp;0)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to43_1255">1255</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((o&nbsp;&amp;&nbsp;0x80)&nbsp;==&nbsp;0)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1256">1256</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;continue;&nbsp;//&nbsp;ASCII</td><td class="diff_next"></td><td class="diff_header" id="to43_1256">1256</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;continue;&nbsp;//&nbsp;ASCII</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to43__2"></td><td class="diff_header" id="from43_1257">1257</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to43_1257">1257</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1258">1258</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foundNonAscii&nbsp;=&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to43_1258">1258</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foundNonAscii&nbsp;=&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1259">1259</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1259">1259</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to43__top">t</a></td><td class="diff_header" id="from43_1260">1260</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;UTF-8&nbsp;leading:</td><td class="diff_next"><a href="#difflib_chg_to43__top">t</a></td><td class="diff_header" id="to43_1260">1260</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;UTF-8&nbsp;leading:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1261">1261</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((o&nbsp;&amp;&nbsp;0xE0)&nbsp;==&nbsp;0xC0)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to43_1261">1261</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((o&nbsp;&amp;&nbsp;0xE0)&nbsp;==&nbsp;0xC0)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1262">1262</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;end&nbsp;=&nbsp;i&nbsp;+&nbsp;1;</td><td class="diff_next"></td><td class="diff_header" id="to43_1262">1262</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;end&nbsp;=&nbsp;i&nbsp;+&nbsp;1;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1263">1263</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;((o&nbsp;&amp;&nbsp;0xF0)&nbsp;==&nbsp;0xE0)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to43_1263">1263</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;((o&nbsp;&amp;&nbsp;0xF0)&nbsp;==&nbsp;0xE0)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1264">1264</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;end&nbsp;=&nbsp;i&nbsp;+&nbsp;2;</td><td class="diff_next"></td><td class="diff_header" id="to43_1264">1264</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;end&nbsp;=&nbsp;i&nbsp;+&nbsp;2;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1265">1265</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;((o&nbsp;&amp;&nbsp;0xF8)&nbsp;==&nbsp;0xF0)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to43_1265">1265</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;((o&nbsp;&amp;&nbsp;0xF8)&nbsp;==&nbsp;0xF0)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1266">1266</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;end&nbsp;=&nbsp;i&nbsp;+&nbsp;3;</td><td class="diff_next"></td><td class="diff_header" id="to43_1266">1266</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;end&nbsp;=&nbsp;i&nbsp;+&nbsp;3;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1267">1267</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to43_1267">1267</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1268">1268</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1269">1269</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1270">1270</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1271">1271</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(end&nbsp;&gt;=&nbsp;input.length)</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1272">1272</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1273">1273</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1274">1274</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(i&nbsp;&lt;&nbsp;end)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1275">1275</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i++;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1276">1276</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;o&nbsp;=&nbsp;input[i];</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1277">1277</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((o&nbsp;&amp;&nbsp;0xC0)&nbsp;!=&nbsp;0x80)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1268">1268</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to43_1278">1278</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1269">1269</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to43_1279">1279</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1270">1270</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1271">1271</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(end&nbsp;&gt;=&nbsp;input.length)</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1272">1272</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1273">1273</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1274">1274</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(i&nbsp;&lt;&nbsp;end)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1275">1275</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i++;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1276">1276</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;o&nbsp;=&nbsp;input[i];</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1277">1277</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((o&nbsp;&amp;&nbsp;0xC0)&nbsp;!=&nbsp;0x80)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1278">1278</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1279">1279</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1280">1280</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1281">1281</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to43_1280">1280</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1281">1281</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1282">1282</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;foundNonAscii;</td><td class="diff_next"></td><td class="diff_header" id="to43_1282">1282</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;foundNonAscii;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1283">1283</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to43_1283">1283</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1284">1284</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to43_1284">1284</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1285">1285</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;void&nbsp;setOutputContentType(final&nbsp;HttpConnection.Request&nbsp;req)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to43_1285">1285</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;void&nbsp;setOutputContentType(final&nbsp;HttpConnection.Request&nbsp;req)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from43_1286">1286</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;String&nbsp;contentType&nbsp;=&nbsp;req.header(CONTENT_TYPE);</td><td class="diff_next"></td><td class="diff_header" id="to43_1286">1286</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;String&nbsp;contentType&nbsp;=&nbsp;req.header(CONTENT_TYPE);</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>13</td><td>13</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>17</td><td>17</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>29</td><td>29</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>276</td><td>276</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>173</td><td>173</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>749</td><td>749</td><td>+0</td></tr>
+<tr><td>Número de métodos</td><td>144</td><td>144</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>8</td><td>8</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

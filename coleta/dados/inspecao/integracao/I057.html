@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I057</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I056.html>&larr; I056</a><a href=I058.html>I058 &rarr;</a></nav>
+<h1>Conferência da integração: I057</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|Node.addChildren@618|generico|r2</code><br><b>Método-alvo:</b> <code>Node.addChildren(int,Node...)</code><br><b>Decisão do script:</b> bem_sucedida</p>
+<p class=aviso><b>Pergunta:</b> A integração está correta? Isto é, o método-alvo e os métodos novos na classe integrada reproduzem fielmente o código da resposta, sem perdas, duplicações ou trechos inseridos no lugar errado.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>8640</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>459 / 2048</td></tr><tr><td>Tokens do método original</td><td>371</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	integrado
+alvo	Node#addChildren(int,Node...)
+forma_resposta	membros
+candidatos	1
+metodos_novos	1
+membros_existentes_ignorados	0
+novo	addChildrenAtIndex(int,Node...)
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>protected void addChildren(int index, Node... children) {
+    Validate.notNull(children);
+    if (children.length == 0) return;
+    validateChildren(children);
+
+    final List&lt;Node&gt; nodes = ensureChildNodes();
+    assert this instanceof Element;
+    Element parent = (Element) this;
+
+    // fast path - if used as a wrap (index=0, children = child[0].parent.children - do inplace
+    final Node firstParent = children[0].parent();
+    if (firstParent != null &amp;&amp; firstParent.childNodeSize() == children.length) {
+        boolean sameList = true;
+        final List&lt;Node&gt; firstParentNodes = firstParent.ensureChildNodes();
+        // identity check contents to see if same
+        int i = children.length;
+        while (i-- &gt; 0) {
+            if (children[i] != firstParentNodes.get(i)) {
+                sameList = false;
+                break;
+            }
+        }
+        if (sameList) { // moving, so OK to empty firstParent and short-circuit
+            firstParent.empty();
+            nodes.addAll(index, Arrays.asList(children));
+            i = children.length;
+            while (i-- &gt; 0) {
+                children[i].setParentNodeUnchecked(parent);
+            }
+            if (parent.hasValidChildren())
+                parent.reindexChildren(index);
+            return;
+        }
+    }
+
+    // new method to add children at a given index
+    addChildrenAtIndex(index, children);
+}
+
+private void addChildrenAtIndex(int index, Node... children) {
+    Validate.notNull(children);
+    if (children.length == 0) return;
+    validateChildren(children);
+
+    final List&lt;Node&gt; nodes = ensureChildNodes();
+    assert this instanceof Element;
+    Element parent = (Element) this;
+
+    // detach incoming nodes
+    for (Node child : children) {
+        child.setParentNodeUnchecked(parent);
+    }
+    // insert children at the specified index
+    nodes.addAll(index, Arrays.asList(children));
+    if (parent.hasValidChildren())
+        parent.reindexChildren(index);
+}</pre>
+<h2>Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+
+    <table class="diff" id="difflib_chg_to16__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to16__0"></td><td class="diff_header" id="from16_616">616</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to16_616">616</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_617">617</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_617">617</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_618">618</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;protected&nbsp;void&nbsp;addChildren(int&nbsp;index,&nbsp;Node...&nbsp;children)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to16_618">618</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;protected&nbsp;void&nbsp;addChildren(int&nbsp;index,&nbsp;Node...&nbsp;children)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to16__1">n</a></td><td class="diff_header" id="from16_619">619</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;todo&nbsp;clean&nbsp;up&nbsp;all&nbsp;these&nbsp;and&nbsp;use&nbsp;the&nbsp;list,&nbsp;not&nbsp;the&nbsp;var&nbsp;array.&nbsp;just&nbsp;need&nbsp;to&nbsp;be&nbsp;careful</span></td><td class="diff_next"><a href="#difflib_chg_to16__1">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">&nbsp;when&nbsp;iterating&nbsp;the&nbsp;incoming&nbsp;(as&nbsp;we&nbsp;are&nbsp;removing&nbsp;as&nbsp;we&nbsp;go)</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_620">620</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;Validate.notNull(children);</td><td class="diff_next"></td><td class="diff_header" id="to16_619">619</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;Validate.notNull(children);</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to16__1"></td><td class="diff_header" id="from16_621">621</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(children.length&nbsp;==&nbsp;0)&nbsp;return;</td><td class="diff_next"></td><td class="diff_header" id="to16_620">620</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(children.length&nbsp;==&nbsp;0)&nbsp;return;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_622">622</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;validateChildren(children);</td><td class="diff_next"></td><td class="diff_header" id="to16_621">621</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;validateChildren(children);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_623">623</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_622">622</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to16__2">n</a></td><td class="diff_header" id="from16_624">624</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;List&lt;Node&gt;&nbsp;nodes&nbsp;=&nbsp;ensureChildNodes();</td><td class="diff_next"><a href="#difflib_chg_to16__2">n</a></td><td class="diff_header" id="to16_623">623</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;List&lt;Node&gt;&nbsp;nodes&nbsp;=&nbsp;ensureChildNodes();</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to16__2"></td><td class="diff_header" id="from16_625">625</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;this&nbsp;instanceof&nbsp;Element;</td><td class="diff_next"></td><td class="diff_header" id="to16_624">624</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;this&nbsp;instanceof&nbsp;Element;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_626">626</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;parent&nbsp;=&nbsp;(Element)&nbsp;this;</td><td class="diff_next"></td><td class="diff_header" id="to16_625">625</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;parent&nbsp;=&nbsp;(Element)&nbsp;this;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_627">627</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_626">626</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to16__3">n</a></td><td class="diff_header" id="from16_628">628</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;fast&nbsp;path&nbsp;-&nbsp;if&nbsp;used&nbsp;as&nbsp;a&nbsp;wrap&nbsp;(index=0,&nbsp;children&nbsp;=&nbsp;child[0].parent.children&nbsp;-&nbsp;do&nbsp;inp</td><td class="diff_next"><a href="#difflib_chg_to16__3">n</a></td><td class="diff_header" id="to16_627">627</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;fast&nbsp;path&nbsp;-&nbsp;if&nbsp;used&nbsp;as&nbsp;a&nbsp;wrap&nbsp;(index=0,&nbsp;children&nbsp;=&nbsp;child[0].parent.children&nbsp;-&nbsp;do&nbsp;inplace</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">lace</td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_629">629</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;Node&nbsp;firstParent&nbsp;=&nbsp;children[0].parent();</td><td class="diff_next"></td><td class="diff_header" id="to16_628">628</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;Node&nbsp;firstParent&nbsp;=&nbsp;children[0].parent();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_630">630</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(firstParent&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;firstParent.childNodeSize()&nbsp;==&nbsp;children.length)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to16_629">629</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(firstParent&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;firstParent.childNodeSize()&nbsp;==&nbsp;children.length)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_631">631</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;sameList&nbsp;=&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to16_630">630</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;sameList&nbsp;=&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_632">632</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;List&lt;Node&gt;&nbsp;firstParentNodes&nbsp;=&nbsp;firstParent.ensureChildNodes();</td><td class="diff_next"></td><td class="diff_header" id="to16_631">631</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;List&lt;Node&gt;&nbsp;firstParentNodes&nbsp;=&nbsp;firstParent.ensureChildNodes();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_633">633</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;identity&nbsp;check&nbsp;contents&nbsp;to&nbsp;see&nbsp;if&nbsp;same</td><td class="diff_next"></td><td class="diff_header" id="to16_632">632</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;identity&nbsp;check&nbsp;contents&nbsp;to&nbsp;see&nbsp;if&nbsp;same</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_634">634</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;i&nbsp;=&nbsp;children.length;</td><td class="diff_next"></td><td class="diff_header" id="to16_633">633</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;i&nbsp;=&nbsp;children.length;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_634">634</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(i--&nbsp;&gt;&nbsp;0)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_635">635</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(children[i]&nbsp;!=&nbsp;firstParentNodes.get(i))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_636">636</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sameList&nbsp;=&nbsp;false;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_637">637</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_638">638</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_639">639</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_640">640</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(sameList)&nbsp;{&nbsp;//&nbsp;moving,&nbsp;so&nbsp;OK&nbsp;to&nbsp;empty&nbsp;firstParent&nbsp;and&nbsp;short-circuit</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_641">641</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;firstParent.empty();</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to16__3"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_642">642</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nodes.addAll(index,&nbsp;Arrays.asList(children));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_643">643</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i&nbsp;=&nbsp;children.length;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_635">635</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(i--&nbsp;&gt;&nbsp;0)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to16_644">644</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(i--&nbsp;&gt;&nbsp;0)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to16__4">n</a></td><td class="diff_header" id="from16_636">636</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(children[i]&nbsp;!=&nbsp;firstParentNodes.get(i))&nbsp;{</span></td><td class="diff_next"><a href="#difflib_chg_to16__4">n</a></td><td class="diff_header" id="to16_645">645</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;children[i].setParentNodeUnchecked(parent);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_637">637</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sameList&nbsp;=&nbsp;false;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to16__4"></td><td class="diff_header" id="from16_638">638</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_639">639</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_640">640</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to16_646">646</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to16__5">n</a></td><td class="diff_header" id="from16_641">641</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(sameList)&nbsp;{&nbsp;//&nbsp;moving,&nbsp;so&nbsp;OK&nbsp;to&nbsp;empty&nbsp;firstParent&nbsp;and&nbsp;short-circuit</span></td><td class="diff_next"><a href="#difflib_chg_to16__5">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_642">642</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;firstParent.empty();</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_643">643</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nodes.addAll(index,&nbsp;Arrays.asList(children));</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_644">644</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i&nbsp;=&nbsp;children.length;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_645">645</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(i--&nbsp;&gt;&nbsp;0)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_646">646</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;children[i].setParentNodeUnchecked(parent);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_647">647</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_648">648</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(parent.hasValidChildren())</td><td class="diff_next"></td><td class="diff_header" id="to16_647">647</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(parent.hasValidChildren())</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_649">649</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parent.reindexChildren(index);</td><td class="diff_next"></td><td class="diff_header" id="to16_648">648</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parent.reindexChildren(index);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_650">650</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;</td><td class="diff_next"></td><td class="diff_header" id="to16_649">649</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to16__5"></td><td class="diff_header" id="from16_651">651</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to16_650">650</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_652">652</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to16_651">651</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_653">653</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_652">652</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to16__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to16__top">t</a></td><td class="diff_header" id="to16_653">653</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;new&nbsp;method&nbsp;to&nbsp;add&nbsp;children&nbsp;at&nbsp;a&nbsp;given&nbsp;index</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_654">654</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;addChildrenAtIndex(index,&nbsp;children);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_655">655</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_656">656</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_657">657</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;addChildrenAtIndex(int&nbsp;index,&nbsp;Node...&nbsp;children)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_658">658</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Validate.notNull(children);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_659">659</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(children.length&nbsp;==&nbsp;0)&nbsp;return;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_660">660</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;validateChildren(children);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_661">661</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_662">662</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;List&lt;Node&gt;&nbsp;nodes&nbsp;=&nbsp;ensureChildNodes();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_663">663</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;this&nbsp;instanceof&nbsp;Element;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_664">664</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;parent&nbsp;=&nbsp;(Element)&nbsp;this;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_665">665</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_666">666</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;detach&nbsp;incoming&nbsp;nodes</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_654">654</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Node&nbsp;child&nbsp;:&nbsp;children)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to16_667">667</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Node&nbsp;child&nbsp;:&nbsp;children)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_655">655</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;child.setParentNodeUnchecked(parent);</td><td class="diff_next"></td><td class="diff_header" id="to16_668">668</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;child.setParentNodeUnchecked(parent);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_656">656</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to16_669">669</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_670">670</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;insert&nbsp;children&nbsp;at&nbsp;the&nbsp;specified&nbsp;index</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_657">657</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;nodes.addAll(index,&nbsp;Arrays.asList(children));</td><td class="diff_next"></td><td class="diff_header" id="to16_671">671</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;nodes.addAll(index,&nbsp;Arrays.asList(children));</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_658">658</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;detaching&nbsp;incoming&nbsp;siblings&nbsp;may&nbsp;have&nbsp;invalidated&nbsp;the&nbsp;unchanged&nbsp;prefix</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_659">659</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(parent.hasValidChildren())</td><td class="diff_next"></td><td class="diff_header" id="to16_672">672</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(parent.hasValidChildren())</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_660">660</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parent.reindexChildren(index);</td><td class="diff_next"></td><td class="diff_header" id="to16_673">673</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parent.reindexChildren(index);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_661">661</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to16_674">674</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_662">662</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="diff_next"></td><td class="diff_header" id="to16_675">675</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_663">663</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;protected&nbsp;void&nbsp;reparentChild(Node&nbsp;child)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to16_676">676</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;protected&nbsp;void&nbsp;reparentChild(Node&nbsp;child)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_664">664</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;child.setParentNode(this);</td><td class="diff_next"></td><td class="diff_header" id="to16_677">677</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;child.setParentNode(this);</td></tr>
+        </tbody>
+    </table>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+protected void addChildren(int index, Node... children) {
+    Validate.notNull(children);
+    if (children.length == 0) return;
+    validateChildren(children);
+
+    final List&lt;Node&gt; nodes = ensureChildNodes();
+    assert this instanceof Element;
+    Element parent = (Element) this;
+
+    // fast path - if used as a wrap (index=0, children = child[0].parent.children - do inplace
+    final Node firstParent = children[0].parent();
+    if (firstParent != null &amp;&amp; firstParent.childNodeSize() == children.length) {
+        boolean sameList = true;
+        final List&lt;Node&gt; firstParentNodes = firstParent.ensureChildNodes();
+        // identity check contents to see if same
+        int i = children.length;
+        while (i-- &gt; 0) {
+            if (children[i] != firstParentNodes.get(i)) {
+                sameList = false;
+                break;
+            }
+        }
+        if (sameList) { // moving, so OK to empty firstParent and short-circuit
+            firstParent.empty();
+            nodes.addAll(index, Arrays.asList(children));
+            i = children.length;
+            while (i-- &gt; 0) {
+                children[i].setParentNodeUnchecked(parent);
+            }
+            if (parent.hasValidChildren())
+                parent.reindexChildren(index);
+            return;
+        }
+    }
+
+    // new method to add children at a given index
+    addChildrenAtIndex(index, children);
+}
+```
+
+```java
+private void addChildrenAtIndex(int index, Node... children) {
+    Validate.notNull(children);
+    if (children.length == 0) return;
+    validateChildren(children);
+
+    final List&lt;Node&gt; nodes = ensureChildNodes();
+    assert this instanceof Element;
+    Element parent = (Element) this;
+
+    // detach incoming nodes
+    for (Node child : children) {
+        child.setParentNodeUnchecked(parent);
+    }
+    // insert children at the specified index
+    nodes.addAll(index, Arrays.asList(children));
+    if (parent.hasValidChildren())
+        parent.reindexChildren(index);
+}
+```
+
+Mantenha os comentários e a lógica para garantir que as mudanças sejam coherentes com o restante do código.</pre>
+</html>

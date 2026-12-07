@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S014</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S013.html>&larr; S013</a><a href=S015.html>S015 &rarr;</a></nav>
+<h1>Ficha S014</h1>
+<p><b>Método-alvo:</b> <code>SimpleStreamReader.read(char[],int,int)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/internal/SimpleStreamReader.java</code>, linhas 36 a 65 na linha de base (commit b85c4ab2)<br><a href=classes/S014_integrada.html>Classe integrada completa</a> · <a href=classes/S014_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    @Override
+    public int read(char[] charArray, int off, int len) throws IOException {
+        Validate.notNull(byteBuf); // can&#x27;t read after close
+        CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);
+        if (charBuf.position() != 0) charBuf = charBuf.slice();
+
+        boolean readFully = false;
+        while (true) {
+            CoderResult result = decoder.decode(byteBuf, charBuf, readFully);
+            if (result.isUnderflow()) {
+                if (readFully || !charBuf.hasRemaining() || (charBuf.position() &gt; 0) &amp;&amp; !hasAvailableBytes())
+                    break;
+                int read = bufferUp();
+                if (read &lt; 0) {
+                    readFully = true;
+                    if ((charBuf.position() == 0) &amp;&amp; (!byteBuf.hasRemaining()))
+                        break;
+                }
+                continue;
+            }
+            if (result.isOverflow()) break;
+            result.throwException();
+        }
+
+        if (readFully) decoder.reset();
+        if (charBuf.position() == 0) {
+            return readFully ? -1 : 0; // 0 if there was a surrogate and reader tried to read only 1.
+        }
+        return charBuf.position();
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    @Override
+    public int read(char[] charArray, int off, int len) throws IOException {
+        Validate.notNull(byteBuf); // can&#x27;t read after close
+        CharBuffer charBuf = CharBuffer.wrap(charArray, off, len);
+        if (charBuf.position() != 0) charBuf = charBuf.slice();
+
+        boolean readFully = false;
+        while (true) {
+            CoderResult result = decoder.decode(byteBuf, charBuf, readFully);
+            if (result.isUnderflow()) {
+                if (readFully || !charBuf.hasRemaining() || (charBuf.position() &gt; 0) &amp;&amp; !hasAvailableBytes()) {
+                    break;
+                }
+                int read = bufferUp();
+                if (read &lt; 0) {
+                    readFully = true;
+                    if ((charBuf.position() == 0) &amp;&amp; (!byteBuf.hasRemaining())) {
+                        break;
+                    }
+                }
+                continue;
+            }
+            if (result.isOverflow()) {
+                break;
+            }
+            result.throwException();
+        }
+
+        if (readFully) {
+            decoder.reset();
+        }
+        return getReadResult(charBuf, readFully);
+    }</pre>
+<h3>Método novo getReadResult(CharBuffer,boolean)</h3>
+<pre>    private int getReadResult(CharBuffer charBuf, boolean readFully) {
+        if (charBuf.position() == 0) {
+            return readFully ? -1 : 0;
+        }
+        return charBuf.position();
+    }</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to13__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to13__0"></td><td class="diff_header" id="from13_43">43</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(true)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to13_43">43</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(true)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_44">44</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CoderResult&nbsp;result&nbsp;=&nbsp;decoder.decode(byteBuf,&nbsp;charBuf,&nbsp;readFully);</td><td class="diff_next"></td><td class="diff_header" id="to13_44">44</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CoderResult&nbsp;result&nbsp;=&nbsp;decoder.decode(byteBuf,&nbsp;charBuf,&nbsp;readFully);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_45">45</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(result.isUnderflow())&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to13_45">45</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(result.isUnderflow())&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to13__1"><a href="#difflib_chg_to13__1">n</a></td><td class="diff_header" id="from13_46">46</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(readFully&nbsp;||&nbsp;!charBuf.hasRemaining()&nbsp;||&nbsp;(charBuf.position()&nbsp;&gt;&nbsp;0)&nbsp;&amp;&amp;&nbsp;!hasAva</td><td class="diff_next"><a href="#difflib_chg_to13__1">n</a></td><td class="diff_header" id="to13_46">46</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(readFully&nbsp;||&nbsp;!charBuf.hasRemaining()&nbsp;||&nbsp;(charBuf.position()&nbsp;&gt;&nbsp;0)&nbsp;&amp;&amp;&nbsp;!hasAva</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">ilableBytes())</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">ilableBytes())<span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_47">47</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</td><td class="diff_next"></td><td class="diff_header" id="to13_47">47</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__2">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to13__2">n</a></td><td class="diff_header" id="to13_48">48</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to13__2"></td><td class="diff_header" id="from13_48">48</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;read&nbsp;=&nbsp;bufferUp();</td><td class="diff_next"></td><td class="diff_header" id="to13_49">49</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;read&nbsp;=&nbsp;bufferUp();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_49">49</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(read&nbsp;&lt;&nbsp;0)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to13_50">50</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(read&nbsp;&lt;&nbsp;0)&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to13__3"></td><td class="diff_header" id="from13_50">50</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;readFully&nbsp;=&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to13_51">51</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;readFully&nbsp;=&nbsp;true;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__3">n</a></td><td class="diff_header" id="from13_51">51</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((charBuf.position()&nbsp;==&nbsp;0)&nbsp;&amp;&amp;&nbsp;(!byteBuf.hasRemaining()))</td><td class="diff_next"><a href="#difflib_chg_to13__3">n</a></td><td class="diff_header" id="to13_52">52</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((charBuf.position()&nbsp;==&nbsp;0)&nbsp;&amp;&amp;&nbsp;(!byteBuf.hasRemaining()))<span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_52">52</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</td><td class="diff_next"></td><td class="diff_header" id="to13_53">53</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__4">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to13__4">n</a></td><td class="diff_header" id="to13_54">54</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to13__4"></td><td class="diff_header" id="from13_53">53</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to13_55">55</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_54">54</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;continue;</td><td class="diff_next"></td><td class="diff_header" id="to13_56">56</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;continue;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_55">55</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to13_57">57</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__5">n</a></td><td class="diff_header" id="from13_56">56</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(result.isOverflow())&nbsp;<span class="diff_chg">break;</span></td><td class="diff_next"><a href="#difflib_chg_to13__5">n</a></td><td class="diff_header" id="to13_58">58</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(result.isOverflow())&nbsp;<span class="diff_chg">{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_59">59</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_60">60</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to13__5"></td><td class="diff_header" id="from13_57">57</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result.throwException();</td><td class="diff_next"></td><td class="diff_header" id="to13_61">61</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result.throwException();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_58">58</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to13_62">62</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_59">59</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_63">63</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__6">n</a></td><td class="diff_header" id="from13_60">60</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(readFully)&nbsp;decoder.reset();</span></td><td class="diff_next"><a href="#difflib_chg_to13__6">n</a></td><td class="diff_header" id="to13_64">64</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(readFully)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_65">65</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;decoder.reset();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_66">66</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_67">67</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;getReadResult(charBuf,&nbsp;readFully);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_68">68</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to13__6"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_69">69</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_70">70</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;int&nbsp;getReadResult(CharBuffer&nbsp;charBuf,&nbsp;boolean&nbsp;readFully)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_61">61</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(charBuf.position()&nbsp;==&nbsp;0)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to13_71">71</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(charBuf.position()&nbsp;==&nbsp;0)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__top">t</a></td><td class="diff_header" id="from13_62">62</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;readFully&nbsp;?&nbsp;-1&nbsp;:&nbsp;0;&nbsp;//&nbsp;0&nbsp;if&nbsp;there&nbsp;was&nbsp;a&nbsp;surrogate&nbsp;and&nbsp;reader&nbsp;tried&nbsp;to&nbsp;read&nbsp;o</span></td><td class="diff_next"><a href="#difflib_chg_to13__top">t</a></td><td class="diff_header" id="to13_72">72</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;readFully&nbsp;?&nbsp;-1&nbsp;:&nbsp;0;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">nly&nbsp;1.</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_63">63</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to13_73">73</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_64">64</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;charBuf.position();</td><td class="diff_next"></td><td class="diff_header" id="to13_74">74</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;charBuf.position();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_65">65</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to13_75">75</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>15</td><td>13</td><td>-2</td></tr>
+<tr><td>Complexidade cognitiva</td><td>23</td><td>20</td><td>-3</td></tr>
+<tr><td>NCSS</td><td>25</td><td>23</td><td>-2</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>24</td><td>25</td><td>+1</td></tr>
+<tr><td>Complexidade cognitiva</td><td>27</td><td>27</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>55</td><td>57</td><td>+2</td></tr>
+<tr><td>Número de métodos</td><td>5</td><td>6</td><td>+1</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>2</td><td>2</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 1</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>getReadResult(CharBuffer,boolean)</td><td>3</td><td>3</td><td>4</td><td>-</td></tr>
+</table>
+</html>

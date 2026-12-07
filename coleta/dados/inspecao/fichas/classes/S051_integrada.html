@@ -1,0 +1,1802 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S051: classe integrada completa (org/jsoup/parser/HtmlTreeBuilderState.java)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S051: classe integrada completa (org/jsoup/parser/HtmlTreeBuilderState.java)</h1><pre>   1  package org.jsoup.parser;
+   2  
+   3  import org.jsoup.helper.Validate;
+   4  import org.jsoup.internal.StringUtil;
+   5  import org.jsoup.nodes.Attribute;
+   6  import org.jsoup.nodes.Attributes;
+   7  import org.jsoup.nodes.Document;
+   8  import org.jsoup.nodes.DocumentType;
+   9  import org.jsoup.nodes.Element;
+  10  import org.jsoup.nodes.Node;
+  11  import org.jsoup.nodes.NodeInternals;
+  12  import org.jsoup.nodes.Range;
+  13  import org.jspecify.annotations.Nullable;
+  14  
+  15  import java.util.ArrayList;
+  16  
+  17  import static org.jsoup.internal.Normalizer.asciiLowerCase;
+  18  import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+  19  import static org.jsoup.internal.StringUtil.inSorted;
+  20  import static org.jsoup.parser.HtmlTreeBuilder.isHtmlEl;
+  21  import static org.jsoup.parser.HtmlTreeBuilder.isSpecial;
+  22  import static org.jsoup.parser.HtmlTreeBuilderState.Constants.*;
+  23  
+  24  /**
+  25   * The Tree Builder&#x27;s current state. Each state embodies the processing for the state, and transitions to other states.
+  26   */
+  27  enum HtmlTreeBuilderState {
+  28      Initial {
+  29          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+  30              if (isWhitespace(t)) {
+  31                  return true; // ignore whitespace until we get the first content
+  32              } else if (t.isComment()) {
+  33                  tb.insertCommentNode(t.asComment());
+  34              } else if (t.isDoctype()) {
+  35                  // todo: parse error check on expected doctypes
+  36                  Token.Doctype d = t.asDoctype();
+  37                  String name = tb.settings.preserveTagCase() ? d.getName() : asciiLowerCase(d.getName());
+  38                  DocumentType doctype = new DocumentType(name, d.getPublicIdentifier(), d.getSystemIdentifier());
+  39                  doctype.setPubSysKey(d.getPubSysKey());
+  40                  tb.getDocument().appendChild(doctype);
+  41                  tb.onNodeInserted(doctype);
+  42                  // todo: quirk state check on more doctype ids, if deemed useful (most are ancient legacy and presumably irrelevant)
+  43                  if (d.isForceQuirks() || !doctype.name().equals(&quot;html&quot;) || equalsIgnoreAsciiCase(doctype.publicId(), &quot;HTML&quot;))
+  44                      tb.getDocument().quirksMode(Document.QuirksMode.quirks);
+  45                  tb.transition(BeforeHtml);
+  46              } else {
+  47                  // todo: check not iframe srcdoc
+  48                  tb.getDocument().quirksMode(Document.QuirksMode.quirks); // missing doctype
+  49                  tb.transition(BeforeHtml);
+  50                  return tb.process(t); // re-process token
+  51              }
+  52              return true;
+  53          }
+  54      },
+  55      BeforeHtml {
+  56          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+  57              if (t.isDoctype()) {
+  58                  tb.error(this);
+  59                  return false;
+  60              } else if (t.isComment()) {
+  61                  tb.insertCommentNode(t.asComment());
+  62              } else if (isWhitespace(t)) {
+  63                  tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+  64              } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+  65                  tb.insertElementFor(t.asStartTag());
+  66                  tb.transition(BeforeHead);
+  67              } else if (t.isEndTag() &amp;&amp; (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
+  68                  return anythingElse(t, tb);
+  69              } else if (t.isEndTag()) {
+  70                  tb.error(this);
+  71                  return false;
+  72              } else {
+  73                  return anythingElse(t, tb);
+  74              }
+  75              return true;
+  76          }
+  77  
+  78          private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+  79              tb.processStartTag(&quot;html&quot;);
+  80              tb.transition(BeforeHead);
+  81              return tb.process(t);
+  82          }
+  83      },
+  84      BeforeHead {
+  85          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+  86              if (isWhitespace(t)) {
+  87                  tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+  88              } else if (t.isComment()) {
+  89                  tb.insertCommentNode(t.asComment());
+  90              } else if (t.isDoctype()) {
+  91                  tb.error(this);
+  92                  return false;
+  93              } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+  94                  return InBody.process(t, tb); // does not transition
+  95              } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;head&quot;)) {
+  96                  Element head = tb.insertElementFor(t.asStartTag());
+  97                  tb.setHeadElement(head);
+  98                  tb.transition(InHead);
+  99              } else if (t.isEndTag() &amp;&amp; (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
+ 100                  tb.processStartTag(&quot;head&quot;);
+ 101                  return tb.process(t);
+ 102              } else if (t.isEndTag()) {
+ 103                  tb.error(this);
+ 104                  return false;
+ 105              } else {
+ 106                  tb.processStartTag(&quot;head&quot;);
+ 107                  return tb.process(t);
+ 108              }
+ 109              return true;
+ 110          }
+ 111      },
+ 112      InHead {
+ 113          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+ 114              if (isWhitespace(t)) {
+ 115                  tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+ 116                  return true;
+ 117              }
+ 118              final String name;
+ 119              switch (t.type) {
+ 120                  case Comment:
+ 121                      tb.insertCommentNode(t.asComment());
+ 122                      break;
+ 123                  case Doctype:
+ 124                      tb.error(this);
+ 125                      return false;
+ 126                  case StartTag:
+ 127                      Token.StartTag start = t.asStartTag();
+ 128                      name = start.normalName();
+ 129                      if (name.equals(&quot;html&quot;)) {
+ 130                          return InBody.process(t, tb);
+ 131                      } else if (inSorted(name, InHeadEmpty)) {
+ 132                          Element el = tb.insertEmptyElementFor(start);
+ 133                          // jsoup special: update base the first time it is seen
+ 134                          if (name.equals(&quot;base&quot;) &amp;&amp; el.hasAttr(&quot;href&quot;))
+ 135                              tb.maybeSetBaseUri(el);
+ 136                      } else if (name.equals(&quot;meta&quot;)) {
+ 137                          tb.insertEmptyElementFor(start);
+ 138                      } else if (name.equals(&quot;title&quot;)) {
+ 139                          HandleTextState(start, tb, tb.tagFor(start).textState());
+ 140                      } else if (inSorted(name, InHeadRaw)) {
+ 141                          HandleTextState(start, tb, tb.tagFor(start).textState());
+ 142                      } else if (name.equals(&quot;noscript&quot;)) {
+ 143                          tb.startNoscript(start);
+ 144                      } else if (name.equals(&quot;script&quot;)) {
+ 145                          // skips some script rules as won&#x27;t execute them
+ 146                          HandleTextState(start, tb, TokeniserState.ScriptData);
+ 147                      } else if (name.equals(&quot;head&quot;)) {
+ 148                          tb.error(this);
+ 149                          return false;
+ 150                      } else if (name.equals(&quot;template&quot;)) {
+ 151                          tb.insertElementFor(start);
+ 152                          tb.insertMarkerToFormattingElements();
+ 153                          tb.framesetOk(false);
+ 154                          tb.transition(InTemplate);
+ 155                          tb.pushTemplateMode(InTemplate);
+ 156                      } else {
+ 157                          return anythingElse(t, tb);
+ 158                      }
+ 159                      break;
+ 160                  case EndTag:
+ 161                      Token.EndTag end = t.asEndTag();
+ 162                      name = end.normalName();
+ 163                      if (name.equals(&quot;head&quot;)) {
+ 164                          tb.pop();
+ 165                          tb.transition(AfterHead);
+ 166                      } else if (inSorted(name, Constants.InHeadEnd)) {
+ 167                          return anythingElse(t, tb);
+ 168                      } else if (name.equals(&quot;template&quot;)) {
+ 169                          if (!tb.onStack(name)) {
+ 170                              tb.error(this);
+ 171                          } else {
+ 172                              tb.generateImpliedEndTags(true);
+ 173                              if (!tb.currentElementIs(name)) tb.error(this);
+ 174                              tb.popStackToClose(name);
+ 175                              tb.clearFormattingElementsToLastMarker();
+ 176                              tb.popTemplateMode();
+ 177                              tb.resetInsertionMode();
+ 178                          }
+ 179                      }
+ 180                      else {
+ 181                          tb.error(this);
+ 182                          return false;
+ 183                      }
+ 184                      break;
+ 185                  default:
+ 186                      return anythingElse(t, tb);
+ 187              }
+ 188              return true;
+ 189          }
+ 190  
+ 191          private boolean anythingElse(Token t, TreeBuilder tb) {
+ 192              tb.processEndTag(&quot;head&quot;);
+ 193              return tb.process(t);
+ 194          }
+ 195      },
+ 196      AfterHead {
+ 197          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+ 198              if (isWhitespace(t)) {
+ 199                  tb.insertCharacterNode(t.asCharacter());
+ 200              } else if (t.isComment()) {
+ 201                  tb.insertCommentNode(t.asComment());
+ 202              } else if (t.isDoctype()) {
+ 203                  tb.error(this);
+ 204              } else if (t.isStartTag()) {
+ 205                  Token.StartTag startTag = t.asStartTag();
+ 206                  String name = startTag.normalName();
+ 207                  if (name.equals(&quot;html&quot;)) {
+ 208                      return tb.process(t, InBody);
+ 209                  } else if (name.equals(&quot;body&quot;)) {
+ 210                      tb.insertElementFor(startTag);
+ 211                      tb.framesetOk(false);
+ 212                      tb.transition(InBody);
+ 213                  } else if (name.equals(&quot;frameset&quot;)) {
+ 214                      tb.insertElementFor(startTag);
+ 215                      tb.transition(InFrameset);
+ 216                  } else if (inSorted(name, InBodyStartToHead)) {
+ 217                      tb.error(this);
+ 218                      Element head = tb.getHeadElement();
+ 219                      tb.push(head);
+ 220                      tb.process(t, InHead);
+ 221                      tb.removeFromStack(head);
+ 222                  } else if (name.equals(&quot;head&quot;)) {
+ 223                      tb.error(this);
+ 224                      return false;
+ 225                  } else {
+ 226                      anythingElse(t, tb);
+ 227                  }
+ 228              } else if (t.isEndTag()) {
+ 229                  String name = t.asEndTag().normalName();
+ 230                  if (inSorted(name, AfterHeadBody)) {
+ 231                      anythingElse(t, tb);
+ 232                  } else if (name.equals(&quot;template&quot;)) {
+ 233                      tb.process(t, InHead);
+ 234                  }
+ 235                  else {
+ 236                      tb.error(this);
+ 237                      return false;
+ 238                  }
+ 239              } else {
+ 240                  anythingElse(t, tb);
+ 241              }
+ 242              return true;
+ 243          }
+ 244  
+ 245          private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+ 246              tb.processStartTag(&quot;body&quot;);
+ 247              tb.framesetOk(true);
+ 248              return tb.process(t);
+ 249          }
+ 250      },
+ 251      InBody {
+ 252          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+ 253              switch (t.type) {
+ 254                  case Character: {
+ 255                      Token.Character c = t.asCharacter();
+ 256                      c.normalizeNulls(false);
+ 257                      if (c.getData().isEmpty()) break;
+ 258                      boolean disableFrameset = tb.framesetOk() &amp;&amp; !isWhitespace(c);
+ 259                      tb.reconstructFormattingElements();
+ 260                      tb.insertCharacterNode(c);
+ 261                      if (disableFrameset) tb.framesetOk(false);
+ 262                      break;
+ 263                  }
+ 264                  case Comment: {
+ 265                      tb.insertCommentNode(t.asComment());
+ 266                      break;
+ 267                  }
+ 268                  case Doctype: {
+ 269                      tb.error(this);
+ 270                      return false;
+ 271                  }
+ 272                  case StartTag:
+ 273                      return inBodyStartTag(t, tb);
+ 274                  case EndTag:
+ 275                      return inBodyEndTag(t, tb);
+ 276                  case EOF:
+ 277                      if (tb.templateModeSize() &gt; 0)
+ 278                          return tb.process(t, InTemplate);
+ 279                      if (tb.onStackNot(InBodyEndOtherErrors))
+ 280                          tb.error(this);
+ 281                      // stop parsing
+ 282                      break;
+ 283                  default:
+ 284                      Validate.wtf(&quot;Unexpected state: &quot; + t.type); // XmlDecl only in XmlTreeBuilder
+ 285              }
+ 286              return true;
+ 287          }
+ 288  
+ 289          private boolean inBodyStartTag(Token t, HtmlTreeBuilder tb) {
+ 290              final Token.StartTag startTag = t.asStartTag();
+ 291              final String name = startTag.normalName();
+ 292              final ArrayList&lt;Element&gt; stack;
+ 293              Element el;
+ 294  
+ 295              switch (name) {
+ 296                  case &quot;a&quot;:
+ 297                      if (tb.getActiveFormattingElement(&quot;a&quot;) != null) {
+ 298                          tb.error(this);
+ 299                          tb.processEndTag(&quot;a&quot;);
+ 300  
+ 301                          // still on stack?
+ 302                          Element remainingA = tb.getFromStack(&quot;a&quot;);
+ 303                          if (remainingA != null) {
+ 304                              tb.removeFromActiveFormattingElements(remainingA);
+ 305                              tb.removeFromStack(remainingA);
+ 306                          }
+ 307                      }
+ 308                      tb.reconstructFormattingElements();
+ 309                      el = tb.insertElementFor(startTag);
+ 310                      tb.pushActiveFormattingElements(el);
+ 311                      break;
+ 312                  case &quot;span&quot;:
+ 313                      // same as final else, but short circuits lots of checks
+ 314                      tb.reconstructFormattingElements();
+ 315                      tb.insertElementFor(startTag);
+ 316                      break;
+ 317                  case &quot;li&quot;:
+ 318                      tb.framesetOk(false);
+ 319                      stack = tb.getStack();
+ 320                      for (int i = stack.size() - 1; i &gt; 0; i--) {
+ 321                          el = stack.get(i);
+ 322                          if (el.nameIs(&quot;li&quot;)) {
+ 323                              tb.processEndTag(&quot;li&quot;);
+ 324                              break;
+ 325                          }
+ 326                          if (isSpecial(el) &amp;&amp; !inSorted(el.normalName(), Constants.InBodyStartLiBreakers))
+ 327                              break;
+ 328                      }
+ 329                      if (tb.inButtonScope(&quot;p&quot;)) {
+ 330                          tb.processEndTag(&quot;p&quot;);
+ 331                      }
+ 332                      tb.insertElementFor(startTag);
+ 333                      break;
+ 334                  case &quot;html&quot;:
+ 335                      tb.error(this);
+ 336                      if (tb.onStack(&quot;template&quot;)) return false; // ignore
+ 337                      // otherwise, merge attributes onto real html (if present)
+ 338                      stack = tb.getStack();
+ 339                      if (stack.size() &gt; 0) {
+ 340                          Element html = tb.getStack().get(0);
+ 341                          mergeAttributes(startTag, html);
+ 342                      }
+ 343                      break;
+ 344                  case &quot;body&quot;:
+ 345                      tb.error(this);
+ 346                      stack = tb.getStack();
+ 347                      if (stack.size() &lt; 2 || !stack.get(1).nameIs(&quot;body&quot;) || tb.onStack(&quot;template&quot;)) {
+ 348                          return false; // ignore
+ 349                      } else {
+ 350                          tb.framesetOk(false);
+ 351                          // will be on stack if this is a nested body. won&#x27;t be if closed (which is a variance from spec, which leaves it on)
+ 352                          Element body = tb.getFromStack(&quot;body&quot;);
+ 353                          if (body != null) mergeAttributes(startTag, body);
+ 354                      }
+ 355                      break;
+ 356                  case &quot;frameset&quot;:
+ 357                      tb.error(this);
+ 358                      stack = tb.getStack();
+ 359                      if (stack.size() &lt; 2 || !stack.get(1).nameIs(&quot;body&quot;)) {
+ 360                          return false; // ignore
+ 361                      } else if (!tb.framesetOk()) {
+ 362                          return false; // ignore frameset
+ 363                      } else {
+ 364                          Element second = stack.get(1);
+ 365                          if (second.parent() != null)
+ 366                              second.remove();
+ 367                          // pop up to html element
+ 368                          while (stack.size() &gt; 1)
+ 369                              stack.remove(stack.size() - 1);
+ 370                          tb.insertElementFor(startTag);
+ 371                          tb.transition(InFrameset);
+ 372                      }
+ 373                      break;
+ 374                  case &quot;form&quot;:
+ 375                      if (tb.getFormElement() != null &amp;&amp; !tb.isParsingTemplateContents()) {
+ 376                          tb.error(this);
+ 377                          return false;
+ 378                      }
+ 379                      if (tb.inButtonScope(&quot;p&quot;)) {
+ 380                          tb.closeElement(&quot;p&quot;);
+ 381                      }
+ 382                      tb.insertFormElement(startTag, true);
+ 383                      break;
+ 384                  case &quot;plaintext&quot;:
+ 385                      if (tb.inButtonScope(&quot;p&quot;)) {
+ 386                          tb.processEndTag(&quot;p&quot;);
+ 387                      }
+ 388                      tb.insertElementFor(startTag);
+ 389                      tb.tokeniser.transition(TokeniserState.PLAINTEXT); // once in, never gets out
+ 390                      break;
+ 391                  case &quot;button&quot;:
+ 392                      if (tb.inButtonScope(&quot;button&quot;)) {
+ 393                          // close and reprocess
+ 394                          tb.error(this);
+ 395                          tb.processEndTag(&quot;button&quot;);
+ 396                          tb.process(startTag);
+ 397                      } else {
+ 398                          tb.reconstructFormattingElements();
+ 399                          tb.insertElementFor(startTag);
+ 400                          tb.framesetOk(false);
+ 401                      }
+ 402                      break;
+ 403                  case &quot;nobr&quot;:
+ 404                      tb.reconstructFormattingElements();
+ 405                      if (tb.inScope(&quot;nobr&quot;)) {
+ 406                          tb.error(this);
+ 407                          tb.processEndTag(&quot;nobr&quot;);
+ 408                          tb.reconstructFormattingElements();
+ 409                      }
+ 410                      el = tb.insertElementFor(startTag);
+ 411                      tb.pushActiveFormattingElements(el);
+ 412                      break;
+ 413                  case &quot;table&quot;:
+ 414                      if (tb.getDocument().quirksMode() != Document.QuirksMode.quirks &amp;&amp; tb.inButtonScope(&quot;p&quot;)) {
+ 415                          tb.processEndTag(&quot;p&quot;);
+ 416                      }
+ 417                      tb.insertElementFor(startTag);
+ 418                      tb.framesetOk(false);
+ 419                      tb.transition(InTable);
+ 420                      break;
+ 421                  case &quot;input&quot;:
+ 422                      if (tb.fragmentContextIs(&quot;select&quot;)) {
+ 423                          tb.error(this);
+ 424                          return false;
+ 425                      }
+ 426                      if (tb.inScope(&quot;select&quot;)) {
+ 427                          tb.error(this);
+ 428                          tb.popStackToClose(&quot;select&quot;);
+ 429                      }
+ 430                      tb.reconstructFormattingElements();
+ 431                      el = tb.insertEmptyElementFor(startTag);
+ 432                      if (!equalsIgnoreAsciiCase(el.attr(&quot;type&quot;), &quot;hidden&quot;))
+ 433                          tb.framesetOk(false);
+ 434                      break;
+ 435                  case &quot;hr&quot;:
+ 436                      if (tb.inButtonScope(&quot;p&quot;)) {
+ 437                          tb.processEndTag(&quot;p&quot;);
+ 438                      }
+ 439                      if (tb.inScope(&quot;select&quot;)) {
+ 440                          tb.generateImpliedEndTags();
+ 441                          if (tb.inScope(&quot;option&quot;) || tb.inScope(&quot;optgroup&quot;))
+ 442                              tb.error(this);
+ 443                      }
+ 444                      tb.insertEmptyElementFor(startTag);
+ 445                      tb.framesetOk(false);
+ 446                      break;
+ 447                  case &quot;image&quot;:
+ 448                      if (tb.getFromStack(&quot;svg&quot;) == null)
+ 449                          return tb.process(startTag.name(&quot;img&quot;)); // change &lt;image&gt; to &lt;img&gt;, unless in svg
+ 450                      else
+ 451                          tb.insertElementFor(startTag);
+ 452                      break;
+ 453                  case &quot;textarea&quot;:
+ 454                      tb.tokeniser.ignoreLeadingLf();
+ 455                      tb.framesetOk(false);
+ 456                      HandleTextState(startTag, tb, tb.tagFor(startTag).textState());
+ 457                      break;
+ 458                  case &quot;xmp&quot;:
+ 459                      if (tb.inButtonScope(&quot;p&quot;)) {
+ 460                          tb.processEndTag(&quot;p&quot;);
+ 461                      }
+ 462                      tb.reconstructFormattingElements();
+ 463                      tb.framesetOk(false);
+ 464                      HandleTextState(startTag, tb, tb.tagFor(startTag).textState());
+ 465                      break;
+ 466                  case &quot;iframe&quot;:
+ 467                      tb.framesetOk(false);
+ 468                      HandleTextState(startTag, tb, tb.tagFor(startTag).textState());
+ 469                      break;
+ 470                  case &quot;noembed&quot;:
+ 471                      HandleTextState(startTag, tb, tb.tagFor(startTag).textState());
+ 472                      break;
+ 473                  case &quot;noscript&quot;:
+ 474                      tb.reconstructFormattingElements();
+ 475                      tb.startNoscript(startTag);
+ 476                      break;
+ 477                  case &quot;select&quot;:
+ 478                      if (tb.fragmentContextIs(&quot;select&quot;)) {
+ 479                          tb.error(this);
+ 480                          return false;
+ 481                      }
+ 482                      if (tb.inScope(&quot;select&quot;)) {
+ 483                          tb.error(this);
+ 484                          tb.popStackToClose(&quot;select&quot;);
+ 485                          break;
+ 486                      }
+ 487                      tb.reconstructFormattingElements();
+ 488                      tb.insertElementFor(startTag);
+ 489                      tb.framesetOk(false);
+ 490                      break;
+ 491                  case &quot;math&quot;:
+ 492                      tb.reconstructFormattingElements();
+ 493                      tb.insertForeignElementFor(startTag, Parser.NamespaceMathml);
+ 494                      break;
+ 495                  case &quot;svg&quot;:
+ 496                      tb.reconstructFormattingElements();
+ 497                      tb.insertForeignElementFor(startTag, Parser.NamespaceSvg);
+ 498                      break;
+ 499                  // static final String[] Headings = new String[]{&quot;h1&quot;, &quot;h2&quot;, &quot;h3&quot;, &quot;h4&quot;, &quot;h5&quot;, &quot;h6&quot;};
+ 500                  case &quot;h1&quot;:
+ 501                  case &quot;h2&quot;:
+ 502                  case &quot;h3&quot;:
+ 503                  case &quot;h4&quot;:
+ 504                  case &quot;h5&quot;:
+ 505                  case &quot;h6&quot;:
+ 506                      if (tb.inButtonScope(&quot;p&quot;)) {
+ 507                          tb.processEndTag(&quot;p&quot;);
+ 508                      }
+ 509                      if (tb.hasCurrentElement() &amp;&amp; inSorted(tb.currentElement().normalName(), Constants.Headings)) {
+ 510                          tb.error(this);
+ 511                          tb.pop();
+ 512                      }
+ 513                      tb.insertElementFor(startTag);
+ 514                      break;
+ 515                  // static final String[] InBodyStartPreListing = new String[]{&quot;listing&quot;, &quot;pre&quot;};
+ 516                  case &quot;pre&quot;:
+ 517                  case &quot;listing&quot;:
+ 518                      if (tb.inButtonScope(&quot;p&quot;)) {
+ 519                          tb.processEndTag(&quot;p&quot;);
+ 520                      }
+ 521                      tb.insertElementFor(startTag);
+ 522                      tb.tokeniser.ignoreLeadingLf();
+ 523                      tb.framesetOk(false);
+ 524                      break;
+ 525                  // static final String[] DdDt = new String[]{&quot;dd&quot;, &quot;dt&quot;};
+ 526                  case &quot;dd&quot;:
+ 527                  case &quot;dt&quot;:
+ 528                      tb.framesetOk(false);
+ 529                      stack = tb.getStack();
+ 530                      final int bottom = stack.size() - 1;
+ 531                      final int upper = bottom &gt;= MaxStackScan ? bottom - MaxStackScan : 0;
+ 532                      for (int i = bottom; i &gt;= upper; i--) {
+ 533                          el = stack.get(i);
+ 534                          if (inSorted(el.normalName(), Constants.DdDt)) {
+ 535                              tb.processEndTag(el.normalName());
+ 536                              break;
+ 537                          }
+ 538                          if (isSpecial(el) &amp;&amp; !inSorted(el.normalName(), Constants.InBodyStartLiBreakers))
+ 539                              break;
+ 540                      }
+ 541                      if (tb.inButtonScope(&quot;p&quot;)) {
+ 542                          tb.processEndTag(&quot;p&quot;);
+ 543                      }
+ 544                      tb.insertElementFor(startTag);
+ 545                      break;
+ 546  
+ 547                  case &quot;option&quot;:
+ 548                      if (tb.inScope(&quot;select&quot;)) {
+ 549                          tb.generateImpliedEndTags(&quot;optgroup&quot;);
+ 550                          if (tb.inScope(&quot;option&quot;))
+ 551                              tb.error(this);
+ 552                      } else if (tb.currentElementIs(&quot;option&quot;)) {
+ 553                          tb.processEndTag(&quot;option&quot;);
+ 554                      }
+ 555                      tb.reconstructFormattingElements();
+ 556                      tb.insertElementFor(startTag);
+ 557                      break;
+ 558  
+ 559                  case &quot;optgroup&quot;:
+ 560                      if (tb.inScope(&quot;select&quot;)) {
+ 561                          tb.generateImpliedEndTags();
+ 562                          if (tb.inScope(&quot;option&quot;) || tb.inScope(&quot;optgroup&quot;))
+ 563                              tb.error(this);
+ 564                      } else if (tb.currentElementIs(&quot;option&quot;)) {
+ 565                          tb.processEndTag(&quot;option&quot;);
+ 566                      }
+ 567                      tb.reconstructFormattingElements();
+ 568                      tb.insertElementFor(startTag);
+ 569                      break;
+ 570  
+ 571                  case &quot;rb&quot;:
+ 572                  case &quot;rtc&quot;:
+ 573                      if (tb.inScope(&quot;ruby&quot;)) {
+ 574                          tb.generateImpliedEndTags();
+ 575                          if (!tb.currentElementIs(&quot;ruby&quot;))
+ 576                              tb.error(this);
+ 577                      }
+ 578                      tb.insertElementFor(startTag);
+ 579                      break;
+ 580  
+ 581                  case &quot;rp&quot;:
+ 582                  case &quot;rt&quot;:
+ 583                      if (tb.inScope(&quot;ruby&quot;)) {
+ 584                          tb.generateImpliedEndTags(&quot;rtc&quot;);
+ 585                          if (!tb.currentElementIs(&quot;rtc&quot;) &amp;&amp; !tb.currentElementIs(&quot;ruby&quot;))
+ 586                              tb.error(this);
+ 587                      }
+ 588                      tb.insertElementFor(startTag);
+ 589                      break;
+ 590  
+ 591                  // InBodyStartEmptyFormatters:
+ 592                  case &quot;area&quot;:
+ 593                  case &quot;br&quot;:
+ 594                  case &quot;embed&quot;:
+ 595                  case &quot;img&quot;:
+ 596                  case &quot;keygen&quot;:
+ 597                  case &quot;wbr&quot;:
+ 598                      tb.reconstructFormattingElements();
+ 599                      tb.insertEmptyElementFor(startTag);
+ 600                      tb.framesetOk(false);
+ 601                      break;
+ 602                  // Formatters:
+ 603                  case &quot;b&quot;:
+ 604                  case &quot;big&quot;:
+ 605                  case &quot;code&quot;:
+ 606                  case &quot;em&quot;:
+ 607                  case &quot;font&quot;:
+ 608                  case &quot;i&quot;:
+ 609                  case &quot;s&quot;:
+ 610                  case &quot;small&quot;:
+ 611                  case &quot;strike&quot;:
+ 612                  case &quot;strong&quot;:
+ 613                  case &quot;tt&quot;:
+ 614                  case &quot;u&quot;:
+ 615                      tb.reconstructFormattingElements();
+ 616                      el = tb.insertElementFor(startTag);
+ 617                      tb.pushActiveFormattingElements(el);
+ 618                      break;
+ 619                  default:
+ 620                      if (inSorted(name, Constants.InBodyStartToHead))
+ 621                          return tb.process(t, InHead);
+ 622                      Tag tag = tb.tagFor(startTag);
+ 623                      TokeniserState textState = tag.textState();
+ 624                      if (textState != null) {
+ 625                          HandleTextState(startTag, tb, textState);
+ 626                      } else if (inSorted(name, Constants.InBodyStartPClosers)) {
+ 627                          if (tb.inButtonScope(&quot;p&quot;)) tb.processEndTag(&quot;p&quot;);
+ 628                          tb.insertElementFor(startTag);
+ 629                      } else if (inSorted(name, Constants.InBodyStartApplets)) {
+ 630                          tb.reconstructFormattingElements();
+ 631                          tb.insertElementFor(startTag);
+ 632                          tb.insertMarkerToFormattingElements();
+ 633                          tb.framesetOk(false);
+ 634                      } else if (inSorted(name, Constants.InBodyStartMedia)) {
+ 635                          tb.insertEmptyElementFor(startTag);
+ 636                      } else if (inSorted(name, Constants.InBodyStartDrop)) {
+ 637                          tb.error(this);
+ 638                          return false;
+ 639                      } else {
+ 640                          tb.reconstructFormattingElements();
+ 641                          tb.insertElementFor(startTag);
+ 642                      }
+ 643              }
+ 644              return true;
+ 645          }
+ 646          private static final int MaxStackScan = 24; // used for DD / DT scan, prevents runaway
+ 647  
+ 648          private boolean inBodyEndTag(Token t, HtmlTreeBuilder tb) {
+ 649              final Token.EndTag endTag = t.asEndTag();
+ 650              final String name = endTag.normalName();
+ 651  
+ 652              switch (name) {
+ 653                  case &quot;template&quot;:
+ 654                      tb.process(t, InHead);
+ 655                      break;
+ 656                  case &quot;sarcasm&quot;: // *sigh*
+ 657                  case &quot;span&quot;:
+ 658                      // same as final fall through, but saves short circuit
+ 659                      return anyOtherEndTag(t, tb);
+ 660                  case &quot;li&quot;:
+ 661                      if (!tb.inListItemScope(name)) {
+ 662                          tb.error(this);
+ 663                          return false;
+ 664                      } else {
+ 665                          tb.generateImpliedEndTags(name);
+ 666                          if (!tb.currentElementIs(name))
+ 667                              tb.error(this);
+ 668                          tb.popStackToClose(name);
+ 669                      }
+ 670                      break;
+ 671                  case &quot;body&quot;:
+ 672                      if (!tb.inScope(&quot;body&quot;)) {
+ 673                          tb.error(this);
+ 674                          return false;
+ 675                      } else {
+ 676                          if (tb.onStackNot(InBodyEndOtherErrors))
+ 677                              tb.error(this);
+ 678                          tb.trackNodePosition(tb.getFromStack(&quot;body&quot;), false); // track source position of close; body is left on stack, in case of trailers
+ 679                          tb.transition(AfterBody);
+ 680                      }
+ 681                      break;
+ 682                  case &quot;html&quot;:
+ 683                      if (!tb.onStack(&quot;body&quot;)) {
+ 684                          tb.error(this);
+ 685                          return false; // ignore
+ 686                      } else {
+ 687                          if (tb.onStackNot(InBodyEndOtherErrors))
+ 688                              tb.error(this);
+ 689                          tb.transition(AfterBody);
+ 690                          return tb.process(t); // re-process
+ 691                      }
+ 692  
+ 693                  case &quot;form&quot;:
+ 694                      if (!tb.isParsingTemplateContents()) {
+ 695                          Element currentForm = tb.getFormElement();
+ 696                          tb.setFormElement(null);
+ 697                          if (currentForm == null || !tb.inScope(name)) {
+ 698                              tb.error(this);
+ 699                              return false;
+ 700                          }
+ 701                          tb.generateImpliedEndTags();
+ 702                          if (!tb.currentElementIs(name))
+ 703                              tb.error(this);
+ 704                          // remove currentForm from stack. will shift anything under up.
+ 705                          tb.removeFromStack(currentForm);
+ 706                      } else { // template on stack
+ 707                          if (!tb.inScope(name)) {
+ 708                              tb.error(this);
+ 709                              return false;
+ 710                          }
+ 711                          tb.generateImpliedEndTags();
+ 712                          if (!tb.currentElementIs(name)) tb.error(this);
+ 713                          tb.popStackToClose(name);
+ 714                      }
+ 715                      break;
+ 716                  case &quot;p&quot;:
+ 717                      if (!tb.inButtonScope(name)) {
+ 718                          tb.error(this);
+ 719                          tb.processStartTag(name); // if no p to close, creates an empty &lt;p&gt;&lt;/p&gt;
+ 720                          return tb.process(endTag);
+ 721                      } else {
+ 722                          tb.generateImpliedEndTags(name);
+ 723                          if (!tb.currentElementIs(name))
+ 724                              tb.error(this);
+ 725                          tb.popStackToClose(name);
+ 726                      }
+ 727                      break;
+ 728                  case &quot;dd&quot;:
+ 729                  case &quot;dt&quot;:
+ 730                      if (!tb.inScope(name)) {
+ 731                          tb.error(this);
+ 732                          return false;
+ 733                      } else {
+ 734                          tb.generateImpliedEndTags(name);
+ 735                          if (!tb.currentElementIs(name))
+ 736                              tb.error(this);
+ 737                          tb.popStackToClose(name);
+ 738                      }
+ 739                      break;
+ 740                  case &quot;h1&quot;:
+ 741                  case &quot;h2&quot;:
+ 742                  case &quot;h3&quot;:
+ 743                  case &quot;h4&quot;:
+ 744                  case &quot;h5&quot;:
+ 745                  case &quot;h6&quot;:
+ 746                      if (!tb.hasHeadingInScope()) {
+ 747                          tb.error(this);
+ 748                          return false;
+ 749                      } else {
+ 750                          tb.generateImpliedEndTags(name);
+ 751                          if (!tb.currentElementIs(name))
+ 752                              tb.error(this);
+ 753                          tb.popStackToClose(Constants.Headings);
+ 754                      }
+ 755                      break;
+ 756                  case &quot;br&quot;:
+ 757                      tb.error(this);
+ 758                      tb.processStartTag(&quot;br&quot;);
+ 759                      return false;
+ 760                  default:
+ 761                      // todo - move rest to switch if desired
+ 762                      if (inSorted(name, Constants.InBodyEndAdoptionFormatters)) {
+ 763                          return inBodyEndTagAdoption(t, tb);
+ 764                      } else if (inSorted(name, Constants.InBodyEndClosers)) {
+ 765                          if (!tb.inScope(name)) {
+ 766                              // nothing to close
+ 767                              tb.error(this);
+ 768                              return false;
+ 769                          } else {
+ 770                              tb.generateImpliedEndTags();
+ 771                              if (!tb.currentElementIs(name))
+ 772                                  tb.error(this);
+ 773                              tb.popStackToClose(name);
+ 774                          }
+ 775                      } else if (inSorted(name, Constants.InBodyStartApplets)) {
+ 776                          if (!tb.inScope(&quot;name&quot;)) {
+ 777                              if (!tb.inScope(name)) {
+ 778                                  tb.error(this);
+ 779                                  return false;
+ 780                              }
+ 781                              tb.generateImpliedEndTags();
+ 782                              if (!tb.currentElementIs(name))
+ 783                                  tb.error(this);
+ 784                              tb.popStackToClose(name);
+ 785                              tb.clearFormattingElementsToLastMarker();
+ 786                          }
+ 787                      } else {
+ 788                          return anyOtherEndTag(t, tb);
+ 789                      }
+ 790              }
+ 791              return true;
+ 792          }
+ 793  
+ 794          boolean anyOtherEndTag(Token t, HtmlTreeBuilder tb) {
+ 795              final String name = t.asEndTag().normalName; // case insensitive search - goal is to preserve output case, not for the parse to be case sensitive
+ 796              final ArrayList&lt;Element&gt; stack = tb.getStack();
+ 797  
+ 798              // deviate from spec slightly to speed when super deeply nested
+ 799              Element elFromStack = tb.getFromStack(name);
+ 800              if (elFromStack == null) {
+ 801                  tb.error(this);
+ 802                  return false;
+ 803              }
+ 804  
+ 805              for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+ 806                  Element node = stack.get(pos);
+ 807                  if (node.nameIs(name)) {
+ 808                      tb.generateImpliedEndTags(name);
+ 809                      if (!tb.currentElementIs(name))
+ 810                          tb.error(this);
+ 811                      tb.popStackToClose(name);
+ 812                      break;
+ 813                  } else {
+ 814                      if (isSpecial(node)) {
+ 815                          tb.error(this);
+ 816                          return false;
+ 817                      }
+ 818                  }
+ 819              }
+ 820              return true;
+ 821          }
+ 822  
+ 823          /** Repairs misnested formatting elements using the adoption agency algorithm. */
+ 824          private boolean inBodyEndTagAdoption(Token t, HtmlTreeBuilder tb) {
+ 825      String subject = t.asEndTag().normalName;
+ 826      if (tb.currentElementIs(subject) &amp;&amp; !tb.isInActiveFormattingElements(tb.currentElement())) {
+ 827          tb.pop();
+ 828          return true;
+ 829      }
+ 830  
+ 831      for (int outer = 0; outer &lt; 8; outer++) {
+ 832          Element formatEl = tb.getActiveFormattingElement(subject);
+ 833          if (formatEl == null) {
+ 834              return anyOtherEndTag(t, tb);
+ 835          }
+ 836  
+ 837          ArrayList&lt;Element&gt; stack = tb.getStack();
+ 838          int formatPos = stack.lastIndexOf(formatEl);
+ 839          if (formatPos == -1) {
+ 840              tb.error(this);
+ 841              tb.removeFromActiveFormattingElements(formatEl);
+ 842              return true;
+ 843          }
+ 844  
+ 845          if (!tb.inScope(formatEl)) {
+ 846              tb.error(this);
+ 847              return false;
+ 848          }
+ 849  
+ 850          if (tb.currentElement() != formatEl) {
+ 851              tb.error(this);
+ 852          }
+ 853  
+ 854          Element furthestBlock = null;
+ 855          int blockPos = formatPos + 1;
+ 856          for (; blockPos &lt; stack.size(); blockPos++) {
+ 857              Element el = stack.get(blockPos);
+ 858              if (isSpecial(el)) {
+ 859                  furthestBlock = el;
+ 860                  break;
+ 861              }
+ 862          }
+ 863  
+ 864          if (furthestBlock == null) {
+ 865              while (tb.currentElement() != formatEl) {
+ 866                  tb.pop();
+ 867              }
+ 868              tb.pop();
+ 869              tb.removeFromActiveFormattingElements(formatEl);
+ 870              return true;
+ 871          }
+ 872  
+ 873          if (formatPos == 0) {
+ 874              tb.error(&quot;No open parent element for misnested &lt;%s&gt;&quot;, formatEl.tagName());
+ 875              return true;
+ 876          }
+ 877  
+ 878          Element commonAncestor = stack.get(formatPos - 1);
+ 879          Element bookmark = formatEl;
+ 880          Element lastNode = furthestBlock;
+ 881          int inner = 0;
+ 882  
+ 883          for (int nodePos = blockPos - 1; ; nodePos--) {
+ 884              inner++;
+ 885              if (nodePos &lt; 0 || nodePos &gt;= stack.size()) {
+ 886                  tb.error(&quot;Formatting element &lt;%s&gt; is no longer open during recovery&quot;, formatEl.tagName());
+ 887                  return true;
+ 888              }
+ 889              Element node = stack.get(nodePos);
+ 890              if (node == formatEl) {
+ 891                  break;
+ 892              }
+ 893  
+ 894              if (inner &gt; 3) {
+ 895                  tb.removeFromActiveFormattingElements(node);
+ 896              }
+ 897  
+ 898              if (!tb.isInActiveFormattingElements(node)) {
+ 899                  tb.removeFromStack(node);
+ 900                  continue;
+ 901              }
+ 902  
+ 903              Element replacement = tb.recreateElement(node);
+ 904              tb.replaceActiveFormattingElement(node, replacement);
+ 905              stack.set(nodePos, replacement);
+ 906              node = replacement;
+ 907  
+ 908              if (lastNode == furthestBlock) {
+ 909                  bookmark = node;
+ 910              }
+ 911  
+ 912              node.appendChild(lastNode);
+ 913              lastNode = node;
+ 914          }
+ 915  
+ 916          tb.insertAdopted(lastNode, commonAncestor);
+ 917          Element replacement = tb.recreateElement(formatEl);
+ 918          replacement.appendChildren(furthestBlock.childNodes());
+ 919          furthestBlock.appendChild(replacement);
+ 920          tb.replaceFormattingElement(formatEl, replacement, bookmark);
+ 921          tb.removeFromStack(formatEl);
+ 922          tb.insertOnStackAfter(furthestBlock, replacement);
+ 923      }
+ 924      return true;
+ 925  }
+ 926      },
+ 927      Text {
+ 928          // in script, style etc. normally treated as data tags
+ 929          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+ 930              if (t.isCharacter()) {
+ 931                  tb.insertCharacterNode(t.asCharacter());
+ 932              } else if (t.isEOF()) {
+ 933                  tb.error(this);
+ 934                  // if current node is script: already started
+ 935                  tb.pop();
+ 936                  tb.transition(tb.originalState());
+ 937                  if (tb.state() == Text) // stack is such that we couldn&#x27;t transition out; just close
+ 938                      tb.transition(InBody);
+ 939                  return tb.process(t);
+ 940              } else if (t.isEndTag()) {
+ 941                  // if: An end tag whose tag name is &quot;script&quot; -- scripting nesting level, if evaluating scripts
+ 942                  tb.pop();
+ 943                  tb.transition(tb.originalState());
+ 944              }
+ 945              return true;
+ 946          }
+ 947      },
+ 948      InTable {
+ 949          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+ 950              if (t.isCharacter() &amp;&amp; tb.hasCurrentElement() &amp;&amp; inSorted(tb.currentElement().normalName(), InTableFoster)) {
+ 951                  tb.resetPendingTableCharacters();
+ 952                  tb.markInsertionMode();
+ 953                  tb.transition(InTableText);
+ 954                  return tb.process(t);
+ 955              } else if (t.isComment()) {
+ 956                  tb.insertCommentNode(t.asComment());
+ 957                  return true;
+ 958              } else if (t.isDoctype()) {
+ 959                  tb.error(this);
+ 960                  return false;
+ 961              } else if (t.isStartTag()) {
+ 962                  Token.StartTag startTag = t.asStartTag();
+ 963                  String name = startTag.normalName();
+ 964                  if (name.equals(&quot;caption&quot;)) {
+ 965                      tb.clearStackToTableContext();
+ 966                      tb.insertMarkerToFormattingElements();
+ 967                      tb.insertElementFor(startTag);
+ 968                      tb.transition(InCaption);
+ 969                  } else if (name.equals(&quot;colgroup&quot;)) {
+ 970                      tb.clearStackToTableContext();
+ 971                      tb.insertElementFor(startTag);
+ 972                      tb.transition(InColumnGroup);
+ 973                  } else if (name.equals(&quot;col&quot;)) {
+ 974                      tb.clearStackToTableContext();
+ 975                      tb.processStartTag(&quot;colgroup&quot;);
+ 976                      return tb.process(t);
+ 977                  } else if (inSorted(name, InTableToBody)) {
+ 978                      tb.clearStackToTableContext();
+ 979                      tb.insertElementFor(startTag);
+ 980                      tb.transition(InTableBody);
+ 981                  } else if (inSorted(name, InTableAddBody)) {
+ 982                      tb.clearStackToTableContext();
+ 983                      tb.processStartTag(&quot;tbody&quot;);
+ 984                      return tb.process(t);
+ 985                  } else if (name.equals(&quot;table&quot;)) {
+ 986                      tb.error(this);
+ 987                      if (!tb.inTableScope(name)) { // ignore it
+ 988                          return false;
+ 989                      } else {
+ 990                          tb.popStackToClose(name);
+ 991                          if (!tb.resetInsertionMode()) {
+ 992                              // not per spec - but haven&#x27;t transitioned out of table. so try something else
+ 993                              tb.insertElementFor(startTag);
+ 994                              return true;
+ 995                          }
+ 996                          return tb.process(t);
+ 997                      }
+ 998                  } else if (inSorted(name, InTableToHead)) {
+ 999                      return tb.process(t, InHead);
+1000                  } else if (name.equals(&quot;noscript&quot;)) {
+1001                      tb.startNoscript(startTag);
+1002                  } else if (name.equals(&quot;input&quot;)) {
+1003                      if (!(startTag.hasAttributes() &amp;&amp; equalsIgnoreAsciiCase(startTag.attributes.get(&quot;type&quot;), &quot;hidden&quot;))) {
+1004                          return anythingElse(t, tb);
+1005                      } else {
+1006                          tb.insertEmptyElementFor(startTag);
+1007                      }
+1008                  } else if (name.equals(&quot;form&quot;)) {
+1009                      tb.error(this);
+1010                      if (tb.getFormElement() != null &amp;&amp; !tb.isParsingTemplateContents())
+1011                          return false;
+1012                      tb.insertFormElement(startTag, false);
+1013                  } else {
+1014                      return anythingElse(t, tb);
+1015                  }
+1016                  return true; // todo: check if should return processed http://www.whatwg.org/specs/web-apps/current-work/multipage/tree-construction.html#parsing-main-intable
+1017              } else if (t.isEndTag()) {
+1018                  Token.EndTag endTag = t.asEndTag();
+1019                  String name = endTag.normalName();
+1020  
+1021                  if (name.equals(&quot;table&quot;)) {
+1022                      if (!tb.inTableScope(name)) {
+1023                          tb.error(this);
+1024                          return false;
+1025                      } else {
+1026                          tb.popStackToClose(&quot;table&quot;);
+1027                          tb.resetInsertionMode();
+1028                      }
+1029                  } else if (inSorted(name, InTableEndErr)) {
+1030                      tb.error(this);
+1031                      return false;
+1032                  } else if (name.equals(&quot;template&quot;)) {
+1033                      tb.process(t, InHead);
+1034                  } else {
+1035                      return anythingElse(t, tb);
+1036                  }
+1037                  return true; // todo: as above todo
+1038              } else if (t.isEOF()) {
+1039                  return tb.process(t, InBody);
+1040              }
+1041              return anythingElse(t, tb);
+1042          }
+1043  
+1044          boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+1045              tb.error(this);
+1046              tb.processWithFosterInserts(t);
+1047              return true;
+1048          }
+1049      },
+1050      InTableText {
+1051          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1052              if (t.type == Token.TokenType.Character) {
+1053                  Token.Character c = t.asCharacter();
+1054                  c.normalizeNulls(false);
+1055                  if (!c.getData().isEmpty()) tb.addPendingTableCharacters(c);
+1056              } else {
+1057                  // insert gathered table text into the correct element:
+1058                  if (tb.getPendingTableCharacters().size() &gt; 0) {
+1059                      final Token og = tb.currentToken; // update current token, so we can track cursor pos correctly
+1060                      for (Token.Character c : tb.getPendingTableCharacters()) {
+1061                          tb.currentToken = c;
+1062                          if (!isWhitespace(c)) {
+1063                              // InTable anything else section:
+1064                              tb.error(this);
+1065                              tb.processWithFosterInserts(c);
+1066                          } else
+1067                              tb.insertCharacterNode(c);
+1068                      }
+1069                      tb.currentToken = og;
+1070                      tb.resetPendingTableCharacters();
+1071                  }
+1072                  tb.transition(tb.originalState());
+1073                  return tb.process(t);
+1074              }
+1075              return true;
+1076          }
+1077      },
+1078      InCaption {
+1079          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1080              if (t.isEndTag() &amp;&amp; t.asEndTag().normalName().equals(&quot;caption&quot;)) {
+1081                  if (!tb.inTableScope(&quot;caption&quot;)) { // fragment case
+1082                      tb.error(this);
+1083                      return false;
+1084                  } else {
+1085                      tb.generateImpliedEndTags();
+1086                      if (!tb.currentElementIs(&quot;caption&quot;)) tb.error(this);
+1087                      tb.popStackToClose(&quot;caption&quot;);
+1088                      tb.clearFormattingElementsToLastMarker();
+1089                      tb.transition(InTable);
+1090                  }
+1091              } else if ((
+1092                      t.isStartTag() &amp;&amp; inSorted(t.asStartTag().normalName(), InCellCol) ||
+1093                              t.isEndTag() &amp;&amp; t.asEndTag().normalName().equals(&quot;table&quot;))
+1094                      ) {
+1095                  // same as above but processes after transition
+1096                  if (!tb.inTableScope(&quot;caption&quot;)) { // fragment case
+1097                      tb.error(this);
+1098                      return false;
+1099                  }
+1100                  tb.generateImpliedEndTags(false);
+1101                  if (!tb.currentElementIs(&quot;caption&quot;)) tb.error(this);
+1102                  tb.popStackToClose(&quot;caption&quot;);
+1103                  tb.clearFormattingElementsToLastMarker();
+1104                  tb.transition(InTable);
+1105                  InTable.process(t, tb); // doesn&#x27;t check foreign context
+1106              } else if (t.isEndTag() &amp;&amp; inSorted(t.asEndTag().normalName(), InCaptionIgnore)) {
+1107                  tb.error(this);
+1108                  return false;
+1109              } else {
+1110                  return tb.process(t, InBody);
+1111              }
+1112              return true;
+1113          }
+1114      },
+1115      InColumnGroup {
+1116          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1117              if (isWhitespace(t)) {
+1118                  tb.insertCharacterNode(t.asCharacter());
+1119                  return true;
+1120              }
+1121              switch (t.type) {
+1122                  case Comment:
+1123                      tb.insertCommentNode(t.asComment());
+1124                      break;
+1125                  case Doctype:
+1126                      tb.error(this);
+1127                      break;
+1128                  case StartTag:
+1129                      Token.StartTag startTag = t.asStartTag();
+1130                      switch (startTag.normalName()) {
+1131                          case &quot;html&quot;:
+1132                              return tb.process(t, InBody);
+1133                          case &quot;col&quot;:
+1134                              tb.insertEmptyElementFor(startTag);
+1135                              break;
+1136                          case &quot;template&quot;:
+1137                              tb.process(t, InHead);
+1138                              break;
+1139                          default:
+1140                              return anythingElse(t, tb);
+1141                      }
+1142                      break;
+1143                  case EndTag:
+1144                      Token.EndTag endTag = t.asEndTag();
+1145                      String name = endTag.normalName();
+1146                      switch (name) {
+1147                          case &quot;colgroup&quot;:
+1148                              if (!tb.currentElementIs(name)) {
+1149                                  tb.error(this);
+1150                                  return false;
+1151                              } else {
+1152                                  tb.pop();
+1153                                  tb.transition(InTable);
+1154                              }
+1155                              break;
+1156                          case &quot;col&quot;:
+1157                              tb.error(this);
+1158                              return false;
+1159                          case &quot;template&quot;:
+1160                              tb.process(t, InHead);
+1161                              break;
+1162                          default:
+1163                              return anythingElse(t, tb);
+1164                      }
+1165                      break;
+1166                  case EOF:
+1167                      return tb.process(t, InBody);
+1168                  default:
+1169                      return anythingElse(t, tb);
+1170              }
+1171              return true;
+1172          }
+1173  
+1174          private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+1175              if (!tb.currentElementIs(&quot;colgroup&quot;)) {
+1176                  tb.error(this);
+1177                  return false;
+1178              }
+1179              tb.pop();
+1180              tb.transition(InTable);
+1181              tb.process(t);
+1182              return true;
+1183          }
+1184      },
+1185      InTableBody {
+1186          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1187              final String name;
+1188  
+1189              switch (t.type) {
+1190                  case StartTag:
+1191                      Token.StartTag startTag = t.asStartTag();
+1192                      name = startTag.normalName();
+1193                      if (name.equals(&quot;tr&quot;)) {
+1194                          tb.clearStackToTableBodyContext();
+1195                          tb.insertElementFor(startTag);
+1196                          tb.transition(InRow);
+1197                      } else if (inSorted(name, InCellNames)) {
+1198                          tb.error(this);
+1199                          tb.processStartTag(&quot;tr&quot;);
+1200                          return tb.process(startTag);
+1201                      } else if (inSorted(name, InTableBodyExit)) {
+1202                          return exitTableBody(t, tb);
+1203                      } else
+1204                          return anythingElse(t, tb);
+1205                      break;
+1206                  case EndTag:
+1207                      Token.EndTag endTag = t.asEndTag();
+1208                      name = endTag.normalName();
+1209                      if (inSorted(name, InTableEndIgnore)) {
+1210                          if (!tb.inTableScope(name)) {
+1211                              tb.error(this);
+1212                              return false;
+1213                          } else {
+1214                              tb.clearStackToTableBodyContext();
+1215                              tb.pop();
+1216                              tb.transition(InTable);
+1217                          }
+1218                      } else if (name.equals(&quot;table&quot;)) {
+1219                          return exitTableBody(t, tb);
+1220                      } else if (inSorted(name, InTableBodyEndIgnore)) {
+1221                          tb.error(this);
+1222                          return false;
+1223                      } else
+1224                          return anythingElse(t, tb);
+1225                      break;
+1226                  default:
+1227                      return anythingElse(t, tb);
+1228              }
+1229              return true;
+1230          }
+1231  
+1232          private boolean exitTableBody(Token t, HtmlTreeBuilder tb) {
+1233              if (!(tb.inTableScope(&quot;tbody&quot;) || tb.inTableScope(&quot;thead&quot;) || tb.inTableScope(&quot;tfoot&quot;))) {
+1234                  // frag case
+1235                  tb.error(this);
+1236                  return false;
+1237              }
+1238              tb.clearStackToTableBodyContext();
+1239              tb.processEndTag(tb.currentElement().normalName()); // tbody, tfoot, thead
+1240              return tb.process(t);
+1241          }
+1242  
+1243          private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+1244              return tb.process(t, InTable);
+1245          }
+1246      },
+1247      InRow {
+1248          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1249              if (t.isStartTag()) {
+1250                  Token.StartTag startTag = t.asStartTag();
+1251                  String name = startTag.normalName();
+1252  
+1253                  if (inSorted(name, InCellNames)) { // td, th
+1254                      tb.clearStackToTableRowContext();
+1255                      tb.insertElementFor(startTag);
+1256                      tb.transition(InCell);
+1257                      tb.insertMarkerToFormattingElements();
+1258                  } else if (inSorted(name, InRowMissing)) { // &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;tr&quot;
+1259                      if (!tb.inTableScope(&quot;tr&quot;)) {
+1260                          tb.error(this);
+1261                          return false;
+1262                      }
+1263                      tb.clearStackToTableRowContext();
+1264                      tb.pop(); // tr
+1265                      tb.transition(InTableBody);
+1266                      return tb.process(t);
+1267                  } else {
+1268                      return anythingElse(t, tb);
+1269                  }
+1270              } else if (t.isEndTag()) {
+1271                  Token.EndTag endTag = t.asEndTag();
+1272                  String name = endTag.normalName();
+1273  
+1274                  if (name.equals(&quot;tr&quot;)) {
+1275                      if (!tb.inTableScope(name)) {
+1276                          tb.error(this); // frag
+1277                          return false;
+1278                      }
+1279                      tb.clearStackToTableRowContext();
+1280                      tb.pop(); // tr
+1281                      tb.transition(InTableBody);
+1282                  } else if (name.equals(&quot;table&quot;)) {
+1283                      if (!tb.inTableScope(&quot;tr&quot;)) {
+1284                          tb.error(this);
+1285                          return false;
+1286                      }
+1287                      tb.clearStackToTableRowContext();
+1288                      tb.pop(); // tr
+1289                      tb.transition(InTableBody);
+1290                      return tb.process(t);
+1291                  } else if (inSorted(name, InTableToBody)) { // &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;
+1292                      if (!tb.inTableScope(name)) {
+1293                          tb.error(this);
+1294                          return false;
+1295                      }
+1296                      if (!tb.inTableScope(&quot;tr&quot;)) {
+1297                          // not an error per spec?
+1298                          return false;
+1299                      }
+1300                      tb.clearStackToTableRowContext();
+1301                      tb.pop(); // tr
+1302                      tb.transition(InTableBody);
+1303                      return tb.process(t);
+1304                  } else if (inSorted(name, InRowIgnore)) {
+1305                      tb.error(this);
+1306                      return false;
+1307                  } else {
+1308                      return anythingElse(t, tb);
+1309                  }
+1310              } else {
+1311                  return anythingElse(t, tb);
+1312              }
+1313              return true;
+1314          }
+1315  
+1316          private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+1317              return tb.process(t, InTable);
+1318          }
+1319      },
+1320      InCell {
+1321          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1322              if (t.isEndTag()) {
+1323                  Token.EndTag endTag = t.asEndTag();
+1324                  String name = endTag.normalName();
+1325  
+1326                  if (inSorted(name, Constants.InCellNames)) { // td, th
+1327                      if (!tb.inTableScope(name)) {
+1328                          tb.error(this);
+1329                          tb.transition(InRow); // might not be in scope if empty: &lt;td /&gt; and processing fake end tag
+1330                          return false;
+1331                      }
+1332                      tb.generateImpliedEndTags();
+1333                      if (!tb.currentElementIs(name))
+1334                          tb.error(this);
+1335                      tb.popStackToClose(name);
+1336                      tb.clearFormattingElementsToLastMarker();
+1337                      tb.transition(InRow);
+1338                  } else if (inSorted(name, Constants.InCellBody)) {
+1339                      tb.error(this);
+1340                      return false;
+1341                  } else if (inSorted(name, Constants.InCellTable)) {
+1342                      if (!tb.inTableScope(name)) {
+1343                          tb.error(this);
+1344                          return false;
+1345                      }
+1346                      closeCell(tb);
+1347                      return tb.process(t);
+1348                  } else {
+1349                      return anythingElse(t, tb);
+1350                  }
+1351              } else if (t.isStartTag() &amp;&amp;
+1352                      inSorted(t.asStartTag().normalName(), Constants.InCellCol)) {
+1353                  if (!(tb.inTableScope(&quot;td&quot;) || tb.inTableScope(&quot;th&quot;))) {
+1354                      tb.error(this);
+1355                      return false;
+1356                  }
+1357                  closeCell(tb);
+1358                  return tb.process(t);
+1359              } else {
+1360                  return anythingElse(t, tb);
+1361              }
+1362              return true;
+1363          }
+1364  
+1365          private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+1366              return tb.process(t, InBody);
+1367          }
+1368  
+1369          private void closeCell(HtmlTreeBuilder tb) {
+1370              if (tb.inTableScope(&quot;td&quot;))
+1371                  tb.processEndTag(&quot;td&quot;);
+1372              else
+1373                  tb.processEndTag(&quot;th&quot;); // only here if th or td in scope
+1374          }
+1375      },
+1376      InTemplate {
+1377          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1378              final String name;
+1379              switch (t.type) {
+1380                  case Character:
+1381                  case Comment:
+1382                  case Doctype:
+1383                      tb.process(t, InBody);
+1384                      break;
+1385                  case StartTag:
+1386                      name = t.asStartTag().normalName();
+1387                      if (inSorted(name, InTemplateToHead))
+1388                          tb.process(t, InHead);
+1389                      else if (inSorted(name, InTemplateToTable)) {
+1390                          tb.popTemplateMode();
+1391                          tb.pushTemplateMode(InTable);
+1392                          tb.transition(InTable);
+1393                          return tb.process(t);
+1394                      }
+1395                      else if (name.equals(&quot;col&quot;)) {
+1396                          tb.popTemplateMode();
+1397                          tb.pushTemplateMode(InColumnGroup);
+1398                          tb.transition(InColumnGroup);
+1399                          return tb.process(t);
+1400                      } else if (name.equals(&quot;tr&quot;)) {
+1401                          tb.popTemplateMode();
+1402                          tb.pushTemplateMode(InTableBody);
+1403                          tb.transition(InTableBody);
+1404                          return tb.process(t);
+1405                      } else if (name.equals(&quot;td&quot;) || name.equals(&quot;th&quot;)) {
+1406                          tb.popTemplateMode();
+1407                          tb.pushTemplateMode(InRow);
+1408                          tb.transition(InRow);
+1409                          return tb.process(t);
+1410                      } else {
+1411                          tb.popTemplateMode();
+1412                          tb.pushTemplateMode(InBody);
+1413                          tb.transition(InBody);
+1414                          return tb.process(t);
+1415                      }
+1416  
+1417                      break;
+1418                  case EndTag:
+1419                      name = t.asEndTag().normalName();
+1420                      if (name.equals(&quot;template&quot;))
+1421                          tb.process(t, InHead);
+1422                      else {
+1423                          tb.error(this);
+1424                          return false;
+1425                      }
+1426                      break;
+1427                  case EOF:
+1428                      if (!tb.onStack(&quot;template&quot;)) { // stop parsing
+1429                          return true;
+1430                      }
+1431                      while (tb.onStack(&quot;template&quot;)) {
+1432                          tb.error(this);
+1433                          tb.popStackToClose(&quot;template&quot;);
+1434                          tb.clearFormattingElementsToLastMarker();
+1435                          tb.popTemplateMode();
+1436                          tb.resetInsertionMode();
+1437                      }
+1438                      return tb.process(t);
+1439                  default:
+1440                      Validate.wtf(&quot;Unexpected state: &quot; + t.type); // XmlDecl only in XmlTreeBuilder
+1441              }
+1442              return true;
+1443          }
+1444      },
+1445      AfterBody {
+1446          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1447              Element html = tb.getFromStack(&quot;html&quot;);
+1448              if (isWhitespace(t)) {
+1449                  // spec deviation - currently body is still on stack, but we want this to go to the html node
+1450                  if (html != null)
+1451                      tb.insertCharacterToElement(t.asCharacter(), html);
+1452                  else
+1453                      tb.process(t, InBody); // will get into body
+1454              } else if (t.isComment()) {
+1455                  if (html != null)
+1456                      tb.insertCommentNode(t.asComment(), html);
+1457                  else
+1458                      tb.insertCommentNode(t.asComment()); // fragment fallback
+1459              } else if (t.isDoctype()) {
+1460                  tb.error(this);
+1461                  return false;
+1462              } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+1463                  return tb.process(t, InBody);
+1464              } else if (t.isEndTag() &amp;&amp; t.asEndTag().normalName().equals(&quot;html&quot;)) {
+1465                  if (tb.isFragmentParsing()) {
+1466                      tb.error(this);
+1467                      return false;
+1468                  } else {
+1469                      if (html != null) tb.trackNodePosition(html, false); // track source position of close; html is left on stack, in case of trailers
+1470                      tb.transition(AfterAfterBody);
+1471                  }
+1472              } else if (t.isEOF()) {
+1473                  // chillax! we&#x27;re done
+1474              } else {
+1475                  tb.error(this);
+1476                  tb.resetBody();
+1477                  return tb.process(t);
+1478              }
+1479              return true;
+1480          }
+1481      },
+1482      InFrameset {
+1483          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1484              if (t.isCharacter()) {
+1485                  processFramesetCharacters(t.asCharacter(), tb, this);
+1486              } else if (t.isComment()) {
+1487                  tb.insertCommentNode(t.asComment());
+1488              } else if (t.isDoctype()) {
+1489                  tb.error(this);
+1490                  return false;
+1491              } else if (t.isStartTag()) {
+1492                  Token.StartTag start = t.asStartTag();
+1493                  switch (start.normalName()) {
+1494                      case &quot;html&quot;:
+1495                          return tb.process(start, InBody);
+1496                      case &quot;frameset&quot;:
+1497                          tb.insertElementFor(start);
+1498                          break;
+1499                      case &quot;frame&quot;:
+1500                          tb.insertEmptyElementFor(start);
+1501                          break;
+1502                      case &quot;noframes&quot;:
+1503                          return tb.process(start, InHead);
+1504                      default:
+1505                          tb.error(this);
+1506                          return false;
+1507                  }
+1508              } else if (t.isEndTag() &amp;&amp; t.asEndTag().normalName().equals(&quot;frameset&quot;)) {
+1509                  if (!tb.currentElementIs(&quot;frameset&quot;)) { // spec checks if el is html; deviate to confirm we are about to pop the frameset el
+1510                      tb.error(this);
+1511                      return false;
+1512                  } else {
+1513                      tb.pop();
+1514                      if (!tb.isFragmentParsing() &amp;&amp; !tb.currentElementIs(&quot;frameset&quot;)) {
+1515                          tb.transition(AfterFrameset);
+1516                      }
+1517                  }
+1518              } else if (t.isEOF()) {
+1519                  if (!tb.currentElementIs(&quot;html&quot;)) {
+1520                      tb.error(this);
+1521                      return true;
+1522                  }
+1523              } else {
+1524                  tb.error(this);
+1525                  return false;
+1526              }
+1527              return true;
+1528          }
+1529      },
+1530      AfterFrameset {
+1531          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1532              if (t.isCharacter()) {
+1533                  processFramesetCharacters(t.asCharacter(), tb, this);
+1534              } else if (t.isComment()) {
+1535                  tb.insertCommentNode(t.asComment());
+1536              } else if (t.isDoctype()) {
+1537                  tb.error(this);
+1538                  return false;
+1539              } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+1540                  return tb.process(t, InBody);
+1541              } else if (t.isEndTag() &amp;&amp; t.asEndTag().normalName().equals(&quot;html&quot;)) {
+1542                  tb.transition(AfterAfterFrameset);
+1543              } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;noframes&quot;)) {
+1544                  return tb.process(t, InHead);
+1545              } else if (t.isEOF()) {
+1546                  // cool your heels, we&#x27;re complete
+1547              } else {
+1548                  tb.error(this);
+1549                  return false;
+1550              }
+1551              return true;
+1552          }
+1553      },
+1554      AfterAfterBody {
+1555          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1556              if (t.isComment()) {
+1557                  tb.insertCommentNode(t.asComment(), tb.getDocument());
+1558              } else if (t.isDoctype() || (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;))) {
+1559                  return tb.process(t, InBody);
+1560              } else if (isWhitespace(t)) {
+1561                  // spec deviation - body and html still on stack, but want this space to go after &lt;/html&gt;
+1562                  Element doc = tb.getDocument();
+1563                  tb.insertCharacterToElement(t.asCharacter(), doc);
+1564              }else if (t.isEOF()) {
+1565                  // nice work chuck
+1566              } else {
+1567                  tb.error(this);
+1568                  tb.resetBody();
+1569                  return tb.process(t);
+1570              }
+1571              return true;
+1572          }
+1573      },
+1574      AfterAfterFrameset {
+1575          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1576              if (t.isComment()) {
+1577                  tb.insertCommentNode(t.asComment(), tb.getDocument());
+1578              } else if (t.isDoctype() || isWhitespace(t) || (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;))) {
+1579                  return tb.process(t, InBody);
+1580              } else if (t.isEOF()) {
+1581                  // nice work chuck
+1582              } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;noframes&quot;)) {
+1583                  return tb.process(t, InHead);
+1584              } else {
+1585                  tb.error(this);
+1586                  return false;
+1587              }
+1588              return true;
+1589          }
+1590      },
+1591      ForeignContent {
+1592          // https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign
+1593          @Override boolean process(Token t, HtmlTreeBuilder tb) {
+1594              switch (t.type) {
+1595                  case Character:
+1596                      Token.Character c = t.asCharacter();
+1597                      // nulls produce replacement text but do not disable a later frameset
+1598                      boolean disableFrameset = tb.framesetOk() &amp;&amp; !StringUtil.isBlank(
+1599                          c.hasNull ? c.getData().replace(nullString, &quot;&quot;) : c.getData());
+1600                      tb.insertCharacterNode(c, true);
+1601                      if (disableFrameset) tb.framesetOk(false);
+1602                      break;
+1603                  case Comment:
+1604                      tb.insertCommentNode(t.asComment());
+1605                      break;
+1606                  case Doctype:
+1607                      tb.error(this);
+1608                      break;
+1609                  case StartTag:
+1610                      Token.StartTag start = t.asStartTag();
+1611                      if (StringUtil.in(start.normalName, InForeignToHtml))
+1612                          return breakoutToHtml(t, tb);
+1613                      if (start.normalName.equals(&quot;font&quot;) &amp;&amp; (
+1614                          start.hasAttributeIgnoreCase(&quot;color&quot;)
+1615                              || start.hasAttributeIgnoreCase(&quot;face&quot;)
+1616                              || start.hasAttributeIgnoreCase(&quot;size&quot;)))
+1617                          return breakoutToHtml(t, tb);
+1618  
+1619                      // Any other start:
+1620                      String namespace = tb.currentElNs();
+1621                      tb.insertForeignElementFor(start, namespace);
+1622                      // (self-closing handled in insert)
+1623                      // if self-closing svg script -- level and execution elided
+1624  
+1625                      // seemingly not in spec, but as browser behavior, get into ScriptData state for svg script; and allow custom data tags
+1626                      TokeniserState textState = tb.tagFor(start.tagName.value(), start.normalName, namespace, tb.settings).textState();
+1627                      if (textState != null) {
+1628                          if (start.normalName.equals(&quot;script&quot;))
+1629                              tb.tokeniser.transition(TokeniserState.ScriptData);
+1630                          else
+1631                              tb.tokeniser.transition(textState);
+1632                      }
+1633  
+1634                      break;
+1635  
+1636                  case EndTag:
+1637                      Token.EndTag end = t.asEndTag();
+1638                      if (end.normalName.equals(&quot;br&quot;) || end.normalName.equals(&quot;p&quot;))
+1639                          return breakoutToHtml(t, tb);
+1640                      if (end.normalName.equals(&quot;script&quot;) &amp;&amp; tb.currentElementIs(&quot;script&quot;, Parser.NamespaceSvg)) {
+1641                          // script level and execution elided.
+1642                          tb.pop();
+1643                          return true;
+1644                      }
+1645  
+1646                      // Any other end tag
+1647                      ArrayList&lt;Element&gt; stack = tb.getStack();
+1648                      if (stack.isEmpty())
+1649                          Validate.wtf(&quot;Stack unexpectedly empty&quot;);
+1650                      int i = stack.size() - 1;
+1651                      Element el = stack.get(i);
+1652                      if (!el.nameIs(end.normalName))
+1653                          tb.error(this);
+1654                      while (i != 0) {
+1655                          if (el.nameIs(end.normalName)) {
+1656                              tb.popStackToCloseAnyNamespace(el.normalName());
+1657                              return true;
+1658                          }
+1659                          i--;
+1660                          el = stack.get(i);
+1661                          if (isHtmlEl(el)) {
+1662                              return processAsHtml(t, tb);
+1663                          }
+1664                      }
+1665                      break;
+1666  
+1667                  case EOF:
+1668                      // won&#x27;t come through here, but for completion:
+1669                      break;
+1670                  default:
+1671                      Validate.wtf(&quot;Unexpected state: &quot; + t.type); // XmlDecl only in XmlTreeBuilder
+1672              }
+1673              return true;
+1674          }
+1675  
+1676          /** Reprocesses a token as HTML, retaining the open-element stack. */
+1677          boolean processAsHtml(Token t, HtmlTreeBuilder tb) {
+1678              return tb.state().process(t, tb);
+1679          }
+1680  
+1681          /** Pops foreign elements, then reprocesses the breakout token as HTML. */
+1682          boolean breakoutToHtml(Token t, HtmlTreeBuilder tb) {
+1683              // https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign
+1684              while (!tb.getStack().isEmpty()) {
+1685                  Element current = tb.currentElement();
+1686                  if (isHtmlEl(current)
+1687                      || HtmlTreeBuilder.isMathmlTextIntegration(current)
+1688                      || HtmlTreeBuilder.isHtmlIntegration(current))
+1689                      break;
+1690                  tb.pop();
+1691              }
+1692              return processAsHtml(t, tb);
+1693          }
+1694      };
+1695  
+1696      private static void mergeAttributes(Token.StartTag source, Element dest) {
+1697          if (!source.hasAttributes()) return;
+1698          Attributes destAttrs = dest.attributes();
+1699          source.finaliseAttributeRanges(source.treeBuilder.settings);
+1700          for (Attribute attr : source.attributes) { // only iterates public attributes
+1701              if (destAttrs.size() &gt;= Token.Tag.MaxAttributes) break; // repeated html and body tags share the same limit as a single start tag
+1702              if (!destAttrs.hasKey(attr.getKey())) {
+1703                  Range.AttributeRange range = attr.sourceRange(); // grab before its parent changes
+1704                  destAttrs.put(attr);
+1705                  NodeInternals.attributeRange(destAttrs, attr.getKey(), range);
+1706              }
+1707          }
+1708      }
+1709  
+1710      private static final String nullString = String.valueOf(&#x27;\u0000&#x27;);
+1711  
+1712      abstract boolean process(Token t, HtmlTreeBuilder tb);
+1713  
+1714      private static boolean isWhitespace(Token t) {
+1715          if (t.isCharacter()) {
+1716              String data = t.asCharacter().getData();
+1717              return StringUtil.isBlank(data);
+1718          }
+1719          return false;
+1720      }
+1721  
+1722      /** Applies the frameset insertion rules to each character in the token. */
+1723      private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {
+1724          String data = character.getData();
+1725          if (StringUtil.isBlank(data)) {
+1726              tb.insertCharacterNode(character); // keep the token and its source range; no filtering needed
+1727              return;
+1728          }
+1729  
+1730          tb.error(state);
+1731          String whitespace = data.replaceAll(&quot;[^\\t\\n\\f\\r ]&quot;, &quot;&quot;); // ignore text, but keep whitespace in the same token
+1732          if (!whitespace.isEmpty()) {
+1733              character.data(whitespace); // reuse the token to keep its source range
+1734              tb.insertCharacterNode(character);
+1735          }
+1736      }
+1737  
+1738      /** Inserts a text element and switches the tokenizer and tree builder into their text states. */
+1739      private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {
+1740          if (state != null)
+1741              tb.tokeniser.transition(state);
+1742          tb.markInsertionMode();
+1743          tb.transition(Text);
+1744          tb.insertElementFor(startTag);
+1745      }
+1746  
+1747      // lists of tags to search through
+1748      static final class Constants {
+1749          static final String[] InHeadEmpty = new String[]{&quot;base&quot;, &quot;basefont&quot;, &quot;bgsound&quot;, &quot;link&quot;};
+1750          static final String[] InHeadRaw = new String[]{&quot;noframes&quot;, &quot;style&quot;};
+1751          static final String[] InHeadEnd = new String[]{&quot;body&quot;, &quot;br&quot;, &quot;html&quot;};
+1752          static final String[] AfterHeadBody = new String[]{&quot;body&quot;, &quot;br&quot;, &quot;html&quot;};
+1753          static final String[] BeforeHtmlToHead = new String[]{&quot;body&quot;, &quot;br&quot;, &quot;head&quot;, &quot;html&quot;, };
+1754          static final String[] InBodyStartToHead = new String[]{&quot;base&quot;, &quot;basefont&quot;, &quot;bgsound&quot;, &quot;link&quot;, &quot;meta&quot;, &quot;noframes&quot;, &quot;script&quot;, &quot;style&quot;, &quot;template&quot;, &quot;title&quot;};
+1755          static final String[] InBodyStartPClosers = new String[]{&quot;address&quot;, &quot;article&quot;, &quot;aside&quot;, &quot;blockquote&quot;, &quot;center&quot;, &quot;details&quot;, &quot;dialog&quot;, &quot;dir&quot;, &quot;div&quot;, &quot;dl&quot;,
+1756              &quot;fieldset&quot;, &quot;figcaption&quot;, &quot;figure&quot;, &quot;footer&quot;, &quot;header&quot;, &quot;hgroup&quot;, &quot;main&quot;, &quot;menu&quot;, &quot;nav&quot;, &quot;ol&quot;,
+1757              &quot;p&quot;, &quot;search&quot;, &quot;section&quot;, &quot;summary&quot;, &quot;ul&quot;};
+1758          static final String[] Headings = new String[]{&quot;h1&quot;, &quot;h2&quot;, &quot;h3&quot;, &quot;h4&quot;, &quot;h5&quot;, &quot;h6&quot;};
+1759          static final String[] InBodyStartLiBreakers = new String[]{&quot;address&quot;, &quot;div&quot;, &quot;p&quot;};
+1760          static final String[] DdDt = new String[]{&quot;dd&quot;, &quot;dt&quot;};
+1761          static final String[] InBodyStartApplets = new String[]{&quot;applet&quot;, &quot;marquee&quot;, &quot;object&quot;};
+1762          static final String[] InBodyStartMedia = new String[]{&quot;param&quot;, &quot;source&quot;, &quot;track&quot;};
+1763          static final String[] InBodyStartInputAttribs = new String[]{&quot;action&quot;, &quot;name&quot;, &quot;prompt&quot;};
+1764          static final String[] InBodyStartDrop = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;frame&quot;, &quot;head&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+1765          static final String[] InBodyEndClosers = new String[]{&quot;address&quot;, &quot;article&quot;, &quot;aside&quot;, &quot;blockquote&quot;, &quot;button&quot;, &quot;center&quot;, &quot;details&quot;, &quot;dialog&quot;, &quot;dir&quot;, &quot;div&quot;,
+1766              &quot;dl&quot;, &quot;fieldset&quot;, &quot;figcaption&quot;, &quot;figure&quot;, &quot;footer&quot;, &quot;header&quot;, &quot;hgroup&quot;, &quot;listing&quot;, &quot;main&quot;, &quot;menu&quot;,
+1767              &quot;nav&quot;, &quot;ol&quot;, &quot;pre&quot;, &quot;search&quot;, &quot;section&quot;, &quot;select&quot;, &quot;summary&quot;, &quot;ul&quot;};
+1768          static final String[] InBodyEndOtherErrors = new String[] {&quot;body&quot;, &quot;dd&quot;, &quot;dt&quot;, &quot;html&quot;, &quot;li&quot;, &quot;optgroup&quot;, &quot;option&quot;, &quot;p&quot;, &quot;rb&quot;, &quot;rp&quot;, &quot;rt&quot;, &quot;rtc&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+1769          static final String[] InBodyEndAdoptionFormatters = new String[]{&quot;a&quot;, &quot;b&quot;, &quot;big&quot;, &quot;code&quot;, &quot;em&quot;, &quot;font&quot;, &quot;i&quot;, &quot;nobr&quot;, &quot;s&quot;, &quot;small&quot;, &quot;strike&quot;, &quot;strong&quot;, &quot;tt&quot;, &quot;u&quot;};
+1770          static final String[] InTableToBody = new String[]{&quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;};
+1771          static final String[] InTableAddBody = new String[]{&quot;td&quot;, &quot;th&quot;, &quot;tr&quot;};
+1772          static final String[] InTableToHead = new String[]{&quot;script&quot;, &quot;style&quot;, &quot;template&quot;};
+1773          static final String[] InCellNames = new String[]{&quot;td&quot;, &quot;th&quot;};
+1774          static final String[] InCellBody = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;};
+1775          static final String[] InCellTable = new String[]{ &quot;table&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;tr&quot;};
+1776          static final String[] InCellCol = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+1777          static final String[] InTableEndErr = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+1778          static final String[] InTableFoster = new String[]{&quot;table&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;tr&quot;};
+1779          static final String[] InTableBodyExit = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;};
+1780          static final String[] InTableBodyEndIgnore = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;, &quot;td&quot;, &quot;th&quot;, &quot;tr&quot;};
+1781          static final String[] InRowMissing = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;tr&quot;};
+1782          static final String[] InRowIgnore = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;, &quot;td&quot;, &quot;th&quot;};
+1783          static final String[] InTableEndIgnore = new String[]{&quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;};
+1784          static final String[] InCaptionIgnore = new String[]{&quot;body&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+1785          static final String[] InTemplateToHead = new String[] {&quot;base&quot;, &quot;basefont&quot;, &quot;bgsound&quot;, &quot;link&quot;, &quot;meta&quot;, &quot;noframes&quot;, &quot;script&quot;, &quot;style&quot;, &quot;template&quot;, &quot;title&quot;};
+1786          static final String[] InTemplateToTable = new String[] {&quot;caption&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;};
+1787          static final String[] InForeignToHtml = new String[] {&quot;b&quot;, &quot;big&quot;, &quot;blockquote&quot;, &quot;body&quot;, &quot;br&quot;, &quot;center&quot;, &quot;code&quot;, &quot;dd&quot;, &quot;div&quot;, &quot;dl&quot;, &quot;dt&quot;, &quot;em&quot;, &quot;embed&quot;, &quot;h1&quot;, &quot;h2&quot;, &quot;h3&quot;, &quot;h4&quot;, &quot;h5&quot;, &quot;h6&quot;, &quot;head&quot;, &quot;hr&quot;, &quot;i&quot;, &quot;img&quot;, &quot;li&quot;, &quot;listing&quot;, &quot;menu&quot;, &quot;meta&quot;, &quot;nobr&quot;, &quot;ol&quot;, &quot;p&quot;, &quot;pre&quot;, &quot;ruby&quot;, &quot;s&quot;, &quot;small&quot;, &quot;span&quot;, &quot;strike&quot;, &quot;strong&quot;, &quot;sub&quot;, &quot;sup&quot;, &quot;table&quot;, &quot;tt&quot;, &quot;u&quot;, &quot;ul&quot;, &quot;var&quot;};
+1788      }
+1789  }
+1790  </pre></html>

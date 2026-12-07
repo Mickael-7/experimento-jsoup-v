@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S044</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S043.html>&larr; S043</a><a href=S045.html>S045 &rarr;</a></nav>
+<h1>Ficha S044</h1>
+<p><b>Método-alvo:</b> <code>QueryParser.peekCssAttribute(String,int,boolean)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/select/QueryParser.java</code>, linhas 454 a 475 na linha de base (commit b85c4ab2)<br><a href=classes/S044_integrada.html>Classe integrada completa</a> · <a href=classes/S044_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    static String peekCssAttribute(String query, int offset, boolean extendedValues) {
+        int start = offset + 1;
+        char quote = 0;
+        int depth = 1;
+        for (int pos = start; pos &lt; query.length(); pos++) {
+            char c = query.charAt(pos);
+            if (c == &#x27;\\&#x27;) {
+                pos++;
+                continue;
+            }
+            if (quote != 0) {
+                if (c == quote) quote = 0;
+            } else if (c == &#x27;\&#x27;&#x27; || c == &#x27;&quot;&#x27;) {
+                quote = c;
+            } else if (extendedValues &amp;&amp; c == &#x27;[&#x27;) {
+                depth++; // preserve unquoted values such as http://[::1]/
+            } else if (c == &#x27;]&#x27; &amp;&amp; --depth == 0) {
+                return query.substring(start, pos);
+            }
+        }
+        throw new Selector.SelectorParseException(&quot;Did not find balanced marker at &#x27;%s&#x27;&quot;, query.substring(start));
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    static String peekCssAttribute(String query, int offset, boolean extendedValues) {
+        int start = offset + 1;
+        char quote = 0;
+        int depth = 1;
+        for (int pos = start; pos &lt; query.length(); pos++) {
+            char c = query.charAt(pos);
+            if (c == &#x27;\\&#x27;) {
+                pos++;
+                continue;
+            }
+            if (quote != 0) {
+                if (c == quote) quote = 0;
+            } else if (c == &#x27;\&#x27;&#x27; || c == &#x27;&quot;&#x27;) {
+                quote = c;
+            } else if (extendedValues &amp;&amp; c == &#x27;[&#x27;) {
+                depth++;
+            } else if (c == &#x27;]&#x27; &amp;&amp; --depth == 0) {
+                return query.substring(start, pos);
+            }
+        }
+        throw new Selector.SelectorParseException(&quot;Did not find balanced marker at &#x27;%s&#x27;&quot;, query.substring(start));
+    }</pre>
+<h3>Método novo parseAttributeOperator(AttributeOperator,String,String,CaseSensitivity)</h3>
+<pre>    private static Evaluator parseAttributeOperator(AttributeOperator operator, String key, String value, CaseSensitivity flag) {
+        switch (operator) {
+            case Equals: return new Evaluator.AttributeWithValue(key, value, flag);
+            case NotEquals: return new Evaluator.AttributeWithValueNot(key, value, flag);
+            case StartsWith: return new Evaluator.AttributeWithValueStarting(key, value, flag);
+            case EndsWith: return new Evaluator.AttributeWithValueEnding(key, value, flag);
+            case Contains: return new Evaluator.AttributeWithValueContaining(key, value, flag);
+            case ContainsToken: return new Evaluator.AttributeWithValueContainingToken(key, value, flag);
+            case DashMatch: return new Evaluator.AttributeWithValueDashPrefix(key, value, flag);
+            default: throw new IllegalArgumentException(&quot;Unknown attribute operator: &quot; + operator);
+        }
+    }</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to42__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to42__0"></td><td class="diff_header" id="from42_466">466</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;'\''&nbsp;||&nbsp;c&nbsp;==&nbsp;'"')&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to42_466">466</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;'\''&nbsp;||&nbsp;c&nbsp;==&nbsp;'"')&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from42_467">467</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;quote&nbsp;=&nbsp;c;</td><td class="diff_next"></td><td class="diff_header" id="to42_467">467</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;quote&nbsp;=&nbsp;c;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from42_468">468</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(extendedValues&nbsp;&amp;&amp;&nbsp;c&nbsp;==&nbsp;'[')&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to42_468">468</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(extendedValues&nbsp;&amp;&amp;&nbsp;c&nbsp;==&nbsp;'[')&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to42__1">n</a></td><td class="diff_header" id="from42_469">469</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;depth++;&nbsp;//&nbsp;preserve&nbsp;unquoted&nbsp;values&nbsp;such&nbsp;as&nbsp;http://[::1]/</span></td><td class="diff_next"><a href="#difflib_chg_to42__1">n</a></td><td class="diff_header" id="to42_469">469</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;depth++;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from42_470">470</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;']'&nbsp;&amp;&amp;&nbsp;--depth&nbsp;==&nbsp;0)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to42_470">470</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;']'&nbsp;&amp;&amp;&nbsp;--depth&nbsp;==&nbsp;0)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from42_471">471</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;query.substring(start,&nbsp;pos);</td><td class="diff_next"></td><td class="diff_header" id="to42_471">471</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;query.substring(start,&nbsp;pos);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from42_472">472</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to42_472">472</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to42__1"></td><td class="diff_header" id="from42_473">473</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to42_473">473</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from42_474">474</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;new&nbsp;Selector.SelectorParseException("Did&nbsp;not&nbsp;find&nbsp;balanced&nbsp;marker&nbsp;at&nbsp;'%s'",&nbsp;query</td><td class="diff_next"></td><td class="diff_header" id="to42_474">474</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;new&nbsp;Selector.SelectorParseException("Did&nbsp;not&nbsp;find&nbsp;balanced&nbsp;marker&nbsp;at&nbsp;'%s'",&nbsp;query</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">.substring(start));</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">.substring(start));</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to42__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to42__top">t</a></td><td class="diff_header" id="to42_475">475</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_476">476</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_477">477</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;Evaluator&nbsp;parseAttributeOperator(AttributeOperator&nbsp;operator,&nbsp;String&nbsp;key,&nbsp;Str</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">ing&nbsp;value,&nbsp;CaseSensitivity&nbsp;flag)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_478">478</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch&nbsp;(operator)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_479">479</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Equals:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValue(key,&nbsp;value,&nbsp;flag);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_480">480</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;NotEquals:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueNot(key,&nbsp;value,&nbsp;flag);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_481">481</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;StartsWith:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueStarting(key,&nbsp;value,&nbsp;flag);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_482">482</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;EndsWith:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueEnding(key,&nbsp;value,&nbsp;flag);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_483">483</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Contains:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueContaining(key,&nbsp;value,&nbsp;flag);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_484">484</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;ContainsToken:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueContainingToken(key,&nbsp;val</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">ue,&nbsp;flag);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_485">485</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;DashMatch:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueDashPrefix(key,&nbsp;value,&nbsp;flag)</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_486">486</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default:&nbsp;throw&nbsp;new&nbsp;IllegalArgumentException("Unknown&nbsp;attribute&nbsp;operator:&nbsp;"&nbsp;+&nbsp;operat</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">or);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_487">487</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from42_475">475</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to42_488">488</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from42_476">476</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to42_489">489</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from42_477">477</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;static&nbsp;void&nbsp;consumeAttribute(TokenQueue&nbsp;tq,&nbsp;String&nbsp;attribute)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to42_490">490</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;static&nbsp;void&nbsp;consumeAttribute(TokenQueue&nbsp;tq,&nbsp;String&nbsp;attribute)&nbsp;{</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>12</td><td>12</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>14</td><td>14</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>22</td><td>22</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>211</td><td>220</td><td>+9</td></tr>
+<tr><td>Complexidade cognitiva</td><td>159</td><td>160</td><td>+1</td></tr>
+<tr><td>NCSS</td><td>508</td><td>526</td><td>+18</td></tr>
+<tr><td>Número de métodos</td><td>52</td><td>53</td><td>+1</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>9</td><td>9</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 1</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>parseAttributeOperator(AttributeOperator,String,String,CaseSensitivity)</td><td>9</td><td>1</td><td>18</td><td>-</td></tr>
+</table>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I007</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I006.html>&larr; I006</a><a href=I008.html>I008 &rarr;</a></nav>
+<h1>Conferência da integração: I007</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|HtmlTreeBuilderState.ForeignContent.process@1614|especifico|r3</code><br><b>Método-alvo:</b> <code>HtmlTreeBuilderState.ForeignContent.process(Token,HtmlTreeBuilder)</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>15415</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>648</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>public class HtmlTreeBuilderState {
+    // ... other states ...
+
+    enum InBodyState {
+        InBodyStartTag,
+        InBodyCharacter,
+        InBodyComment,
+        InBodyDoctype,
+        InBodyEndTag,
+        InBodyText
+    }
+
+    enum InTableState {
+        InTableStartTag,
+        InTableCharacter,
+        InTableComment,
+        InTableDoctype,
+        InTableEndTag,
+        InTableText
+    }
+
+    enum InFramesetState {
+        InFramesetStartTag,
+        InFramesetCharacter,
+        InFramesetComment,
+        InFramesetDoctype,
+        InFramesetEndTag,
+        InFramesetText
+    }
+
+    // ... other states ...
+
+    private boolean process(Token t, HtmlTreeBuilder tb) {
+        switch (this) {
+            case Initial:
+                return initialProcess(t, tb);
+            case BeforeHtml:
+                return beforeHtmlProcess(t, tb);
+            case BeforeHead:
+                return beforeHeadProcess(t, tb);
+            case InHead:
+                return inHeadProcess(t, tb);
+            case AfterHead:
+                return afterHeadProcess(t, tb);
+            case InBody:
+                return inBodyProcess(t, tb);
+            case InBodyState.InBodyStartTag:
+                return inBodyStartTag(t, tb);
+            case InBodyState.InBodyCharacter:
+                return inBodyCharacter(t, tb);
+            case InBodyState.InBodyComment:
+                return inBodyComment(t, tb);
+            case InBodyState.InBodyDoctype:
+                return inBodyDoctype(t, tb);
+            case InBodyState.InBodyEndTag:
+                return inBodyEndTag(t, tb);
+            case InBodyState.InBodyText:
+                return inBodyText(t, tb);
+            case InTable:
+                return inTableProcess(t, tb);
+            case InTableState.InTableStartTag:
+                return inTableStartTag(t, tb);
+            case InTableState.InTableCharacter:
+                return inTableCharacter(t, tb);
+            case InTableState.InTableComment:
+                return inTableComment(t, tb);
+            case InTableState.InTableDoctype:
+                return inTableDoctype(t, tb);
+            case InTableState.InTableEndTag:
+                return inTableEndTag(t, tb);
+            case InTableState.InTableText:
+                return inTableText(t, tb);
+            case InFrameset:
+                return inFramesetProcess(t, tb);
+            case InFramesetState.InFramesetStartTag:
+                return inFramesetStartTag(t, tb);
+            case InFramesetState.InFramesetCharacter:
+                return inFramesetCharacter(t, tb);
+            case InFramesetState.InFramesetComment:
+                return inFramesetComment(t, tb);
+            case InFramesetState.InFramesetDoctype:
+                return inFramesetDoctype(t, tb);
+            case InFramesetState.InFramesetEndTag:
+                return inFramesetEndTag(t, tb);
+            case InFramesetState.InFramesetText:
+                return inFramesetText(t, tb);
+            case ForeignContent:
+                return foreignContentProcess(t, tb);
+            default:
+                throw new UnsupportedOperationException();
+        }
+    }
+
+    private boolean initialProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean beforeHtmlProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean beforeHeadProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inHeadProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean afterHeadProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyProcess(Token t, HtmlTreeBuilder tb) {
+        switch (t.type) {
+            case Character:
+                return inBodyCharacter(t, tb);
+            case Comment:
+                return inBodyComment(t, tb);
+            case Doctype:
+                return inBodyDoctype(t, tb);
+            case StartTag:
+                return inBodyStartTag(t, tb);
+            case EndTag:
+                return inBodyEndTag(t, tb);
+            case EOF:
+                return inBodyEof(t, tb);
+            default:
+                throw new UnsupportedOperationException();
+        }
+    }
+
+    private boolean inBodyStartTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyCharacter(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyComment(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyDoctype(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyEndTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyText(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableProcess(Token t, HtmlTreeBuilder tb) {
+        switch (t.type) {
+            case Character:
+                return inTableCharacter(t, tb);
+            case Comment:
+                return inTableComment(t, tb);
+            case Doctype:
+                return inTableDoctype(t, tb);
+            case StartTag:
+                return inTableStartTag(t, tb);
+            case EndTag:
+                return inTableEndTag(t, tb);
+            case EOF:
+                return inTableEof(t, tb);
+            default:
+                throw new UnsupportedOperationException();
+        }
+    }
+
+    private boolean inTableStartTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableCharacter(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableComment(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableDoctype(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableEndTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableText(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetProcess(Token t, HtmlTreeBuilder tb) {
+        switch (t.type) {
+            case Character:
+                return inFramesetCharacter(t, tb);
+            case Comment:
+                return inFramesetComment(t, tb);
+            case Doctype:
+                return inFramesetDoctype(t, tb);
+            case StartTag:
+                return inFramesetStartTag(t, tb);
+            case EndTag:
+                return inFramesetEndTag(t, tb);
+            case EOF:
+                return inFramesetEof(t, tb);
+            default:
+                throw new UnsupportedOperationException();
+        }
+    }
+
+    private boolean inFramesetStartTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetCharacter(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetComment(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetDoctype(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetEndTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetText(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean foreignContentProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+}
+
+private boolean initialProcess(Token t, HtmlTreeBuilder tb) {
+    if (isWhitespace(t)) {
+        return true; // ignore whitespace until we get the first content
+    } else if (t.isComment()) {
+        tb.insertCommentNode(t.asComment());
+    } else if (t.isDoctype()) {
+        // todo: parse error check on expected doctypes
+        Token.Doctype d = t.asDoctype();
+        String name = tb.settings.preserveTagCase() ? d.getName() : asciiLowerCase(d.getName());
+        DocumentType doctype = new DocumentType(name, d.getPublicIdentifier(), d.getSystemIdentifier());
+        doctype.setPubSysKey(d.getPubSysKey());
+        tb.getDocument().appendChild(doctype);
+        tb.onNodeInserted(doctype);
+        // todo: quirk state check on more doctype ids, if deemed useful (most are ancient legacy and presumably irrelevant)
+        if (d.isForceQuirks() || !doctype.name().equals(&quot;html&quot;) || equalsIgnoreAsciiCase(doctype.publicId(), &quot;HTML&quot;))
+            tb.getDocument().quirksMode(Document.QuirksMode.quirks);
+        tb.transition(BeforeHtml);
+    } else {
+        // todo: check not iframe srcdoc
+        tb.getDocument().quirksMode(Document.QuirksMode.quirks); // missing doctype
+        tb.transition(BeforeHtml);
+        return tb.process(t); // re-process token
+    }
+    return true;
+}
+
+private boolean beforeHtmlProcess(Token t, HtmlTreeBuilder tb) {
+    if (t.isDoctype()) {
+        tb.error(this);
+        return false;
+    } else if (t.isComment()) {
+        tb.insertCommentNode(t.asComment());
+    } else if (isWhitespace(t)) {
+        tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+    } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+        tb.insertElementFor(t.asStartTag());
+        tb.transition(BeforeHead);
+    } else if (t.isEndTag() &amp;&amp; (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
+        return anythingElse(t, tb);
+    } else if (t.isEndTag()) {</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+public class HtmlTreeBuilderState {
+    // ... other states ...
+
+    enum InBodyState {
+        InBodyStartTag,
+        InBodyCharacter,
+        InBodyComment,
+        InBodyDoctype,
+        InBodyEndTag,
+        InBodyText
+    }
+
+    enum InTableState {
+        InTableStartTag,
+        InTableCharacter,
+        InTableComment,
+        InTableDoctype,
+        InTableEndTag,
+        InTableText
+    }
+
+    enum InFramesetState {
+        InFramesetStartTag,
+        InFramesetCharacter,
+        InFramesetComment,
+        InFramesetDoctype,
+        InFramesetEndTag,
+        InFramesetText
+    }
+
+    // ... other states ...
+
+    private boolean process(Token t, HtmlTreeBuilder tb) {
+        switch (this) {
+            case Initial:
+                return initialProcess(t, tb);
+            case BeforeHtml:
+                return beforeHtmlProcess(t, tb);
+            case BeforeHead:
+                return beforeHeadProcess(t, tb);
+            case InHead:
+                return inHeadProcess(t, tb);
+            case AfterHead:
+                return afterHeadProcess(t, tb);
+            case InBody:
+                return inBodyProcess(t, tb);
+            case InBodyState.InBodyStartTag:
+                return inBodyStartTag(t, tb);
+            case InBodyState.InBodyCharacter:
+                return inBodyCharacter(t, tb);
+            case InBodyState.InBodyComment:
+                return inBodyComment(t, tb);
+            case InBodyState.InBodyDoctype:
+                return inBodyDoctype(t, tb);
+            case InBodyState.InBodyEndTag:
+                return inBodyEndTag(t, tb);
+            case InBodyState.InBodyText:
+                return inBodyText(t, tb);
+            case InTable:
+                return inTableProcess(t, tb);
+            case InTableState.InTableStartTag:
+                return inTableStartTag(t, tb);
+            case InTableState.InTableCharacter:
+                return inTableCharacter(t, tb);
+            case InTableState.InTableComment:
+                return inTableComment(t, tb);
+            case InTableState.InTableDoctype:
+                return inTableDoctype(t, tb);
+            case InTableState.InTableEndTag:
+                return inTableEndTag(t, tb);
+            case InTableState.InTableText:
+                return inTableText(t, tb);
+            case InFrameset:
+                return inFramesetProcess(t, tb);
+            case InFramesetState.InFramesetStartTag:
+                return inFramesetStartTag(t, tb);
+            case InFramesetState.InFramesetCharacter:
+                return inFramesetCharacter(t, tb);
+            case InFramesetState.InFramesetComment:
+                return inFramesetComment(t, tb);
+            case InFramesetState.InFramesetDoctype:
+                return inFramesetDoctype(t, tb);
+            case InFramesetState.InFramesetEndTag:
+                return inFramesetEndTag(t, tb);
+            case InFramesetState.InFramesetText:
+                return inFramesetText(t, tb);
+            case ForeignContent:
+                return foreignContentProcess(t, tb);
+            default:
+                throw new UnsupportedOperationException();
+        }
+    }
+
+    private boolean initialProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean beforeHtmlProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean beforeHeadProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inHeadProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean afterHeadProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyProcess(Token t, HtmlTreeBuilder tb) {
+        switch (t.type) {
+            case Character:
+                return inBodyCharacter(t, tb);
+            case Comment:
+                return inBodyComment(t, tb);
+            case Doctype:
+                return inBodyDoctype(t, tb);
+            case StartTag:
+                return inBodyStartTag(t, tb);
+            case EndTag:
+                return inBodyEndTag(t, tb);
+            case EOF:
+                return inBodyEof(t, tb);
+            default:
+                throw new UnsupportedOperationException();
+        }
+    }
+
+    private boolean inBodyStartTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyCharacter(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyComment(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyDoctype(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyEndTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inBodyText(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableProcess(Token t, HtmlTreeBuilder tb) {
+        switch (t.type) {
+            case Character:
+                return inTableCharacter(t, tb);
+            case Comment:
+                return inTableComment(t, tb);
+            case Doctype:
+                return inTableDoctype(t, tb);
+            case StartTag:
+                return inTableStartTag(t, tb);
+            case EndTag:
+                return inTableEndTag(t, tb);
+            case EOF:
+                return inTableEof(t, tb);
+            default:
+                throw new UnsupportedOperationException();
+        }
+    }
+
+    private boolean inTableStartTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableCharacter(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableComment(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableDoctype(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableEndTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inTableText(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetProcess(Token t, HtmlTreeBuilder tb) {
+        switch (t.type) {
+            case Character:
+                return inFramesetCharacter(t, tb);
+            case Comment:
+                return inFramesetComment(t, tb);
+            case Doctype:
+                return inFramesetDoctype(t, tb);
+            case StartTag:
+                return inFramesetStartTag(t, tb);
+            case EndTag:
+                return inFramesetEndTag(t, tb);
+            case EOF:
+                return inFramesetEof(t, tb);
+            default:
+                throw new UnsupportedOperationException();
+        }
+    }
+
+    private boolean inFramesetStartTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetCharacter(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetComment(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetDoctype(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetEndTag(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean inFramesetText(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+
+    private boolean foreignContentProcess(Token t, HtmlTreeBuilder tb) {
+        // ... implementation ...
+    }
+}
+```
+
+```java
+private boolean initialProcess(Token t, HtmlTreeBuilder tb) {
+    if (isWhitespace(t)) {
+        return true; // ignore whitespace until we get the first content
+    } else if (t.isComment()) {
+        tb.insertCommentNode(t.asComment());
+    } else if (t.isDoctype()) {
+        // todo: parse error check on expected doctypes
+        Token.Doctype d = t.asDoctype();
+        String name = tb.settings.preserveTagCase() ? d.getName() : asciiLowerCase(d.getName());
+        DocumentType doctype = new DocumentType(name, d.getPublicIdentifier(), d.getSystemIdentifier());
+        doctype.setPubSysKey(d.getPubSysKey());
+        tb.getDocument().appendChild(doctype);
+        tb.onNodeInserted(doctype);
+        // todo: quirk state check on more doctype ids, if deemed useful (most are ancient legacy and presumably irrelevant)
+        if (d.isForceQuirks() || !doctype.name().equals(&quot;html&quot;) || equalsIgnoreAsciiCase(doctype.publicId(), &quot;HTML&quot;))
+            tb.getDocument().quirksMode(Document.QuirksMode.quirks);
+        tb.transition(BeforeHtml);
+    } else {
+        // todo: check not iframe srcdoc
+        tb.getDocument().quirksMode(Document.QuirksMode.quirks); // missing doctype
+        tb.transition(BeforeHtml);
+        return tb.process(t); // re-process token
+    }
+    return true;
+}
+
+private boolean beforeHtmlProcess(Token t, HtmlTreeBuilder tb) {
+    if (t.isDoctype()) {
+        tb.error(this);
+        return false;
+    } else if (t.isComment()) {
+        tb.insertCommentNode(t.asComment());
+    } else if (isWhitespace(t)) {
+        tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+    } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+        tb.insertElementFor(t.asStartTag());
+        tb.transition(BeforeHead);
+    } else if (t.isEndTag() &amp;&amp; (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
+        return anythingElse(t, tb);
+    } else if (t.isEndTag()) {
+</pre>
+</html>

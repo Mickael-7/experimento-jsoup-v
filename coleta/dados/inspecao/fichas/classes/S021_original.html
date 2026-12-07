@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S021: classe original completa (org/jsoup/helper/UrlBuilder.java, commit b85c4ab2)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S021: classe original completa (org/jsoup/helper/UrlBuilder.java, commit b85c4ab2)</h1><pre>  1  package org.jsoup.helper;
+  2  
+  3  import org.jsoup.Connection;
+  4  import org.jsoup.internal.StringUtil;
+  5  import org.jspecify.annotations.Nullable;
+  6  
+  7  import java.io.UnsupportedEncodingException;
+  8  import java.net.IDN;
+  9  import java.net.MalformedURLException;
+ 10  import java.net.URI;
+ 11  import java.net.URISyntaxException;
+ 12  import java.net.URL;
+ 13  import java.net.URLDecoder;
+ 14  import java.net.URLEncoder;
+ 15  
+ 16  import static org.jsoup.helper.DataUtil.UTF_8;
+ 17  
+ 18  /**
+ 19   A utility class to normalize input URLs. jsoup internal; API subject to change.
+ 20   &lt;p&gt;Normalization includes puny-coding the host, and encoding non-ascii path components. Any non-ascii characters in
+ 21   the query string (or the fragment/anchor) are escaped, but any existing escapes in those components are preserved.&lt;/p&gt;
+ 22   */
+ 23  final class UrlBuilder {
+ 24      URL u;
+ 25      @Nullable StringBuilder q;
+ 26  
+ 27      UrlBuilder(URL inputUrl) {
+ 28          this.u = inputUrl;
+ 29          if (u.getQuery() != null)
+ 30              q = StringUtil.borrowBuilder().append(u.getQuery());
+ 31      }
+ 32  
+ 33      URL build() {
+ 34          try {
+ 35              // use the URI class to encode non-ascii in path
+ 36              URI uri = new URI(
+ 37                  u.getProtocol(),
+ 38                  u.getUserInfo(),
+ 39                  IDN.toASCII(decodePart(u.getHost())), // puny-code
+ 40                  u.getPort(),
+ 41                  null, null, null // path, query and fragment appended later so as not to encode
+ 42              );
+ 43  
+ 44              StringBuilder normUrl = StringUtil.borrowBuilder().append(uri.toASCIIString());
+ 45              appendToAscii(u.getPath(), false, normUrl);
+ 46              if (q != null) {
+ 47                  normUrl.append(&#x27;?&#x27;);
+ 48                  String query = StringUtil.releaseBuilder(q);
+ 49                  q = null; // don&#x27;t retain the released builder
+ 50                  appendToAscii(query, true, normUrl);
+ 51              }
+ 52              if (u.getRef() != null) {
+ 53                  normUrl.append(&#x27;#&#x27;);
+ 54                  appendToAscii(u.getRef(), false, normUrl);
+ 55              }
+ 56              u = new URL(StringUtil.releaseBuilder(normUrl));
+ 57              return u;
+ 58          } catch (MalformedURLException | URISyntaxException | UnsupportedEncodingException e) {
+ 59              // we assert here so that any incomplete normalization issues can be caught in devel. but in practise,
+ 60              // the remote end will be able to handle it, so in prod we just pass the original URL.
+ 61              // The UnsupportedEncodingException would never happen as always UTF8
+ 62              assert Validate.assertFail(e.toString());
+ 63              return u;
+ 64          }
+ 65      }
+ 66  
+ 67      void appendKeyVal(Connection.KeyVal kv) throws UnsupportedEncodingException {
+ 68          if (q == null)
+ 69              q = StringUtil.borrowBuilder();
+ 70          else
+ 71              q.append(&#x27;&amp;&#x27;);
+ 72          q
+ 73              .append(URLEncoder.encode(kv.key(), UTF_8.name()))
+ 74              .append(&#x27;=&#x27;)
+ 75              .append(URLEncoder.encode(kv.value(), UTF_8.name()));
+ 76      }
+ 77  
+ 78      private static String decodePart(String encoded) {
+ 79          try {
+ 80              return URLDecoder.decode(encoded, UTF_8.name());
+ 81          } catch (UnsupportedEncodingException e) {
+ 82              throw new RuntimeException(e); // wtf!
+ 83          }
+ 84      }
+ 85  
+ 86      private static final String unsafeCharacters = &quot;&lt;&gt;\&quot;{}|\\^[]`#&quot;;
+ 87  
+ 88      private static void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {
+ 89          for (int i = 0; i &lt; s.length(); i++) {
+ 90              int c = s.codePointAt(i);
+ 91              if (c == &#x27; &#x27;) {
+ 92                  sb.append(spaceAsPlus ? &#x27;+&#x27; : &quot;%20&quot;);
+ 93              } else if (c == &#x27;%&#x27;) { // if already a valid escape, pass; otherwise, escape
+ 94                  if (i &lt; s.length() - 2 &amp;&amp; isHex(s.charAt(i + 1)) &amp;&amp; isHex(s.charAt(i + 2))) {
+ 95                      sb.append(&#x27;%&#x27;).append(s.charAt(i + 1)).append(s.charAt(i + 2));
+ 96                      i += 2; // skip the next two characters
+ 97                  } else {
+ 98                      sb.append(&quot;%25&quot;);
+ 99                  }
+100              } else if (c &lt; 0x20 || c &gt;= 0x7f || unsafeCharacters.indexOf(c) != -1) { // ascii control, past ascii, or otherwise unsafe
+101                  sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));
+102                  if (Character.charCount(c) == 2) i++; // advance past supplemental
+103              } else {
+104                  sb.append((char) c);
+105              }
+106          }
+107      }
+108  
+109      private static boolean isHex(char c) {
+110          return (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) || (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;F&#x27;) || (c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;f&#x27;);
+111      }
+112  
+113  
+114  }
+115  </pre></html>

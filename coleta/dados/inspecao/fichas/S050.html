@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S050</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S049.html>&larr; S049</a><a href=S051.html>S051 &rarr;</a></nav>
+<h1>Ficha S050</h1>
+<p><b>Método-alvo:</b> <code>QueryParser.cssNthChild(boolean,boolean)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/select/QueryParser.java</code>, linhas 599 a 628 na linha de base (commit b85c4ab2)<br><a href=classes/S050_integrada.html>Classe integrada completa</a> · <a href=classes/S050_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    private Evaluator cssNthChild(boolean last, boolean ofType) {
+        String arg = asciiLowerCase(trimAsciiWhitespace(consumeParens())); // arg is like &quot;odd&quot;, or &quot;-n+2&quot;, within nth-child(odd)
+        final int step, offset;
+        if (&quot;odd&quot;.equals(arg)) {
+            step = 2;
+            offset = 1;
+        } else if (&quot;even&quot;.equals(arg)) {
+            step = 2;
+            offset = 0;
+        } else {
+            Matcher stepOffsetM, stepM;
+            if ((stepOffsetM = NthStepOffset.matcher(arg)).matches()) {
+                if (stepOffsetM.group(3) != null) // has digits, like 3n+2 or -3n+2
+                    step = Integer.parseInt(stepOffsetM.group(1).replaceFirst(&quot;^\\+&quot;, &quot;&quot;));
+                else // no digits, might be like n+2, or -n+2. if group(2) == &quot;-&quot;, it’s -1;
+                    step = &quot;-&quot;.equals(stepOffsetM.group(2)) ? -1 : 1;
+                offset =
+                    stepOffsetM.group(4) != null ? Integer.parseInt(stepOffsetM.group(4).replaceFirst(&quot;^\\+&quot;, &quot;&quot;)) : 0;
+            } else if ((stepM = NthOffset.matcher(arg)).matches()) {
+                step = 0;
+                offset = Integer.parseInt(stepM.group().replaceFirst(&quot;^\\+&quot;, &quot;&quot;));
+            } else {
+                throw new Selector.SelectorParseException(&quot;Could not parse nth-index &#x27;%s&#x27;: unexpected format&quot;, arg);
+            }
+        }
+
+        return ofType
+            ? (last ? new Evaluator.IsNthLastOfType(step, offset) : new Evaluator.IsNthOfType(step, offset))
+            : (last ? new Evaluator.IsNthLastChild(step, offset) : new Evaluator.IsNthChild(step, offset));
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    private Evaluator cssNthChild(boolean last, boolean ofType) {
+    String arg = asciiLowerCase(trimAsciiWhitespace(consumeParens())); // arg is like &quot;odd&quot;, or &quot;-n+2&quot;, within nth-child(odd)
+    return parseNthChild(last, ofType, arg);
+}</pre>
+<h3>Método novo parseNthChild(boolean,boolean,String)</h3>
+<pre>    private Evaluator parseNthChild(boolean last, boolean ofType, String arg) {
+    final int step, offset;
+    if (&quot;odd&quot;.equals(arg)) {
+        step = 2;
+        offset = 1;
+    } else if (&quot;even&quot;.equals(arg)) {
+        step = 2;
+        offset = 0;
+    } else {
+        Matcher stepOffsetM, stepM;
+        if ((stepOffsetM = NthStepOffset.matcher(arg)).matches()) {
+            if (stepOffsetM.group(3) != null) // has digits, like 3n+2 or -3n+2
+                step = Integer.parseInt(stepOffsetM.group(1).replaceFirst(&quot;^\\+&quot;, &quot;&quot;));
+            else // no digits, might be like n+2, or -n+2. if group(2) == &quot;-&quot;, it’s -1;
+                step = &quot;-&quot;.equals(stepOffsetM.group(2)) ? -1 : 1;
+            offset =
+                stepOffsetM.group(4) != null ? Integer.parseInt(stepOffsetM.group(4).replaceFirst(&quot;^\\+&quot;, &quot;&quot;)) : 0;
+        } else if ((stepM = NthOffset.matcher(arg)).matches()) {
+            step = 0;
+            offset = Integer.parseInt(stepM.group().replaceFirst(&quot;^\\+&quot;, &quot;&quot;));
+        } else {
+            throw new Selector.SelectorParseException(&quot;Could not parse nth-index &#x27;%s&#x27;: unexpected format&quot;, arg);
+        }
+    }
+
+    return ofType
+        ? (last ? new Evaluator.IsNthLastOfType(step, offset) : new Evaluator.IsNthOfType(step, offset))
+        : (last ? new Evaluator.IsNthLastChild(step, offset) : new Evaluator.IsNthChild(step, offset));
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to48__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to48__0"></td><td class="diff_header" id="from48_597">597</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;final&nbsp;Pattern&nbsp;NthOffset&nbsp;=&nbsp;Pattern.compile("([+-])?(\\d+)");</td><td class="diff_next"></td><td class="diff_header" id="to48_597">597</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;final&nbsp;Pattern&nbsp;NthOffset&nbsp;=&nbsp;Pattern.compile("([+-])?(\\d+)");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_598">598</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_598">598</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_599">599</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;Evaluator&nbsp;cssNthChild(boolean&nbsp;last,&nbsp;boolean&nbsp;ofType)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to48_599">599</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;Evaluator&nbsp;cssNthChild(boolean&nbsp;last,&nbsp;boolean&nbsp;ofType)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to48__1">n</a></td><td class="diff_header" id="from48_600">600</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;arg&nbsp;=&nbsp;asciiLowerCase(trimAsciiWhitespace(consumeParens()));&nbsp;//&nbsp;arg&nbsp;is&nbsp;like&nbsp;"odd"</td><td class="diff_next"><a href="#difflib_chg_to48__1">n</a></td><td class="diff_header" id="to48_600">600</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;arg&nbsp;=&nbsp;asciiLowerCase(trimAsciiWhitespace(consumeParens()));&nbsp;//&nbsp;arg&nbsp;is&nbsp;like&nbsp;"odd",&nbsp;or</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">,&nbsp;or&nbsp;"-n+2",&nbsp;within&nbsp;nth-child(odd)</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;"-n+2",&nbsp;within&nbsp;nth-child(odd)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_601">601</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;parseNthChild(last,&nbsp;ofType,&nbsp;arg);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_602">602</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_603">603</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_604">604</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;Evaluator&nbsp;parseNthChild(boolean&nbsp;last,&nbsp;boolean&nbsp;ofType,&nbsp;String&nbsp;arg)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_601">601</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;int&nbsp;step,&nbsp;offset;</td><td class="diff_next"></td><td class="diff_header" id="to48_605">605</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;int&nbsp;step,&nbsp;offset;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_602">602</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;("odd".equals(arg))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to48_606">606</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;("odd".equals(arg))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_607">607</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;step&nbsp;=&nbsp;2;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_608">608</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;offset&nbsp;=&nbsp;1;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_609">609</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;("even".equals(arg))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_610">610</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;step&nbsp;=&nbsp;2;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_611">611</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;offset&nbsp;=&nbsp;0;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_612">612</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_613">613</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Matcher&nbsp;stepOffsetM,&nbsp;stepM;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_614">614</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((stepOffsetM&nbsp;=&nbsp;NthStepOffset.matcher(arg)).matches())&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_615">615</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(stepOffsetM.group(3)&nbsp;!=&nbsp;null)&nbsp;//&nbsp;has&nbsp;digits,&nbsp;like&nbsp;3n+2&nbsp;or&nbsp;-3n+2</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_616">616</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;step&nbsp;=&nbsp;Integer.parseInt(stepOffsetM.group(1).replaceFirst("^\\+",&nbsp;""));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_617">617</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;//&nbsp;no&nbsp;digits,&nbsp;might&nbsp;be&nbsp;like&nbsp;n+2,&nbsp;or&nbsp;-n+2.&nbsp;if&nbsp;group(2)&nbsp;==&nbsp;"-",&nbsp;it’s&nbsp;-1;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_618">618</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;step&nbsp;=&nbsp;"-".equals(stepOffsetM.group(2))&nbsp;?&nbsp;-1&nbsp;:&nbsp;1;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_619">619</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;offset&nbsp;=</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_620">620</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;stepOffsetM.group(4)&nbsp;!=&nbsp;null&nbsp;?&nbsp;Integer.parseInt(stepOffsetM.group(4).replaceFir</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">st("^\\+",&nbsp;""))&nbsp;:&nbsp;0;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_621">621</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;((stepM&nbsp;=&nbsp;NthOffset.matcher(arg)).matches())&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_603">603</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;step&nbsp;=&nbsp;<span class="diff_chg">2</span>;</td><td class="diff_next"></td><td class="diff_header" id="to48_622">622</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;step&nbsp;=&nbsp;<span class="diff_chg">0</span>;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_604">604</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;offset&nbsp;=&nbsp;1;</span></td><td class="diff_next"></td><td class="diff_header" id="to48_623">623</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;offset&nbsp;=&nbsp;Integer.parseInt(stepM.group().replaceFirst("^\\+",&nbsp;""));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_605">605</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;("even".equals(arg))&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to48__1"></td><td class="diff_header" id="from48_606">606</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;step&nbsp;=&nbsp;2;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_607">607</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;offset&nbsp;=&nbsp;0;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_608">608</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to48_624">624</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to48__2">n</a></td><td class="diff_header" id="from48_609">609</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Matcher&nbsp;stepOffsetM,&nbsp;stepM;</span></td><td class="diff_next"><a href="#difflib_chg_to48__2">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_610">610</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((stepOffsetM&nbsp;=&nbsp;NthStepOffset.matcher(arg)).matches())&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_611">611</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(stepOffsetM.group(3)&nbsp;!=&nbsp;null)&nbsp;//&nbsp;has&nbsp;digits,&nbsp;like&nbsp;3n+2&nbsp;or&nbsp;-3n+2</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_612">612</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;step&nbsp;=&nbsp;Integer.parseInt(stepOffsetM.group(1).replaceFirst("^\\+",&nbsp;""));</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_613">613</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;//&nbsp;no&nbsp;digits,&nbsp;might&nbsp;be&nbsp;like&nbsp;n+2,&nbsp;or&nbsp;-n+2.&nbsp;if&nbsp;group(2)&nbsp;==&nbsp;"-",&nbsp;it’s&nbsp;-1;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_614">614</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;step&nbsp;=&nbsp;"-".equals(stepOffsetM.group(2))&nbsp;?&nbsp;-1&nbsp;:&nbsp;1;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_615">615</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;offset&nbsp;=</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_616">616</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;stepOffsetM.group(4)&nbsp;!=&nbsp;null&nbsp;?&nbsp;Integer.parseInt(stepOffsetM.group(4).replac</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">eFirst("^\\+",&nbsp;""))&nbsp;:&nbsp;0;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_617">617</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;((stepM&nbsp;=&nbsp;NthOffset.matcher(arg)).matches())&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_618">618</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;step&nbsp;=&nbsp;0;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_619">619</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;offset&nbsp;=&nbsp;Integer.parseInt(stepM.group().replaceFirst("^\\+",&nbsp;""));</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_620">620</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_621">621</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;new&nbsp;Selector.SelectorParseException("Could&nbsp;not&nbsp;parse&nbsp;nth-index&nbsp;'%s':&nbsp;unex</td><td class="diff_next"></td><td class="diff_header" id="to48_625">625</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;new&nbsp;Selector.SelectorParseException("Could&nbsp;not&nbsp;parse&nbsp;nth-index&nbsp;'%s':&nbsp;unexpect</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">pected&nbsp;format",&nbsp;arg);</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">ed&nbsp;format",&nbsp;arg);</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to48__2"></td><td class="diff_header" id="from48_622">622</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to48_626">626</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_623">623</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to48_627">627</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_624">624</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_628">628</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to48__top">t</a></td><td class="diff_header" id="from48_625">625</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;ofType</td><td class="diff_next"><a href="#difflib_chg_to48__top">t</a></td><td class="diff_header" id="to48_629">629</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;ofType</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_626">626</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;?&nbsp;(last&nbsp;?&nbsp;new&nbsp;Evaluator.IsNthLastOfType(step,&nbsp;offset)&nbsp;:&nbsp;new&nbsp;Evaluator.IsNthOfType(s</td><td class="diff_next"></td><td class="diff_header" id="to48_630">630</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;?&nbsp;(last&nbsp;?&nbsp;new&nbsp;Evaluator.IsNthLastOfType(step,&nbsp;offset)&nbsp;:&nbsp;new&nbsp;Evaluator.IsNthOfType(step,</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">tep,&nbsp;offset))</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;offset))</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_627">627</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;(last&nbsp;?&nbsp;new&nbsp;Evaluator.IsNthLastChild(step,&nbsp;offset)&nbsp;:&nbsp;new&nbsp;Evaluator.IsNthChild(ste</td><td class="diff_next"></td><td class="diff_header" id="to48_631">631</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;(last&nbsp;?&nbsp;new&nbsp;Evaluator.IsNthLastChild(step,&nbsp;offset)&nbsp;:&nbsp;new&nbsp;Evaluator.IsNthChild(step,&nbsp;o</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">p,&nbsp;offset));</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">ffset));</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_628">628</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to48_632">632</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_629">629</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to48_633">633</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_630">630</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Consumes&nbsp;a&nbsp;parenthesized&nbsp;argument,&nbsp;requiring&nbsp;its&nbsp;opening&nbsp;delimiter.&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to48_634">634</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Consumes&nbsp;a&nbsp;parenthesized&nbsp;argument,&nbsp;requiring&nbsp;its&nbsp;opening&nbsp;delimiter.&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from48_631">631</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;String&nbsp;consumeParens()&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to48_635">635</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;String&nbsp;consumeParens()&nbsp;{</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>12</td><td>1</td><td>-11</td></tr>
+<tr><td>Complexidade cognitiva</td><td>27</td><td>0</td><td>-27</td></tr>
+<tr><td>NCSS</td><td>25</td><td>3</td><td>-22</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>211</td><td>212</td><td>+1</td></tr>
+<tr><td>Complexidade cognitiva</td><td>159</td><td>159</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>508</td><td>510</td><td>+2</td></tr>
+<tr><td>Número de métodos</td><td>52</td><td>53</td><td>+1</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>9</td><td>9</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 1</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>parseNthChild(boolean,boolean,String)</td><td>12</td><td>27</td><td>24</td><td>CognitiveComplexity, CyclomaticComplexity</td></tr>
+</table>
+</html>

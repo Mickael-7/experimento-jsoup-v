@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S071</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S070.html>&larr; S070</a><a href=S072.html>S072 &rarr;</a></nav>
+<h1>Ficha S071</h1>
+<p><b>Método-alvo:</b> <code>TokenQueue.consumeCssIdentifier()</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/parser/TokenQueue.java</code>, linhas 353 a 395 na linha de base (commit b85c4ab2)<br><a href=classes/S071_integrada.html>Classe integrada completa</a> · <a href=classes/S071_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    public String consumeCssIdentifier() {
+        if (isEmpty()) throw new IllegalArgumentException(&quot;CSS identifier expected, but end of input found&quot;);
+
+        // Fast path for CSS identifiers that don&#x27;t contain escape sequences.
+        String identifier = reader.consumeMatching(TokenQueue::isIdent);
+        char c = current();
+        if (c != Esc &amp;&amp; c != Unicode_Null) {
+            // If we didn&#x27;t end on an Esc or a Null, we consumed the whole identifier
+            return identifier;
+        }
+
+        // An escape sequence was found. Use a StringBuilder to store the decoded CSS identifier.
+        StringBuilder out = StringUtil.borrowBuilder();
+        if (!identifier.isEmpty()) {
+            // Copy the CSS identifier up to the first escape sequence.
+            out.append(identifier);
+        }
+
+        while (!isEmpty()) {
+            c = current();
+            if (isIdent(c)) {
+                out.append(consume());
+            } else if (c == Unicode_Null) {
+                // https://www.w3.org/TR/css-syntax-3/#input-preprocessing
+                advance();
+                out.append(Replacement);
+            } else if (c == Esc) {
+                reader.mark(); // keep the backslash available if newline lookahead reaches a buffer boundary
+                advance();
+                if (!isEmpty() &amp;&amp; isNewline(current())) {
+                    // Not a valid escape sequence. This is treated as the end of the CSS identifier.
+                    reader.rewindToMark();
+                    break;
+                } else {
+                    reader.unmark();
+                    consumeCssEscapeSequenceInto(out);
+                }
+            } else {
+                break;
+            }
+        }
+        return StringUtil.releaseBuilder(out);
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    public String consumeCssIdentifier() {
+    if (isEmpty()) throw new IllegalArgumentException(&quot;CSS identifier expected, but end of input found&quot;);
+
+    String identifier = reader.consumeMatching(TokenQueue::isIdent);
+    char c = current();
+    if (c != Esc &amp;&amp; c != Unicode_Null) {
+        return identifier;
+    }
+
+    StringBuilder out = StringUtil.borrowBuilder();
+    if (!identifier.isEmpty()) {
+        out.append(identifier);
+    }
+
+    while (!isEmpty()) {
+        c = current();
+        if (isIdent(c)) {
+            out.append(consume());
+        } else if (c == Unicode_Null) {
+            advance();
+            out.append(Replacement);
+        } else if (c == Esc) {
+            reader.mark();
+            advance();
+            if (!isEmpty() &amp;&amp; isNewline(current())) {
+                reader.rewindToMark();
+                break;
+            } else {
+                reader.unmark();
+                consumeCssEscapeSequenceInto(out);
+            }
+        } else {
+            break;
+        }
+    }
+    return StringUtil.releaseBuilder(out);
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to69__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_351">351</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@see&nbsp;&lt;a&nbsp;href="https://www.w3.org/TR/css-syntax-3/#typedef-ident-token"&gt;CSS&nbsp;Syntax&nbsp;Module&nbsp;L</td><td class="diff_next"></td><td class="diff_header" id="to69_351">351</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@see&nbsp;&lt;a&nbsp;href="https://www.w3.org/TR/css-syntax-3/#typedef-ident-token"&gt;CSS&nbsp;Syntax&nbsp;Module&nbsp;L</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to69__0"></td><td class="diff_header">></td><td nowrap="nowrap">evel&nbsp;3,&nbsp;ident-token&lt;/a&gt;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">evel&nbsp;3,&nbsp;ident-token&lt;/a&gt;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_352">352</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to69_352">352</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_353">353</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;String&nbsp;consumeCssIdentifier()&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to69_353">353</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;String&nbsp;consumeCssIdentifier()&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to69__1"><a href="#difflib_chg_to69__1">n</a></td><td class="diff_header" id="from69_354">354</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isEmpty())&nbsp;throw&nbsp;new&nbsp;IllegalArgumentException("CSS&nbsp;identifier&nbsp;expected,&nbsp;but&nbsp;end&nbsp;of&nbsp;</td><td class="diff_next"><a href="#difflib_chg_to69__1">n</a></td><td class="diff_header" id="to69_354">354</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isEmpty())&nbsp;throw&nbsp;new&nbsp;IllegalArgumentException("CSS&nbsp;identifier&nbsp;expected,&nbsp;but&nbsp;end&nbsp;of&nbsp;inpu</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">input&nbsp;found");</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">t&nbsp;found");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_355">355</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to69_355">355</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to69__2">n</a></td><td class="diff_header" id="from69_356">356</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Fast&nbsp;path&nbsp;for&nbsp;CSS&nbsp;identifiers&nbsp;that&nbsp;don't&nbsp;contain&nbsp;escape&nbsp;sequences.</span></td><td class="diff_next"><a href="#difflib_chg_to69__2">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_357">357</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;identifier&nbsp;=&nbsp;reader.consumeMatching(TokenQueue::isIdent);</td><td class="diff_next"></td><td class="diff_header" id="to69_356">356</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;identifier&nbsp;=&nbsp;reader.consumeMatching(TokenQueue::isIdent);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_358">358</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;c&nbsp;=&nbsp;current();</td><td class="diff_next"></td><td class="diff_header" id="to69_357">357</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;c&nbsp;=&nbsp;current();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_359">359</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(c&nbsp;!=&nbsp;Esc&nbsp;&amp;&amp;&nbsp;c&nbsp;!=&nbsp;Unicode_Null)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to69_358">358</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(c&nbsp;!=&nbsp;Esc&nbsp;&amp;&amp;&nbsp;c&nbsp;!=&nbsp;Unicode_Null)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_360">360</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;we&nbsp;didn't&nbsp;end&nbsp;on&nbsp;an&nbsp;Esc&nbsp;or&nbsp;a&nbsp;Null,&nbsp;we&nbsp;consumed&nbsp;the&nbsp;whole&nbsp;identifier</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to69__2"></td><td class="diff_header" id="from69_361">361</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;identifier;</td><td class="diff_next"></td><td class="diff_header" id="to69_359">359</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;identifier;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_362">362</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to69_360">360</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_363">363</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to69_361">361</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to69__3">n</a></td><td class="diff_header" id="from69_364">364</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;An&nbsp;escape&nbsp;sequence&nbsp;was&nbsp;found.&nbsp;Use&nbsp;a&nbsp;StringBuilder&nbsp;to&nbsp;store&nbsp;the&nbsp;decoded&nbsp;CSS&nbsp;identifie</span></td><td class="diff_next"><a href="#difflib_chg_to69__3">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">r.</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_365">365</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;StringBuilder&nbsp;out&nbsp;=&nbsp;StringUtil.borrowBuilder();</td><td class="diff_next"></td><td class="diff_header" id="to69_362">362</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;StringBuilder&nbsp;out&nbsp;=&nbsp;StringUtil.borrowBuilder();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_366">366</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!identifier.isEmpty())&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to69_363">363</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!identifier.isEmpty())&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_367">367</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Copy&nbsp;the&nbsp;CSS&nbsp;identifier&nbsp;up&nbsp;to&nbsp;the&nbsp;first&nbsp;escape&nbsp;sequence.</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to69__3"></td><td class="diff_header" id="from69_368">368</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.append(identifier);</td><td class="diff_next"></td><td class="diff_header" id="to69_364">364</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.append(identifier);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_369">369</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to69_365">365</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_370">370</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to69_366">366</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to69__4">n</a></td><td class="diff_header" id="from69_371">371</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(!isEmpty())&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to69__4">n</a></td><td class="diff_header" id="to69_367">367</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(!isEmpty())&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_372">372</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c&nbsp;=&nbsp;current();</td><td class="diff_next"></td><td class="diff_header" id="to69_368">368</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c&nbsp;=&nbsp;current();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_373">373</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isIdent(c))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to69_369">369</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isIdent(c))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_374">374</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.append(consume());</td><td class="diff_next"></td><td class="diff_header" id="to69_370">370</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.append(consume());</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_375">375</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;Unicode_Null)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to69_371">371</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;Unicode_Null)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_376">376</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;https://www.w3.org/TR/css-syntax-3/#input-preprocessing</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_377">377</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;advance();</td><td class="diff_next"></td><td class="diff_header" id="to69_372">372</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;advance();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_378">378</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.append(Replacement);</td><td class="diff_next"></td><td class="diff_header" id="to69_373">373</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.append(Replacement);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_379">379</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;Esc)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to69_374">374</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;Esc)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_380">380</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reader.mark();&nbsp;//&nbsp;keep&nbsp;the&nbsp;backslash&nbsp;available&nbsp;if&nbsp;newline&nbsp;lookahead&nbsp;reaches&nbsp;a&nbsp;b</span></td><td class="diff_next"></td><td class="diff_header" id="to69_375">375</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reader.mark();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">uffer&nbsp;boundary</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_381">381</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;advance();</td><td class="diff_next"></td><td class="diff_header" id="to69_376">376</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;advance();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_382">382</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isEmpty()&nbsp;&amp;&amp;&nbsp;isNewline(current()))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to69_377">377</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isEmpty()&nbsp;&amp;&amp;&nbsp;isNewline(current()))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_383">383</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Not&nbsp;a&nbsp;valid&nbsp;escape&nbsp;sequence.&nbsp;This&nbsp;is&nbsp;treated&nbsp;as&nbsp;the&nbsp;end&nbsp;of&nbsp;the&nbsp;CSS&nbsp;ident</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">ifier.</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_384">384</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reader.rewindToMark();</td><td class="diff_next"></td><td class="diff_header" id="to69_378">378</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reader.rewindToMark();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_385">385</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_386">386</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_387">387</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reader.unmark();</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_388">388</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;consumeCssEscapeSequenceInto(out);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to69__4"></td><td class="diff_header" id="from69_389">389</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_390">390</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_391">391</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</td><td class="diff_next"></td><td class="diff_header" id="to69_379">379</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to69__top">t</a></td><td class="diff_header" id="from69_392">392</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"><a href="#difflib_chg_to69__top">t</a></td><td class="diff_header" id="to69_380">380</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<span class="diff_add">&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to69_381">381</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reader.unmark();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to69_382">382</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;consumeCssEscapeSequenceInto(out);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_393">393</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to69_383">383</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to69_384">384</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to69_385">385</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to69_386">386</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to69_387">387</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_394">394</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;StringUtil.releaseBuilder(out);</td><td class="diff_next"></td><td class="diff_header" id="to69_388">388</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;StringUtil.releaseBuilder(out);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_395">395</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to69_389">389</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_396">396</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to69_390">390</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_397">397</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to69_391">391</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from69_398">398</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Consume&nbsp;a&nbsp;quoted&nbsp;CSS&nbsp;string&nbsp;or&nbsp;an&nbsp;unquoted&nbsp;CSS&nbsp;identifier,&nbsp;resolving&nbsp;escapes&nbsp;and&nbsp;removing&nbsp;</td><td class="diff_next"></td><td class="diff_header" id="to69_392">392</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Consume&nbsp;a&nbsp;quoted&nbsp;CSS&nbsp;string&nbsp;or&nbsp;an&nbsp;unquoted&nbsp;CSS&nbsp;identifier,&nbsp;resolving&nbsp;escapes&nbsp;and&nbsp;removing&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">surrounding&nbsp;quotes.</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">surrounding&nbsp;quotes.</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>12</td><td>12</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>16</td><td>16</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>31</td><td>31</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>125</td><td>125</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>156</td><td>156</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>293</td><td>293</td><td>+0</td></tr>
+<tr><td>Número de métodos</td><td>40</td><td>40</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>10</td><td>10</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

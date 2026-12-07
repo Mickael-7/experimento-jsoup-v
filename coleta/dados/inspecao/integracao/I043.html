@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I043</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I042.html>&larr; I042</a><a href=I044.html>I044 &rarr;</a></nav>
+<h1>Conferência da integração: I043</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|Entities.doEscape@195|generico|r2</code><br><b>Método-alvo:</b> <code>Entities.doEscape(String,QuietAppendable,EscapeMode,Charset,int)</code><br><b>Decisão do script:</b> sem_efeito</p>
+<p class=aviso><b>Pergunta:</b> A integração está correta? Isto é, o método-alvo e os métodos novos na classe integrada reproduzem fielmente o código da resposta, sem perdas, duplicações ou trechos inseridos no lugar errado.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>3953</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>1295 / 2048</td></tr><tr><td>Tokens do método original</td><td>286</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	integrado
+alvo	Entities#doEscape(String,QuietAppendable,EscapeMode,Charset,int)
+forma_resposta	membros
+candidatos	1
+metodos_novos	2
+membros_existentes_ignorados	1
+novo	appendEscaped(int,QuietAppendable,int,int,EscapeMode,CoreCharset,CharsetEncoder)
+novo	appendEncoded(QuietAppendable,EscapeMode,int,int)
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>private static void doEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int options) {
+    final CoreCharset coreCharset = CoreCharset.byName(charset.name());
+    final CharsetEncoder fallback = encoderFor(charset);
+    final int length = data.length();
+
+    int codePoint;
+    boolean lastWasWhite = false;
+    boolean reachedNonWhite = false;
+    boolean skipped = false;
+    int startOffset = 0;
+    for (int offset = 0; offset &lt; length; offset += Character.charCount(codePoint)) {
+        codePoint = data.codePointAt(offset);
+
+        if ((options &amp; Normalise) != 0) {
+            if (StringUtil.isWhitespace(codePoint)) {
+                if ((options &amp; TrimLeading) != 0 &amp;&amp; !reachedNonWhite) {
+                    startOffset = offset + 1;
+                    continue;
+                }
+                if (lastWasWhite) continue;
+                if ((options &amp; TrimTrailing) != 0) {
+                    skipped = true;
+                    continue;
+                }
+                accum.append(&#x27; &#x27;);
+                lastWasWhite = true;
+                continue;
+            } else {
+                lastWasWhite = false;
+                reachedNonWhite = true;
+                if (skipped) {
+                    accum.append(&#x27; &#x27;); // wasn&#x27;t the end, so need to place a normalized space
+                    skipped = false;
+                }
+            }
+        }
+        appendEscaped(codePoint, accum, startOffset, options, mode, coreCharset, fallback);
+        startOffset = offset + Character.charCount(codePoint);
+    }
+}
+
+private static void appendEscaped(int codePoint, QuietAppendable accum, int startOffset, int options, EscapeMode escapeMode,
+    CoreCharset coreCharset, CharsetEncoder fallback) {
+    // specific character range for xml 1.0; drop (not encode) if so
+    if (EscapeMode.xhtml == escapeMode &amp;&amp; !isValidXmlChar(codePoint)) {
+        return;
+    }
+
+    final char c = (char) codePoint;
+    if (codePoint &lt; Character.MIN_SUPPLEMENTARY_CODE_POINT) {
+        // html specific and required escapes:
+        switch (c) {
+            case &#x27;&amp;&#x27;:
+                accum.append(&quot;&amp;amp;&quot;);
+                break;
+            case 0xA0:
+                appendNbsp(accum, escapeMode);
+                break;
+            case &#x27;&lt;&#x27;:
+                accum.append(&quot;&amp;lt;&quot;);
+                break;
+            case &#x27;&gt;&#x27;:
+                accum.append(&quot;&amp;gt;&quot;);
+                break;
+            case &#x27;&quot;&#x27;:
+                if ((options &amp; ForAttribute) != 0) accum.append(&quot;&amp;quot;&quot;);
+                else accum.append(c);
+                break;
+            case &#x27;\&#x27;&#x27;:
+                // special case for the Entities.escape(string) method when we are maximally escaping. Otherwise, because we output attributes in &quot;&quot;, there&#x27;s no need to escape.
+                appendApos(accum, options, escapeMode);
+                break;
+            // we escape ascii control &lt;x20 (other than tab, line-feed, carriage return) for XML compliance (required) and HTML ease of reading (not required) - https://www.w3.org/TR/xml/#charsets
+            case 0x9:
+            case 0xA:
+            case 0xD:
+                accum.append(c);
+                break;
+            default:
+                if (c &lt; 0x20 || !canEncode(coreCharset, codePoint, fallback)) appendEncoded(accum, escapeMode, codePoint, startOffset);
+                else accum.append(c);
+        }
+    } else {
+        if (canEncode(coreCharset, codePoint, fallback)) {
+            // reads into charBuf - we go through these steps to avoid GC objects as much as possible (would be a new String and a new char[2] for each character)
+            char[] chars = charBuf.get();
+            int len = Character.toChars(codePoint, chars, 0);
+            accum.append(chars, 0, len);
+        } else {
+            appendEncoded(accum, escapeMode, codePoint, startOffset);
+        }
+    }
+}
+
+private static void appendEncoded(QuietAppendable accum, EscapeMode escapeMode, int codePoint, int startOffset) {
+    final String name = escapeMode.nameForCodepoint(codePoint);
+    if (!emptyName.equals(name)) // ok for identity check
+        accum.append(&#x27;&amp;&#x27;).append(name).append(&#x27;;&#x27;);
+    else
+        accum.append(&quot;&amp;#x&quot;).append(Integer.toHexString(codePoint)).append(&#x27;;&#x27;);
+}
+
+private static boolean canEncode(final CoreCharset charset, final int codePoint, final CharsetEncoder fallback) {
+    // todo add more charset tests if impacted by Android&#x27;s bad perf in canEncode
+    switch (charset) {
+        case ascii:
+            return codePoint &lt; 0x80;
+        case utf:
+            // reject unpaired UTF-16 surrogate code units; valid supplementary code points are outside this range
+            return codePoint &lt; Character.MIN_SURROGATE || codePoint &gt; Character.MAX_SURROGATE;
+        default:
+            if (codePoint &lt; Character.MIN_SUPPLEMENTARY_CODE_POINT)
+                return fallback.canEncode((char) codePoint);
+
+            // check the complete UTF-16 pair; checking only the low 16 bits could accept an unencodable code point
+            char[] chars = charBuf.get();
+            int len = Character.toChars(codePoint, chars, 0);
+            return fallback.canEncode(CharBuffer.wrap(chars, 0, len));
+    }
+}</pre>
+<h2>Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+
+    <table class="diff" id="difflib_chg_to2__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_193">193</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to2_193">193</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to2__0"></td><td class="diff_header" id="from2_194">194</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_194">194</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_195">195</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;void&nbsp;doEscape(String&nbsp;data,&nbsp;QuietAppendable&nbsp;accum,&nbsp;EscapeMode&nbsp;mode,&nbsp;Charset&nbsp;c</td><td class="diff_next"></td><td class="diff_header" id="to2_195">195</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;void&nbsp;doEscape(String&nbsp;data,&nbsp;QuietAppendable&nbsp;accum,&nbsp;EscapeMode&nbsp;mode,&nbsp;Charset&nbsp;c</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">harset,&nbsp;int&nbsp;options)&nbsp;{</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">harset,&nbsp;int&nbsp;options)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to2__1">n</a></td><td class="diff_header" id="from2_196">196</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;CoreCharset&nbsp;coreCharset&nbsp;=&nbsp;CoreCharset.byName(charset.name());</td><td class="diff_next"><a href="#difflib_chg_to2__1">n</a></td><td class="diff_header" id="to2_196">196</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;CoreCharset&nbsp;coreCharset&nbsp;=&nbsp;CoreCharset.byName(charset.name());</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to2__1"></td><td class="diff_header" id="from2_197">197</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;CharsetEncoder&nbsp;fallback&nbsp;=&nbsp;encoderFor(charset);</td><td class="diff_next"></td><td class="diff_header" id="to2_197">197</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;CharsetEncoder&nbsp;fallback&nbsp;=&nbsp;encoderFor(charset);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_198">198</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;int&nbsp;length&nbsp;=&nbsp;data.length();</td><td class="diff_next"></td><td class="diff_header" id="to2_198">198</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;int&nbsp;length&nbsp;=&nbsp;data.length();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_199">199</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_199">199</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to2__2">n</a></td><td class="diff_header" id="from2_200">200</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;codePoint;</td><td class="diff_next"><a href="#difflib_chg_to2__2">n</a></td><td class="diff_header" id="to2_200">200</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;codePoint;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_201">201</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;lastWasWhite&nbsp;=&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to2_201">201</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;lastWasWhite&nbsp;=&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_202">202</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;reachedNonWhite&nbsp;=&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to2_202">202</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;reachedNonWhite&nbsp;=&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_203">203</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;skipped&nbsp;=&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to2_203">203</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;skipped&nbsp;=&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_204">204</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;startOffset&nbsp;=&nbsp;0;</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to2__2"></td><td class="diff_header" id="from2_204">204</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;offset&nbsp;=&nbsp;0;&nbsp;offset&nbsp;&lt;&nbsp;length;&nbsp;offset&nbsp;+=&nbsp;Character.charCount(codePoint))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to2_205">205</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;offset&nbsp;=&nbsp;0;&nbsp;offset&nbsp;&lt;&nbsp;length;&nbsp;offset&nbsp;+=&nbsp;Character.charCount(codePoint))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_205">205</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;codePoint&nbsp;=&nbsp;data.codePointAt(offset);</td><td class="diff_next"></td><td class="diff_header" id="to2_206">206</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;codePoint&nbsp;=&nbsp;data.codePointAt(offset);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_206">206</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_207">207</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to2__3">n</a></td><td class="diff_header" id="from2_207">207</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((options&nbsp;&amp;&nbsp;Normalise)&nbsp;!=&nbsp;0)&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to2__3">n</a></td><td class="diff_header" id="to2_208">208</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((options&nbsp;&amp;&nbsp;Normalise)&nbsp;!=&nbsp;0)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_208">208</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(StringUtil.isWhitespace(codePoint))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to2_209">209</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(StringUtil.isWhitespace(codePoint))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_209">209</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((options&nbsp;&amp;&nbsp;TrimLeading)&nbsp;!=&nbsp;0&nbsp;&amp;&amp;&nbsp;!reachedNonWhite)&nbsp;<span class="diff_chg">continue;</span></td><td class="diff_next"></td><td class="diff_header" id="to2_210">210</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((options&nbsp;&amp;&nbsp;TrimLeading)&nbsp;!=&nbsp;0&nbsp;&amp;&amp;&nbsp;!reachedNonWhite)&nbsp;<span class="diff_chg">{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_210">210</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(lastWasWhite)&nbsp;continue;</span></td><td class="diff_next"></td><td class="diff_header" id="to2_211">211</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;startOffset&nbsp;=&nbsp;offset&nbsp;+&nbsp;1;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_211">211</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((options&nbsp;&amp;&nbsp;TrimTrailing)&nbsp;!=&nbsp;0)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_212">212</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;skipped&nbsp;=&nbsp;true;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_213">213</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;continue;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_214">214</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to2__3"></td><td class="diff_header" id="from2_215">215</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append('&nbsp;');</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_216">216</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lastWasWhite&nbsp;=&nbsp;true;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_217">217</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;continue;</td><td class="diff_next"></td><td class="diff_header" id="to2_212">212</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;continue;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to2__4">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to2__4">n</a></td><td class="diff_header" id="to2_213">213</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_214">214</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(lastWasWhite)&nbsp;continue;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_215">215</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((options&nbsp;&amp;&nbsp;TrimTrailing)&nbsp;!=&nbsp;0)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_216">216</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;skipped&nbsp;=&nbsp;true;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_217">217</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;continue;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_218">218</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_219">219</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append('&nbsp;');</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_220">220</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lastWasWhite&nbsp;=&nbsp;true;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_221">221</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;continue;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_218">218</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to2_222">222</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_219">219</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lastWasWhite&nbsp;=&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to2_223">223</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lastWasWhite&nbsp;=&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_220">220</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reachedNonWhite&nbsp;=&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to2_224">224</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reachedNonWhite&nbsp;=&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_221">221</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(skipped)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to2_225">225</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(skipped)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_222">222</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append('&nbsp;');&nbsp;//&nbsp;wasn't&nbsp;the&nbsp;end,&nbsp;so&nbsp;need&nbsp;to&nbsp;place&nbsp;a&nbsp;normalized&nbsp;spa</td><td class="diff_next"></td><td class="diff_header" id="to2_226">226</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append('&nbsp;');&nbsp;//&nbsp;wasn't&nbsp;the&nbsp;end,&nbsp;so&nbsp;need&nbsp;to&nbsp;place&nbsp;a&nbsp;normalized&nbsp;space</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">ce</td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_223">223</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;skipped&nbsp;=&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to2_227">227</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;skipped&nbsp;=&nbsp;false;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to2__4"></td><td class="diff_header" id="from2_224">224</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_225">225</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to2_228">228</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_226">226</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to2_229">229</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to2__5">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to2__5">n</a></td><td class="diff_header" id="to2_230">230</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to2__5"></td><td class="diff_header" id="from2_227">227</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;appendEscaped(codePoint,&nbsp;accum,&nbsp;options,&nbsp;mode,&nbsp;coreCharset,&nbsp;fallback);</td><td class="diff_next"></td><td class="diff_header" id="to2_231">231</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;appendEscaped(codePoint,&nbsp;accum,<span class="diff_add">&nbsp;startOffset,</span>&nbsp;options,&nbsp;mode,&nbsp;coreCharset,&nbsp;fallback);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_228">228</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to2_232">232</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;startOffset&nbsp;=&nbsp;offset&nbsp;+&nbsp;Character.charCount(codePoint);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_229">229</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to2_233">233</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to2__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to2__top">t</a></td><td class="diff_header" id="to2_234">234</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_235">235</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_236">236</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;void&nbsp;appendEscaped(int&nbsp;codePoint,&nbsp;QuietAppendable&nbsp;accum,&nbsp;int&nbsp;startOffset,&nbsp;in</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">t&nbsp;options,&nbsp;EscapeMode&nbsp;escapeMode,</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_237">237</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;CoreCharset&nbsp;coreCharset,&nbsp;CharsetEncoder&nbsp;fallback)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_238">238</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;specific&nbsp;character&nbsp;range&nbsp;for&nbsp;xml&nbsp;1.0;&nbsp;drop&nbsp;(not&nbsp;encode)&nbsp;if&nbsp;so</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_239">239</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(EscapeMode.xhtml&nbsp;==&nbsp;escapeMode&nbsp;&amp;&amp;&nbsp;!isValidXmlChar(codePoint))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_240">240</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_241">241</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_242">242</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_243">243</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;char&nbsp;c&nbsp;=&nbsp;(char)&nbsp;codePoint;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_244">244</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(codePoint&nbsp;&lt;&nbsp;Character.MIN_SUPPLEMENTARY_CODE_POINT)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_245">245</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;html&nbsp;specific&nbsp;and&nbsp;required&nbsp;escapes:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_246">246</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch&nbsp;(c)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_247">247</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;'&amp;':</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_248">248</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&amp;amp;");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_249">249</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_250">250</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;0xA0:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_251">251</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;appendNbsp(accum,&nbsp;escapeMode);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_252">252</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_253">253</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;'&lt;':</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_254">254</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&amp;lt;");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_255">255</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_256">256</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;'&gt;':</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_257">257</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&amp;gt;");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_258">258</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_259">259</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;'"':</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_260">260</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;((options&nbsp;&amp;&nbsp;ForAttribute)&nbsp;!=&nbsp;0)&nbsp;accum.append("&amp;quot;");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_261">261</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;accum.append(c);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_262">262</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_263">263</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;'\'':</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_264">264</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;special&nbsp;case&nbsp;for&nbsp;the&nbsp;Entities.escape(string)&nbsp;method&nbsp;when&nbsp;we&nbsp;are&nbsp;maximally&nbsp;es</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">caping.&nbsp;Otherwise,&nbsp;because&nbsp;we&nbsp;output&nbsp;attributes&nbsp;in&nbsp;"",&nbsp;there's&nbsp;no&nbsp;need&nbsp;to&nbsp;escape.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_265">265</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;appendApos(accum,&nbsp;options,&nbsp;escapeMode);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_266">266</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_267">267</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;we&nbsp;escape&nbsp;ascii&nbsp;control&nbsp;&lt;x20&nbsp;(other&nbsp;than&nbsp;tab,&nbsp;line-feed,&nbsp;carriage&nbsp;return)&nbsp;for&nbsp;XM</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">L&nbsp;compliance&nbsp;(required)&nbsp;and&nbsp;HTML&nbsp;ease&nbsp;of&nbsp;reading&nbsp;(not&nbsp;required)&nbsp;-&nbsp;https://www.w3.org/TR/xml/#ch</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">arsets</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_268">268</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;0x9:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_269">269</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;0xA:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_270">270</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;0xD:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_271">271</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append(c);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_272">272</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_273">273</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_274">274</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(c&nbsp;&lt;&nbsp;0x20&nbsp;||&nbsp;!canEncode(coreCharset,&nbsp;codePoint,&nbsp;fallback))&nbsp;appendEncoded(acc</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">um,&nbsp;escapeMode,&nbsp;codePoint,&nbsp;startOffset);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_275">275</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;accum.append(c);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_276">276</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_277">277</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_278">278</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(canEncode(coreCharset,&nbsp;codePoint,&nbsp;fallback))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_279">279</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;reads&nbsp;into&nbsp;charBuf&nbsp;-&nbsp;we&nbsp;go&nbsp;through&nbsp;these&nbsp;steps&nbsp;to&nbsp;avoid&nbsp;GC&nbsp;objects&nbsp;as&nbsp;much&nbsp;as&nbsp;po</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">ssible&nbsp;(would&nbsp;be&nbsp;a&nbsp;new&nbsp;String&nbsp;and&nbsp;a&nbsp;new&nbsp;char[2]&nbsp;for&nbsp;each&nbsp;character)</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_280">280</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;char[]&nbsp;chars&nbsp;=&nbsp;charBuf.get();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_281">281</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;len&nbsp;=&nbsp;Character.toChars(codePoint,&nbsp;chars,&nbsp;0);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_282">282</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append(chars,&nbsp;0,&nbsp;len);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_283">283</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_284">284</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;appendEncoded(accum,&nbsp;escapeMode,&nbsp;codePoint,&nbsp;startOffset);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_285">285</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_286">286</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_287">287</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_288">288</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_289">289</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;void&nbsp;appendEncoded(QuietAppendable&nbsp;accum,&nbsp;EscapeMode&nbsp;escapeMode,&nbsp;int&nbsp;codePoi</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">nt,&nbsp;int&nbsp;startOffset)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_290">290</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;String&nbsp;name&nbsp;=&nbsp;escapeMode.nameForCodepoint(codePoint);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_291">291</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!emptyName.equals(name))&nbsp;//&nbsp;ok&nbsp;for&nbsp;identity&nbsp;check</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_292">292</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append('&amp;').append(name).append(';');</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_293">293</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;else</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_294">294</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&amp;#x").append(Integer.toHexString(codePoint)).append(';');</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_295">295</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_230">230</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to2_296">296</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_231">231</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;void&nbsp;appendEscaped(int&nbsp;codePoint,&nbsp;QuietAppendable&nbsp;accum,&nbsp;int&nbsp;options,&nbsp;Escape</td><td class="diff_next"></td><td class="diff_header" id="to2_297">297</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;void&nbsp;appendEscaped(int&nbsp;codePoint,&nbsp;QuietAppendable&nbsp;accum,&nbsp;int&nbsp;options,&nbsp;Escape</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">Mode&nbsp;escapeMode,</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">Mode&nbsp;escapeMode,</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from2_232">232</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CoreCharset&nbsp;coreCharset,&nbsp;CharsetEncoder&nbsp;fallback)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to2_298">298</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CoreCharset&nbsp;coreCharset,&nbsp;CharsetEncoder&nbsp;fallback)&nbsp;{</td></tr>
+        </tbody>
+    </table>
+<h2>Resposta bruta do modelo</h2>
+<pre>Aqui está o método `doEscape` refatorado:
+
+```java
+private static void doEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int options) {
+    final CoreCharset coreCharset = CoreCharset.byName(charset.name());
+    final CharsetEncoder fallback = encoderFor(charset);
+    final int length = data.length();
+
+    int codePoint;
+    boolean lastWasWhite = false;
+    boolean reachedNonWhite = false;
+    boolean skipped = false;
+    int startOffset = 0;
+    for (int offset = 0; offset &lt; length; offset += Character.charCount(codePoint)) {
+        codePoint = data.codePointAt(offset);
+
+        if ((options &amp; Normalise) != 0) {
+            if (StringUtil.isWhitespace(codePoint)) {
+                if ((options &amp; TrimLeading) != 0 &amp;&amp; !reachedNonWhite) {
+                    startOffset = offset + 1;
+                    continue;
+                }
+                if (lastWasWhite) continue;
+                if ((options &amp; TrimTrailing) != 0) {
+                    skipped = true;
+                    continue;
+                }
+                accum.append(&#x27; &#x27;);
+                lastWasWhite = true;
+                continue;
+            } else {
+                lastWasWhite = false;
+                reachedNonWhite = true;
+                if (skipped) {
+                    accum.append(&#x27; &#x27;); // wasn&#x27;t the end, so need to place a normalized space
+                    skipped = false;
+                }
+            }
+        }
+        appendEscaped(codePoint, accum, startOffset, options, mode, coreCharset, fallback);
+        startOffset = offset + Character.charCount(codePoint);
+    }
+}
+```
+
+E aqui está o método `appendEscaped` refatorado:
+
+```java
+private static void appendEscaped(int codePoint, QuietAppendable accum, int startOffset, int options, EscapeMode escapeMode,
+    CoreCharset coreCharset, CharsetEncoder fallback) {
+    // specific character range for xml 1.0; drop (not encode) if so
+    if (EscapeMode.xhtml == escapeMode &amp;&amp; !isValidXmlChar(codePoint)) {
+        return;
+    }
+
+    final char c = (char) codePoint;
+    if (codePoint &lt; Character.MIN_SUPPLEMENTARY_CODE_POINT) {
+        // html specific and required escapes:
+        switch (c) {
+            case &#x27;&amp;&#x27;:
+                accum.append(&quot;&amp;amp;&quot;);
+                break;
+            case 0xA0:
+                appendNbsp(accum, escapeMode);
+                break;
+            case &#x27;&lt;&#x27;:
+                accum.append(&quot;&amp;lt;&quot;);
+                break;
+            case &#x27;&gt;&#x27;:
+                accum.append(&quot;&amp;gt;&quot;);
+                break;
+            case &#x27;&quot;&#x27;:
+                if ((options &amp; ForAttribute) != 0) accum.append(&quot;&amp;quot;&quot;);
+                else accum.append(c);
+                break;
+            case &#x27;\&#x27;&#x27;:
+                // special case for the Entities.escape(string) method when we are maximally escaping. Otherwise, because we output attributes in &quot;&quot;, there&#x27;s no need to escape.
+                appendApos(accum, options, escapeMode);
+                break;
+            // we escape ascii control &lt;x20 (other than tab, line-feed, carriage return) for XML compliance (required) and HTML ease of reading (not required) - https://www.w3.org/TR/xml/#charsets
+            case 0x9:
+            case 0xA:
+            case 0xD:
+                accum.append(c);
+                break;
+            default:
+                if (c &lt; 0x20 || !canEncode(coreCharset, codePoint, fallback)) appendEncoded(accum, escapeMode, codePoint, startOffset);
+                else accum.append(c);
+        }
+    } else {
+        if (canEncode(coreCharset, codePoint, fallback)) {
+            // reads into charBuf - we go through these steps to avoid GC objects as much as possible (would be a new String and a new char[2] for each character)
+            char[] chars = charBuf.get();
+            int len = Character.toChars(codePoint, chars, 0);
+            accum.append(chars, 0, len);
+        } else {
+            appendEncoded(accum, escapeMode, codePoint, startOffset);
+        }
+    }
+}
+```
+
+E aqui está o método `appendEncoded` refatorado:
+
+```java
+private static void appendEncoded(QuietAppendable accum, EscapeMode escapeMode, int codePoint, int startOffset) {
+    final String name = escapeMode.nameForCodepoint(codePoint);
+    if (!emptyName.equals(name)) // ok for identity check
+        accum.append(&#x27;&amp;&#x27;).append(name).append(&#x27;;&#x27;);
+    else
+        accum.append(&quot;&amp;#x&quot;).append(Integer.toHexString(codePoint)).append(&#x27;;&#x27;);
+}
+```
+
+E aqui está o método `canEncode` refatorado (não foi necessário refatorar, mas é um bom momento para revisar a lógica):
+
+```java
+private static boolean canEncode(final CoreCharset charset, final int codePoint, final CharsetEncoder fallback) {
+    // todo add more charset tests if impacted by Android&#x27;s bad perf in canEncode
+    switch (charset) {
+        case ascii:
+            return codePoint &lt; 0x80;
+        case utf:
+            // reject unpaired UTF-16 surrogate code units; valid supplementary code points are outside this range
+            return codePoint &lt; Character.MIN_SURROGATE || codePoint &gt; Character.MAX_SURROGATE;
+        default:
+            if (codePoint &lt; Character.MIN_SUPPLEMENTARY_CODE_POINT)
+                return fallback.canEncode((char) codePoint);
+
+            // check the complete UTF-16 pair; checking only the low 16 bits could accept an unencodable code point
+            char[] chars = charBuf.get();
+            int len = Character.toChars(codePoint, chars, 0);
+            return fallback.canEncode(CharBuffer.wrap(chars, 0, len));
+    }
+}
+```
+
+Essas alterações melhoraram a legibilidade do código e também permitiram uma melhor otimização do desempenho, pois agora o método `doEscape` pode ser chamado com um índice de início para a próxima iteração, o que pode ser útil em alguns casos. Além disso, as alterações no método `appendEscaped` melhoraram a lógica de escape de caracteres e reduziram a complexidade do código.</pre>
+</html>

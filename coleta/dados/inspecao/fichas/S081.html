@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S081</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S080.html>&larr; S080</a><a href=S082.html>S082 &rarr;</a></nav>
+<h1>Ficha S081</h1>
+<p><b>Método-alvo:</b> <code>LegacyQueryParser.tryCssAttribute(TokenQueue,String)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/select/LegacyQueryParser.java</code>, linhas 38 a 64 na linha de base (commit b85c4ab2)<br><a href=classes/S081_integrada.html>Classe integrada completa</a> · <a href=classes/S081_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    private static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {
+        String attribute;
+        try {
+            attribute = QueryParser.peekCssAttribute(query, tq.pos(), false);
+        } catch (Selector.SelectorParseException e) {
+            return null; // raw regexes may contain delimiters that aren&#x27;t balanced CSS
+        }
+        try (TokenQueue probe = new TokenQueue(attribute)) {
+            probe.consumeToAny(AttributeOperators);
+            boolean dashPrefix = probe.matches(&quot;|=&quot;);
+            if (probe.matches(&quot;~=&quot;) || !(dashPrefix || LegacyMatching.hasAttributeFlag(attribute))) return null;
+
+            try (TokenQueue css = new TokenQueue(attribute)) {
+                Evaluator eval = QueryParser.cssAttribute(css, false);
+                if (dashPrefix || eval instanceof Evaluator.AttributeKeyPair &amp;&amp;
+                    ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {
+                    QueryParser.consumeAttribute(tq, attribute);
+                    return eval;
+                }
+                // [attr= i] has no flag; preserve the leading space in its legacy value
+            } catch (IllegalArgumentException e) {
+                if (dashPrefix) throw e;
+                // a trailing i or s may be part of an unquoted legacy value
+            }
+        }
+        return null;
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    private static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {
+    String attribute;
+    try {
+        attribute = QueryParser.peekCssAttribute(query, tq.pos(), false);
+    } catch (Selector.SelectorParseException e) {
+        return null; // raw regexes may contain delimiters that aren&#x27;t balanced CSS
+    }
+
+    if (attribute == null) {
+        return null;
+    }
+
+    try (TokenQueue probe = new TokenQueue(attribute)) {
+        probe.consumeToAny(AttributeOperators);
+        boolean dashPrefix = probe.matches(&quot;|=&quot;);
+        if (probe.matches(&quot;~=&quot;) || !(dashPrefix || LegacyMatching.hasAttributeFlag(attribute))) {
+            return null;
+        }
+
+        try (TokenQueue css = new TokenQueue(attribute)) {
+            Evaluator eval = QueryParser.cssAttribute(css, false);
+            if (dashPrefix || eval instanceof Evaluator.AttributeKeyPair &amp;&amp;
+                ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {
+                QueryParser.consumeAttribute(tq, attribute);
+                return eval;
+            }
+            // [attr= i] has no flag; preserve the leading space in its legacy value
+        } catch (IllegalArgumentException e) {
+            if (dashPrefix) {
+                throw e;
+            }
+            // a trailing i or s may be part of an unquoted legacy value
+        }
+    }
+    return null;
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to79__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_36">36</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_36">36</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to79__0"></td><td class="diff_header" id="from79_37">37</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Tries&nbsp;CSS&nbsp;case&nbsp;flags&nbsp;or&nbsp;{@code&nbsp;|=},&nbsp;leaving&nbsp;the&nbsp;query&nbsp;untouched&nbsp;if&nbsp;legacy&nbsp;parsing&nbsp;is&nbsp;ne</td><td class="diff_next"></td><td class="diff_header" id="to79_37">37</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Tries&nbsp;CSS&nbsp;case&nbsp;flags&nbsp;or&nbsp;{@code&nbsp;|=},&nbsp;leaving&nbsp;the&nbsp;query&nbsp;untouched&nbsp;if&nbsp;legacy&nbsp;parsing&nbsp;is&nbsp;ne</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">eded.&nbsp;*/</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">eded.&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_38">38</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;@Nullable&nbsp;Evaluator&nbsp;tryCssAttribute(TokenQueue&nbsp;tq,&nbsp;String&nbsp;query)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to79_38">38</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;@Nullable&nbsp;Evaluator&nbsp;tryCssAttribute(TokenQueue&nbsp;tq,&nbsp;String&nbsp;query)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to79__1">n</a></td><td class="diff_header" id="from79_39">39</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;attribute;</td><td class="diff_next"><a href="#difflib_chg_to79__1">n</a></td><td class="diff_header" id="to79_39">39</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;attribute;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_40">40</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to79_40">40</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_41">41</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;attribute&nbsp;=&nbsp;QueryParser.peekCssAttribute(query,&nbsp;tq.pos(),&nbsp;false);</td><td class="diff_next"></td><td class="diff_header" id="to79_41">41</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;attribute&nbsp;=&nbsp;QueryParser.peekCssAttribute(query,&nbsp;tq.pos(),&nbsp;false);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_42">42</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;catch&nbsp;(Selector.SelectorParseException&nbsp;e)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to79_42">42</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;catch&nbsp;(Selector.SelectorParseException&nbsp;e)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_43">43</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;null;&nbsp;//&nbsp;raw&nbsp;regexes&nbsp;may&nbsp;contain&nbsp;delimiters&nbsp;that&nbsp;aren't&nbsp;balanced&nbsp;CSS</td><td class="diff_next"></td><td class="diff_header" id="to79_43">43</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;null;&nbsp;//&nbsp;raw&nbsp;regexes&nbsp;may&nbsp;contain&nbsp;delimiters&nbsp;that&nbsp;aren't&nbsp;balanced&nbsp;CSS</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_44">44</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to79_44">44</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_45">45</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;(TokenQueue&nbsp;probe&nbsp;=&nbsp;new&nbsp;TokenQueue(attribute))&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_46">46</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;probe.consumeToAny(AttributeOperators);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_47">47</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;dashPrefix&nbsp;=&nbsp;probe.matches("|=");</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to79__1"></td><td class="diff_header" id="from79_48">48</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(probe.matches("~=")&nbsp;||&nbsp;!(dashPrefix&nbsp;||&nbsp;LegacyMatching.hasAttributeFlag(attribut</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">e)))&nbsp;return&nbsp;null;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_49">49</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_45">45</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to79__2">n</a></td><td class="diff_header" id="from79_50">50</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;(TokenQueue&nbsp;css&nbsp;=&nbsp;new&nbsp;TokenQueue(attribute))&nbsp;{</span></td><td class="diff_next"><a href="#difflib_chg_to79__2">n</a></td><td class="diff_header" id="to79_46">46</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(attribute&nbsp;==&nbsp;null)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_51">51</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Evaluator&nbsp;eval&nbsp;=&nbsp;QueryParser.cssAttribute(css,&nbsp;false);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_52">52</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(dashPrefix&nbsp;||&nbsp;eval&nbsp;instanceof&nbsp;Evaluator.AttributeKeyPair&nbsp;&amp;&amp;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_53">53</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;((Evaluator.AttributeKeyPair)&nbsp;eval).flag&nbsp;!=&nbsp;CaseSensitivity.Default)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_54">54</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;QueryParser.consumeAttribute(tq,&nbsp;attribute);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_55">55</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;eval;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_56">56</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_57">57</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;[attr=&nbsp;i]&nbsp;has&nbsp;no&nbsp;flag;&nbsp;preserve&nbsp;the&nbsp;leading&nbsp;space&nbsp;in&nbsp;its&nbsp;legacy&nbsp;value</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_58">58</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;catch&nbsp;(IllegalArgumentException&nbsp;e)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_59">59</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(dashPrefix)&nbsp;throw&nbsp;e;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_60">60</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;a&nbsp;trailing&nbsp;i&nbsp;or&nbsp;s&nbsp;may&nbsp;be&nbsp;part&nbsp;of&nbsp;an&nbsp;unquoted&nbsp;legacy&nbsp;value</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_61">61</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to79__2"></td><td class="diff_header" id="from79_62">62</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_63">63</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;null;</td><td class="diff_next"></td><td class="diff_header" id="to79_47">47</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;null;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_64">64</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to79_48">48</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to79__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to79__top">t</a></td><td class="diff_header" id="to79_49">49</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_50">50</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;(TokenQueue&nbsp;probe&nbsp;=&nbsp;new&nbsp;TokenQueue(attribute))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_51">51</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;probe.consumeToAny(AttributeOperators);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_52">52</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;dashPrefix&nbsp;=&nbsp;probe.matches("|=");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_53">53</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(probe.matches("~=")&nbsp;||&nbsp;!(dashPrefix&nbsp;||&nbsp;LegacyMatching.hasAttributeFlag(attribute)))</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_54">54</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;null;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_55">55</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_56">56</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_57">57</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;(TokenQueue&nbsp;css&nbsp;=&nbsp;new&nbsp;TokenQueue(attribute))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_58">58</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Evaluator&nbsp;eval&nbsp;=&nbsp;QueryParser.cssAttribute(css,&nbsp;false);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_59">59</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(dashPrefix&nbsp;||&nbsp;eval&nbsp;instanceof&nbsp;Evaluator.AttributeKeyPair&nbsp;&amp;&amp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_60">60</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;((Evaluator.AttributeKeyPair)&nbsp;eval).flag&nbsp;!=&nbsp;CaseSensitivity.Default)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_61">61</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;QueryParser.consumeAttribute(tq,&nbsp;attribute);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_62">62</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;eval;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_63">63</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_64">64</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;[attr=&nbsp;i]&nbsp;has&nbsp;no&nbsp;flag;&nbsp;preserve&nbsp;the&nbsp;leading&nbsp;space&nbsp;in&nbsp;its&nbsp;legacy&nbsp;value</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_65">65</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;catch&nbsp;(IllegalArgumentException&nbsp;e)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_66">66</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(dashPrefix)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_67">67</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;e;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_68">68</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_69">69</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;a&nbsp;trailing&nbsp;i&nbsp;or&nbsp;s&nbsp;may&nbsp;be&nbsp;part&nbsp;of&nbsp;an&nbsp;unquoted&nbsp;legacy&nbsp;value</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_70">70</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_71">71</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_72">72</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;null;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_73">73</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_65">65</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to79_74">74</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_66">66</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Parses&nbsp;legacy&nbsp;attribute&nbsp;names&nbsp;and&nbsp;values&nbsp;without&nbsp;decoding&nbsp;CSS&nbsp;escapes.&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to79_75">75</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Parses&nbsp;legacy&nbsp;attribute&nbsp;names&nbsp;and&nbsp;values&nbsp;without&nbsp;decoding&nbsp;CSS&nbsp;escapes.&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from79_67">67</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;Evaluator&nbsp;rawAttribute(TokenQueue&nbsp;cq,&nbsp;String&nbsp;query)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to79_76">76</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;Evaluator&nbsp;rawAttribute(TokenQueue&nbsp;cq,&nbsp;String&nbsp;query)&nbsp;{</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>11</td><td>12</td><td>+1</td></tr>
+<tr><td>Complexidade cognitiva</td><td>10</td><td>11</td><td>+1</td></tr>
+<tr><td>NCSS</td><td>19</td><td>21</td><td>+2</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>25</td><td>26</td><td>+1</td></tr>
+<tr><td>Complexidade cognitiva</td><td>25</td><td>26</td><td>+1</td></tr>
+<tr><td>NCSS</td><td>62</td><td>64</td><td>+2</td></tr>
+<tr><td>Número de métodos</td><td>4</td><td>4</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>2</td><td>2</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

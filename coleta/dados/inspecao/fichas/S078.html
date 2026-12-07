@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S078</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S077.html>&larr; S077</a><a href=S079.html>S079 &rarr;</a></nav>
+<h1>Ficha S078</h1>
+<p><b>Método-alvo:</b> <code>CssMatching.matchesAttributeValue(String,String,AttributeOperator,boolean)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/internal/CssMatching.java</code>, linhas 159 a 184 na linha de base (commit b85c4ab2)<br><a href=classes/S078_integrada.html>Classe integrada completa</a> · <a href=classes/S078_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    public static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,
+                                                boolean ignoreCase) {
+        if (operator == AttributeOperator.NotEquals)
+            return !matchesAttributeValue(actual, value, AttributeOperator.Equals, ignoreCase);
+        if (actual == null) return false;
+        if (ignoreCase) {
+            actual = asciiLowerCase(actual);
+            value = asciiLowerCase(value);
+        }
+        switch (operator) {
+            case Equals:
+                return actual.equals(value);
+            case StartsWith:
+                return !value.isEmpty() &amp;&amp; actual.startsWith(value);
+            case EndsWith:
+                return !value.isEmpty() &amp;&amp; actual.endsWith(value);
+            case Contains:
+                return !value.isEmpty() &amp;&amp; actual.contains(value);
+            case DashMatch:
+                return actual.equals(value) || actual.startsWith(value + &quot;-&quot;);
+            case ContainsToken:
+                return matchesToken(actual, value, TokenCase.Sensitive);
+            default:
+                throw new IllegalArgumentException(&quot;Unknown attribute operator: &quot; + operator);
+        }
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    public static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator, boolean ignoreCase) {
+    if (operator == AttributeOperator.NotEquals)
+        return !matchesAttributeValue(actual, value, AttributeOperator.Equals, ignoreCase);
+    if (actual == null) return false;
+    if (ignoreCase) {
+        actual = asciiLowerCase(actual);
+        value = asciiLowerCase(value);
+    }
+    return match(operator, actual, value);
+}</pre>
+<h3>Método novo match(AttributeOperator,String,String)</h3>
+<pre>    private static boolean match(AttributeOperator operator, @Nullable String actual, String value) {
+    switch (operator) {
+        case Equals:
+            return actual.equals(value);
+        case StartsWith:
+            return !value.isEmpty() &amp;&amp; actual.startsWith(value);
+        case EndsWith:
+            return !value.isEmpty() &amp;&amp; actual.endsWith(value);
+        case Contains:
+            return !value.isEmpty() &amp;&amp; actual.contains(value);
+        case DashMatch:
+            return actual.equals(value) || actual.startsWith(value + &quot;-&quot;);
+        case ContainsToken:
+            return matchesToken(actual, value, TokenCase.Sensitive);
+        default:
+            throw new IllegalArgumentException(&quot;Unknown attribute operator: &quot; + operator);
+    }
+}</pre>
+<h3>Método novo equalsIgnoreAsciiCase(String,String)</h3>
+<pre>private static boolean equalsIgnoreAsciiCase(String s1, String s2) {
+    return asciiLowerCase(s1).equals(asciiLowerCase(s2));
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to76__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to76__0"></td><td class="diff_header" id="from76_156">156</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to76_156">156</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_157">157</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Matches&nbsp;an&nbsp;attribute&nbsp;value,&nbsp;optionally&nbsp;ignoring&nbsp;ASCII&nbsp;case.</td><td class="diff_next"></td><td class="diff_header" id="to76_157">157</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Matches&nbsp;an&nbsp;attribute&nbsp;value,&nbsp;optionally&nbsp;ignoring&nbsp;ASCII&nbsp;case.</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_158">158</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to76_158">158</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to76__1">n</a></td><td class="diff_header" id="from76_159">159</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;static&nbsp;boolean&nbsp;matchesAttributeValue(@Nullable&nbsp;String&nbsp;actual,&nbsp;String&nbsp;value,&nbsp;Attribut</td><td class="diff_next"><a href="#difflib_chg_to76__1">n</a></td><td class="diff_header" id="to76_159">159</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;static&nbsp;boolean&nbsp;matchesAttributeValue(@Nullable&nbsp;String&nbsp;actual,&nbsp;String&nbsp;value,&nbsp;Attribut</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">eOperator&nbsp;operator,</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">eOperator&nbsp;operator,<span class="diff_add">&nbsp;boolean&nbsp;ignoreCase)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_160">160</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;ignoreCase)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_161">161</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(operator&nbsp;==&nbsp;AttributeOperator.NotEquals)</td><td class="diff_next"></td><td class="diff_header" id="to76_160">160</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(operator&nbsp;==&nbsp;AttributeOperator.NotEquals)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_162">162</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!matchesAttributeValue(actual,&nbsp;value,&nbsp;AttributeOperator.Equals,&nbsp;ignoreCase);</td><td class="diff_next"></td><td class="diff_header" id="to76_161">161</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!matchesAttributeValue(actual,&nbsp;value,&nbsp;AttributeOperator.Equals,&nbsp;ignoreCase);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_163">163</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(actual&nbsp;==&nbsp;null)&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to76_162">162</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(actual&nbsp;==&nbsp;null)&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_164">164</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(ignoreCase)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to76_163">163</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(ignoreCase)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_165">165</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;actual&nbsp;=&nbsp;asciiLowerCase(actual);</td><td class="diff_next"></td><td class="diff_header" id="to76_164">164</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;actual&nbsp;=&nbsp;asciiLowerCase(actual);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_166">166</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value&nbsp;=&nbsp;asciiLowerCase(value);</td><td class="diff_next"></td><td class="diff_header" id="to76_165">165</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value&nbsp;=&nbsp;asciiLowerCase(value);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_167">167</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to76_166">166</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_167">167</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;match(operator,&nbsp;actual,&nbsp;value);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_168">168</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_169">169</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_170">170</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;match(AttributeOperator&nbsp;operator,&nbsp;@Nullable&nbsp;String&nbsp;actual,&nbsp;String&nbsp;va</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">lue)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_168">168</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;switch&nbsp;(operator)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to76_171">171</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;switch&nbsp;(operator)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_169">169</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Equals:</td><td class="diff_next"></td><td class="diff_header" id="to76_172">172</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Equals:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_170">170</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;actual.equals(value);</td><td class="diff_next"></td><td class="diff_header" id="to76_173">173</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;actual.equals(value);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_171">171</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;StartsWith:</td><td class="diff_next"></td><td class="diff_header" id="to76_174">174</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;StartsWith:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_172">172</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!value.isEmpty()&nbsp;&amp;&amp;&nbsp;actual.startsWith(value);</td><td class="diff_next"></td><td class="diff_header" id="to76_175">175</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!value.isEmpty()&nbsp;&amp;&amp;&nbsp;actual.startsWith(value);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_173">173</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;EndsWith:</td><td class="diff_next"></td><td class="diff_header" id="to76_176">176</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;EndsWith:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_174">174</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!value.isEmpty()&nbsp;&amp;&amp;&nbsp;actual.endsWith(value);</td><td class="diff_next"></td><td class="diff_header" id="to76_177">177</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!value.isEmpty()&nbsp;&amp;&amp;&nbsp;actual.endsWith(value);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_175">175</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Contains:</td><td class="diff_next"></td><td class="diff_header" id="to76_178">178</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Contains:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_176">176</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!value.isEmpty()&nbsp;&amp;&amp;&nbsp;actual.contains(value);</td><td class="diff_next"></td><td class="diff_header" id="to76_179">179</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!value.isEmpty()&nbsp;&amp;&amp;&nbsp;actual.contains(value);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_177">177</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;DashMatch:</td><td class="diff_next"></td><td class="diff_header" id="to76_180">180</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;DashMatch:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_178">178</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;actual.equals(value)&nbsp;||&nbsp;actual.startsWith(value&nbsp;+&nbsp;"-");</td><td class="diff_next"></td><td class="diff_header" id="to76_181">181</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;actual.equals(value)&nbsp;||&nbsp;actual.startsWith(value&nbsp;+&nbsp;"-");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_179">179</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;ContainsToken:</td><td class="diff_next"></td><td class="diff_header" id="to76_182">182</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;ContainsToken:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_180">180</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;matchesToken(actual,&nbsp;value,&nbsp;TokenCase.Sensitive);</td><td class="diff_next"></td><td class="diff_header" id="to76_183">183</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;matchesToken(actual,&nbsp;value,&nbsp;TokenCase.Sensitive);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_181">181</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default:</td><td class="diff_next"></td><td class="diff_header" id="to76_184">184</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default:</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to76__1"></td><td class="diff_header" id="from76_182">182</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;new&nbsp;IllegalArgumentException("Unknown&nbsp;attribute&nbsp;operator:&nbsp;"&nbsp;+&nbsp;operator);</td><td class="diff_next"></td><td class="diff_header" id="to76_185">185</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;new&nbsp;IllegalArgumentException("Unknown&nbsp;attribute&nbsp;operator:&nbsp;"&nbsp;+&nbsp;operator);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_183">183</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_184">184</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to76_186">186</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to76__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to76__top">t</a></td><td class="diff_header" id="to76_187">187</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_188">188</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_189">189</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;/**</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_190">190</td><td nowrap="nowrap"><span class="diff_add">&nbsp;*&nbsp;Compares&nbsp;two&nbsp;strings&nbsp;ignoring&nbsp;ASCII&nbsp;case.</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_191">191</td><td nowrap="nowrap"><span class="diff_add">&nbsp;*/</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_192">192</td><td nowrap="nowrap"><span class="diff_add">private&nbsp;static&nbsp;boolean&nbsp;equalsIgnoreAsciiCase(String&nbsp;s1,&nbsp;String&nbsp;s2)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_193">193</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;asciiLowerCase(s1).equals(asciiLowerCase(s2));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_194">194</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_185">185</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to76_195">195</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_186">186</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to76_196">196</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from76_187">187</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Matches&nbsp;a&nbsp;complete&nbsp;token&nbsp;separated&nbsp;by&nbsp;ASCII&nbsp;whitespace.</td><td class="diff_next"></td><td class="diff_header" id="to76_197">197</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Matches&nbsp;a&nbsp;complete&nbsp;token&nbsp;separated&nbsp;by&nbsp;ASCII&nbsp;whitespace.</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>11</td><td>4</td><td>-7</td></tr>
+<tr><td>Complexidade cognitiva</td><td>9</td><td>4</td><td>-5</td></tr>
+<tr><td>NCSS</td><td>23</td><td>9</td><td>-14</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>64</td><td>66</td><td>+2</td></tr>
+<tr><td>Complexidade cognitiva</td><td>67</td><td>67</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>106</td><td>110</td><td>+4</td></tr>
+<tr><td>Número de métodos</td><td>16</td><td>18</td><td>+2</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>4</td><td>3</td><td>-1</td></tr>
+</table>
+<p>Métodos criados: 2</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>match(AttributeOperator,String,String)</td><td>8</td><td>5</td><td>16</td><td>-</td></tr>
+<tr><td>equalsIgnoreAsciiCase(String,String)</td><td>1</td><td>0</td><td>2</td><td>-</td></tr>
+</table>
+</html>

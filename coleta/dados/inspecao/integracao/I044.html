@@ -1,0 +1,588 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I044</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I043.html>&larr; I043</a><a href=I045.html>I045 &rarr;</a></nav>
+<h1>Conferência da integração: I044</h1>
+<p><b>Resposta:</b> <code>qwen3-8b|CssMatching.matchesToken@189|especifico|r5</code><br><b>Método-alvo:</b> <code>CssMatching.matchesToken(String,String,TokenCase)</code><br><b>Decisão do script:</b> bem_sucedida</p>
+<p class=aviso><b>Pergunta:</b> A integração está correta? Isto é, o método-alvo e os métodos novos na classe integrada reproduzem fielmente o código da resposta, sem perdas, duplicações ou trechos inseridos no lugar errado.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>2327</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>1839 / 2048</td></tr><tr><td>Tokens do método original</td><td>292</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	integrado
+alvo	CssMatching#matchesToken(String,String,TokenCase)
+forma_resposta	unidade_completa
+candidatos	1
+metodos_novos	5
+membros_existentes_ignorados	13
+novo	matchAttributeValue(String,String,AttributeOperator)
+novo	matchesSingleToken(String,String,TokenCase)
+novo	matchesMultipleTokens(String,String,TokenCase)
+novo	skipWhitespace(String,int)
+novo	skipNonWhitespace(String,int)
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>package org.jsoup.internal;
+
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.parser.HtmlTreeBuilder;
+import org.jsoup.parser.Parser;
+import org.jspecify.annotations.Nullable;
+
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+
+public final class CssMatching {
+    private static final String[] InsensitiveAttributes = {
+        &quot;accept&quot;, &quot;accept-charset&quot;, &quot;align&quot;, &quot;alink&quot;, &quot;axis&quot;, &quot;bgcolor&quot;, &quot;charset&quot;, &quot;checked&quot;, &quot;clear&quot;, &quot;codetype&quot;,
+        &quot;color&quot;,
+        &quot;compact&quot;, &quot;declare&quot;, &quot;defer&quot;, &quot;dir&quot;, &quot;direction&quot;, &quot;disabled&quot;, &quot;enctype&quot;, &quot;face&quot;, &quot;frame&quot;, &quot;hreflang&quot;,
+        &quot;http-equiv&quot;,
+        &quot;lang&quot;, &quot;language&quot;, &quot;link&quot;, &quot;media&quot;, &quot;method&quot;, &quot;multiple&quot;, &quot;nohref&quot;, &quot;noresize&quot;, &quot;noshade&quot;, &quot;nowrap&quot;,
+        &quot;readonly&quot;,
+        &quot;rel&quot;, &quot;rev&quot;, &quot;rules&quot;, &quot;scope&quot;, &quot;scrolling&quot;,
+        &quot;selected&quot;, &quot;shape&quot;, &quot;target&quot;, &quot;text&quot;, &quot;type&quot;, &quot;valign&quot;, &quot;valuetype&quot;, &quot;vlink&quot;
+    };
+
+    private CssMatching() {
+    }
+
+    private static final ThreadLocal&lt;@Nullable DocumentLookup&gt; CurrentDocument = new ThreadLocal&lt;&gt;();
+
+    public static &lt;T&gt; Predicate&lt;T&gt; withDocument(Node context, Predicate&lt;T&gt; predicate) {
+        AtomicReference&lt;@Nullable DocumentLookup&gt; lookup = new AtomicReference&lt;&gt;();
+        return candidate -&gt; {
+            DocumentLookup active = lookup.get();
+            if (active == null) {
+                lookup.compareAndSet(null, new DocumentLookup(context, context.ownerDocument()));
+                active = lookup.get();
+            }
+            DocumentLookup previous = CurrentDocument.get();
+            CurrentDocument.set(active);
+            try {
+                return predicate.test(candidate);
+            } finally {
+                CurrentDocument.set(previous);
+            }
+        };
+    }
+
+    private static @Nullable Document document(Node context) {
+        DocumentLookup lookup = CurrentDocument.get();
+        return lookup != null &amp;&amp; lookup.context == context ? lookup.document : context.ownerDocument();
+    }
+
+    private static final class DocumentLookup {
+        final Node context;
+        final @Nullable Document document;
+
+        DocumentLookup(Node context, @Nullable Document document) {
+            this.context = context;
+            this.document = document;
+        }
+    }
+
+    public static boolean isHtmlElement(Node context, Node node) {
+        if (!(node instanceof Element) || !((Element) node).tag().namespace().equals(Parser.NamespaceHtml))
+            return false;
+        Document doc = document(context);
+        return doc == null || doc.parser().getTreeBuilder() instanceof HtmlTreeBuilder;
+    }
+
+    public static boolean isQuirksMode(Node node) {
+        Document doc = document(node);
+        return doc != null &amp;&amp; doc.quirksMode() == Document.QuirksMode.quirks;
+    }
+
+    public enum CaseSensitivity {Default, Insensitive, Sensitive}
+
+    public enum TokenCase {Sensitive, AsciiInsensitive, UnicodeInsensitive}
+
+    public enum AttributeOperator {
+        Equals(&quot;=&quot;), NotEquals(&quot;!=&quot;), StartsWith(&quot;^=&quot;), EndsWith(&quot;$=&quot;), Contains(&quot;*=&quot;),
+        ContainsToken(&quot;~=&quot;), DashMatch(&quot;|=&quot;);
+
+        public final String symbol;
+
+        AttributeOperator(String symbol) {
+            this.symbol = symbol;
+        }
+    }
+
+    public static @Nullable String attributeValue(Node node, String key, boolean html) {
+        String value = rawAttributeValue(node, key, html);
+        if (!key.startsWith(&quot;abs:&quot;) || value != null &amp;&amp; !value.isEmpty()) return value;
+        String relative = rawAttributeValue(node, key.substring(4), html);
+        if (relative == null) return value;
+        String absolute = StringUtil.resolve(node.baseUri(), relative);
+        return absolute.isEmpty() ? value : absolute;
+    }
+
+    private static @Nullable String rawAttributeValue(Node node, String key, boolean html) {
+        if (node.attributesSize() == 0) return null;
+        for (Attribute attr : node.attributes()) {
+            boolean htmlName = html &amp;&amp; attr.namespace().isEmpty();
+            if (htmlName ? equalsIgnoreAsciiCase(attr.getKey(), key) : attr.getKey().equals(key))
+                return attr.getValue();
+        }
+        return null;
+    }
+
+    public static boolean isCaseInsensitiveAttribute(String key) {
+        return StringUtil.inSorted(asciiLowerCase(key), InsensitiveAttributes);
+    }
+
+    public static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,
+                                                boolean ignoreCase) {
+        if (operator == AttributeOperator.NotEquals)
+            return !matchesAttributeValue(actual, value, AttributeOperator.Equals, ignoreCase);
+        if (actual == null) return false;
+        if (ignoreCase) {
+            actual = asciiLowerCase(actual);
+            value = asciiLowerCase(value);
+        }
+        return matchAttributeValue(actual, value, operator);
+    }
+
+    private static boolean matchAttributeValue(String actual, String value, AttributeOperator operator) {
+        switch (operator) {
+            case Equals:
+                return actual.equals(value);
+            case StartsWith:
+                return !value.isEmpty() &amp;&amp; actual.startsWith(value);
+            case EndsWith:
+                return !value.isEmpty() &amp;&amp; actual.endsWith(value);
+            case Contains:
+                return !value.isEmpty() &amp;&amp; actual.contains(value);
+            case DashMatch:
+                return actual.equals(value) || actual.startsWith(value + &quot;-&quot;);
+            case ContainsToken:
+                return matchesToken(actual, value, TokenCase.Sensitive);
+            default:
+                throw new IllegalArgumentException(&quot;Unknown attribute operator: &quot; + operator);
+        }
+    }
+
+    public static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {
+        if (value.isEmpty()) return false;
+        if (tokens.length() &lt; value.length()) return false;
+
+        if (tokens.length() == value.length()) {
+            return matchesSingleToken(tokens, value, tokenCase);
+        }
+
+        return matchesMultipleTokens(tokens, value, tokenCase);
+    }
+
+    private static boolean matchesSingleToken(String tokens, String value, TokenCase tokenCase) {
+        for (int i = 0; i &lt; value.length(); i++) {
+            if (StringUtil.isWhitespace(value.charAt(i))) return false;
+        }
+        if (tokenCase == TokenCase.Sensitive) return value.equals(tokens);
+        if (tokenCase == TokenCase.UnicodeInsensitive) return value.equalsIgnoreCase(tokens);
+        return matchesAsciiRegion(tokens, 0, value);
+    }
+
+    private static boolean matchesMultipleTokens(String tokens, String value, TokenCase tokenCase) {
+        boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;
+        int len = tokens.length();
+        int wantLen = value.length();
+
+        int i = 0;
+        while (i &lt; len) {
+            i = skipWhitespace(tokens, i);
+            if (i == len) return false;
+            int start = i;
+            i = skipNonWhitespace(tokens, i);
+            if (i - start == wantLen) {
+                boolean matches = tokenCase == TokenCase.AsciiInsensitive
+                        ? matchesAsciiRegion(tokens, start, value)
+                        : tokens.regionMatches(unicodeInsensitive, start, value, 0, wantLen);
+                if (matches) return true;
+            }
+        }
+        return false;
+    }
+
+    private static int skipWhitespace(String tokens, int start) {
+        while (start &lt; tokens.length() &amp;&amp; StringUtil.isWhitespace(tokens.charAt(start))) {
+            start++;
+        }
+        return start;
+    }
+
+    private static int skipNonWhitespace(String tokens, int start) {
+        while (start &lt; tokens.length() &amp;&amp; !StringUtil.isWhitespace(tokens.charAt(start))) {
+            start++;
+        }
+        return start;
+    }
+
+    private static boolean matchesAsciiRegion(String tokens, int start, String value) {
+        for (int i = 0; i &lt; value.length(); i++) {
+            if (Normalizer.asciiLowerCase(tokens.charAt(start + i)) != Normalizer.asciiLowerCase(value.charAt(i)))
+                return false;
+        }
+        return true;
+    }
+
+    public static boolean hasClass(Element element, String name) {
+        return hasClass(element, element, name);
+    }
+
+    public static boolean hasClass(Node context, Element element, String name) {
+        if (element.attributesSize() == 0 || name.isEmpty()) return false;
+        String classes = isHtmlElement(context, element)
+                ? element.attributes().getIgnoreCase(&quot;class&quot;) : element.attributes().get(&quot;class&quot;);
+        return matchesToken(classes, name, isQuirksMode(context) ? TokenCase.AsciiInsensitive : TokenCase.Sensitive);
+    }
+
+    public static boolean sameType(Node first, Element second) {
+        if (!(first instanceof Element)) return false;
+        Element element = (Element) first;
+        return element.tag().namespace().equals(second.tag().namespace()) &amp;&amp; element.tag().localName().equals(second.tag().localName());
+    }
+}</pre>
+<h2>Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+
+    <table class="diff" id="difflib_chg_to3__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to3__0"></td><td class="diff_header" id="from3_187">187</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Matches&nbsp;a&nbsp;complete&nbsp;token&nbsp;separated&nbsp;by&nbsp;ASCII&nbsp;whitespace.</td><td class="diff_next"></td><td class="diff_header" id="to3_187">187</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Matches&nbsp;a&nbsp;complete&nbsp;token&nbsp;separated&nbsp;by&nbsp;ASCII&nbsp;whitespace.</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_188">188</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to3_188">188</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_189">189</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;static&nbsp;boolean&nbsp;matchesToken(String&nbsp;tokens,&nbsp;String&nbsp;value,&nbsp;TokenCase&nbsp;tokenCase)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to3_189">189</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;static&nbsp;boolean&nbsp;matchesToken(String&nbsp;tokens,&nbsp;String&nbsp;value,&nbsp;TokenCase&nbsp;tokenCase)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to3__1">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to3__1">n</a></td><td class="diff_header" id="to3_190">190</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(value.isEmpty())&nbsp;return&nbsp;false;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_191">191</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(tokens.length()&nbsp;&lt;&nbsp;value.length())&nbsp;return&nbsp;false;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_192">192</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_190">190</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i<span class="diff_chg">nt&nbsp;len&nbsp;=&nbsp;</span>tokens.length()<span class="diff_sub">,&nbsp;wantLen</span>&nbsp;=&nbsp;value.length()<span class="diff_chg">;</span></td><td class="diff_next"></td><td class="diff_header" id="to3_193">193</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i<span class="diff_chg">f&nbsp;(</span>tokens.length()&nbsp;=<span class="diff_add">=</span>&nbsp;value.length()<span class="diff_chg">)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_191">191</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(wantLen&nbsp;==&nbsp;0&nbsp;||&nbsp;len&nbsp;&lt;&nbsp;wantLen)&nbsp;return&nbsp;false;</span></td><td class="diff_next"></td><td class="diff_header" id="to3_194">194</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;matchesSingleToken(tokens,&nbsp;value,&nbsp;tokenCase);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_192">192</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(len&nbsp;==&nbsp;wantLen)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header" id="to3_195">195</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_193">193</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;the&nbsp;whole-string&nbsp;shortcut&nbsp;must&nbsp;still&nbsp;require&nbsp;a&nbsp;single&nbsp;token</span></td><td class="diff_next"></td><td class="diff_header" id="to3_196">196</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_197">197</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;matchesMultipleTokens(tokens,&nbsp;value,&nbsp;tokenCase);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_198">198</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_199">199</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_200">200</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;matchAttributeValue(String&nbsp;actual,&nbsp;String&nbsp;value,&nbsp;AttributeOperator&nbsp;o</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">perator)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_201">201</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch&nbsp;(operator)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_202">202</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Equals:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_203">203</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;actual.equals(value);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_204">204</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;StartsWith:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_205">205</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!value.isEmpty()&nbsp;&amp;&amp;&nbsp;actual.startsWith(value);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_206">206</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;EndsWith:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_207">207</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!value.isEmpty()&nbsp;&amp;&amp;&nbsp;actual.endsWith(value);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_208">208</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Contains:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_209">209</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!value.isEmpty()&nbsp;&amp;&amp;&nbsp;actual.contains(value);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_210">210</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;DashMatch:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_211">211</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;actual.equals(value)&nbsp;||&nbsp;actual.startsWith(value&nbsp;+&nbsp;"-");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_212">212</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;ContainsToken:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_213">213</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;matchesToken(actual,&nbsp;value,&nbsp;TokenCase.Sensitive);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_214">214</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_215">215</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;new&nbsp;IllegalArgumentException("Unknown&nbsp;attribute&nbsp;operator:&nbsp;"&nbsp;+&nbsp;operator);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_216">216</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_217">217</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_218">218</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_219">219</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;matchesSingleToken(String&nbsp;tokens,&nbsp;String&nbsp;value,&nbsp;TokenCase&nbsp;tokenCase)</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_220">220</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;value.length();&nbsp;i++)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_194">194</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_sub">&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;wantLen;&nbsp;i++)</span>&nbsp;if&nbsp;(StringUtil.isWhitespace(value.charAt(i)))&nbsp;ret</td><td class="diff_next"></td><td class="diff_header" id="to3_221">221</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(StringUtil.isWhitespace(value.charAt(i)))&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">urn&nbsp;false;</td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_222">222</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_195">195</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(tokenCase&nbsp;==&nbsp;TokenCase.Sensitive)&nbsp;return&nbsp;value.equals(tokens);</td><td class="diff_next"></td><td class="diff_header" id="to3_223">223</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(tokenCase&nbsp;==&nbsp;TokenCase.Sensitive)&nbsp;return&nbsp;value.equals(tokens);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_196">196</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(tokenCase&nbsp;==&nbsp;TokenCase.UnicodeInsensitive)&nbsp;return&nbsp;value.equalsIgnoreCase(tokens</td><td class="diff_next"></td><td class="diff_header" id="to3_224">224</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(tokenCase&nbsp;==&nbsp;TokenCase.UnicodeInsensitive)&nbsp;return&nbsp;value.equalsIgnoreCase(tokens);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">);</td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to3__1"></td><td class="diff_header" id="from3_197">197</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;matchesAsciiRegion(tokens,&nbsp;0,&nbsp;value);</td><td class="diff_next"></td><td class="diff_header" id="to3_225">225</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;matchesAsciiRegion(tokens,&nbsp;0,&nbsp;value);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_198">198</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to3_226">226</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_199">199</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_227">227</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to3__2"><a href="#difflib_chg_to3__2">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to3__2">n</a></td><td class="diff_header" id="to3_228">228</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;matchesMultipleTokens(String&nbsp;tokens,&nbsp;String&nbsp;value,&nbsp;TokenCase&nbsp;tokenCa</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">se)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_200">200</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;unicodeInsensitive&nbsp;=&nbsp;tokenCase&nbsp;==&nbsp;TokenCase.UnicodeInsensitive;</td><td class="diff_next"></td><td class="diff_header" id="to3_229">229</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;unicodeInsensitive&nbsp;=&nbsp;tokenCase&nbsp;==&nbsp;TokenCase.UnicodeInsensitive;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to3__3">n</a></td><td class="diff_header" id="from3_201">201</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;len;&nbsp;)&nbsp;{</span></td><td class="diff_next"><a href="#difflib_chg_to3__3">n</a></td><td class="diff_header" id="to3_230">230</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;len&nbsp;=&nbsp;tokens.length();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_202">202</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(i&nbsp;&lt;&nbsp;len&nbsp;&amp;&amp;&nbsp;StringUtil.isWhitespace(tokens.charAt(i)))&nbsp;i++;</span></td><td class="diff_next"></td><td class="diff_header" id="to3_231">231</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;wantLen&nbsp;=&nbsp;value.length();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_232">232</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_233">233</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;i&nbsp;=&nbsp;0;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_234">234</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(i&nbsp;&lt;&nbsp;len)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to3__3"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_235">235</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i&nbsp;=&nbsp;skipWhitespace(tokens,&nbsp;i);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_236">236</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(i&nbsp;==&nbsp;len)&nbsp;return&nbsp;false;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_203">203</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;start&nbsp;=&nbsp;i;</td><td class="diff_next"></td><td class="diff_header" id="to3_237">237</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;start&nbsp;=&nbsp;i;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to3__4"><a href="#difflib_chg_to3__4">n</a></td><td class="diff_header" id="from3_204">204</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(start&nbsp;==&nbsp;len)&nbsp;return&nbsp;false;</span></td><td class="diff_next"><a href="#difflib_chg_to3__4">n</a></td><td class="diff_header" id="to3_238">238</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i&nbsp;=&nbsp;skipNonWhitespace(tokens,&nbsp;i);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_205">205</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(i&nbsp;&lt;&nbsp;len&nbsp;&amp;&amp;&nbsp;!StringUtil.isWhitespace(tokens.charAt(i)))&nbsp;i++;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_206">206</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(i&nbsp;-&nbsp;start&nbsp;==&nbsp;wantLen)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to3_239">239</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(i&nbsp;-&nbsp;start&nbsp;==&nbsp;wantLen)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to3__5">n</a></td><td class="diff_header" id="from3_207">207</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;matches&nbsp;=&nbsp;tokenCase&nbsp;==&nbsp;TokenCase.AsciiInsensitive<span class="diff_sub">&nbsp;?&nbsp;matchesAsciiRegion(</span></td><td class="diff_next"><a href="#difflib_chg_to3__5">n</a></td><td class="diff_header" id="to3_240">240</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;matches&nbsp;=&nbsp;tokenCase&nbsp;==&nbsp;TokenCase.AsciiInsensitive</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">tokens,&nbsp;start,&nbsp;value)&nbsp;:</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_241">241</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;?&nbsp;matchesAsciiRegion(tokens,&nbsp;start,&nbsp;value)</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_208">208</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tokens.regionMatches(unicodeInsensitive,&nbsp;start,&nbsp;value,&nbsp;0,&nbsp;wantLen);</td><td class="diff_next"></td><td class="diff_header" id="to3_242">242</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</span>&nbsp;tokens.regionMatches(unicodeInsensitive,&nbsp;start,&nbsp;value,&nbsp;0,&nbsp;wantLen);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_209">209</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(matches)&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to3_243">243</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(matches)&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to3__5"></td><td class="diff_header" id="from3_210">210</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to3_244">244</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_211">211</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to3_245">245</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_212">212</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to3_246">246</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to3__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to3__top">t</a></td><td class="diff_header" id="to3_247">247</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_248">248</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_249">249</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;int&nbsp;skipWhitespace(String&nbsp;tokens,&nbsp;int&nbsp;start)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_250">250</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(start&nbsp;&lt;&nbsp;tokens.length()&nbsp;&amp;&amp;&nbsp;StringUtil.isWhitespace(tokens.charAt(start)))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_251">251</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;start++;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_252">252</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_253">253</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;start;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_254">254</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_255">255</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_256">256</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;int&nbsp;skipNonWhitespace(String&nbsp;tokens,&nbsp;int&nbsp;start)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_257">257</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(start&nbsp;&lt;&nbsp;tokens.length()&nbsp;&amp;&amp;&nbsp;!StringUtil.isWhitespace(tokens.charAt(start)))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_258">258</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;start++;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_259">259</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_260">260</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;start;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_213">213</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to3_261">261</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_214">214</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to3_262">262</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from3_215">215</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to3_263">263</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+        </tbody>
+    </table>
+<h2>Resposta bruta do modelo</h2>
+<pre>&lt;think&gt;
+
+&lt;/think&gt;
+
+```java
+package org.jsoup.internal;
+
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.parser.HtmlTreeBuilder;
+import org.jsoup.parser.Parser;
+import org.jspecify.annotations.Nullable;
+
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+
+public final class CssMatching {
+    private static final String[] InsensitiveAttributes = {
+        &quot;accept&quot;, &quot;accept-charset&quot;, &quot;align&quot;, &quot;alink&quot;, &quot;axis&quot;, &quot;bgcolor&quot;, &quot;charset&quot;, &quot;checked&quot;, &quot;clear&quot;, &quot;codetype&quot;,
+        &quot;color&quot;,
+        &quot;compact&quot;, &quot;declare&quot;, &quot;defer&quot;, &quot;dir&quot;, &quot;direction&quot;, &quot;disabled&quot;, &quot;enctype&quot;, &quot;face&quot;, &quot;frame&quot;, &quot;hreflang&quot;,
+        &quot;http-equiv&quot;,
+        &quot;lang&quot;, &quot;language&quot;, &quot;link&quot;, &quot;media&quot;, &quot;method&quot;, &quot;multiple&quot;, &quot;nohref&quot;, &quot;noresize&quot;, &quot;noshade&quot;, &quot;nowrap&quot;,
+        &quot;readonly&quot;,
+        &quot;rel&quot;, &quot;rev&quot;, &quot;rules&quot;, &quot;scope&quot;, &quot;scrolling&quot;,
+        &quot;selected&quot;, &quot;shape&quot;, &quot;target&quot;, &quot;text&quot;, &quot;type&quot;, &quot;valign&quot;, &quot;valuetype&quot;, &quot;vlink&quot;
+    };
+
+    private CssMatching() {
+    }
+
+    private static final ThreadLocal&lt;@Nullable DocumentLookup&gt; CurrentDocument = new ThreadLocal&lt;&gt;();
+
+    public static &lt;T&gt; Predicate&lt;T&gt; withDocument(Node context, Predicate&lt;T&gt; predicate) {
+        AtomicReference&lt;@Nullable DocumentLookup&gt; lookup = new AtomicReference&lt;&gt;();
+        return candidate -&gt; {
+            DocumentLookup active = lookup.get();
+            if (active == null) {
+                lookup.compareAndSet(null, new DocumentLookup(context, context.ownerDocument()));
+                active = lookup.get();
+            }
+            DocumentLookup previous = CurrentDocument.get();
+            CurrentDocument.set(active);
+            try {
+                return predicate.test(candidate);
+            } finally {
+                CurrentDocument.set(previous);
+            }
+        };
+    }
+
+    private static @Nullable Document document(Node context) {
+        DocumentLookup lookup = CurrentDocument.get();
+        return lookup != null &amp;&amp; lookup.context == context ? lookup.document : context.ownerDocument();
+    }
+
+    private static final class DocumentLookup {
+        final Node context;
+        final @Nullable Document document;
+
+        DocumentLookup(Node context, @Nullable Document document) {
+            this.context = context;
+            this.document = document;
+        }
+    }
+
+    public static boolean isHtmlElement(Node context, Node node) {
+        if (!(node instanceof Element) || !((Element) node).tag().namespace().equals(Parser.NamespaceHtml))
+            return false;
+        Document doc = document(context);
+        return doc == null || doc.parser().getTreeBuilder() instanceof HtmlTreeBuilder;
+    }
+
+    public static boolean isQuirksMode(Node node) {
+        Document doc = document(node);
+        return doc != null &amp;&amp; doc.quirksMode() == Document.QuirksMode.quirks;
+    }
+
+    public enum CaseSensitivity {Default, Insensitive, Sensitive}
+
+    public enum TokenCase {Sensitive, AsciiInsensitive, UnicodeInsensitive}
+
+    public enum AttributeOperator {
+        Equals(&quot;=&quot;), NotEquals(&quot;!=&quot;), StartsWith(&quot;^=&quot;), EndsWith(&quot;$=&quot;), Contains(&quot;*=&quot;),
+        ContainsToken(&quot;~=&quot;), DashMatch(&quot;|=&quot;);
+
+        public final String symbol;
+
+        AttributeOperator(String symbol) {
+            this.symbol = symbol;
+        }
+    }
+
+    public static @Nullable String attributeValue(Node node, String key, boolean html) {
+        String value = rawAttributeValue(node, key, html);
+        if (!key.startsWith(&quot;abs:&quot;) || value != null &amp;&amp; !value.isEmpty()) return value;
+        String relative = rawAttributeValue(node, key.substring(4), html);
+        if (relative == null) return value;
+        String absolute = StringUtil.resolve(node.baseUri(), relative);
+        return absolute.isEmpty() ? value : absolute;
+    }
+
+    private static @Nullable String rawAttributeValue(Node node, String key, boolean html) {
+        if (node.attributesSize() == 0) return null;
+        for (Attribute attr : node.attributes()) {
+            boolean htmlName = html &amp;&amp; attr.namespace().isEmpty();
+            if (htmlName ? equalsIgnoreAsciiCase(attr.getKey(), key) : attr.getKey().equals(key))
+                return attr.getValue();
+        }
+        return null;
+    }
+
+    public static boolean isCaseInsensitiveAttribute(String key) {
+        return StringUtil.inSorted(asciiLowerCase(key), InsensitiveAttributes);
+    }
+
+    public static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,
+                                                boolean ignoreCase) {
+        if (operator == AttributeOperator.NotEquals)
+            return !matchesAttributeValue(actual, value, AttributeOperator.Equals, ignoreCase);
+        if (actual == null) return false;
+        if (ignoreCase) {
+            actual = asciiLowerCase(actual);
+            value = asciiLowerCase(value);
+        }
+        return matchAttributeValue(actual, value, operator);
+    }
+
+    private static boolean matchAttributeValue(String actual, String value, AttributeOperator operator) {
+        switch (operator) {
+            case Equals:
+                return actual.equals(value);
+            case StartsWith:
+                return !value.isEmpty() &amp;&amp; actual.startsWith(value);
+            case EndsWith:
+                return !value.isEmpty() &amp;&amp; actual.endsWith(value);
+            case Contains:
+                return !value.isEmpty() &amp;&amp; actual.contains(value);
+            case DashMatch:
+                return actual.equals(value) || actual.startsWith(value + &quot;-&quot;);
+            case ContainsToken:
+                return matchesToken(actual, value, TokenCase.Sensitive);
+            default:
+                throw new IllegalArgumentException(&quot;Unknown attribute operator: &quot; + operator);
+        }
+    }
+
+    public static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {
+        if (value.isEmpty()) return false;
+        if (tokens.length() &lt; value.length()) return false;
+
+        if (tokens.length() == value.length()) {
+            return matchesSingleToken(tokens, value, tokenCase);
+        }
+
+        return matchesMultipleTokens(tokens, value, tokenCase);
+    }
+
+    private static boolean matchesSingleToken(String tokens, String value, TokenCase tokenCase) {
+        for (int i = 0; i &lt; value.length(); i++) {
+            if (StringUtil.isWhitespace(value.charAt(i))) return false;
+        }
+        if (tokenCase == TokenCase.Sensitive) return value.equals(tokens);
+        if (tokenCase == TokenCase.UnicodeInsensitive) return value.equalsIgnoreCase(tokens);
+        return matchesAsciiRegion(tokens, 0, value);
+    }
+
+    private static boolean matchesMultipleTokens(String tokens, String value, TokenCase tokenCase) {
+        boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;
+        int len = tokens.length();
+        int wantLen = value.length();
+
+        int i = 0;
+        while (i &lt; len) {
+            i = skipWhitespace(tokens, i);
+            if (i == len) return false;
+            int start = i;
+            i = skipNonWhitespace(tokens, i);
+            if (i - start == wantLen) {
+                boolean matches = tokenCase == TokenCase.AsciiInsensitive
+                        ? matchesAsciiRegion(tokens, start, value)
+                        : tokens.regionMatches(unicodeInsensitive, start, value, 0, wantLen);
+                if (matches) return true;
+            }
+        }
+        return false;
+    }
+
+    private static int skipWhitespace(String tokens, int start) {
+        while (start &lt; tokens.length() &amp;&amp; StringUtil.isWhitespace(tokens.charAt(start))) {
+            start++;
+        }
+        return start;
+    }
+
+    private static int skipNonWhitespace(String tokens, int start) {
+        while (start &lt; tokens.length() &amp;&amp; !StringUtil.isWhitespace(tokens.charAt(start))) {
+            start++;
+        }
+        return start;
+    }
+
+    private static boolean matchesAsciiRegion(String tokens, int start, String value) {
+        for (int i = 0; i &lt; value.length(); i++) {
+            if (Normalizer.asciiLowerCase(tokens.charAt(start + i)) != Normalizer.asciiLowerCase(value.charAt(i)))
+                return false;
+        }
+        return true;
+    }
+
+    public static boolean hasClass(Element element, String name) {
+        return hasClass(element, element, name);
+    }
+
+    public static boolean hasClass(Node context, Element element, String name) {
+        if (element.attributesSize() == 0 || name.isEmpty()) return false;
+        String classes = isHtmlElement(context, element)
+                ? element.attributes().getIgnoreCase(&quot;class&quot;) : element.attributes().get(&quot;class&quot;);
+        return matchesToken(classes, name, isQuirksMode(context) ? TokenCase.AsciiInsensitive : TokenCase.Sensitive);
+    }
+
+    public static boolean sameType(Node first, Element second) {
+        if (!(first instanceof Element)) return false;
+        Element element = (Element) first;
+        return element.tag().namespace().equals(second.tag().namespace()) &amp;&amp; element.tag().localName().equals(second.tag().localName());
+    }
+}
+```</pre>
+</html>

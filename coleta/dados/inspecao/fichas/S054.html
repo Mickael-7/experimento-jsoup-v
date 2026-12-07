@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S054</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S053.html>&larr; S053</a><a href=S055.html>S055 &rarr;</a></nav>
+<h1>Ficha S054</h1>
+<p><b>Método-alvo:</b> <code>HtmlTreeBuilder.useCurrentOrForeignInsert(Token)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/parser/HtmlTreeBuilder.java</code>, linhas 257 a 294 na linha de base (commit b85c4ab2)<br><a href=classes/S054_integrada.html>Classe integrada completa</a> · <a href=classes/S054_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    boolean useCurrentOrForeignInsert(Token token) {
+        // https://html.spec.whatwg.org/multipage/parsing.html#tree-construction
+        // If the stack of open elements is empty
+        if (stack.isEmpty())
+            return true;
+        final Element el = adjustedCurrentElement();
+        final String ns = el.tag().namespace();
+
+        // If the adjusted current node is an element in the HTML namespace
+        if (NamespaceHtml.equals(ns))
+            return true;
+
+        // If the adjusted current node is a MathML text integration point and the token is a start tag whose tag name is neither &quot;mglyph&quot; nor &quot;malignmark&quot;
+        // If the adjusted current node is a MathML text integration point and the token is a character token
+        if (isMathmlTextIntegration(el)) {
+            if (token.isStartTag()
+                    &amp;&amp; !&quot;mglyph&quot;.equals(token.asStartTag().normalName)
+                    &amp;&amp; !&quot;malignmark&quot;.equals(token.asStartTag().normalName))
+                    return true;
+            if (token.isCharacter())
+                    return true;
+        }
+        // If the adjusted current node is a MathML annotation-xml element and the token is a start tag whose tag name is &quot;svg&quot;
+        if (Parser.NamespaceMathml.equals(ns)
+            &amp;&amp; el.nameIs(&quot;annotation-xml&quot;)
+            &amp;&amp; token.isStartTag()
+            &amp;&amp; &quot;svg&quot;.equals(token.asStartTag().normalName))
+            return true;
+
+        // If the adjusted current node is an HTML integration point and the token is a start tag
+        // If the adjusted current node is an HTML integration point and the token is a character token
+        if (isHtmlIntegration(el)
+            &amp;&amp; (token.isStartTag() || token.isCharacter()))
+            return true;
+
+        // If the token is an end-of-file token
+        return token.isEOF();
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    private boolean useCurrentOrForeignInsert(Token token) {
+    // https://html.spec.whatwg.org/multipage/parsing.html#tree-construction
+    // If the stack of open elements is empty
+    if (stack.isEmpty())
+        return true;
+    final Element el = adjustedCurrentElement();
+    final String ns = el.tag().namespace();
+
+    // If the adjusted current node is an element in the HTML namespace
+    if (NamespaceHtml.equals(ns))
+        return true;
+
+    // If the adjusted current node is a MathML text integration point and the token is a start tag whose tag name is neither &quot;mglyph&quot; nor &quot;malignmark&quot;
+    // If the adjusted current node is a MathML text integration point and the token is a character token
+    if (isMathmlTextIntegration(el)) {
+        if (token.isStartTag()
+                &amp;&amp; !&quot;mglyph&quot;.equals(token.asStartTag().normalName)
+                &amp;&amp; !&quot;malignmark&quot;.equals(token.asStartTag().normalName))
+                return true;
+        if (token.isCharacter())
+                return true;
+    }
+    // If the adjusted current node is a MathML annotation-xml element and the token is a start tag whose tag name is &quot;svg&quot;
+    if (Parser.NamespaceMathml.equals(ns)
+        &amp;&amp; el.nameIs(&quot;annotation-xml&quot;)
+        &amp;&amp; token.isStartTag()
+        &amp;&amp; &quot;svg&quot;.equals(token.asStartTag().normalName))
+        return true;
+
+    // If the adjusted current node is an HTML integration point and the token is a start tag
+    // If the adjusted current node is an HTML integration point and the token is a character token
+    if (isHtmlIntegration(el)
+        &amp;&amp; (token.isStartTag() || token.isCharacter()))
+        return true;
+
+    // If the token is an end-of-file token
+    return token.isEOF();
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to52__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to52__0"></td><td class="diff_header" id="from52_254">254</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to52_254">254</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_255">255</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to52_255">255</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_256">256</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to52_256">256</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to52__1">n</a></td><td class="diff_header" id="from52_257">257</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;useCurrentOrForeignInsert(Token&nbsp;token)&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to52__1">n</a></td><td class="diff_header" id="to52_257">257</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;<span class="diff_add">&nbsp;private</span>&nbsp;boolean&nbsp;useCurrentOrForeignInsert(Token&nbsp;token)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_258">258</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;https://html.spec.whatwg.org/multipage/parsing.html#tree-construction</td><td class="diff_next"></td><td class="diff_header" id="to52_258">258</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;https://html.spec.whatwg.org/multipage/parsing.html#tree-construction</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_259">259</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;stack&nbsp;of&nbsp;open&nbsp;elements&nbsp;is&nbsp;empty</td><td class="diff_next"></td><td class="diff_header" id="to52_259">259</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;stack&nbsp;of&nbsp;open&nbsp;elements&nbsp;is&nbsp;empty</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_260">260</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(stack.isEmpty())</td><td class="diff_next"></td><td class="diff_header" id="to52_260">260</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(stack.isEmpty())</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_261">261</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to52_261">261</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to52__1"></td><td class="diff_header" id="from52_262">262</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;Element&nbsp;el&nbsp;=&nbsp;adjustedCurrentElement();</td><td class="diff_next"></td><td class="diff_header" id="to52_262">262</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;Element&nbsp;el&nbsp;=&nbsp;adjustedCurrentElement();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_263">263</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;String&nbsp;ns&nbsp;=&nbsp;el.tag().namespace();</td><td class="diff_next"></td><td class="diff_header" id="to52_263">263</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;String&nbsp;ns&nbsp;=&nbsp;el.tag().namespace();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_264">264</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to52_264">264</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to52__2">n</a></td><td class="diff_header" id="from52_265">265</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;an&nbsp;element&nbsp;in&nbsp;the&nbsp;HTML&nbsp;namespace</td><td class="diff_next"><a href="#difflib_chg_to52__2">n</a></td><td class="diff_header" id="to52_265">265</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;an&nbsp;element&nbsp;in&nbsp;the&nbsp;HTML&nbsp;namespace</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to52__2"></td><td class="diff_header" id="from52_266">266</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(NamespaceHtml.equals(ns))</td><td class="diff_next"></td><td class="diff_header" id="to52_266">266</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(NamespaceHtml.equals(ns))</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_267">267</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to52_267">267</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_268">268</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to52_268">268</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to52__3">n</a></td><td class="diff_header" id="from52_269">269</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;a&nbsp;MathML&nbsp;text&nbsp;integration&nbsp;point&nbsp;and&nbsp;the&nbsp;token&nbsp;is&nbsp;a&nbsp;s</td><td class="diff_next"><a href="#difflib_chg_to52__3">n</a></td><td class="diff_header" id="to52_269">269</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;a&nbsp;MathML&nbsp;text&nbsp;integration&nbsp;point&nbsp;and&nbsp;the&nbsp;token&nbsp;is&nbsp;a&nbsp;start</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">tart&nbsp;tag&nbsp;whose&nbsp;tag&nbsp;name&nbsp;is&nbsp;neither&nbsp;"mglyph"&nbsp;nor&nbsp;"malignmark"</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;tag&nbsp;whose&nbsp;tag&nbsp;name&nbsp;is&nbsp;neither&nbsp;"mglyph"&nbsp;nor&nbsp;"malignmark"</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_270">270</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;a&nbsp;MathML&nbsp;text&nbsp;integration&nbsp;point&nbsp;and&nbsp;the&nbsp;token&nbsp;is&nbsp;a&nbsp;c</td><td class="diff_next"></td><td class="diff_header" id="to52_270">270</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;a&nbsp;MathML&nbsp;text&nbsp;integration&nbsp;point&nbsp;and&nbsp;the&nbsp;token&nbsp;is&nbsp;a&nbsp;chara</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">haracter&nbsp;token</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">cter&nbsp;token</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_271">271</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isMathmlTextIntegration(el))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to52_271">271</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isMathmlTextIntegration(el))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_272">272</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(token.isStartTag()</td><td class="diff_next"></td><td class="diff_header" id="to52_272">272</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(token.isStartTag()</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_273">273</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;!"mglyph".equals(token.asStartTag().normalName)</td><td class="diff_next"></td><td class="diff_header" id="to52_273">273</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;!"mglyph".equals(token.asStartTag().normalName)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_274">274</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;!"malignmark".equals(token.asStartTag().normalName))</td><td class="diff_next"></td><td class="diff_header" id="to52_274">274</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;!"malignmark".equals(token.asStartTag().normalName))</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_275">275</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to52_275">275</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_276">276</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(token.isCharacter())</td><td class="diff_next"></td><td class="diff_header" id="to52_276">276</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(token.isCharacter())</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_277">277</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to52_277">277</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_278">278</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to52_278">278</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_279">279</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;a&nbsp;MathML&nbsp;annotation-xml&nbsp;element&nbsp;and&nbsp;the&nbsp;token&nbsp;is&nbsp;a&nbsp;s</td><td class="diff_next"></td><td class="diff_header" id="to52_279">279</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;a&nbsp;MathML&nbsp;annotation-xml&nbsp;element&nbsp;and&nbsp;the&nbsp;token&nbsp;is&nbsp;a&nbsp;start</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">tart&nbsp;tag&nbsp;whose&nbsp;tag&nbsp;name&nbsp;is&nbsp;"svg"</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;tag&nbsp;whose&nbsp;tag&nbsp;name&nbsp;is&nbsp;"svg"</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_280">280</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(Parser.NamespaceMathml.equals(ns)</td><td class="diff_next"></td><td class="diff_header" id="to52_280">280</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(Parser.NamespaceMathml.equals(ns)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_281">281</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;el.nameIs("annotation-xml")</td><td class="diff_next"></td><td class="diff_header" id="to52_281">281</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;el.nameIs("annotation-xml")</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_282">282</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;token.isStartTag()</td><td class="diff_next"></td><td class="diff_header" id="to52_282">282</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;token.isStartTag()</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to52__3"></td><td class="diff_header" id="from52_283">283</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;"svg".equals(token.asStartTag().normalName))</td><td class="diff_next"></td><td class="diff_header" id="to52_283">283</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;"svg".equals(token.asStartTag().normalName))</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_284">284</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to52_284">284</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_285">285</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to52_285">285</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to52__4">n</a></td><td class="diff_header" id="from52_286">286</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;an&nbsp;HTML&nbsp;integration&nbsp;point&nbsp;and&nbsp;the&nbsp;token&nbsp;is&nbsp;a&nbsp;start&nbsp;t</td><td class="diff_next"><a href="#difflib_chg_to52__4">n</a></td><td class="diff_header" id="to52_286">286</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;an&nbsp;HTML&nbsp;integration&nbsp;point&nbsp;and&nbsp;the&nbsp;token&nbsp;is&nbsp;a&nbsp;start&nbsp;tag</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">ag</td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_287">287</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;an&nbsp;HTML&nbsp;integration&nbsp;point&nbsp;and&nbsp;the&nbsp;token&nbsp;is&nbsp;a&nbsp;charact</td><td class="diff_next"></td><td class="diff_header" id="to52_287">287</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;adjusted&nbsp;current&nbsp;node&nbsp;is&nbsp;an&nbsp;HTML&nbsp;integration&nbsp;point&nbsp;and&nbsp;the&nbsp;token&nbsp;is&nbsp;a&nbsp;character&nbsp;t</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">er&nbsp;token</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">oken</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_288">288</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isHtmlIntegration(el)</td><td class="diff_next"></td><td class="diff_header" id="to52_288">288</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isHtmlIntegration(el)</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to52__4"></td><td class="diff_header" id="from52_289">289</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;(token.isStartTag()&nbsp;||&nbsp;token.isCharacter()))</td><td class="diff_next"></td><td class="diff_header" id="to52_289">289</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp;&nbsp;(token.isStartTag()&nbsp;||&nbsp;token.isCharacter()))</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_290">290</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to52_290">290</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_291">291</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to52_291">291</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to52__top">t</a></td><td class="diff_header" id="from52_292">292</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;token&nbsp;is&nbsp;an&nbsp;end-of-file&nbsp;token</td><td class="diff_next"><a href="#difflib_chg_to52__top">t</a></td><td class="diff_header" id="to52_292">292</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;If&nbsp;the&nbsp;token&nbsp;is&nbsp;an&nbsp;end-of-file&nbsp;token</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_293">293</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;token.isEOF();</td><td class="diff_next"></td><td class="diff_header" id="to52_293">293</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;token.isEOF();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_294">294</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to52_294">294</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_295">295</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to52_295">295</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_296">296</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;static&nbsp;boolean&nbsp;isMathmlTextIntegration(Element&nbsp;el)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to52_296">296</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;static&nbsp;boolean&nbsp;isMathmlTextIntegration(Element&nbsp;el)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from52_297">297</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/*</td><td class="diff_next"></td><td class="diff_header" id="to52_297">297</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/*</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>15</td><td>15</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>13</td><td>13</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>17</td><td>17</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>351</td><td>351</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>308</td><td>308</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>749</td><td>749</td><td>+0</td></tr>
+<tr><td>Número de métodos</td><td>119</td><td>119</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>10</td><td>10</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

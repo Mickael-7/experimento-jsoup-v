@@ -1,0 +1,587 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S071: classe original completa (org/jsoup/parser/TokenQueue.java, commit b85c4ab2)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S071: classe original completa (org/jsoup/parser/TokenQueue.java, commit b85c4ab2)</h1><pre>  1  package org.jsoup.parser;
+  2  
+  3  import org.jsoup.internal.StringUtil;
+  4  import org.jsoup.helper.Validate;
+  5  
+  6  /**
+  7   A character reader with helpers focusing on parsing CSS selectors. Used internally by jsoup. API subject to changes.
+  8   */
+  9  
+ 10  public class TokenQueue implements AutoCloseable {
+ 11      private static final char Esc = &#x27;\\&#x27;; // escape char for chomp balanced.
+ 12      private static final char Hyphen_Minus = &#x27;-&#x27;;
+ 13      private static final char Unicode_Null = &#x27;\u0000&#x27;;
+ 14      private static final char Replacement = &#x27;\uFFFD&#x27;;
+ 15  
+ 16      private final CharacterReader reader;
+ 17  
+ 18      /**
+ 19       Create a new TokenQueue.
+ 20       @param data string of data to back queue.
+ 21       */
+ 22      public TokenQueue(String data) {
+ 23          reader = new CharacterReader(data);
+ 24      }
+ 25  
+ 26      /**
+ 27       Is the queue empty?
+ 28       @return true if no data left in queue.
+ 29       */
+ 30      public boolean isEmpty() {
+ 31          return reader.isEmpty();
+ 32      }
+ 33  
+ 34      /**
+ 35       Get the current zero-based character offset in the input.
+ 36  
+ 37       @since 1.24.1
+ 38       */
+ 39      public int pos() {
+ 40          return reader.pos();
+ 41      }
+ 42  
+ 43      /**
+ 44       Consume one character off queue.
+ 45       @return first character on queue.
+ 46       */
+ 47      public char consume() {
+ 48          return reader.consume();
+ 49      }
+ 50  
+ 51      /**
+ 52       Drops the next character off the queue.
+ 53       */
+ 54      public void advance() {
+ 55          if (!isEmpty()) reader.advance();
+ 56      }
+ 57  
+ 58      char current() {
+ 59          return reader.current();
+ 60      }
+ 61  
+ 62      /**
+ 63       Tests if the next characters on the queue match the sequence, case-insensitively.
+ 64       @param seq String to check queue for.
+ 65       @return true if the next characters match.
+ 66       */
+ 67      public boolean matches(String seq) {
+ 68          return reader.matchesIgnoreCase(seq);
+ 69      }
+ 70  
+ 71      /** Tests if the next character on the queue matches the character, case-sensitively. */
+ 72      public boolean matches(char c) {
+ 73          return reader.matches(c);
+ 74      }
+ 75  
+ 76      /**
+ 77       Tests if the next characters match any of the sequences, case-&lt;b&gt;sensitively&lt;/b&gt;.
+ 78       @param seq list of chars to case-sensitively check for
+ 79       @return true of any matched, false if none did
+ 80       */
+ 81      public boolean matchesAny(char... seq) {
+ 82          return reader.matchesAny(seq);
+ 83      }
+ 84  
+ 85      /**
+ 86       If the queue case-insensitively matches the supplied string, consume it off the queue.
+ 87       @param seq String to search for, and if found, remove from queue.
+ 88       @return true if found and removed, false if not found.
+ 89       */
+ 90      public boolean matchChomp(String seq) {
+ 91          return reader.matchConsumeIgnoreCase(seq);
+ 92      }
+ 93  
+ 94      /** If the queue matches the supplied (case-sensitive) character, consume it off the queue. */
+ 95      public boolean matchChomp(char c) {
+ 96          if (reader.matches(c)) {
+ 97              consume();
+ 98              return true;
+ 99          }
+100          return false;
+101      }
+102  
+103      /**
+104       Tests if queue starts with a whitespace character.
+105       @return if starts with whitespace
+106       */
+107      public boolean matchesWhitespace() {
+108          return StringUtil.isWhitespace(reader.current());
+109      }
+110  
+111      /**
+112       Test if the queue matches a tag word character (letter or digit).
+113       @return if matches a word character
+114       */
+115      public boolean matchesWord() {
+116          return Character.isLetterOrDigit(reader.current());
+117      }
+118  
+119      /**
+120       Consumes the supplied sequence of the queue, case-insensitively. If the queue does not start with the supplied
+121       sequence, will throw an illegal state exception -- but you should be running match() against that condition.
+122  
+123       @param seq sequence to remove from head of queue.
+124       */
+125      public void consume(String seq) {
+126          boolean found = reader.matchConsumeIgnoreCase(seq);
+127          if (!found) throw new IllegalStateException(&quot;Queue did not match expected sequence&quot;);
+128      }
+129  
+130      /**
+131       Pulls a string off the queue, up to but exclusive of the match sequence, or to the queue running out.
+132       @param seq String to end on (and not include in return, but leave on queue). &lt;b&gt;Case-sensitive.&lt;/b&gt;
+133       @return The matched data consumed from queue.
+134       */
+135      public String consumeTo(String seq) {
+136          return reader.consumeTo(seq);
+137      }
+138  
+139      /**
+140       Consumes to the first sequence provided, or to the end of the queue. Leaves the terminator on the queue.
+141       @param seq any number of terminators to consume to. &lt;b&gt;Case-insensitive.&lt;/b&gt;
+142       @return consumed string
+143       */
+144      public String consumeToAny(String... seq) {
+145          StringBuilder sb = StringUtil.borrowBuilder();
+146          OUT: while (!isEmpty()) {
+147              for (String s : seq) {
+148                  if (reader.matchesIgnoreCase(s)) break OUT;
+149              }
+150              sb.append(consume());
+151          }
+152          return StringUtil.releaseBuilder(sb);
+153      }
+154  
+155      /**
+156       Pulls a balanced string off the queue. E.g. if queue is &quot;(one (two) three) four&quot;, (,) will return &quot;one (two) three&quot;,
+157       and leave &quot; four&quot; on the queue. Unbalanced openers and closers can be quoted (with &#x27; or &quot;) or escaped (with \).
+158       Those escapes will be left in the returned string, which is suitable for regexes (where we need to preserve the
+159       escape), but unsuitable for contains text strings; use unescape for that.
+160  
+161       @param open opener
+162       @param close closer
+163       @return data matched from the queue
+164       */
+165      public String chompBalanced(char open, char close) {
+166          return chompBalanced(open, close, 0);
+167      }
+168  
+169      /**
+170       Consume the remainder of a group whose opening delimiter has already been consumed. The closing delimiter is
+171       consumed but excluded from the result. Quotes and escapes follow {@link #chompBalanced(char, char)}.
+172       If the group is unbalanced, restore the queue position.
+173  
+174       @param open opener
+175       @param close closer
+176       @return remaining group contents, excluding the closing delimiter
+177       @throws IllegalArgumentException if the group is unbalanced
+178       @since 1.24.1
+179       */
+180      public String chompBalancedRemainder(char open, char close) {
+181          return chompBalanced(open, close, 1);
+182      }
+183  
+184      private String chompBalanced(char open, char close, int depth) {
+185          StringBuilder accum = StringUtil.borrowBuilder();
+186          char prev = 0;
+187          boolean inSingle = false;
+188          boolean inDouble = false;
+189          boolean inRegexQE = false; // regex \Q .. \E escapes from Pattern.quote()
+190          reader.mark(); // mark the initial position to restore if needed
+191  
+192          do {
+193              if (isEmpty()) break;
+194              char c = consume();
+195              if (prev == Esc) {
+196                  if      (c == &#x27;Q&#x27;) inRegexQE = true;
+197                  else if (c == &#x27;E&#x27;) inRegexQE = false;
+198                  accum.append(c);
+199              } else {
+200                  if      (c == &#x27;\&#x27;&#x27; &amp;&amp; c != open &amp;&amp; !inDouble) inSingle = !inSingle;
+201                  else if (c == &#x27;&quot;&#x27;  &amp;&amp; c != open &amp;&amp; !inSingle) inDouble = !inDouble;
+202  
+203                  if (inSingle || inDouble || inRegexQE) {
+204                      accum.append(c);
+205                  } else if (c == open) {
+206                      depth++;
+207                      if (depth &gt; 1) accum.append(c); // don&#x27;t include the outer match pair in the return
+208                  } else if (c == close) {
+209                      depth--;
+210                      if (depth &gt; 0) accum.append(c);
+211                  } else {
+212                      accum.append(c);
+213                  }
+214              }
+215              prev = c;
+216          } while (depth &gt; 0);
+217  
+218          String out = StringUtil.releaseBuilder(accum);
+219          if (depth &gt; 0) {// ran out of queue before seeing enough )
+220              reader.rewindToMark(); // restore position if we don&#x27;t have a balanced string
+221              Validate.fail(&quot;Did not find balanced marker at &#x27;&quot; + out + &quot;&#x27;&quot;);
+222          }
+223          return out;
+224      }
+225      
+226      /**
+227       * Unescape a \ escaped string.
+228       * @param in backslash escaped string
+229       * @return unescaped string
+230       */
+231      public static String unescape(String in) {
+232          if (in.indexOf(Esc) == -1) return in;
+233  
+234          StringBuilder out = StringUtil.borrowBuilder();
+235          char last = 0;
+236          for (char c : in.toCharArray()) {
+237              if (c == Esc) {
+238                  if (last == Esc) {
+239                      out.append(c);
+240                      c = 0;
+241                  }
+242              }
+243              else 
+244                  out.append(c);
+245              last = c;
+246          }
+247          return StringUtil.releaseBuilder(out);
+248      }
+249  
+250      /**
+251       Given a CSS identifier (such as a tag, ID, or class), escape any CSS special characters that would otherwise not be
+252       valid in a selector.
+253  
+254       @see &lt;a href=&quot;https://www.w3.org/TR/cssom-1/#serialize-an-identifier&quot;&gt;CSS Object Model, serialize an identifier&lt;/a&gt;
+255       */
+256      public static String escapeCssIdentifier(String in) {
+257          if (in.isEmpty()) return in;
+258  
+259          StringBuilder out = StringUtil.borrowBuilder();
+260          TokenQueue q = new TokenQueue(in);
+261  
+262          char firstChar = q.current();
+263          if (firstChar == Hyphen_Minus) {
+264              q.advance();
+265              if (q.isEmpty()) {
+266                  // If the character is the first character and is a &quot;-&quot; (U+002D), and there is no second character, then
+267                  // the escaped character.
+268                  appendEscaped(out, Hyphen_Minus);
+269              } else {
+270                  out.append(Hyphen_Minus);
+271  
+272                  char secondChar = q.current();
+273                  if (StringUtil.isDigit(secondChar)) {
+274                      // If the character is the second character and is in the range [0-9] (U+0030 to U+0039) and the
+275                      // first character is a &quot;-&quot; (U+002D), then the character escaped as code point.
+276                      appendEscapedCodepoint(out, q.consume());
+277                  }
+278              }
+279          } else if (StringUtil.isDigit(firstChar)) {
+280              // If the character is the first character and is in the range [0-9] (U+0030 to U+0039), then the character
+281              // escaped as code point.
+282              appendEscapedCodepoint(out, q.consume());
+283          }
+284  
+285          while (!q.isEmpty()) {
+286              // Note: It&#x27;s fine to iterate on chars because non-ASCII characters are never escaped. So surrogate pairs
+287              // are kept intact.
+288              char c = q.consume();
+289              if (c == Unicode_Null) {
+290                  // If the character is NULL (U+0000), then the REPLACEMENT CHARACTER (U+FFFD).
+291                  out.append(Replacement);
+292              } else if (c &lt;= &#x27;\u001F&#x27; || c == &#x27;\u007F&#x27;) {
+293                  // If the character is in the range [\1-\1f] (U+0001 to U+001F) or is U+007F, then the character
+294                  // escaped as code point.
+295                  appendEscapedCodepoint(out, c);
+296              } else if (isIdent(c)) {
+297                  // If the character is not handled by one of the above rules and is greater than or equal to U+0080,
+298                  // is &quot;-&quot; (U+002D) or &quot;_&quot; (U+005F), or is in one of the ranges [0-9] (U+0030 to U+0039),
+299                  // [A-Z] (U+0041 to U+005A), or [a-z] (U+0061 to U+007A), then the character itself.
+300                  out.append(c);
+301              } else {
+302                  // Otherwise, the escaped character.
+303                  appendEscaped(out, c);
+304              }
+305          }
+306  
+307          q.close();
+308          return StringUtil.releaseBuilder(out);
+309      }
+310  
+311      private static void appendEscaped(StringBuilder out, char c) {
+312          out.append(Esc).append(c);
+313      }
+314  
+315      private static void appendEscapedCodepoint(StringBuilder out, char c) {
+316          out.append(Esc).append(Integer.toHexString(c)).append(&#x27; &#x27;);
+317      }
+318  
+319      /**
+320       * Pulls the next run of whitespace characters of the queue.
+321       * @return Whether consuming whitespace or not
+322       */
+323      public boolean consumeWhitespace() {
+324          boolean seen = false;
+325          while (matchesWhitespace()) {
+326              advance();
+327              seen = true;
+328          }
+329          return seen;
+330      }
+331  
+332      /**
+333       * Consume a CSS element selector (tag name, but | instead of : for namespaces (or *| for wildcard namespace), to not conflict with :pseudo selects).
+334       * 
+335       * @return tag name
+336       */
+337      public String consumeElementSelector() {
+338          return consumeEscapedCssIdentifier(ElementSelectorChars);
+339      }
+340      private static final char[] ElementSelectorChars = {&#x27;*&#x27;, &#x27;|&#x27;, &#x27;_&#x27;, &#x27;-&#x27;};
+341  
+342      /**
+343       Consume a CSS identifier (ID or class) off the queue.
+344       &lt;p&gt;Note: For backwards compatibility this method supports improperly formatted CSS identifiers, e.g. {@code 1} instead
+345       of {@code \31}.&lt;/p&gt;
+346  
+347       @return The unescaped identifier.
+348       @throws IllegalArgumentException if an invalid escape sequence was found. Afterward, the state of the TokenQueue
+349       is undefined.
+350       @see &lt;a href=&quot;https://www.w3.org/TR/css-syntax-3/#consume-name&quot;&gt;CSS Syntax Module Level 3, Consume an ident sequence&lt;/a&gt;
+351       @see &lt;a href=&quot;https://www.w3.org/TR/css-syntax-3/#typedef-ident-token&quot;&gt;CSS Syntax Module Level 3, ident-token&lt;/a&gt;
+352       */
+353      public String consumeCssIdentifier() {
+354          if (isEmpty()) throw new IllegalArgumentException(&quot;CSS identifier expected, but end of input found&quot;);
+355  
+356          // Fast path for CSS identifiers that don&#x27;t contain escape sequences.
+357          String identifier = reader.consumeMatching(TokenQueue::isIdent);
+358          char c = current();
+359          if (c != Esc &amp;&amp; c != Unicode_Null) {
+360              // If we didn&#x27;t end on an Esc or a Null, we consumed the whole identifier
+361              return identifier;
+362          }
+363  
+364          // An escape sequence was found. Use a StringBuilder to store the decoded CSS identifier.
+365          StringBuilder out = StringUtil.borrowBuilder();
+366          if (!identifier.isEmpty()) {
+367              // Copy the CSS identifier up to the first escape sequence.
+368              out.append(identifier);
+369          }
+370  
+371          while (!isEmpty()) {
+372              c = current();
+373              if (isIdent(c)) {
+374                  out.append(consume());
+375              } else if (c == Unicode_Null) {
+376                  // https://www.w3.org/TR/css-syntax-3/#input-preprocessing
+377                  advance();
+378                  out.append(Replacement);
+379              } else if (c == Esc) {
+380                  reader.mark(); // keep the backslash available if newline lookahead reaches a buffer boundary
+381                  advance();
+382                  if (!isEmpty() &amp;&amp; isNewline(current())) {
+383                      // Not a valid escape sequence. This is treated as the end of the CSS identifier.
+384                      reader.rewindToMark();
+385                      break;
+386                  } else {
+387                      reader.unmark();
+388                      consumeCssEscapeSequenceInto(out);
+389                  }
+390              } else {
+391                  break;
+392              }
+393          }
+394          return StringUtil.releaseBuilder(out);
+395      }
+396  
+397      /**
+398       Consume a quoted CSS string or an unquoted CSS identifier, resolving escapes and removing surrounding quotes.
+399  
+400       @return the decoded value
+401       @throws IllegalArgumentException if a valid value is not at the current position
+402       @since 1.24.1
+403       */
+404      public String consumeCssValue() {
+405          if (matches(&#x27;\&#x27;&#x27;) || matches(&#x27;&quot;&#x27;)) return consumeCssString();
+406          char first = current();
+407          Validate.isTrue(first == Unicode_Null || first == &#x27;\\&#x27; || first == &#x27;-&#x27; || first == &#x27;_&#x27; || Character.isLetter(first) || first &gt;= 0x80,
+408              &quot;Attribute value must be a CSS identifier or quoted string&quot;);
+409          if (first == &#x27;-&#x27;) {
+410              reader.mark(); // keep the hyphen available while checking the next character
+411              advance();
+412              char next = current();
+413              boolean valid = !isEmpty() &amp;&amp; (next == Unicode_Null || next == &#x27;-&#x27; || next == &#x27;_&#x27; || next == Esc || Character.isLetter(next) || next &gt;= 0x80);
+414              reader.rewindToMark();
+415              Validate.isTrue(valid, &quot;Attribute value must be a CSS identifier or quoted string&quot;);
+416          }
+417          String value = consumeCssIdentifier();
+418          Validate.notEmpty(value, &quot;Attribute value expected&quot;);
+419          return value;
+420      }
+421  
+422      /**
+423       When {@code extended} is true, consume unquoted text up to unescaped whitespace or the end of input.
+424       Resolve CSS escapes, but treat quotes as literal characters. Otherwise, use {@link #consumeCssValue()}.
+425  
+426       @param extended whether to allow unquoted text beyond CSS identifiers
+427       @return the decoded value
+428       @since 1.24.1
+429       */
+430      public String consumeCssValue(boolean extended) {
+431          if (!extended) return consumeCssValue();
+432          StringBuilder out = new StringBuilder();
+433          while (!isEmpty() &amp;&amp; !matchesWhitespace()) {
+434              char c = consume();
+435              if (c == Esc) {
+436                  Validate.isFalse(!isEmpty() &amp;&amp; isNewline(current()), &quot;Invalid escape in unquoted attribute value&quot;);
+437                  consumeCssEscapeSequenceInto(out);
+438              } else {
+439                  out.append(c == Unicode_Null ? Replacement : c);
+440              }
+441          }
+442          Validate.isTrue(out.length() != 0, &quot;Attribute value expected&quot;);
+443          return out.toString();
+444      }
+445  
+446      private String consumeCssString() {
+447          char quote = consume();
+448          Validate.isTrue(quote == &#x27;\&#x27;&#x27; || quote == &#x27;&quot;&#x27;, &quot;CSS string must start with a quote&quot;);
+449          StringBuilder out = new StringBuilder();
+450          while (!isEmpty()) {
+451              char c = consume();
+452              if (c == quote) return out.toString();
+453              if (c == &#x27;\\&#x27;) {
+454                  if (isEmpty()) break;
+455                  if (isNewline(current())) {
+456                      char newline = consume();
+457                      if (newline == &#x27;\r&#x27; &amp;&amp; current() == &#x27;\n&#x27;) advance();
+458                  } else consumeCssEscapeSequenceInto(out);
+459              } else {
+460                  Validate.isFalse(isNewline(c), &quot;Unescaped newline in CSS string&quot;);
+461                  out.append(c == Unicode_Null ? Replacement : c);
+462              }
+463          }
+464          throw new IllegalArgumentException(&quot;Unclosed CSS string&quot;);
+465      }
+466  
+467      private void consumeCssEscapeSequenceInto(StringBuilder out) {
+468          if (isEmpty()) {
+469              out.append(Replacement);
+470              return;
+471          }
+472  
+473          char firstEscaped = consume();
+474          if (!StringUtil.isHexDigit(firstEscaped)) {
+475              out.append(firstEscaped);
+476          } else {
+477              reader.unconsume(); // put back the first hex digit
+478              String hexString = reader.consumeMatching(StringUtil::isHexDigit, 6); // consume up to 6 hex digits
+479              int codePoint;
+480              try {
+481                  codePoint = Integer.parseInt(hexString, 16);
+482              } catch (NumberFormatException e) {
+483                  throw new IllegalArgumentException(&quot;Invalid escape sequence: &quot; + hexString, e);
+484              }
+485              if (isValidCodePoint(codePoint)) {
+486                  out.appendCodePoint(codePoint);
+487              } else {
+488                  out.append(Replacement);
+489              }
+490  
+491              if (!isEmpty()) {
+492                  char c = current();
+493                  if (c == &#x27;\r&#x27;) {
+494                      // Since there&#x27;s currently no input preprocessing, check for CRLF here.
+495                      // https://www.w3.org/TR/css-syntax-3/#input-preprocessing
+496                      advance();
+497                      if (!isEmpty() &amp;&amp; current() == &#x27;\n&#x27;) advance();
+498                  } else if (c == &#x27; &#x27; || c == &#x27;\t&#x27; || isNewline(c)) {
+499                      advance();
+500                  }
+501              }
+502          }
+503      }
+504  
+505      // statics below specifically for CSS identifiers:
+506  
+507      // https://www.w3.org/TR/css-syntax-3/#non-ascii-code-point
+508      private static boolean isNonAscii(char c) {
+509          return c &gt;= &#x27;\u0080&#x27;;
+510      }
+511  
+512      // https://www.w3.org/TR/css-syntax-3/#ident-start-code-point
+513      private static boolean isIdentStart(char c) {
+514          return c == &#x27;_&#x27; || StringUtil.isAsciiLetter(c) || isNonAscii(c);
+515      }
+516  
+517      // https://www.w3.org/TR/css-syntax-3/#ident-code-point
+518      private static boolean isIdent(char c) {
+519          return c == Hyphen_Minus || StringUtil.isDigit(c) || isIdentStart(c);
+520      }
+521  
+522      // https://www.w3.org/TR/css-syntax-3/#newline
+523      // Note: currently there&#x27;s no preprocessing happening.
+524      private static boolean isNewline(char c) {
+525          return c == &#x27;\n&#x27; || c == &#x27;\r&#x27; || c == &#x27;\f&#x27;;
+526      }
+527  
+528      // https://www.w3.org/TR/css-syntax-3/#consume-an-escaped-code-point
+529      private static boolean isValidCodePoint(int codePoint) {
+530          return codePoint != 0 &amp;&amp; Character.isValidCodePoint(codePoint) &amp;&amp; !Character.isSurrogate((char) codePoint);
+531      }
+532  
+533      private static final char[] CssIdentifierChars = {&#x27;-&#x27;, &#x27;_&#x27;};
+534  
+535      private String consumeEscapedCssIdentifier(char... matches) {
+536          StringBuilder sb = StringUtil.borrowBuilder();
+537          while (!isEmpty()) {
+538              char c = current();
+539              if (c == Esc) {
+540                  advance();
+541                  if (!isEmpty()) sb.append(consume());
+542                  else break;
+543              } else if (matchesCssIdentifier(matches)) {
+544                  sb.append(c);
+545                  advance();
+546              } else {
+547                  break;
+548              }
+549          }
+550          return StringUtil.releaseBuilder(sb);
+551      }
+552  
+553      private boolean matchesCssIdentifier(char... matches) {
+554          return matchesWord() || reader.matchesAny(matches);
+555      }
+556  
+557      /**
+558       Consume and return whatever is left on the queue.
+559       @return remainder of queue.
+560       */
+561      public String remainder() {
+562          return reader.consumeToEnd();
+563      }
+564  
+565      @Override
+566      public String toString() {
+567          return reader.toString();
+568      }
+569  
+570      @Override
+571      public void close() {
+572          reader.close(); // releases buffer back to pool
+573      }
+574  }
+575  </pre></html>

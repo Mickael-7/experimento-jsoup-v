@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S005: classe integrada completa (org/jsoup/parser/HtmlTagOptions.java)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S005: classe integrada completa (org/jsoup/parser/HtmlTagOptions.java)</h1><pre>  1  package org.jsoup.parser;
+  2  
+  3  import org.jsoup.internal.StringUtil;
+  4  
+  5  import static org.jsoup.parser.Parser.*;
+  6  
+  7  /**
+  8   Parser-only tag options used by the HTML tree builder.
+  9   &lt;p&gt;These are cached on {@link Tag} so hot stack walks can check an option instead of searching
+ 10   the same sorted arrays repeatedly.&lt;/p&gt;
+ 11   */
+ 12  final class HtmlTagOptions {
+ 13      static final int Scope              = 1;
+ 14      static final int ListScope          = 1 &lt;&lt; 1;
+ 15      static final int ButtonScope        = 1 &lt;&lt; 2;
+ 16      static final int TableScope         = 1 &lt;&lt; 3;
+ 17      static final int ImpliedEnd         = 1 &lt;&lt; 4;
+ 18      static final int ThoroughImpliedEnd = 1 &lt;&lt; 5;
+ 19      static final int Special            = 1 &lt;&lt; 6;
+ 20  
+ 21      static final String[] ScopeTags = new String[]{ // a particular element in scope
+ 22              &quot;applet&quot;, &quot;caption&quot;, &quot;html&quot;, &quot;marquee&quot;, &quot;object&quot;, &quot;select&quot;, &quot;table&quot;, &quot;td&quot;, &quot;template&quot;, &quot;th&quot;};
+ 23      static final String[] MathScopeTags = new String[]{&quot;annotation-xml&quot;, &quot;mi&quot;, &quot;mn&quot;, &quot;mo&quot;, &quot;ms&quot;, &quot;mtext&quot;};
+ 24      static final String[] SvgScopeTags = new String[]{&quot;desc&quot;, &quot;foreignobject&quot;, &quot;title&quot;};
+ 25      static final String[] ListScopeTags = new String[]{&quot;ol&quot;, &quot;ul&quot;};
+ 26      static final String[] ButtonScopeTags = new String[]{&quot;button&quot;};
+ 27      static final String[] TableScopeTags = new String[]{&quot;html&quot;, &quot;table&quot;, &quot;template&quot;};
+ 28      static final String[] ImpliedEndTags = new String[]{
+ 29              &quot;dd&quot;, &quot;dt&quot;, &quot;li&quot;, &quot;optgroup&quot;, &quot;option&quot;, &quot;p&quot;, &quot;rb&quot;, &quot;rp&quot;, &quot;rt&quot;, &quot;rtc&quot;};
+ 30      static final String[] ThoroughImpliedEndTags = new String[]{
+ 31              &quot;caption&quot;, &quot;colgroup&quot;, &quot;dd&quot;, &quot;dt&quot;, &quot;li&quot;, &quot;optgroup&quot;, &quot;option&quot;, &quot;p&quot;, &quot;rb&quot;, &quot;rp&quot;, &quot;rt&quot;, &quot;rtc&quot;, &quot;tbody&quot;, &quot;td&quot;,
+ 32              &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+ 33      static final String[] SpecialTags = new String[]{
+ 34              &quot;address&quot;, &quot;applet&quot;, &quot;area&quot;, &quot;article&quot;, &quot;aside&quot;, &quot;base&quot;, &quot;basefont&quot;, &quot;bgsound&quot;, &quot;blockquote&quot;, &quot;body&quot;, &quot;br&quot;,
+ 35              &quot;button&quot;, &quot;caption&quot;, &quot;center&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;dd&quot;, &quot;details&quot;, &quot;dir&quot;, &quot;div&quot;, &quot;dl&quot;, &quot;dt&quot;, &quot;embed&quot;,
+ 36              &quot;fieldset&quot;, &quot;figcaption&quot;, &quot;figure&quot;, &quot;footer&quot;, &quot;form&quot;, &quot;frame&quot;, &quot;frameset&quot;, &quot;h1&quot;, &quot;h2&quot;, &quot;h3&quot;, &quot;h4&quot;, &quot;h5&quot;,
+ 37              &quot;h6&quot;, &quot;head&quot;, &quot;header&quot;, &quot;hgroup&quot;, &quot;hr&quot;, &quot;html&quot;, &quot;iframe&quot;, &quot;img&quot;, &quot;input&quot;, &quot;keygen&quot;, &quot;li&quot;, &quot;link&quot;, &quot;listing&quot;,
+ 38              &quot;main&quot;, &quot;marquee&quot;, &quot;menu&quot;, &quot;meta&quot;, &quot;nav&quot;, &quot;noembed&quot;, &quot;noframes&quot;, &quot;noscript&quot;, &quot;object&quot;, &quot;ol&quot;, &quot;p&quot;, &quot;param&quot;,
+ 39              &quot;plaintext&quot;, &quot;pre&quot;, &quot;script&quot;, &quot;search&quot;, &quot;section&quot;, &quot;select&quot;, &quot;source&quot;, &quot;style&quot;, &quot;summary&quot;, &quot;table&quot;, &quot;tbody&quot;,
+ 40              &quot;td&quot;, &quot;template&quot;, &quot;textarea&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;title&quot;, &quot;tr&quot;, &quot;track&quot;, &quot;ul&quot;, &quot;wbr&quot;, &quot;xmp&quot;};
+ 41  
+ 42      private HtmlTagOptions() {}
+ 43  
+ 44      /**
+ 45       Get parser options for a tag&#x27;s normalized name and namespace.
+ 46       */
+ 47      static int optionsFor(String normalName, String namespace) {
+ 48      int options = 0;
+ 49      if (isHtmlNamespace(namespace)) {
+ 50          options |= getHtmlOptions(normalName);
+ 51      } else if (isMathmlNamespace(namespace)) {
+ 52          options |= getMathmlOptions(normalName);
+ 53      } else if (isSvgNamespace(namespace)) {
+ 54          options |= getSvgOptions(normalName);
+ 55      }
+ 56      return options;
+ 57  }
+ 58  
+ 59      private static int getHtmlOptions(String normalName) {
+ 60      int options = 0;
+ 61      if (isImpliedEnd(normalName))         options |= ImpliedEnd;
+ 62      if (isThoroughImpliedEnd(normalName)) options |= ThoroughImpliedEnd;
+ 63      if (isScope(normalName))              options |= Scope;
+ 64      if (isListScope(normalName))          options |= ListScope;
+ 65      if (isButtonScope(normalName))        options |= ButtonScope;
+ 66      if (isTableScope(normalName))         options |= TableScope;
+ 67      if (isSpecial(normalName))            options |= Special;
+ 68      return options;
+ 69  }
+ 70  
+ 71      private static int getMathmlOptions(String normalName) {
+ 72      if (isMathScope(normalName)) {
+ 73          return Scope | Special;
+ 74      }
+ 75      return 0;
+ 76  }
+ 77  
+ 78      private static int getSvgOptions(String normalName) {
+ 79      if (isSvgScope(normalName)) {
+ 80          return Scope | Special;
+ 81      }
+ 82      return 0;
+ 83  }
+ 84  
+ 85      private static boolean isHtmlNamespace(String namespace) {
+ 86      return NamespaceHtml.equals(namespace);
+ 87  }
+ 88  
+ 89      private static boolean isMathmlNamespace(String namespace) {
+ 90      return NamespaceMathml.equals(namespace);
+ 91  }
+ 92  
+ 93      private static boolean isSvgNamespace(String namespace) {
+ 94      return NamespaceSvg.equals(namespace);
+ 95  }
+ 96  
+ 97      private static boolean isImpliedEnd(String normalName) {
+ 98      return StringUtil.inSorted(normalName, ImpliedEndTags);
+ 99  }
+100  
+101      private static boolean isThoroughImpliedEnd(String normalName) {
+102      return StringUtil.inSorted(normalName, ThoroughImpliedEndTags);
+103  }
+104  
+105      private static boolean isScope(String normalName) {
+106      return StringUtil.inSorted(normalName, ScopeTags);
+107  }
+108  
+109      private static boolean isListScope(String normalName) {
+110      return StringUtil.inSorted(normalName, ListScopeTags);
+111  }
+112  
+113      private static boolean isButtonScope(String normalName) {
+114      return StringUtil.inSorted(normalName, ButtonScopeTags);
+115  }
+116  
+117      private static boolean isTableScope(String normalName) {
+118      return StringUtil.inSorted(normalName, TableScopeTags);
+119  }
+120  
+121      private static boolean isSpecial(String normalName) {
+122      return StringUtil.inSorted(normalName, SpecialTags);
+123  }
+124  
+125      private static boolean isMathScope(String normalName) {
+126      return StringUtil.inSorted(normalName, MathScopeTags);
+127  }
+128  
+129      private static boolean isSvgScope(String normalName) {
+130      return StringUtil.inSorted(normalName, SvgScopeTags);
+131  }
+132  }
+133  </pre></html>

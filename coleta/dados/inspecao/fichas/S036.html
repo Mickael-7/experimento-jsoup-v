@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S036</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S035.html>&larr; S035</a><a href=S037.html>S037 &rarr;</a></nav>
+<h1>Ficha S036</h1>
+<p><b>Método-alvo:</b> <code>TokenQueue.chompBalanced(char,char,int)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/parser/TokenQueue.java</code>, linhas 184 a 224 na linha de base (commit b85c4ab2)<br><a href=classes/S036_integrada.html>Classe integrada completa</a> · <a href=classes/S036_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    private String chompBalanced(char open, char close, int depth) {
+        StringBuilder accum = StringUtil.borrowBuilder();
+        char prev = 0;
+        boolean inSingle = false;
+        boolean inDouble = false;
+        boolean inRegexQE = false; // regex \Q .. \E escapes from Pattern.quote()
+        reader.mark(); // mark the initial position to restore if needed
+
+        do {
+            if (isEmpty()) break;
+            char c = consume();
+            if (prev == Esc) {
+                if      (c == &#x27;Q&#x27;) inRegexQE = true;
+                else if (c == &#x27;E&#x27;) inRegexQE = false;
+                accum.append(c);
+            } else {
+                if      (c == &#x27;\&#x27;&#x27; &amp;&amp; c != open &amp;&amp; !inDouble) inSingle = !inSingle;
+                else if (c == &#x27;&quot;&#x27;  &amp;&amp; c != open &amp;&amp; !inSingle) inDouble = !inDouble;
+
+                if (inSingle || inDouble || inRegexQE) {
+                    accum.append(c);
+                } else if (c == open) {
+                    depth++;
+                    if (depth &gt; 1) accum.append(c); // don&#x27;t include the outer match pair in the return
+                } else if (c == close) {
+                    depth--;
+                    if (depth &gt; 0) accum.append(c);
+                } else {
+                    accum.append(c);
+                }
+            }
+            prev = c;
+        } while (depth &gt; 0);
+
+        String out = StringUtil.releaseBuilder(accum);
+        if (depth &gt; 0) {// ran out of queue before seeing enough )
+            reader.rewindToMark(); // restore position if we don&#x27;t have a balanced string
+            Validate.fail(&quot;Did not find balanced marker at &#x27;&quot; + out + &quot;&#x27;&quot;);
+        }
+        return out;
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    private String chompBalanced(char open, char close, int depth) {
+    StringBuilder accum = StringUtil.borrowBuilder();
+    char prev = 0;
+    boolean inSingle = false;
+    boolean inDouble = false;
+    boolean inRegexQE = false; // regex \Q .. \E escapes from Pattern.quote()
+    reader.mark(); // mark the initial position to restore if needed
+
+    do {
+        if (isEmpty()) break;
+        char c = consume();
+        if (prev == Esc) {
+            if      (c == &#x27;Q&#x27;) inRegexQE = true;
+            else if (c == &#x27;E&#x27;) inRegexQE = false;
+            accum.append(c);
+        } else {
+            if      (c == &#x27;\&#x27;&#x27; &amp;&amp; c != open &amp;&amp; !inDouble) inSingle = !inSingle;
+            else if (c == &#x27;&quot;&#x27;  &amp;&amp; c != open &amp;&amp; !inSingle) inDouble = !inDouble;
+
+            if (inSingle || inDouble || inRegexQE) {
+                accum.append(c);
+            } else if (c == open) {
+                depth++;
+                if (depth &gt; 1) accum.append(c); // don&#x27;t include the outer match pair in the return
+            } else if (c == close) {
+                depth--;
+                if (depth &gt; 0) accum.append(c);
+            } else {
+                accum.append(c);
+            }
+        }
+        prev = c;
+    } while (depth &gt; 0);
+
+    String out = StringUtil.releaseBuilder(accum);
+    if (depth &gt; 0) {// ran out of queue before seeing enough )
+        reader.rewindToMark(); // restore position if we don&#x27;t have a balanced string
+        Validate.fail(&quot;Did not find balanced marker at &#x27;&quot; + out + &quot;&#x27;&quot;);
+    }
+    return out;
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p><p class=aviso>As diferenças são apenas de espaços e quebras de linha.</p>
+
+    <table class="diff" id="difflib_chg_to34__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to34__0"></td><td class="diff_header" id="from34_182">182</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to34_182">182</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_183">183</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to34_183">183</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_184">184</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;String&nbsp;chompBalanced(char&nbsp;open,&nbsp;char&nbsp;close,&nbsp;int&nbsp;depth)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to34_184">184</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;String&nbsp;chompBalanced(char&nbsp;open,&nbsp;char&nbsp;close,&nbsp;int&nbsp;depth)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to34__1">n</a></td><td class="diff_header" id="from34_185">185</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;StringBuilder&nbsp;accum&nbsp;=&nbsp;StringUtil.borrowBuilder();</td><td class="diff_next"><a href="#difflib_chg_to34__1">n</a></td><td class="diff_header" id="to34_185">185</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;StringBuilder&nbsp;accum&nbsp;=&nbsp;StringUtil.borrowBuilder();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_186">186</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;prev&nbsp;=&nbsp;0;</td><td class="diff_next"></td><td class="diff_header" id="to34_186">186</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;prev&nbsp;=&nbsp;0;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_187">187</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;inSingle&nbsp;=&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to34_187">187</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;inSingle&nbsp;=&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_188">188</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;inDouble&nbsp;=&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to34_188">188</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;inDouble&nbsp;=&nbsp;false;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to34__1"></td><td class="diff_header" id="from34_189">189</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;inRegexQE&nbsp;=&nbsp;false;&nbsp;//&nbsp;regex&nbsp;\Q&nbsp;..&nbsp;\E&nbsp;escapes&nbsp;from&nbsp;Pattern.quote()</td><td class="diff_next"></td><td class="diff_header" id="to34_189">189</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;inRegexQE&nbsp;=&nbsp;false;&nbsp;//&nbsp;regex&nbsp;\Q&nbsp;..&nbsp;\E&nbsp;escapes&nbsp;from&nbsp;Pattern.quote()</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_190">190</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;reader.mark();&nbsp;//&nbsp;mark&nbsp;the&nbsp;initial&nbsp;position&nbsp;to&nbsp;restore&nbsp;if&nbsp;needed</td><td class="diff_next"></td><td class="diff_header" id="to34_190">190</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;reader.mark();&nbsp;//&nbsp;mark&nbsp;the&nbsp;initial&nbsp;position&nbsp;to&nbsp;restore&nbsp;if&nbsp;needed</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_191">191</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to34_191">191</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to34__2">n</a></td><td class="diff_header" id="from34_192">192</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;do&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to34__2">n</a></td><td class="diff_header" id="to34_192">192</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;do&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_193">193</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isEmpty())&nbsp;break;</td><td class="diff_next"></td><td class="diff_header" id="to34_193">193</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isEmpty())&nbsp;break;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_194">194</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;c&nbsp;=&nbsp;consume();</td><td class="diff_next"></td><td class="diff_header" id="to34_194">194</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;c&nbsp;=&nbsp;consume();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_195">195</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(prev&nbsp;==&nbsp;Esc)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to34_195">195</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(prev&nbsp;==&nbsp;Esc)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_196">196</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(c&nbsp;==&nbsp;'Q')&nbsp;inRegexQE&nbsp;=&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to34_196">196</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(c&nbsp;==&nbsp;'Q')&nbsp;inRegexQE&nbsp;=&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_197">197</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;'E')&nbsp;inRegexQE&nbsp;=&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to34_197">197</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;'E')&nbsp;inRegexQE&nbsp;=&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to34_198">198</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append(c);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to34_199">199</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to34_200">200</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(c&nbsp;==&nbsp;'\''&nbsp;&amp;&amp;&nbsp;c&nbsp;!=&nbsp;open&nbsp;&amp;&amp;&nbsp;!inDouble)&nbsp;inSingle&nbsp;=&nbsp;!inSingle;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to34_201">201</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;'"'&nbsp;&nbsp;&amp;&amp;&nbsp;c&nbsp;!=&nbsp;open&nbsp;&amp;&amp;&nbsp;!inSingle)&nbsp;inDouble&nbsp;=&nbsp;!inDouble;</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to34__2"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to34_202">202</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to34_203">203</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(inSingle&nbsp;||&nbsp;inDouble&nbsp;||&nbsp;inRegexQE)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_198">198</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append(c);</td><td class="diff_next"></td><td class="diff_header" id="to34_204">204</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append(c);</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to34__3">n</a></td><td class="diff_header" id="from34_199">199</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td><td class="diff_next"><a href="#difflib_chg_to34__3">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_200">200</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(c&nbsp;==&nbsp;'\''&nbsp;&amp;&amp;&nbsp;c&nbsp;!=&nbsp;open&nbsp;&amp;&amp;&nbsp;!inDouble)&nbsp;inSingle&nbsp;=&nbsp;!inSingle;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_201">201</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;'"'&nbsp;&nbsp;&amp;&amp;&nbsp;c&nbsp;!=&nbsp;open&nbsp;&amp;&amp;&nbsp;!inSingle)&nbsp;inDouble&nbsp;=&nbsp;!inDouble;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_202">202</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_203">203</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(inSingle&nbsp;||&nbsp;inDouble&nbsp;||&nbsp;inRegexQE)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_204">204</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append(c);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_205">205</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;open)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to34_205">205</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;open)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_206">206</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;depth++;</td><td class="diff_next"></td><td class="diff_header" id="to34_206">206</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;depth++;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_207">207</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(depth&nbsp;&gt;&nbsp;1)&nbsp;accum.append(c);&nbsp;//&nbsp;don't&nbsp;include&nbsp;the&nbsp;outer&nbsp;match&nbsp;pair&nbsp;in&nbsp;th</td><td class="diff_next"></td><td class="diff_header" id="to34_207">207</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(depth&nbsp;&gt;&nbsp;1)&nbsp;accum.append(c);&nbsp;//&nbsp;don't&nbsp;include&nbsp;the&nbsp;outer&nbsp;match&nbsp;pair&nbsp;in&nbsp;the&nbsp;re</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">e&nbsp;return</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">turn</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_208">208</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;close)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to34_208">208</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;close)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_209">209</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;depth--;</td><td class="diff_next"></td><td class="diff_header" id="to34_209">209</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;depth--;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_210">210</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(depth&nbsp;&gt;&nbsp;0)&nbsp;accum.append(c);</td><td class="diff_next"></td><td class="diff_header" id="to34_210">210</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(depth&nbsp;&gt;&nbsp;0)&nbsp;accum.append(c);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_211">211</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to34_211">211</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_212">212</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append(c);</td><td class="diff_next"></td><td class="diff_header" id="to34_212">212</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append(c);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_213">213</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to34_213">213</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_214">214</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to34_214">214</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to34__3"></td><td class="diff_header" id="from34_215">215</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prev&nbsp;=&nbsp;c;</td><td class="diff_next"></td><td class="diff_header" id="to34_215">215</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prev&nbsp;=&nbsp;c;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_216">216</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;while&nbsp;(depth&nbsp;&gt;&nbsp;0);</td><td class="diff_next"></td><td class="diff_header" id="to34_216">216</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;while&nbsp;(depth&nbsp;&gt;&nbsp;0);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_217">217</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to34_217">217</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to34__top">t</a></td><td class="diff_header" id="from34_218">218</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;out&nbsp;=&nbsp;StringUtil.releaseBuilder(accum);</td><td class="diff_next"><a href="#difflib_chg_to34__top">t</a></td><td class="diff_header" id="to34_218">218</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;out&nbsp;=&nbsp;StringUtil.releaseBuilder(accum);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_219">219</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(depth&nbsp;&gt;&nbsp;0)&nbsp;{//&nbsp;ran&nbsp;out&nbsp;of&nbsp;queue&nbsp;before&nbsp;seeing&nbsp;enough&nbsp;)</td><td class="diff_next"></td><td class="diff_header" id="to34_219">219</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(depth&nbsp;&gt;&nbsp;0)&nbsp;{//&nbsp;ran&nbsp;out&nbsp;of&nbsp;queue&nbsp;before&nbsp;seeing&nbsp;enough&nbsp;)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_220">220</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reader.rewindToMark();&nbsp;//&nbsp;restore&nbsp;position&nbsp;if&nbsp;we&nbsp;don't&nbsp;have&nbsp;a&nbsp;balanced&nbsp;string</td><td class="diff_next"></td><td class="diff_header" id="to34_220">220</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reader.rewindToMark();&nbsp;//&nbsp;restore&nbsp;position&nbsp;if&nbsp;we&nbsp;don't&nbsp;have&nbsp;a&nbsp;balanced&nbsp;string</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_221">221</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Validate.fail("Did&nbsp;not&nbsp;find&nbsp;balanced&nbsp;marker&nbsp;at&nbsp;'"&nbsp;+&nbsp;out&nbsp;+&nbsp;"'");</td><td class="diff_next"></td><td class="diff_header" id="to34_221">221</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Validate.fail("Did&nbsp;not&nbsp;find&nbsp;balanced&nbsp;marker&nbsp;at&nbsp;'"&nbsp;+&nbsp;out&nbsp;+&nbsp;"'");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_222">222</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to34_222">222</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_223">223</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;out;</td><td class="diff_next"></td><td class="diff_header" id="to34_223">223</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;out;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_224">224</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to34_224">224</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_225">225</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;</td><td class="diff_next"></td><td class="diff_header" id="to34_225">225</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_226">226</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to34_226">226</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from34_227">227</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*&nbsp;Unescape&nbsp;a&nbsp;\&nbsp;escaped&nbsp;string.</td><td class="diff_next"></td><td class="diff_header" id="to34_227">227</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*&nbsp;Unescape&nbsp;a&nbsp;\&nbsp;escaped&nbsp;string.</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>20</td><td>20</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>33</td><td>33</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>44</td><td>44</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>125</td><td>125</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>156</td><td>156</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>293</td><td>293</td><td>+0</td></tr>
+<tr><td>Número de métodos</td><td>40</td><td>40</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>10</td><td>10</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

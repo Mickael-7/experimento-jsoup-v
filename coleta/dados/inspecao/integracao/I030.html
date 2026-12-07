@@ -1,0 +1,607 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I030</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I029.html>&larr; I029</a><a href=I031.html>I031 &rarr;</a></nav>
+<h1>Conferência da integração: I030</h1>
+<p><b>Resposta:</b> <code>qwen3-8b|TokeniserState.AttributeName.read@558|generico|r5</code><br><b>Método-alvo:</b> <code>TokeniserState.AttributeName.read(Tokeniser,CharacterReader)</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>12534</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>282</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>package org.jsoup.parser;
+
+import org.jsoup.internal.Normalizer;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.DocumentType;
+
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;
+
+/**
+ * States and transition activations for the Tokeniser.
+ */
+enum TokeniserState {
+    Data {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readDataState(t, r);
+        }
+    },
+    DataWhitespace {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readDataWhitespaceState(t, r);
+        }
+    },
+    CharacterReferenceInData {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCharRef(t, Data);
+        }
+    },
+    Rcdata {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readRcdataState(t, r);
+        }
+    },
+    CharacterReferenceInRcdata {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCharRef(t, Rcdata);
+        }
+    },
+    Rawtext {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readRawData(t, r, this, RawtextLessthanSign);
+        }
+    },
+    ScriptData {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readRawData(t, r, this, ScriptDataLessthanSign);
+        }
+    },
+    PLAINTEXT {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readPlainTextState(t, r);
+        }
+    },
+    TagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readTagOpenState(t, r);
+        }
+    },
+    EndTagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readEndTagOpenState(t, r);
+        }
+    },
+    TagName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readTagNameState(t, r);
+        }
+    },
+    RcdataLessthanSign {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readRcdataLessthanSignState(t, r);
+        }
+    },
+    RCDATAEndTagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readEndTag(t, r, RCDATAEndTagName, Rcdata);
+        }
+    },
+    RCDATAEndTagName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataEndTag(t, r, Rcdata);
+        }
+    },
+    RawtextLessthanSign {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readRawtextLessthanSignState(t, r);
+        }
+    },
+    RawtextEndTagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readEndTag(t, r, RawtextEndTagName, Rawtext);
+        }
+    },
+    RawtextEndTagName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataEndTag(t, r, Rawtext);
+        }
+    },
+    ScriptDataLessthanSign {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataLessthanSignState(t, r);
+        }
+    },
+    ScriptDataEndTagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readEndTag(t, r, ScriptDataEndTagName, ScriptData);
+        }
+    },
+    ScriptDataEndTagName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataEndTag(t, r, ScriptData);
+        }
+    },
+    ScriptDataEscapeStart {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapeStartState(t, r);
+        }
+    },
+    ScriptDataEscapeStartDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapeStartDashState(t, r);
+        }
+    },
+    ScriptDataEscaped {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapedState(t, r);
+        }
+    },
+    ScriptDataEscapedDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapedDashState(t, r);
+        }
+    },
+    ScriptDataEscapedDashDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapedDashDashState(t, r);
+        }
+    },
+    ScriptDataEscapedLessthanSign {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapedLessthanSignState(t, r);
+        }
+    },
+    ScriptDataEscapedEndTagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readEndTag(t, r, ScriptDataEscapedEndTagName, ScriptDataEscaped);
+        }
+    },
+    ScriptDataEscapedEndTagName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataEndTag(t, r, ScriptDataEscaped);
+        }
+    },
+    ScriptDataDoubleEscapeStart {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataDoubleEscapeTag(t, r, ScriptDataDoubleEscaped, ScriptDataEscaped);
+        }
+    },
+    ScriptDataDoubleEscaped {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataDoubleEscapedState(t, r);
+        }
+    },
+    ScriptDataDoubleEscapedDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataDoubleEscapedDashState(t, r);
+        }
+    },
+    ScriptDataDoubleEscapedDashDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataDoubleEscapedDashDashState(t, r);
+        }
+    },
+    ScriptDataDoubleEscapedLessthanSign {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataDoubleEscapedLessthanSignState(t, r);
+        }
+    },
+    ScriptDataDoubleEscapeEnd {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataDoubleEscapeTag(t, r, ScriptDataEscaped, ScriptDataDoubleEscaped);
+        }
+    },
+    BeforeAttributeName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readBeforeAttributeNameState(t, r);
+        }
+    },
+    AttributeName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAttributeNameState(t, r);
+        }
+    },
+    AfterAttributeName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAfterAttributeNameState(t, r);
+        }
+    },
+    BeforeAttributeValue {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readBeforeAttributeValueState(t, r);
+        }
+    },
+    AttributeValue_doubleQuoted {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAttributeValue_doubleQuotedState(t, r);
+        }
+    },
+    AttributeValue_singleQuoted {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAttributeValue_singleQuotedState(t, r);
+        }
+    },
+    AttributeValue_unquoted {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAttributeValue_unquotedState(t, r);
+        }
+    },
+    AfterAttributeValue_quoted {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAfterAttributeValue_quotedState(t, r);
+        }
+    },
+    SelfClosingStartTag {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readSelfClosingStartTagState(t, r);
+        }
+    },
+    BogusComment {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readBogusCommentState(t, r);
+        }
+    },
+    MarkupDeclarationOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readMarkupDeclarationOpenState(t, r);
+        }
+    },
+    ProcessingInstructionOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readProcessingInstructionOpenState(t, r);
+        }
+    },
+    ProcessingInstructionTarget {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readProcessingInstructionTargetState(t, r);
+        }
+    },
+    AfterProcessingInstructionTarget {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAfterProcessingInstructionTargetState(t, r);
+        }
+    },
+    ProcessingInstructionData {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readProcessingInstructionDataState(t, r);
+        }
+    },
+    ProcessingInstructionQuestionable {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readProcessingInstructionQuestionableState(t, r);
+        }
+    },
+    CommentStart {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCommentStartState(t, r);
+        }
+    },
+    CommentStartDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCommentStartDashState(t, r);
+        }
+    },
+    Comment {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCommentState(t, r);
+        }
+    },
+    CommentEndDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCommentEndDashState(t, r);
+        }
+    },
+    CommentEnd {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCommentEndState(t, r);
+        }
+    },
+    CommentEndBang {</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>&lt;think&gt;
+
+&lt;/think&gt;
+
+```java
+package org.jsoup.parser;
+
+import org.jsoup.internal.Normalizer;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.DocumentType;
+
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;
+
+/**
+ * States and transition activations for the Tokeniser.
+ */
+enum TokeniserState {
+    Data {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readDataState(t, r);
+        }
+    },
+    DataWhitespace {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readDataWhitespaceState(t, r);
+        }
+    },
+    CharacterReferenceInData {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCharRef(t, Data);
+        }
+    },
+    Rcdata {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readRcdataState(t, r);
+        }
+    },
+    CharacterReferenceInRcdata {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCharRef(t, Rcdata);
+        }
+    },
+    Rawtext {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readRawData(t, r, this, RawtextLessthanSign);
+        }
+    },
+    ScriptData {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readRawData(t, r, this, ScriptDataLessthanSign);
+        }
+    },
+    PLAINTEXT {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readPlainTextState(t, r);
+        }
+    },
+    TagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readTagOpenState(t, r);
+        }
+    },
+    EndTagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readEndTagOpenState(t, r);
+        }
+    },
+    TagName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readTagNameState(t, r);
+        }
+    },
+    RcdataLessthanSign {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readRcdataLessthanSignState(t, r);
+        }
+    },
+    RCDATAEndTagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readEndTag(t, r, RCDATAEndTagName, Rcdata);
+        }
+    },
+    RCDATAEndTagName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataEndTag(t, r, Rcdata);
+        }
+    },
+    RawtextLessthanSign {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readRawtextLessthanSignState(t, r);
+        }
+    },
+    RawtextEndTagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readEndTag(t, r, RawtextEndTagName, Rawtext);
+        }
+    },
+    RawtextEndTagName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataEndTag(t, r, Rawtext);
+        }
+    },
+    ScriptDataLessthanSign {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataLessthanSignState(t, r);
+        }
+    },
+    ScriptDataEndTagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readEndTag(t, r, ScriptDataEndTagName, ScriptData);
+        }
+    },
+    ScriptDataEndTagName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataEndTag(t, r, ScriptData);
+        }
+    },
+    ScriptDataEscapeStart {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapeStartState(t, r);
+        }
+    },
+    ScriptDataEscapeStartDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapeStartDashState(t, r);
+        }
+    },
+    ScriptDataEscaped {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapedState(t, r);
+        }
+    },
+    ScriptDataEscapedDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapedDashState(t, r);
+        }
+    },
+    ScriptDataEscapedDashDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapedDashDashState(t, r);
+        }
+    },
+    ScriptDataEscapedLessthanSign {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataEscapedLessthanSignState(t, r);
+        }
+    },
+    ScriptDataEscapedEndTagOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readEndTag(t, r, ScriptDataEscapedEndTagName, ScriptDataEscaped);
+        }
+    },
+    ScriptDataEscapedEndTagName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataEndTag(t, r, ScriptDataEscaped);
+        }
+    },
+    ScriptDataDoubleEscapeStart {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataDoubleEscapeTag(t, r, ScriptDataDoubleEscaped, ScriptDataEscaped);
+        }
+    },
+    ScriptDataDoubleEscaped {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataDoubleEscapedState(t, r);
+        }
+    },
+    ScriptDataDoubleEscapedDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataDoubleEscapedDashState(t, r);
+        }
+    },
+    ScriptDataDoubleEscapedDashDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataDoubleEscapedDashDashState(t, r);
+        }
+    },
+    ScriptDataDoubleEscapedLessthanSign {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readScriptDataDoubleEscapedLessthanSignState(t, r);
+        }
+    },
+    ScriptDataDoubleEscapeEnd {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            handleDataDoubleEscapeTag(t, r, ScriptDataEscaped, ScriptDataDoubleEscaped);
+        }
+    },
+    BeforeAttributeName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readBeforeAttributeNameState(t, r);
+        }
+    },
+    AttributeName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAttributeNameState(t, r);
+        }
+    },
+    AfterAttributeName {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAfterAttributeNameState(t, r);
+        }
+    },
+    BeforeAttributeValue {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readBeforeAttributeValueState(t, r);
+        }
+    },
+    AttributeValue_doubleQuoted {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAttributeValue_doubleQuotedState(t, r);
+        }
+    },
+    AttributeValue_singleQuoted {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAttributeValue_singleQuotedState(t, r);
+        }
+    },
+    AttributeValue_unquoted {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAttributeValue_unquotedState(t, r);
+        }
+    },
+    AfterAttributeValue_quoted {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAfterAttributeValue_quotedState(t, r);
+        }
+    },
+    SelfClosingStartTag {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readSelfClosingStartTagState(t, r);
+        }
+    },
+    BogusComment {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readBogusCommentState(t, r);
+        }
+    },
+    MarkupDeclarationOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readMarkupDeclarationOpenState(t, r);
+        }
+    },
+    ProcessingInstructionOpen {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readProcessingInstructionOpenState(t, r);
+        }
+    },
+    ProcessingInstructionTarget {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readProcessingInstructionTargetState(t, r);
+        }
+    },
+    AfterProcessingInstructionTarget {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readAfterProcessingInstructionTargetState(t, r);
+        }
+    },
+    ProcessingInstructionData {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readProcessingInstructionDataState(t, r);
+        }
+    },
+    ProcessingInstructionQuestionable {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readProcessingInstructionQuestionableState(t, r);
+        }
+    },
+    CommentStart {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCommentStartState(t, r);
+        }
+    },
+    CommentStartDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCommentStartDashState(t, r);
+        }
+    },
+    Comment {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCommentState(t, r);
+        }
+    },
+    CommentEndDash {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCommentEndDashState(t, r);
+        }
+    },
+    CommentEnd {
+        @Override void read(Tokeniser t, CharacterReader r) {
+            readCommentEndState(t, r);
+        }
+    },
+    CommentEndBang {
+</pre>
+</html>

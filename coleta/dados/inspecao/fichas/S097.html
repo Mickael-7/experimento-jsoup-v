@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S097</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S096.html>&larr; S096</a><a href=S098.html>S098 &rarr;</a></nav>
+<h1>Ficha S097</h1>
+<p><b>Método-alvo:</b> <code>FormElement.formData()</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/nodes/FormElement.java</code>, linhas 118 a 155 na linha de base (commit b85c4ab2)<br><a href=classes/S097_integrada.html>Classe integrada completa</a> · <a href=classes/S097_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    public List&lt;Connection.KeyVal&gt; formData() {
+        ArrayList&lt;Connection.KeyVal&gt; data = new ArrayList&lt;&gt;();
+
+        // iterate the form control elements and accumulate their values
+        Elements formEls = elements();
+        for (Element el: formEls) {
+            if (!el.tag().isFormSubmittable()) continue; // contents are form listable, superset of submitable
+            if (el.hasAttr(&quot;disabled&quot;)) continue; // skip disabled form inputs
+            String name = el.attr(&quot;name&quot;);
+            if (name.length() == 0) continue;
+            String type = el.attr(&quot;type&quot;);
+
+            if (type.equalsIgnoreCase(&quot;button&quot;) || type.equalsIgnoreCase(&quot;image&quot;)) continue; // browsers don&#x27;t submit these
+
+            if (el.nameIs(&quot;select&quot;)) {
+                Elements options = el.select(&quot;option[selected]&quot;);
+                boolean set = false;
+                for (Element option: options) {
+                    data.add(HttpConnection.KeyVal.create(name, option.val()));
+                    set = true;
+                }
+                if (!set) {
+                    Element option = el.selectFirst(&quot;option&quot;);
+                    if (option != null)
+                        data.add(HttpConnection.KeyVal.create(name, option.val()));
+                }
+            } else if (&quot;checkbox&quot;.equalsIgnoreCase(type) || &quot;radio&quot;.equalsIgnoreCase(type)) {
+                // only add checkbox or radio if they have the checked attribute
+                if (el.hasAttr(&quot;checked&quot;)) {
+                    final String val = el.val().length() &gt;  0 ? el.val() : &quot;on&quot;;
+                    data.add(HttpConnection.KeyVal.create(name, val));
+                }
+            } else {
+                data.add(HttpConnection.KeyVal.create(name, el.val()));
+            }
+        }
+        return data;
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    public List&lt;Connection.KeyVal&gt; formData() {
+    List&lt;Connection.KeyVal&gt; data = new ArrayList&lt;&gt;();
+
+    // iterate the form control elements and accumulate their values
+    Elements formEls = elements();
+    for (Element el: formEls) {
+        if (!el.tag().isFormSubmittable()) continue; // contents are form listable, superset of submitable
+        if (el.hasAttr(&quot;disabled&quot;)) continue; // skip disabled form inputs
+        String name = el.attr(&quot;name&quot;);
+        if (name.length() == 0) continue;
+        String type = el.attr(&quot;type&quot;);
+
+        if (type.equalsIgnoreCase(&quot;button&quot;) || type.equalsIgnoreCase(&quot;image&quot;)) continue; // browsers don&#x27;t submit these
+
+        if (el.nameIs(&quot;select&quot;)) {
+            populateFormDataFromSelect(data, el);
+        } else if (&quot;checkbox&quot;.equalsIgnoreCase(type) || &quot;radio&quot;.equalsIgnoreCase(type)) {
+            populateFormDataFromCheckboxOrRadio(data, el);
+        } else {
+            populateFormDataFromInput(data, el);
+        }
+    }
+    return data;
+}</pre>
+<h3>Método novo populateFormDataFromSelect(List&lt;Connection.KeyVal&gt;,Element)</h3>
+<pre>    private void populateFormDataFromSelect(List&lt;Connection.KeyVal&gt; data, Element el) {
+    Elements options = el.select(&quot;option[selected]&quot;);
+    boolean set = false;
+    for (Element option: options) {
+        data.add(HttpConnection.KeyVal.create(el.attr(&quot;name&quot;), option.val()));
+        set = true;
+    }
+    if (!set) {
+        Element option = el.selectFirst(&quot;option&quot;);
+        if (option != null)
+            data.add(HttpConnection.KeyVal.create(el.attr(&quot;name&quot;), option.val()));
+    }
+}</pre>
+<h3>Método novo populateFormDataFromCheckboxOrRadio(List&lt;Connection.KeyVal&gt;,Element)</h3>
+<pre>    private void populateFormDataFromCheckboxOrRadio(List&lt;Connection.KeyVal&gt; data, Element el) {
+    // only add checkbox or radio if they have the checked attribute
+    if (el.hasAttr(&quot;checked&quot;)) {
+        final String val = el.val().length() &gt;  0 ? el.val() : &quot;on&quot;;
+        data.add(HttpConnection.KeyVal.create(el.attr(&quot;name&quot;), val));
+    }
+}</pre>
+<h3>Método novo populateFormDataFromInput(List&lt;Connection.KeyVal&gt;,Element)</h3>
+<pre>    private void populateFormDataFromInput(List&lt;Connection.KeyVal&gt; data, Element el) {
+    data.add(HttpConnection.KeyVal.create(el.attr(&quot;name&quot;), el.val()));
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to95__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to95__0"></td><td class="diff_header" id="from95_116">116</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*&nbsp;@return&nbsp;a&nbsp;list&nbsp;of&nbsp;key&nbsp;vals</td><td class="diff_next"></td><td class="diff_header" id="to95_116">116</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*&nbsp;@return&nbsp;a&nbsp;list&nbsp;of&nbsp;key&nbsp;vals</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_117">117</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to95_117">117</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to95__1"></td><td class="diff_header" id="from95_118">118</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;List&lt;Connection.KeyVal&gt;&nbsp;formData()&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to95_118">118</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;List&lt;Connection.KeyVal&gt;&nbsp;formData()&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to95__1">n</a></td><td class="diff_header" id="from95_119">119</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;Array</span>List&lt;Connection.KeyVal&gt;&nbsp;data&nbsp;=&nbsp;new&nbsp;ArrayList&lt;&gt;();</td><td class="diff_next"><a href="#difflib_chg_to95__1">n</a></td><td class="diff_header" id="to95_119">119</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;List&lt;Connection.KeyVal&gt;&nbsp;data&nbsp;=&nbsp;new&nbsp;ArrayList&lt;&gt;();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_120">120</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_120">120</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to95__2">n</a></td><td class="diff_header" id="from95_121">121</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;iterate&nbsp;the&nbsp;form&nbsp;control&nbsp;elements&nbsp;and&nbsp;accumulate&nbsp;their&nbsp;values</td><td class="diff_next"><a href="#difflib_chg_to95__2">n</a></td><td class="diff_header" id="to95_121">121</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;iterate&nbsp;the&nbsp;form&nbsp;control&nbsp;elements&nbsp;and&nbsp;accumulate&nbsp;their&nbsp;values</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_122">122</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;Elements&nbsp;formEls&nbsp;=&nbsp;elements();</td><td class="diff_next"></td><td class="diff_header" id="to95_122">122</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;Elements&nbsp;formEls&nbsp;=&nbsp;elements();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_123">123</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Element&nbsp;el:&nbsp;formEls)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to95_123">123</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Element&nbsp;el:&nbsp;formEls)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_124">124</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!el.tag().isFormSubmittable())&nbsp;continue;&nbsp;//&nbsp;contents&nbsp;are&nbsp;form&nbsp;listable,&nbsp;superse</td><td class="diff_next"></td><td class="diff_header" id="to95_124">124</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!el.tag().isFormSubmittable())&nbsp;continue;&nbsp;//&nbsp;contents&nbsp;are&nbsp;form&nbsp;listable,&nbsp;superset&nbsp;of</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">t&nbsp;of&nbsp;submitable</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;submitable</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_125">125</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(el.hasAttr("disabled"))&nbsp;continue;&nbsp;//&nbsp;skip&nbsp;disabled&nbsp;form&nbsp;inputs</td><td class="diff_next"></td><td class="diff_header" id="to95_125">125</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(el.hasAttr("disabled"))&nbsp;continue;&nbsp;//&nbsp;skip&nbsp;disabled&nbsp;form&nbsp;inputs</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_126">126</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;name&nbsp;=&nbsp;el.attr("name");</td><td class="diff_next"></td><td class="diff_header" id="to95_126">126</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;name&nbsp;=&nbsp;el.attr("name");</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to95__2"></td><td class="diff_header" id="from95_127">127</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(name.length()&nbsp;==&nbsp;0)&nbsp;continue;</td><td class="diff_next"></td><td class="diff_header" id="to95_127">127</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(name.length()&nbsp;==&nbsp;0)&nbsp;continue;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_128">128</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;type&nbsp;=&nbsp;el.attr("type");</td><td class="diff_next"></td><td class="diff_header" id="to95_128">128</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;type&nbsp;=&nbsp;el.attr("type");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_129">129</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_129">129</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to95__3"><a href="#difflib_chg_to95__3">n</a></td><td class="diff_header" id="from95_130">130</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(type.equalsIgnoreCase("button")&nbsp;||&nbsp;type.equalsIgnoreCase("image"))&nbsp;continue;&nbsp;//</td><td class="diff_next"><a href="#difflib_chg_to95__3">n</a></td><td class="diff_header" id="to95_130">130</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(type.equalsIgnoreCase("button")&nbsp;||&nbsp;type.equalsIgnoreCase("image"))&nbsp;continue;&nbsp;//&nbsp;bro</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;browsers&nbsp;don't&nbsp;submit&nbsp;these</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">wsers&nbsp;don't&nbsp;submit&nbsp;these</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_131">131</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_131">131</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to95__4">n</a></td><td class="diff_header" id="from95_132">132</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(el.nameIs("select"))&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to95__4">n</a></td><td class="diff_header" id="to95_132">132</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(el.nameIs("select"))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_133">133</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Elements&nbsp;options&nbsp;=&nbsp;el.select("option[selected]");</span></td><td class="diff_next"></td><td class="diff_header" id="to95_133">133</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;populateFormDataFromSelect(data,&nbsp;el);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_134">134</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;set&nbsp;=&nbsp;false;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_135">135</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Element&nbsp;option:&nbsp;options)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_136">136</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data.add(HttpConnection.KeyVal.create(name,&nbsp;option.val()));</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_137">137</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;set&nbsp;=&nbsp;true;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_138">138</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_139">139</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!set)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_140">140</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;option&nbsp;=&nbsp;el.selectFirst("option");</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_141">141</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(option&nbsp;!=&nbsp;null)</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_142">142</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data.add(HttpConnection.KeyVal.create(name,&nbsp;option.val()));</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_143">143</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_144">144</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;("checkbox".equalsIgnoreCase(type)&nbsp;||&nbsp;"radio".equalsIgnoreCase(type))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to95_134">134</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;("checkbox".equalsIgnoreCase(type)&nbsp;||&nbsp;"radio".equalsIgnoreCase(type))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_145">145</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;only&nbsp;add&nbsp;checkbox&nbsp;or&nbsp;radio&nbsp;if&nbsp;they&nbsp;have&nbsp;the&nbsp;checked&nbsp;attribute</span></td><td class="diff_next"></td><td class="diff_header" id="to95_135">135</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;populateFormDataFromCheckboxOrRadio(data,&nbsp;el);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_146">146</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(el.hasAttr("checked"))&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_147">147</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;String&nbsp;val&nbsp;=&nbsp;el.val().length()&nbsp;&gt;&nbsp;&nbsp;0&nbsp;?&nbsp;el.val()&nbsp;:&nbsp;"on";</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_148">148</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data.add(HttpConnection.KeyVal.create(name,&nbsp;val));</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_149">149</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_150">150</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to95_136">136</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to95__4"></td><td class="diff_header" id="from95_151">151</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data.add(HttpConnection.KeyVal.create(name,&nbsp;el.val()));</span></td><td class="diff_next"></td><td class="diff_header" id="to95_137">137</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;populateFormDataFromInput(data,&nbsp;el);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_152">152</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to95__5"></td><td class="diff_header" id="from95_153">153</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to95_138">138</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to95__5">n</a></td><td class="diff_header" id="from95_154">154</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;data;</span></td><td class="diff_next"><a href="#difflib_chg_to95__5">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_155">155</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to95_139">139</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to95__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to95__top">t</a></td><td class="diff_header" id="to95_140">140</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;data;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_141">141</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_142">142</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_143">143</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;populateFormDataFromSelect(List&lt;Connection.KeyVal&gt;&nbsp;data,&nbsp;Element&nbsp;el)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_144">144</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Elements&nbsp;options&nbsp;=&nbsp;el.select("option[selected]");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_145">145</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;set&nbsp;=&nbsp;false;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_146">146</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Element&nbsp;option:&nbsp;options)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_147">147</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data.add(HttpConnection.KeyVal.create(el.attr("name"),&nbsp;option.val()));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_148">148</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;set&nbsp;=&nbsp;true;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_149">149</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_150">150</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!set)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_151">151</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;option&nbsp;=&nbsp;el.selectFirst("option");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_152">152</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(option&nbsp;!=&nbsp;null)</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_153">153</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data.add(HttpConnection.KeyVal.create(el.attr("name"),&nbsp;option.val()));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_154">154</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_155">155</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_156">156</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_157">157</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;populateFormDataFromCheckboxOrRadio(List&lt;Connection.KeyVal&gt;&nbsp;data,&nbsp;Element&nbsp;el)&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_158">158</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;only&nbsp;add&nbsp;checkbox&nbsp;or&nbsp;radio&nbsp;if&nbsp;they&nbsp;have&nbsp;the&nbsp;checked&nbsp;attribute</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_159">159</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(el.hasAttr("checked"))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_160">160</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;String&nbsp;val&nbsp;=&nbsp;el.val().length()&nbsp;&gt;&nbsp;&nbsp;0&nbsp;?&nbsp;el.val()&nbsp;:&nbsp;"on";</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_161">161</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data.add(HttpConnection.KeyVal.create(el.attr("name"),&nbsp;val));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_162">162</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_163">163</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_164">164</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_165">165</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;populateFormDataFromInput(List&lt;Connection.KeyVal&gt;&nbsp;data,&nbsp;Element&nbsp;el)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_166">166</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;data.add(HttpConnection.KeyVal.create(el.attr("name"),&nbsp;el.val()));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_167">167</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_156">156</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to95_168">168</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_157">157</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td><td class="diff_next"></td><td class="diff_header" id="to95_169">169</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from95_158">158</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;FormElement&nbsp;clone()&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to95_170">170</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;FormElement&nbsp;clone()&nbsp;{</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>15</td><td>10</td><td>-5</td></tr>
+<tr><td>Complexidade cognitiva</td><td>32</td><td>15</td><td>-17</td></tr>
+<tr><td>NCSS</td><td>32</td><td>22</td><td>-10</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>31</td><td>34</td><td>+3</td></tr>
+<tr><td>Complexidade cognitiva</td><td>42</td><td>32</td><td>-10</td></tr>
+<tr><td>NCSS</td><td>63</td><td>69</td><td>+6</td></tr>
+<tr><td>Número de métodos</td><td>9</td><td>12</td><td>+3</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>2</td><td>2</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 3</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>populateFormDataFromSelect(List&lt;Connection.KeyVal&gt;,Element)</td><td>4</td><td>4</td><td>10</td><td>-</td></tr>
+<tr><td>populateFormDataFromCheckboxOrRadio(List&lt;Connection.KeyVal&gt;,Element)</td><td>3</td><td>3</td><td>4</td><td>-</td></tr>
+<tr><td>populateFormDataFromInput(List&lt;Connection.KeyVal&gt;,Element)</td><td>1</td><td>0</td><td>2</td><td>-</td></tr>
+</table>
+</html>

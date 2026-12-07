@@ -1,0 +1,669 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I033</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I032.html>&larr; I032</a><a href=I034.html>I034 &rarr;</a></nav>
+<h1>Conferência da integração: I033</h1>
+<p><b>Resposta:</b> <code>qwen3-8b|TokenQueue.consumeCssIdentifier@353|especifico|r5</code><br><b>Método-alvo:</b> <code>TokenQueue.consumeCssIdentifier()</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>4882</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>325</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>package org.jsoup.parser;
+
+import org.jsoup.internal.StringUtil;
+import org.jsoup.helper.Validate;
+
+public class TokenQueue implements AutoCloseable {
+    private static final char Esc = &#x27;\\&#x27;; // escape char for chomp balanced.
+    private static final char Hyphen_Minus = &#x27;-&#x27;;
+    private static final char Unicode_Null = &#x27;\u0000&#x27;;
+    private static final char Replacement = &#x27;\uFFFD&#x27;;
+
+    private final CharacterReader reader;
+
+    public TokenQueue(String data) {
+        reader = new CharacterReader(data);
+    }
+
+    public boolean isEmpty() {
+        return reader.isEmpty();
+    }
+
+    public int pos() {
+        return reader.pos();
+    }
+
+    public char consume() {
+        return reader.consume();
+    }
+
+    public void advance() {
+        if (!isEmpty()) reader.advance();
+    }
+
+    char current() {
+        return reader.current();
+    }
+
+    public boolean matches(String seq) {
+        return reader.matchesIgnoreCase(seq);
+    }
+
+    public boolean matches(char c) {
+        return reader.matches(c);
+    }
+
+    public boolean matchesAny(char... seq) {
+        return reader.matchesAny(seq);
+    }
+
+    public boolean matchChomp(String seq) {
+        return reader.matchConsumeIgnoreCase(seq);
+    }
+
+    public boolean matchChomp(char c) {
+        if (reader.matches(c)) {
+            consume();
+            return true;
+        }
+        return false;
+    }
+
+    public boolean matchesWhitespace() {
+        return StringUtil.isWhitespace(reader.current());
+    }
+
+    public boolean matchesWord() {
+        return Character.isLetterOrDigit(reader.current());
+    }
+
+    public void consume(String seq) {
+        boolean found = reader.matchConsumeIgnoreCase(seq);
+        if (!found) throw new IllegalStateException(&quot;Queue did not match expected sequence&quot;);
+    }
+
+    public String consumeTo(String seq) {
+        return reader.consumeTo(seq);
+    }
+
+    public String consumeToAny(String... seq) {
+        StringBuilder sb = StringUtil.borrowBuilder();
+        OUT: while (!isEmpty()) {
+            for (String s : seq) {
+                if (reader.matchesIgnoreCase(s)) break OUT;
+            }
+            sb.append(consume());
+        }
+        return StringUtil.releaseBuilder(sb);
+    }
+
+    public String chompBalanced(char open, char close) {
+        return chompBalanced(open, close, 0);
+    }
+
+    public String chompBalancedRemainder(char open, char close) {
+        return chompBalanced(open, close, 1);
+    }
+
+    private String chompBalanced(char open, char close, int depth) {
+        StringBuilder accum = StringUtil.borrowBuilder();
+        char prev = 0;
+        boolean inSingle = false;
+        boolean inDouble = false;
+        boolean inRegexQE = false;
+        reader.mark();
+
+        do {
+            if (isEmpty()) break;
+            char c = consume();
+            if (prev == Esc) {
+                if (c == &#x27;Q&#x27;) inRegexQE = true;
+                else if (c == &#x27;E&#x27;) inRegexQE = false;
+                accum.append(c);
+            } else {
+                if (c == &#x27;\&#x27;&#x27; &amp;&amp; c != open &amp;&amp; !inDouble) inSingle = !inSingle;
+                else if (c == &#x27;&quot;&#x27; &amp;&amp; c != open &amp;&amp; !inSingle) inDouble = !inDouble;
+
+                if (inSingle || inDouble || inRegexQE) {
+                    accum.append(c);
+                } else if (c == open) {
+                    depth++;
+                    if (depth &gt; 1) accum.append(c);
+                } else if (c == close) {
+                    depth--;
+                    if (depth &gt; 0) accum.append(c);
+                } else {
+                    accum.append(c);
+                }
+            }
+            prev = c;
+        } while (depth &gt; 0);
+
+        String out = StringUtil.releaseBuilder(accum);
+        if (depth &gt; 0) {
+            reader.rewindToMark();
+            Validate.fail(&quot;Did not find balanced marker at &#x27;&quot; + out + &quot;&#x27;&quot;);
+        }
+        return out;
+    }
+
+    public static String unescape(String in) {
+        if (in.indexOf(Esc) == -1) return in;
+
+        StringBuilder out = StringUtil.borrowBuilder();
+        char last = 0;
+        for (char c : in.toCharArray()) {
+            if (c == Esc) {
+                if (last == Esc) {
+                    out.append(c);
+                    c = 0;
+                }
+            } else {
+                out.append(c);
+            }
+            last = c;
+        }
+        return StringUtil.releaseBuilder(out);
+    }
+
+    public static String escapeCssIdentifier(String in) {
+        if (in.isEmpty()) return in;
+
+        StringBuilder out = StringUtil.borrowBuilder();
+        TokenQueue q = new TokenQueue(in);
+
+        char firstChar = q.current();
+        if (firstChar == Hyphen_Minus) {
+            processFirstHyphen(q, out);
+        } else if (StringUtil.isDigit(firstChar)) {
+            appendEscapedCodepoint(out, q.consume());
+        }
+
+        processRemainingChars(q, out);
+
+        q.close();
+        return StringUtil.releaseBuilder(out);
+    }
+
+    private static void processFirstHyphen(TokenQueue q, StringBuilder out) {
+        q.advance();
+        if (q.isEmpty()) {
+            appendEscaped(out, Hyphen_Minus);
+        } else {
+            out.append(Hyphen_Minus);
+            char secondChar = q.current();
+            if (StringUtil.isDigit(secondChar)) {
+                appendEscapedCodepoint(out, q.consume());
+            }
+        }
+    }
+
+    private static void processRemainingChars(TokenQueue q, StringBuilder out) {
+        while (!q.isEmpty()) {
+            char c = q.consume();
+            if (c == Unicode_Null) {
+                out.append(Replacement);
+            } else if (c &lt;= &#x27;\u001F&#x27; || c == &#x27;\u007F&#x27;) {
+                appendEscapedCodepoint(out, c);
+            } else if (isIdent(c)) {
+                out.append(c);
+            } else {
+                appendEscaped(out, c);
+            }
+        }
+    }
+
+    private static void appendEscaped(StringBuilder out, char c) {
+        out.append(Esc).append(c);
+    }
+
+    private static void appendEscapedCodepoint(StringBuilder out, char c) {
+        out.append(Esc).append(Integer.toHexString(c)).append(&#x27; &#x27;);
+    }
+
+    public boolean consumeWhitespace() {
+        boolean seen = false;
+        while (matchesWhitespace()) {
+            advance();
+            seen = true;
+        }
+        return seen;
+    }
+
+    public String consumeElementSelector() {
+        return consumeEscapedCssIdentifier(ElementSelectorChars);
+    }
+
+    private static final char[] ElementSelectorChars = {&#x27;*&#x27;, &#x27;|&#x27;, &#x27;_&#x27;, &#x27;-&#x27;};
+
+    public String consumeCssIdentifier() {
+        if (isEmpty()) throw new IllegalArgumentException(&quot;CSS identifier expected, but end of input found&quot;);
+
+        String identifier = reader.consumeMatching(TokenQueue::isIdent);
+        char c = current();
+        if (c != Esc &amp;&amp; c != Unicode_Null) {
+            return identifier;
+        }
+
+        StringBuilder out = StringUtil.borrowBuilder();
+        if (!identifier.isEmpty()) {
+            out.append(identifier);
+        }
+
+        processEscapeSequence(out);
+
+        return StringUtil.releaseBuilder(out);
+    }
+
+    private void processEscapeSequence(StringBuilder out) {
+        while (!isEmpty()) {
+            char c = current();
+            if (isIdent(c)) {
+                out.append(consume());
+            } else if (c == Unicode_Null) {
+                advance();
+                out.append(Replacement);
+            } else if (c == Esc) {
+                reader.mark();
+                advance();
+                if (!isEmpty() &amp;&amp; isNewline(current())) {
+                    reader.rewindToMark();
+                    break;
+                } else {
+                    reader.unmark();
+                    consumeCssEscapeSequenceInto(out);
+                }
+            } else {
+                break;
+            }
+        }
+    }
+
+    public String consumeCssValue() {
+        if (matches(&#x27;\&#x27;&#x27;) || matches(&#x27;&quot;&#x27;)) return consumeCssString();
+        char first = current();
+        Validate.isTrue(first == Unicode_Null || first == &#x27;\\&#x27; || first == &#x27;-&#x27; || first == &#x27;_&#x27; || Character.isLetter(first) || first &gt;= 0x80,
+                &quot;Attribute value must be a CSS identifier or quoted string&quot;);
+        if (first == &#x27;-&#x27;) {
+            reader.mark();
+            advance();
+            char next = current();
+            boolean valid = !isEmpty() &amp;&amp; (next == Unicode_Null || next == &#x27;-&#x27; || next == &#x27;_&#x27; || next == Esc || Character.isLetter(next) || next &gt;= 0x80);
+            reader.rewindToMark();
+            Validate.isTrue(valid, &quot;Attribute value must be a CSS identifier or quoted string&quot;);
+        }
+        String value = consumeCssIdentifier();
+        Validate.notEmpty(value, &quot;Attribute value expected&quot;);
+        return value;
+    }
+
+    public String consumeCssValue(boolean extended) {
+        if (!extended) return consumeCssValue();
+        StringBuilder out = new StringBuilder();
+        while (!isEmpty() &amp;&amp; !matchesWhitespace()) {
+            char c = consume();
+            if (c == Esc) {
+                Validate.isFalse(!isEmpty() &amp;&amp; isNewline(current()), &quot;Invalid escape in unquoted attribute value&quot;);
+                consumeCssEscapeSequenceInto(out);
+            } else {
+                out.append(c == Unicode_Null ? Replacement : c);
+            }
+        }
+        Validate.isTrue(out.length() != 0, &quot;Attribute value expected&quot;);
+        return out.toString();
+    }
+
+    private String consumeCssString() {
+        char quote = consume();
+        Validate.isTrue(quote == &#x27;\&#x27;&#x27; || quote == &#x27;&quot;&#x27;, &quot;CSS string must start with a quote&quot;);
+        StringBuilder out = new StringBuilder();
+        while (!isEmpty()) {
+            char c = consume();
+            if (c == quote) return out.toString();
+            if (c == &#x27;\\&#x27;) {
+                if (isEmpty()) break;
+                if (isNewline(current())) {
+                    char newline = consume();
+                    if (newline == &#x27;\r&#x27; &amp;&amp; current() == &#x27;\n&#x27;) advance();
+                } else consumeCssEscapeSequenceInto(out);
+            } else {
+                Validate.isFalse(isNewline(c), &quot;Unescaped newline in CSS string&quot;);</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>&lt;think&gt;
+
+&lt;/think&gt;
+
+```java
+package org.jsoup.parser;
+
+import org.jsoup.internal.StringUtil;
+import org.jsoup.helper.Validate;
+
+public class TokenQueue implements AutoCloseable {
+    private static final char Esc = &#x27;\\&#x27;; // escape char for chomp balanced.
+    private static final char Hyphen_Minus = &#x27;-&#x27;;
+    private static final char Unicode_Null = &#x27;\u0000&#x27;;
+    private static final char Replacement = &#x27;\uFFFD&#x27;;
+
+    private final CharacterReader reader;
+
+    public TokenQueue(String data) {
+        reader = new CharacterReader(data);
+    }
+
+    public boolean isEmpty() {
+        return reader.isEmpty();
+    }
+
+    public int pos() {
+        return reader.pos();
+    }
+
+    public char consume() {
+        return reader.consume();
+    }
+
+    public void advance() {
+        if (!isEmpty()) reader.advance();
+    }
+
+    char current() {
+        return reader.current();
+    }
+
+    public boolean matches(String seq) {
+        return reader.matchesIgnoreCase(seq);
+    }
+
+    public boolean matches(char c) {
+        return reader.matches(c);
+    }
+
+    public boolean matchesAny(char... seq) {
+        return reader.matchesAny(seq);
+    }
+
+    public boolean matchChomp(String seq) {
+        return reader.matchConsumeIgnoreCase(seq);
+    }
+
+    public boolean matchChomp(char c) {
+        if (reader.matches(c)) {
+            consume();
+            return true;
+        }
+        return false;
+    }
+
+    public boolean matchesWhitespace() {
+        return StringUtil.isWhitespace(reader.current());
+    }
+
+    public boolean matchesWord() {
+        return Character.isLetterOrDigit(reader.current());
+    }
+
+    public void consume(String seq) {
+        boolean found = reader.matchConsumeIgnoreCase(seq);
+        if (!found) throw new IllegalStateException(&quot;Queue did not match expected sequence&quot;);
+    }
+
+    public String consumeTo(String seq) {
+        return reader.consumeTo(seq);
+    }
+
+    public String consumeToAny(String... seq) {
+        StringBuilder sb = StringUtil.borrowBuilder();
+        OUT: while (!isEmpty()) {
+            for (String s : seq) {
+                if (reader.matchesIgnoreCase(s)) break OUT;
+            }
+            sb.append(consume());
+        }
+        return StringUtil.releaseBuilder(sb);
+    }
+
+    public String chompBalanced(char open, char close) {
+        return chompBalanced(open, close, 0);
+    }
+
+    public String chompBalancedRemainder(char open, char close) {
+        return chompBalanced(open, close, 1);
+    }
+
+    private String chompBalanced(char open, char close, int depth) {
+        StringBuilder accum = StringUtil.borrowBuilder();
+        char prev = 0;
+        boolean inSingle = false;
+        boolean inDouble = false;
+        boolean inRegexQE = false;
+        reader.mark();
+
+        do {
+            if (isEmpty()) break;
+            char c = consume();
+            if (prev == Esc) {
+                if (c == &#x27;Q&#x27;) inRegexQE = true;
+                else if (c == &#x27;E&#x27;) inRegexQE = false;
+                accum.append(c);
+            } else {
+                if (c == &#x27;\&#x27;&#x27; &amp;&amp; c != open &amp;&amp; !inDouble) inSingle = !inSingle;
+                else if (c == &#x27;&quot;&#x27; &amp;&amp; c != open &amp;&amp; !inSingle) inDouble = !inDouble;
+
+                if (inSingle || inDouble || inRegexQE) {
+                    accum.append(c);
+                } else if (c == open) {
+                    depth++;
+                    if (depth &gt; 1) accum.append(c);
+                } else if (c == close) {
+                    depth--;
+                    if (depth &gt; 0) accum.append(c);
+                } else {
+                    accum.append(c);
+                }
+            }
+            prev = c;
+        } while (depth &gt; 0);
+
+        String out = StringUtil.releaseBuilder(accum);
+        if (depth &gt; 0) {
+            reader.rewindToMark();
+            Validate.fail(&quot;Did not find balanced marker at &#x27;&quot; + out + &quot;&#x27;&quot;);
+        }
+        return out;
+    }
+
+    public static String unescape(String in) {
+        if (in.indexOf(Esc) == -1) return in;
+
+        StringBuilder out = StringUtil.borrowBuilder();
+        char last = 0;
+        for (char c : in.toCharArray()) {
+            if (c == Esc) {
+                if (last == Esc) {
+                    out.append(c);
+                    c = 0;
+                }
+            } else {
+                out.append(c);
+            }
+            last = c;
+        }
+        return StringUtil.releaseBuilder(out);
+    }
+
+    public static String escapeCssIdentifier(String in) {
+        if (in.isEmpty()) return in;
+
+        StringBuilder out = StringUtil.borrowBuilder();
+        TokenQueue q = new TokenQueue(in);
+
+        char firstChar = q.current();
+        if (firstChar == Hyphen_Minus) {
+            processFirstHyphen(q, out);
+        } else if (StringUtil.isDigit(firstChar)) {
+            appendEscapedCodepoint(out, q.consume());
+        }
+
+        processRemainingChars(q, out);
+
+        q.close();
+        return StringUtil.releaseBuilder(out);
+    }
+
+    private static void processFirstHyphen(TokenQueue q, StringBuilder out) {
+        q.advance();
+        if (q.isEmpty()) {
+            appendEscaped(out, Hyphen_Minus);
+        } else {
+            out.append(Hyphen_Minus);
+            char secondChar = q.current();
+            if (StringUtil.isDigit(secondChar)) {
+                appendEscapedCodepoint(out, q.consume());
+            }
+        }
+    }
+
+    private static void processRemainingChars(TokenQueue q, StringBuilder out) {
+        while (!q.isEmpty()) {
+            char c = q.consume();
+            if (c == Unicode_Null) {
+                out.append(Replacement);
+            } else if (c &lt;= &#x27;\u001F&#x27; || c == &#x27;\u007F&#x27;) {
+                appendEscapedCodepoint(out, c);
+            } else if (isIdent(c)) {
+                out.append(c);
+            } else {
+                appendEscaped(out, c);
+            }
+        }
+    }
+
+    private static void appendEscaped(StringBuilder out, char c) {
+        out.append(Esc).append(c);
+    }
+
+    private static void appendEscapedCodepoint(StringBuilder out, char c) {
+        out.append(Esc).append(Integer.toHexString(c)).append(&#x27; &#x27;);
+    }
+
+    public boolean consumeWhitespace() {
+        boolean seen = false;
+        while (matchesWhitespace()) {
+            advance();
+            seen = true;
+        }
+        return seen;
+    }
+
+    public String consumeElementSelector() {
+        return consumeEscapedCssIdentifier(ElementSelectorChars);
+    }
+
+    private static final char[] ElementSelectorChars = {&#x27;*&#x27;, &#x27;|&#x27;, &#x27;_&#x27;, &#x27;-&#x27;};
+
+    public String consumeCssIdentifier() {
+        if (isEmpty()) throw new IllegalArgumentException(&quot;CSS identifier expected, but end of input found&quot;);
+
+        String identifier = reader.consumeMatching(TokenQueue::isIdent);
+        char c = current();
+        if (c != Esc &amp;&amp; c != Unicode_Null) {
+            return identifier;
+        }
+
+        StringBuilder out = StringUtil.borrowBuilder();
+        if (!identifier.isEmpty()) {
+            out.append(identifier);
+        }
+
+        processEscapeSequence(out);
+
+        return StringUtil.releaseBuilder(out);
+    }
+
+    private void processEscapeSequence(StringBuilder out) {
+        while (!isEmpty()) {
+            char c = current();
+            if (isIdent(c)) {
+                out.append(consume());
+            } else if (c == Unicode_Null) {
+                advance();
+                out.append(Replacement);
+            } else if (c == Esc) {
+                reader.mark();
+                advance();
+                if (!isEmpty() &amp;&amp; isNewline(current())) {
+                    reader.rewindToMark();
+                    break;
+                } else {
+                    reader.unmark();
+                    consumeCssEscapeSequenceInto(out);
+                }
+            } else {
+                break;
+            }
+        }
+    }
+
+    public String consumeCssValue() {
+        if (matches(&#x27;\&#x27;&#x27;) || matches(&#x27;&quot;&#x27;)) return consumeCssString();
+        char first = current();
+        Validate.isTrue(first == Unicode_Null || first == &#x27;\\&#x27; || first == &#x27;-&#x27; || first == &#x27;_&#x27; || Character.isLetter(first) || first &gt;= 0x80,
+                &quot;Attribute value must be a CSS identifier or quoted string&quot;);
+        if (first == &#x27;-&#x27;) {
+            reader.mark();
+            advance();
+            char next = current();
+            boolean valid = !isEmpty() &amp;&amp; (next == Unicode_Null || next == &#x27;-&#x27; || next == &#x27;_&#x27; || next == Esc || Character.isLetter(next) || next &gt;= 0x80);
+            reader.rewindToMark();
+            Validate.isTrue(valid, &quot;Attribute value must be a CSS identifier or quoted string&quot;);
+        }
+        String value = consumeCssIdentifier();
+        Validate.notEmpty(value, &quot;Attribute value expected&quot;);
+        return value;
+    }
+
+    public String consumeCssValue(boolean extended) {
+        if (!extended) return consumeCssValue();
+        StringBuilder out = new StringBuilder();
+        while (!isEmpty() &amp;&amp; !matchesWhitespace()) {
+            char c = consume();
+            if (c == Esc) {
+                Validate.isFalse(!isEmpty() &amp;&amp; isNewline(current()), &quot;Invalid escape in unquoted attribute value&quot;);
+                consumeCssEscapeSequenceInto(out);
+            } else {
+                out.append(c == Unicode_Null ? Replacement : c);
+            }
+        }
+        Validate.isTrue(out.length() != 0, &quot;Attribute value expected&quot;);
+        return out.toString();
+    }
+
+    private String consumeCssString() {
+        char quote = consume();
+        Validate.isTrue(quote == &#x27;\&#x27;&#x27; || quote == &#x27;&quot;&#x27;, &quot;CSS string must start with a quote&quot;);
+        StringBuilder out = new StringBuilder();
+        while (!isEmpty()) {
+            char c = consume();
+            if (c == quote) return out.toString();
+            if (c == &#x27;\\&#x27;) {
+                if (isEmpty()) break;
+                if (isNewline(current())) {
+                    char newline = consume();
+                    if (newline == &#x27;\r&#x27; &amp;&amp; current() == &#x27;\n&#x27;) advance();
+                } else consumeCssEscapeSequenceInto(out);
+            } else {
+                Validate.isFalse(isNewline(c), &quot;Unescaped newline in CSS string&quot;);
+               </pre>
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I027</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I026.html>&larr; I026</a><a href=I028.html>I028 &rarr;</a></nav>
+<h1>Conferência da integração: I027</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|HtmlTreeBuilderState.AfterHead.process@197|generico|r1</code><br><b>Método-alvo:</b> <code>HtmlTreeBuilderState.AfterHead.process(Token,HtmlTreeBuilder)</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>15217</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>353</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>enum HtmlTreeBuilderState {
+    // ...
+
+    AfterHead {
+        @Override
+        boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterHead(t, tb);
+        }
+    };
+
+    private boolean processAfterHead(Token t, HtmlTreeBuilder tb) {
+        if (t.isCharacter()) {
+            return processCharacter(t, tb);
+        } else if (t.isComment()) {
+            return processComment(t, tb);
+        } else if (t.isDoctype()) {
+            return processDoctype(t, tb);
+        } else if (t.isStartTag()) {
+            return processStartTag(t, tb);
+        } else if (t.isEndTag()) {
+            return processEndTag(t, tb);
+        } else if (t.isEOF()) {
+            return processEof(t, tb);
+        } else {
+            return processOther(t, tb);
+        }
+    }
+
+    private boolean processCharacter(Token t, HtmlTreeBuilder tb) {
+        if (isWhitespace(t)) {
+            tb.insertCharacterNode(t.asCharacter());
+        } else {
+            tb.error(this);
+            tb.processWithFosterInserts(t);
+        }
+        return true;
+    }
+
+    private boolean processComment(Token t, HtmlTreeBuilder tb) {
+        if (tb.getDocument().quirksMode() == Document.QuirksMode.quirks) {
+            tb.insertCommentNode(t.asComment());
+        } else {
+            tb.error(this);
+        }
+        return true;
+    }
+
+    private boolean processDoctype(Token t, HtmlTreeBuilder tb) {
+        tb.error(this);
+        return false;
+    }
+
+    private boolean processStartTag(Token t, HtmlTreeBuilder tb) {
+        return processStartTagInternal(t, tb);
+    }
+
+    private boolean processStartTagInternal(Token t, HtmlTreeBuilder tb) {
+        Token.StartTag startTag = t.asStartTag();
+        String name = startTag.normalName();
+
+        if (name.equals(&quot;html&quot;)) {
+            return tb.process(t, InBody);
+        } else if (name.equals(&quot;body&quot;)) {
+            tb.insertElementFor(startTag);
+            tb.framesetOk(false);
+            tb.transition(InBody);
+        } else if (name.equals(&quot;frameset&quot;)) {
+            tb.insertElementFor(startTag);
+            tb.transition(InFrameset);
+        } else if (inSorted(name, InBodyStartToHead)) {
+            tb.error(this);
+            Element head = tb.getHeadElement();
+            tb.push(head);
+            tb.process(t, InHead);
+            tb.removeFromStack(head);
+        } else if (name.equals(&quot;head&quot;)) {
+            tb.error(this);
+            return false;
+        } else {
+            return anythingElse(t, tb);
+        }
+    }
+
+    private boolean processEndTag(Token t, HtmlTreeBuilder tb) {
+        String name = t.asEndTag().normalName();
+
+        if (inSorted(name, AfterHeadBody)) {
+            anythingElse(t, tb);
+        } else if (name.equals(&quot;template&quot;)) {
+            tb.process(t, InHead);
+        } else {
+            tb.error(this);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+        tb.processStartTag(&quot;body&quot;);
+        tb.framesetOk(true);
+        return tb.process(t);
+    }
+
+    private boolean processEof(Token t, HtmlTreeBuilder tb) {
+        return true;
+    }
+
+    private boolean processOther(Token t, HtmlTreeBuilder tb) {
+        tb.error(this);
+        return false;
+    }
+
+    private static boolean isWhitespace(Token t) {
+        if (t.isCharacter()) {
+            String data = t.asCharacter().getData();
+            return StringUtil.isBlank(data);
+        }
+        return false;
+    }
+
+    private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {
+        String data = character.getData();
+        if (StringUtil.isBlank(data)) {
+            tb.insertCharacterNode(character);
+            return;
+        }
+
+        tb.error(state);
+        String whitespace = data.replaceAll(&quot;[^\\t\\n\\f\\r ]&quot;, &quot;&quot;); // ignore text, but keep whitespace in the same token
+        if (!whitespace.isEmpty()) {
+            character.data(whitespace); // reuse the token to keep its source range
+            tb.insertCharacterNode(character);
+        }
+    }
+
+    private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {
+        if (state != null)
+            tb.tokeniser.transition(state);
+        tb.markInsertionMode();
+        tb.transition(Text);
+        tb.insertElementFor(startTag);
+    }
+
+    private static final String[] InHeadEmpty = new String[]{&quot;base&quot;, &quot;basefont&quot;, &quot;bgsound&quot;, &quot;link&quot;};
+    private static final String[] InHeadRaw = new String[]{&quot;noframes&quot;, &quot;style&quot;};
+    private static final String[] InHeadEnd = new String[]{&quot;body&quot;, &quot;br&quot;, &quot;html&quot;};
+    private static final String[] AfterHeadBody = new String[]{&quot;body&quot;, &quot;br&quot;, &quot;html&quot;};
+    private static final String[] BeforeHtmlToHead = new String[]{&quot;body&quot;, &quot;br&quot;, &quot;head&quot;, &quot;html&quot;, };
+    private static final String[] InBodyStartToHead = new String[]{&quot;base&quot;, &quot;basefont&quot;, &quot;bgsound&quot;, &quot;link&quot;, &quot;meta&quot;, &quot;noframes&quot;, &quot;script&quot;, &quot;style&quot;, &quot;template&quot;, &quot;title&quot;};
+    private static final String[] InBodyStartPClosers = new String[]{&quot;address&quot;, &quot;article&quot;, &quot;aside&quot;, &quot;blockquote&quot;, &quot;center&quot;, &quot;details&quot;, &quot;dialog&quot;, &quot;dir&quot;, &quot;div&quot;, &quot;dl&quot;,
+        &quot;fieldset&quot;, &quot;figcaption&quot;, &quot;figure&quot;, &quot;footer&quot;, &quot;header&quot;, &quot;hgroup&quot;, &quot;main&quot;, &quot;menu&quot;, &quot;nav&quot;, &quot;ol&quot;,
+        &quot;p&quot;, &quot;search&quot;, &quot;section&quot;, &quot;summary&quot;, &quot;ul&quot;};
+    private static final String[] Headings = new String[]{&quot;h1&quot;, &quot;h2&quot;, &quot;h3&quot;, &quot;h4&quot;, &quot;h5&quot;, &quot;h6&quot;};
+    private static final String[] InBodyStartLiBreakers = new String[]{&quot;address&quot;, &quot;div&quot;, &quot;p&quot;};
+    private static final String[] DdDt = new String[]{&quot;dd&quot;, &quot;dt&quot;};
+    private static final String[] InBodyStartApplets = new String[]{&quot;applet&quot;, &quot;marquee&quot;, &quot;object&quot;};
+    private static final String[] InBodyStartMedia = new String[]{&quot;param&quot;, &quot;source&quot;, &quot;track&quot;};
+    private static final String[] InBodyStartInputAttribs = new String[]{&quot;action&quot;, &quot;name&quot;, &quot;prompt&quot;};
+    private static final String[] InBodyStartDrop = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;frame&quot;, &quot;head&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InBodyEndClosers = new String[]{&quot;address&quot;, &quot;article&quot;, &quot;aside&quot;, &quot;blockquote&quot;, &quot;button&quot;, &quot;center&quot;, &quot;details&quot;, &quot;dialog&quot;, &quot;dir&quot;, &quot;div&quot;,
+        &quot;dl&quot;, &quot;fieldset&quot;, &quot;figcaption&quot;, &quot;figure&quot;, &quot;footer&quot;, &quot;header&quot;, &quot;hgroup&quot;, &quot;listing&quot;, &quot;main&quot;, &quot;menu&quot;,
+        &quot;nav&quot;, &quot;ol&quot;, &quot;pre&quot;, &quot;search&quot;, &quot;section&quot;, &quot;select&quot;, &quot;summary&quot;, &quot;ul&quot;};
+    private static final String[] InBodyEndOtherErrors = new String[] {&quot;body&quot;, &quot;dd&quot;, &quot;dt&quot;, &quot;html&quot;, &quot;li&quot;, &quot;optgroup&quot;, &quot;option&quot;, &quot;p&quot;, &quot;rb&quot;, &quot;rp&quot;, &quot;rt&quot;, &quot;rtc&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InBodyEndAdoptionFormatters = new String[]{&quot;a&quot;, &quot;b&quot;, &quot;big&quot;, &quot;code&quot;, &quot;em&quot;, &quot;font&quot;, &quot;i&quot;, &quot;nobr&quot;, &quot;s&quot;, &quot;small&quot;, &quot;strike&quot;, &quot;strong&quot;, &quot;tt&quot;, &quot;u&quot;};
+    private static final String[] InTableToBody = new String[]{&quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;};
+    private static final String[] InTableAddBody = new String[]{&quot;td&quot;, &quot;th&quot;, &quot;tr&quot;};
+    private static final String[] InTableToHead = new String[]{&quot;script&quot;, &quot;style&quot;, &quot;template&quot;};
+    private static final String[] InCellNames = new String[]{&quot;td&quot;, &quot;th&quot;};
+    private static final String[] InCellBody = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;};
+    private static final String[] InCellTable = new String[]{ &quot;table&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InCellCol = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InTableEndErr = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InTableFoster = new String[]{&quot;table&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InTableBodyExit = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;};
+    private static final String[] InTableBodyEndIgnore = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;, &quot;td&quot;, &quot;th&quot;, &quot;tr&quot;};
+    private static final String[] InRowMissing = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InRowIgnore = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;, &quot;td&quot;, &quot;th&quot;};
+    private static final String[] InTableEndIgnore = new String[]{&quot;tbody&quot;, &quot;tfoot</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+enum HtmlTreeBuilderState {
+    // ...
+
+    AfterHead {
+        @Override
+        boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterHead(t, tb);
+        }
+    };
+
+    private boolean processAfterHead(Token t, HtmlTreeBuilder tb) {
+        if (t.isCharacter()) {
+            return processCharacter(t, tb);
+        } else if (t.isComment()) {
+            return processComment(t, tb);
+        } else if (t.isDoctype()) {
+            return processDoctype(t, tb);
+        } else if (t.isStartTag()) {
+            return processStartTag(t, tb);
+        } else if (t.isEndTag()) {
+            return processEndTag(t, tb);
+        } else if (t.isEOF()) {
+            return processEof(t, tb);
+        } else {
+            return processOther(t, tb);
+        }
+    }
+
+    private boolean processCharacter(Token t, HtmlTreeBuilder tb) {
+        if (isWhitespace(t)) {
+            tb.insertCharacterNode(t.asCharacter());
+        } else {
+            tb.error(this);
+            tb.processWithFosterInserts(t);
+        }
+        return true;
+    }
+
+    private boolean processComment(Token t, HtmlTreeBuilder tb) {
+        if (tb.getDocument().quirksMode() == Document.QuirksMode.quirks) {
+            tb.insertCommentNode(t.asComment());
+        } else {
+            tb.error(this);
+        }
+        return true;
+    }
+
+    private boolean processDoctype(Token t, HtmlTreeBuilder tb) {
+        tb.error(this);
+        return false;
+    }
+
+    private boolean processStartTag(Token t, HtmlTreeBuilder tb) {
+        return processStartTagInternal(t, tb);
+    }
+
+    private boolean processStartTagInternal(Token t, HtmlTreeBuilder tb) {
+        Token.StartTag startTag = t.asStartTag();
+        String name = startTag.normalName();
+
+        if (name.equals(&quot;html&quot;)) {
+            return tb.process(t, InBody);
+        } else if (name.equals(&quot;body&quot;)) {
+            tb.insertElementFor(startTag);
+            tb.framesetOk(false);
+            tb.transition(InBody);
+        } else if (name.equals(&quot;frameset&quot;)) {
+            tb.insertElementFor(startTag);
+            tb.transition(InFrameset);
+        } else if (inSorted(name, InBodyStartToHead)) {
+            tb.error(this);
+            Element head = tb.getHeadElement();
+            tb.push(head);
+            tb.process(t, InHead);
+            tb.removeFromStack(head);
+        } else if (name.equals(&quot;head&quot;)) {
+            tb.error(this);
+            return false;
+        } else {
+            return anythingElse(t, tb);
+        }
+    }
+
+    private boolean processEndTag(Token t, HtmlTreeBuilder tb) {
+        String name = t.asEndTag().normalName();
+
+        if (inSorted(name, AfterHeadBody)) {
+            anythingElse(t, tb);
+        } else if (name.equals(&quot;template&quot;)) {
+            tb.process(t, InHead);
+        } else {
+            tb.error(this);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+        tb.processStartTag(&quot;body&quot;);
+        tb.framesetOk(true);
+        return tb.process(t);
+    }
+
+    private boolean processEof(Token t, HtmlTreeBuilder tb) {
+        return true;
+    }
+
+    private boolean processOther(Token t, HtmlTreeBuilder tb) {
+        tb.error(this);
+        return false;
+    }
+
+    private static boolean isWhitespace(Token t) {
+        if (t.isCharacter()) {
+            String data = t.asCharacter().getData();
+            return StringUtil.isBlank(data);
+        }
+        return false;
+    }
+
+    private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {
+        String data = character.getData();
+        if (StringUtil.isBlank(data)) {
+            tb.insertCharacterNode(character);
+            return;
+        }
+
+        tb.error(state);
+        String whitespace = data.replaceAll(&quot;[^\\t\\n\\f\\r ]&quot;, &quot;&quot;); // ignore text, but keep whitespace in the same token
+        if (!whitespace.isEmpty()) {
+            character.data(whitespace); // reuse the token to keep its source range
+            tb.insertCharacterNode(character);
+        }
+    }
+
+    private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {
+        if (state != null)
+            tb.tokeniser.transition(state);
+        tb.markInsertionMode();
+        tb.transition(Text);
+        tb.insertElementFor(startTag);
+    }
+
+    private static final String[] InHeadEmpty = new String[]{&quot;base&quot;, &quot;basefont&quot;, &quot;bgsound&quot;, &quot;link&quot;};
+    private static final String[] InHeadRaw = new String[]{&quot;noframes&quot;, &quot;style&quot;};
+    private static final String[] InHeadEnd = new String[]{&quot;body&quot;, &quot;br&quot;, &quot;html&quot;};
+    private static final String[] AfterHeadBody = new String[]{&quot;body&quot;, &quot;br&quot;, &quot;html&quot;};
+    private static final String[] BeforeHtmlToHead = new String[]{&quot;body&quot;, &quot;br&quot;, &quot;head&quot;, &quot;html&quot;, };
+    private static final String[] InBodyStartToHead = new String[]{&quot;base&quot;, &quot;basefont&quot;, &quot;bgsound&quot;, &quot;link&quot;, &quot;meta&quot;, &quot;noframes&quot;, &quot;script&quot;, &quot;style&quot;, &quot;template&quot;, &quot;title&quot;};
+    private static final String[] InBodyStartPClosers = new String[]{&quot;address&quot;, &quot;article&quot;, &quot;aside&quot;, &quot;blockquote&quot;, &quot;center&quot;, &quot;details&quot;, &quot;dialog&quot;, &quot;dir&quot;, &quot;div&quot;, &quot;dl&quot;,
+        &quot;fieldset&quot;, &quot;figcaption&quot;, &quot;figure&quot;, &quot;footer&quot;, &quot;header&quot;, &quot;hgroup&quot;, &quot;main&quot;, &quot;menu&quot;, &quot;nav&quot;, &quot;ol&quot;,
+        &quot;p&quot;, &quot;search&quot;, &quot;section&quot;, &quot;summary&quot;, &quot;ul&quot;};
+    private static final String[] Headings = new String[]{&quot;h1&quot;, &quot;h2&quot;, &quot;h3&quot;, &quot;h4&quot;, &quot;h5&quot;, &quot;h6&quot;};
+    private static final String[] InBodyStartLiBreakers = new String[]{&quot;address&quot;, &quot;div&quot;, &quot;p&quot;};
+    private static final String[] DdDt = new String[]{&quot;dd&quot;, &quot;dt&quot;};
+    private static final String[] InBodyStartApplets = new String[]{&quot;applet&quot;, &quot;marquee&quot;, &quot;object&quot;};
+    private static final String[] InBodyStartMedia = new String[]{&quot;param&quot;, &quot;source&quot;, &quot;track&quot;};
+    private static final String[] InBodyStartInputAttribs = new String[]{&quot;action&quot;, &quot;name&quot;, &quot;prompt&quot;};
+    private static final String[] InBodyStartDrop = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;frame&quot;, &quot;head&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InBodyEndClosers = new String[]{&quot;address&quot;, &quot;article&quot;, &quot;aside&quot;, &quot;blockquote&quot;, &quot;button&quot;, &quot;center&quot;, &quot;details&quot;, &quot;dialog&quot;, &quot;dir&quot;, &quot;div&quot;,
+        &quot;dl&quot;, &quot;fieldset&quot;, &quot;figcaption&quot;, &quot;figure&quot;, &quot;footer&quot;, &quot;header&quot;, &quot;hgroup&quot;, &quot;listing&quot;, &quot;main&quot;, &quot;menu&quot;,
+        &quot;nav&quot;, &quot;ol&quot;, &quot;pre&quot;, &quot;search&quot;, &quot;section&quot;, &quot;select&quot;, &quot;summary&quot;, &quot;ul&quot;};
+    private static final String[] InBodyEndOtherErrors = new String[] {&quot;body&quot;, &quot;dd&quot;, &quot;dt&quot;, &quot;html&quot;, &quot;li&quot;, &quot;optgroup&quot;, &quot;option&quot;, &quot;p&quot;, &quot;rb&quot;, &quot;rp&quot;, &quot;rt&quot;, &quot;rtc&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InBodyEndAdoptionFormatters = new String[]{&quot;a&quot;, &quot;b&quot;, &quot;big&quot;, &quot;code&quot;, &quot;em&quot;, &quot;font&quot;, &quot;i&quot;, &quot;nobr&quot;, &quot;s&quot;, &quot;small&quot;, &quot;strike&quot;, &quot;strong&quot;, &quot;tt&quot;, &quot;u&quot;};
+    private static final String[] InTableToBody = new String[]{&quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;};
+    private static final String[] InTableAddBody = new String[]{&quot;td&quot;, &quot;th&quot;, &quot;tr&quot;};
+    private static final String[] InTableToHead = new String[]{&quot;script&quot;, &quot;style&quot;, &quot;template&quot;};
+    private static final String[] InCellNames = new String[]{&quot;td&quot;, &quot;th&quot;};
+    private static final String[] InCellBody = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;};
+    private static final String[] InCellTable = new String[]{ &quot;table&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InCellCol = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InTableEndErr = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;, &quot;tbody&quot;, &quot;td&quot;, &quot;tfoot&quot;, &quot;th&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InTableFoster = new String[]{&quot;table&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InTableBodyExit = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;};
+    private static final String[] InTableBodyEndIgnore = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;, &quot;td&quot;, &quot;th&quot;, &quot;tr&quot;};
+    private static final String[] InRowMissing = new String[]{&quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;tr&quot;};
+    private static final String[] InRowIgnore = new String[]{&quot;body&quot;, &quot;caption&quot;, &quot;col&quot;, &quot;colgroup&quot;, &quot;html&quot;, &quot;td&quot;, &quot;th&quot;};
+    private static final String[] InTableEndIgnore = new String[]{&quot;tbody&quot;, &quot;tfoot</pre>
+</html>

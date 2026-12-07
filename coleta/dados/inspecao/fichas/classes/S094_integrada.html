@@ -1,0 +1,766 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S094: classe integrada completa (org/jsoup/parser/CharacterReader.java)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S094: classe integrada completa (org/jsoup/parser/CharacterReader.java)</h1><pre>  1  package org.jsoup.parser;
+  2  
+  3  import org.jsoup.helper.Validate;
+  4  import org.jsoup.internal.LineMap;
+  5  import org.jsoup.internal.SoftPool;
+  6  import org.jsoup.internal.StringUtil;
+  7  import org.jspecify.annotations.Nullable;
+  8  
+  9  import java.io.IOException;
+ 10  import java.io.UncheckedIOException;
+ 11  import java.io.Reader;
+ 12  import java.io.StringReader;
+ 13  import java.util.Arrays;
+ 14  
+ 15  import static org.jsoup.internal.Normalizer.asciiLowerCase;
+ 16  
+ 17  /**
+ 18   CharacterReader consumes tokens off a string. Used internally by jsoup. API subject to changes.
+ 19   &lt;p&gt;If the underlying reader throws an IOException during any operation, the CharacterReader will throw an
+ 20   {@link UncheckedIOException}. That won&#x27;t happen with String / StringReader inputs.&lt;/p&gt;
+ 21   */
+ 22  public final class CharacterReader implements AutoCloseable {
+ 23      static final char EOF = (char) -1;
+ 24      private static final int MaxStringCacheLen = 12;
+ 25      private static final int StringCacheSize = 512;
+ 26      private String[] stringCache; // holds reused strings in this doc, to lessen garbage
+ 27      private static final SoftPool&lt;String[]&gt; StringPool = new SoftPool&lt;&gt;(() -&gt; new String[StringCacheSize]); // reuse cache between iterations
+ 28  
+ 29      static final int BufferSize = 1024 * 2;         // visible for testing
+ 30      static final int RefillPoint = BufferSize / 2;  // when bufPos characters read, refill; visible for testing
+ 31      private static final int RewindLimit = 1024;    // the maximum we can rewind. No HTML entities can be larger than this.
+ 32  
+ 33      private Reader reader;      // underlying Reader, will be backed by a buffered+controlled input stream, or StringReader
+ 34      private char[] charBuf;     // character buffer we consume from; filled from Reader
+ 35      private int bufPos;         // position in charBuf that&#x27;s been consumed to
+ 36      private int bufLength;      // the num of characters actually buffered in charBuf, &lt;= charBuf.length
+ 37      private int fillPoint = 0;  // how far into the charBuf we read before re-filling. 0.5 of charBuf.length after bufferUp
+ 38      private int consumed;       // how many characters total have been consumed from this CharacterReader (less the current bufPos)
+ 39      private int bufMark = -1;   // if not -1, the marked rewind position
+ 40      private boolean readFully;  // if the underlying stream has been completely read, no value in further buffering
+ 41  
+ 42      private static final SoftPool&lt;char[]&gt; BufferPool = new SoftPool&lt;&gt;(() -&gt; new char[BufferSize]); // recycled char buffer
+ 43  
+ 44      @Nullable private LineMap lineMap = null; // optionally maps source offsets to line and column positions
+ 45  
+ 46      public CharacterReader(Reader input, int sz) {
+ 47          this(input); // sz is no longer used
+ 48      }
+ 49  
+ 50      public CharacterReader(Reader input) {
+ 51          Validate.notNull(input);
+ 52          reader = input;
+ 53          charBuf = BufferPool.borrow();
+ 54          stringCache = StringPool.borrow();
+ 55          bufferUp();
+ 56      }
+ 57  
+ 58      public CharacterReader(String input) {
+ 59          this(new StringReader(input));
+ 60      }
+ 61  
+ 62      @Override
+ 63      public void close() {
+ 64          if (reader == null)
+ 65              return;
+ 66          try {
+ 67              reader.close();
+ 68          } catch (IOException ignored) {
+ 69          } finally {
+ 70              reader = null;
+ 71              Arrays.fill(charBuf, (char) 0); // before release, clear the buffer. Not required, but acts as a safety net, and makes debug view clearer
+ 72              BufferPool.release(charBuf);
+ 73              charBuf = null;
+ 74              StringPool.release(stringCache); // conversely, we don&#x27;t clear the string cache, so we can reuse the contents
+ 75              stringCache = null;
+ 76              lineMap = null;
+ 77          }
+ 78      }
+ 79  
+ 80      private void bufferUp() {
+ 81          if (readFully || bufPos &lt; fillPoint || bufMark != -1)
+ 82              return;
+ 83          doBufferUp(); // structured so bufferUp may become an intrinsic candidate
+ 84      }
+ 85  
+ 86      /**
+ 87       Reads into the buffer. Will throw an UncheckedIOException if the underling reader throws an IOException.
+ 88       @throws UncheckedIOException if the underlying reader throws an IOException
+ 89       */
+ 90      private void doBufferUp() {
+ 91          /*
+ 92          The flow:
+ 93          - if read fully, or if bufPos &lt; fillPoint, or if marked - do not fill.
+ 94          - update readerPos (total amount consumed from this CharacterReader) += bufPos
+ 95          - shift charBuf contents such that bufPos = 0; set next read offset (bufLength) -= shift amount
+ 96          - loop read the Reader until we fill charBuf. bufLength += read.
+ 97          - readFully = true when read = -1
+ 98           */
+ 99          consumed += bufPos;
+100          bufLength -= bufPos;
+101          if (bufLength &gt; 0)
+102              System.arraycopy(charBuf, bufPos, charBuf, 0, bufLength);
+103          bufPos = 0;
+104          while (bufLength &lt; BufferSize) {
+105              try {
+106                  int read = reader.read(charBuf, bufLength, charBuf.length - bufLength);
+107                  if (read == -1) {
+108                      readFully = true;
+109                      break;
+110                  }
+111                  if (read == 0) {
+112                      break; // if we have a surrogate on the buffer boundary and trying to read 1; will have enough in our buffer to proceed
+113                  }
+114                  bufLength += read;
+115              } catch (IOException e) {
+116                  throw new UncheckedIOException(e);
+117              }
+118          }
+119          fillPoint = Math.min(bufLength, RefillPoint);
+120  
+121          scanBufferForNewlines(); // if enabled, we index newline positions for line number tracking
+122      }
+123  
+124      void mark() {
+125          // make sure there is enough look ahead capacity
+126          if (bufLength - bufPos &lt; RewindLimit)
+127              fillPoint = 0;
+128  
+129          bufferUp();
+130          bufMark = bufPos;
+131      }
+132  
+133      void unmark() {
+134          bufMark = -1;
+135      }
+136  
+137      void rewindToMark() {
+138          if (bufMark == -1)
+139              throw new UncheckedIOException(new IOException(&quot;Mark invalid&quot;));
+140  
+141          bufPos = bufMark;
+142          unmark();
+143      }
+144  
+145      /**
+146       * Gets the position currently read to in the content. Starts at 0.
+147       * @return current position
+148       */
+149      public int pos() {
+150          // consuming EOF advances to a virtual position so it can be unconsumed; don&#x27;t expose that beyond the input
+151          return consumed + Math.min(bufPos, bufLength);
+152      }
+153  
+154      /**
+155       Enables or disables line number tracking. By default, will be &lt;b&gt;off&lt;/b&gt;.Tracking line numbers improves the
+156       legibility of parser error messages, for example. Tracking should be enabled before any content is read to be of
+157       use.
+158  
+159       @param track set tracking on|off
+160       @since 1.14.3
+161       */
+162      public void trackNewlines(boolean track) {
+163          if (track &amp;&amp; lineMap == null) {
+164              lineMap = new LineMap();
+165              scanBufferForNewlines(); // first pass when enabled; subsequently called during bufferUp
+166          }
+167          else if (!track)
+168              lineMap = null;
+169      }
+170  
+171      /**
+172       Check if the tracking of newlines is enabled.
+173       @return the current newline tracking state
+174       @since 1.14.3
+175       */
+176      public boolean isTrackNewlines() {
+177          return lineMap != null;
+178      }
+179  
+180      /**
+181       Get the line map enabled by {@link #trackNewlines(boolean)}.
+182       */
+183      LineMap lineMap() {
+184          assert lineMap != null;
+185          return lineMap;
+186      }
+187  
+188      /**
+189       Get the current line number (that the reader has consumed to). Starts at line #1.
+190       @return the current line number, or 1 if line tracking is not enabled.
+191       @since 1.14.3
+192       @see #trackNewlines(boolean)
+193       */
+194      public int lineNumber() {
+195          return lineNumber(pos());
+196      }
+197  
+198      int lineNumber(int pos) {
+199          if (!isTrackNewlines())
+200              return 1;
+201  
+202          return lineMap().lineNumber(pos);
+203      }
+204  
+205      /**
+206       Get the current column number (that the reader has consumed to). Starts at column #1.
+207       @return the current column number
+208       @since 1.14.3
+209       @see #trackNewlines(boolean)
+210       */
+211      public int columnNumber() {
+212          return columnNumber(pos());
+213      }
+214  
+215      int columnNumber(int pos) {
+216          if (!isTrackNewlines())
+217              return pos + 1;
+218  
+219          return lineMap().columnNumber(pos);
+220      }
+221  
+222      /**
+223       Get a formatted string representing the current line and column positions. E.g. &lt;code&gt;5:10&lt;/code&gt; indicating line
+224       number 5 and column number 10.
+225       @return line:col position
+226       @since 1.14.3
+227       @see #trackNewlines(boolean)
+228       */
+229      String posLineCol() {
+230          return lineNumber() + &quot;:&quot; + columnNumber();
+231      }
+232  
+233      /**
+234       Scans the buffer for newline positions and records line starts.
+235       */
+236      private void scanBufferForNewlines() {
+237          if (!isTrackNewlines())
+238              return;
+239  
+240          for (int i = bufPos; i &lt; bufLength; i++) {
+241              if (charBuf[i] == &#x27;\n&#x27;) {
+242                  int lineStart = 1 + consumed + i;
+243                  lineMap().addLineStart(lineStart);
+244              }
+245          }
+246      }
+247  
+248      /**
+249       * Tests if all the content has been read.
+250       * @return true if nothing left to read.
+251       */
+252      public boolean isEmpty() {
+253          bufferUp();
+254          return bufPos &gt;= bufLength;
+255      }
+256  
+257      private boolean isEmptyNoBufferUp() {
+258          return bufPos &gt;= bufLength;
+259      }
+260  
+261      /**
+262       * Get the char at the current position.
+263       * @return char
+264       */
+265      public char current() {
+266          bufferUp();
+267          return isEmptyNoBufferUp() ? EOF : charBuf[bufPos];
+268      }
+269  
+270      /**
+271       Consume one character off the queue.
+272       @return first character on queue, or EOF if the queue is empty.
+273       */
+274      public char consume() {
+275          bufferUp();
+276          char val = isEmptyNoBufferUp() ? EOF : charBuf[bufPos];
+277          bufPos++;
+278          return val;
+279      }
+280  
+281      /**
+282       Unconsume one character (bufPos--). MUST only be called directly after a consume(), and no chance of a bufferUp.
+283       */
+284      void unconsume() {
+285          if (bufPos &lt; 1)
+286              throw new UncheckedIOException(new IOException(&quot;WTF: No buffer left to unconsume.&quot;)); // a bug if this fires, need to trace it.
+287  
+288          bufPos--;
+289      }
+290  
+291      /**
+292       * Moves the current position by one.
+293       */
+294      public void advance() {
+295          bufPos++;
+296      }
+297  
+298      /**
+299       * Returns the number of characters between the current position and the next instance of the input char
+300       * @param c scan target
+301       * @return offset between current position and next instance of target. -1 if not found.
+302       */
+303      int nextIndexOf(char c) {
+304          // doesn&#x27;t handle scanning for surrogates
+305          bufferUp();
+306          for (int i = bufPos; i &lt; bufLength; i++) {
+307              if (c == charBuf[i])
+308                  return i - bufPos;
+309          }
+310          return -1;
+311      }
+312  
+313      /**
+314       * Returns the number of characters between the current position and the next instance of the input sequence
+315       *
+316       * @param seq scan target
+317       * @return offset between current position and next instance of target. -1 if not found.
+318       */
+319      int nextIndexOf(CharSequence seq) {
+320      bufferUp();
+321      int seqLength = seq.length();
+322      if (seqLength == 0) {
+323          return 0;
+324      }
+325  
+326      int start = bufPos;
+327      int end = bufLength;
+328      int i = start;
+329  
+330      while (i &lt; end) {
+331          if (matchesSequence(seq, seqLength, i)) {
+332              return i - start;
+333          }
+334          i++;
+335      }
+336  
+337      return -1;
+338  }
+339  
+340      private boolean matchesSequence(CharSequence seq, int seqLength, int start) {
+341      for (int j = 0; j &lt; seqLength; j++) {
+342          if (start + j &gt;= bufLength || seq.charAt(j) != charBuf[start + j]) {
+343              return false;
+344          }
+345      }
+346      return true;
+347  }
+348  
+349      /**
+350       * Reads characters up to the specific char.
+351       * @param c the delimiter
+352       * @return the chars read
+353       */
+354      public String consumeTo(char c) {
+355          int offset = nextIndexOf(c);
+356          if (offset != -1) {
+357              String consumed = cacheString(charBuf, stringCache, bufPos, offset);
+358              bufPos += offset;
+359              return consumed;
+360          } else {
+361              return consumeToEnd();
+362          }
+363      }
+364  
+365      /**
+366       Reads the characters up to (but not including) the specified case-sensitive string.
+367       &lt;p&gt;If the sequence is not found in the buffer, will return the remainder of the current buffered amount, less the
+368       length of the sequence, such that this call may be repeated.
+369       @param seq the delimiter
+370       @return the chars read
+371       */
+372      public String consumeTo(String seq) {
+373          int offset = nextIndexOf(seq);
+374          if (offset != -1) {
+375              String consumed = cacheString(charBuf, stringCache, bufPos, offset);
+376              bufPos += offset;
+377              return consumed;
+378          } else if (bufLength - bufPos &lt; seq.length()) {
+379              // nextIndexOf() did a bufferUp(), so if the buffer is shorter than the search string, we must be at EOF
+380              return consumeToEnd();
+381          } else {
+382              // the string we&#x27;re looking for may be straddling a buffer boundary, so keep (length - 1) characters
+383              // unread in case they contain the beginning of the search string
+384              int endPos = bufLength - seq.length() + 1;
+385              String consumed = cacheString(charBuf, stringCache, bufPos, endPos - bufPos);
+386              bufPos = endPos;
+387              return consumed;
+388          }
+389      }
+390  
+391      /**
+392       Read characters while the input predicate returns true.
+393       @return characters read
+394       */
+395      String consumeMatching(CharPredicate func) {
+396          return consumeMatching(func, -1);
+397      }
+398  
+399      /**
+400       Read characters while the input predicate returns true, up to a maximum length.
+401       @param func predicate to test
+402       @param maxLength maximum length to read. -1 indicates no maximum
+403       @return characters read
+404       */
+405      String consumeMatching(CharPredicate func, int maxLength) {
+406          bufferUp();
+407          int pos = bufPos;
+408          final int start = pos;
+409          final int remaining = bufLength;
+410          final char[] val = charBuf;
+411  
+412          while (pos &lt; remaining &amp;&amp; (maxLength == -1 || pos - start &lt; maxLength) &amp;&amp; func.test(val[pos])) {
+413              pos++;
+414          }
+415  
+416          bufPos = pos;
+417          return pos &gt; start ? cacheString(charBuf, stringCache, start, pos -start) : &quot;&quot;;
+418      }
+419  
+420      /**
+421       Read characters until the first of any delimiters is found.
+422       @param chars delimiters to scan for
+423       @return characters read up to the matched delimiter.
+424       */
+425      public String consumeToAny(final char... chars) {
+426          bufferUp();
+427          int pos = bufPos;
+428          final int start = pos;
+429          final int remaining = bufLength;
+430          final char[] val = charBuf;
+431  
+432          scan:
+433          while (pos &lt; remaining) {
+434              char c = val[pos];
+435              for (char seek : chars)
+436                  if (c == seek) break scan;
+437              pos++;
+438          }
+439  
+440          return consumeRange(start, pos);
+441      }
+442  
+443      /**
+444       Read characters until either delimiter is found.
+445       */
+446      String consumeToAny(char c1, char c2) {
+447          // monomorhpic to allow JIT to avoid virtual dispatch of e.g. consumeMatching(CharPredicate func)
+448          bufferUp();
+449          int pos = bufPos;
+450          final int start = pos;
+451          final int remaining = bufLength;
+452          final char[] val = charBuf;
+453  
+454          while (pos &lt; remaining) {
+455              char c = val[pos];
+456              if (c == c1 || c == c2) break;
+457              pos++;
+458          }
+459  
+460          return consumeRange(start, pos);
+461      }
+462  
+463      /**
+464       Read characters until any delimiter is found.
+465       */
+466      String consumeToAny(char c1, char c2, char c3) {
+467          bufferUp();
+468          int pos = bufPos;
+469          final int start = pos;
+470          final int remaining = bufLength;
+471          final char[] val = charBuf;
+472  
+473          while (pos &lt; remaining) {
+474              char c = val[pos];
+475              if (c == c1 || c == c2 || c == c3) break;
+476              pos++;
+477          }
+478  
+479          return consumeRange(start, pos);
+480      }
+481  
+482      String consumeToAnySorted(final char... chars) {
+483          bufferUp();
+484          int pos = bufPos;
+485          final int start = pos;
+486          final int remaining = bufLength;
+487          final char[] val = charBuf;
+488  
+489          while (pos &lt; remaining &amp;&amp; Arrays.binarySearch(chars, val[pos]) &lt; 0) {
+490              pos++;
+491          }
+492  
+493          return consumeRange(start, pos);
+494      }
+495  
+496      /** Read HTML whitespace. */
+497      String consumeWhitespace() {
+498          bufferUp();
+499          int start = bufPos;
+500          int pos = start;
+501          while (pos &lt; bufLength &amp;&amp; StringUtil.isWhitespace(charBuf[pos])) pos++;
+502          return consumeRange(start, pos);
+503      }
+504  
+505      String consumeData() {
+506          // consumes until &amp;, &lt;, null
+507          return consumeToAny(&#x27;&amp;&#x27;, &#x27;&lt;&#x27;, TokeniserState.nullChar);
+508      }
+509  
+510      String consumeAttributeQuoted(final boolean single) {
+511          // null, &quot; or &#x27;, &amp;
+512          char quote = single ? &#x27;\&#x27;&#x27; : &#x27;&quot;&#x27;;
+513          return consumeToAny(TokeniserState.nullChar, &#x27;&amp;&#x27;, quote);
+514      }
+515  
+516      String consumeRawData() {
+517          // &lt;, null
+518          return consumeToAny(&#x27;&lt;&#x27;, TokeniserState.nullChar);
+519      }
+520  
+521      String consumeTagName() {
+522          // &#x27;\t&#x27;, &#x27;\n&#x27;, &#x27;\r&#x27;, &#x27;\f&#x27;, &#x27; &#x27;, &#x27;/&#x27;, &#x27;&gt;&#x27;
+523          // NOTE: out of spec; does not stop and append on nullChar but eats
+524          bufferUp();
+525          int pos = bufPos;
+526          final int start = pos;
+527          final int remaining = bufLength;
+528          final char[] val = charBuf;
+529  
+530          while (pos &lt; remaining) {
+531              char c = val[pos];
+532              switch (c) {
+533                  case &#x27;\t&#x27;:
+534                  case &#x27;\n&#x27;:
+535                  case &#x27;\r&#x27;:
+536                  case &#x27;\f&#x27;:
+537                  case &#x27; &#x27;:
+538                  case &#x27;/&#x27;:
+539                  case &#x27;&gt;&#x27;:
+540                      return consumeRange(start, pos);
+541              }
+542              pos++;
+543          }
+544  
+545          return consumeRange(start, pos);
+546      }
+547  
+548      String consumeToEnd() {
+549          bufferUp();
+550          String data = cacheString(charBuf, stringCache, bufPos, bufLength - bufPos);
+551          bufPos = bufLength;
+552          return data;
+553      }
+554  
+555      /** Consumes ASCII letters used by the HTML tokenizer&#x27;s name states. */
+556      String consumeLetterSequence() {
+557          return consumeMatching(StringUtil::isAsciiLetter);
+558      }
+559  
+560      String consumeLetterThenDigitSequence() {
+561          bufferUp();
+562          int start = bufPos;
+563          while (bufPos &lt; bufLength) {
+564              if (StringUtil.isAsciiLetter(charBuf[bufPos])) bufPos++;
+565              else break;
+566          }
+567          while (!isEmptyNoBufferUp()) {
+568              if (StringUtil.isDigit(charBuf[bufPos])) bufPos++;
+569              else break;
+570          }
+571  
+572          return cacheString(charBuf, stringCache, start, bufPos - start);
+573      }
+574  
+575      String consumeHexSequence() {
+576          return consumeMatching(StringUtil::isHexDigit);
+577      }
+578  
+579      String consumeDigitSequence() {
+580          return consumeMatching(c -&gt; c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;);
+581      }
+582  
+583      /**
+584       Complete a scan by moving the reader and returning the matched range.
+585       */
+586      private String consumeRange(int start, int pos) {
+587          bufPos = pos;
+588          return pos &gt; start ? cacheString(charBuf, stringCache, start, pos - start) : &quot;&quot;;
+589      }
+590  
+591      boolean matches(char c) {
+592          return !isEmpty() &amp;&amp; charBuf[bufPos] == c;
+593      }
+594  
+595      boolean matches(String seq) {
+596          bufferUp();
+597          int scanLength = seq.length();
+598          if (scanLength &gt; bufLength - bufPos)
+599              return false;
+600  
+601          for (int offset = 0; offset &lt; scanLength; offset++)
+602              if (seq.charAt(offset) != charBuf[bufPos +offset])
+603                  return false;
+604          return true;
+605      }
+606  
+607      /**
+608       Checks if the current buffer position matches the sequence using ASCII case-insensitive matching.
+609       */
+610      boolean matchesIgnoreCase(String seq) {
+611          bufferUp();
+612          int scanLength = seq.length();
+613          if (scanLength &gt; bufLength - bufPos)
+614              return false;
+615  
+616          return rangeMatchesIgnoreCase(seq, bufPos);
+617      }
+618  
+619      private boolean rangeMatchesIgnoreCase(String seq, int start) {
+620          for (int offset = 0; offset &lt; seq.length(); offset++) {
+621              char scan = seq.charAt(offset);
+622              char target = charBuf[start + offset];
+623              if (scan == target) continue;
+624  
+625              scan = asciiLowerCase(scan);
+626              target = asciiLowerCase(target);
+627              if (scan != target) return false;
+628          }
+629          return true;
+630      }
+631  
+632      /**
+633       Tests if the next character in the queue matches any of the characters in the sequence, case sensitively.
+634       @param seq list of characters to check for
+635       @return true if any matched, false if none did
+636       */
+637      boolean matchesAny(char... seq) {
+638          if (isEmpty())
+639              return false;
+640  
+641          bufferUp();
+642          char c = charBuf[bufPos];
+643          for (char seek : seq) {
+644              if (seek == c)
+645                  return true;
+646          }
+647          return false;
+648      }
+649  
+650      boolean matchesAnySorted(char[] seq) {
+651          bufferUp();
+652          return !isEmpty() &amp;&amp; Arrays.binarySearch(seq, charBuf[bufPos]) &gt;= 0;
+653      }
+654  
+655      /**
+656       Checks if the current pos matches an ascii alpha (A-Z a-z) per https://infra.spec.whatwg.org/#ascii-alpha
+657       @return if it matches or not
+658       */
+659      boolean matchesAsciiAlpha() {
+660          if (isEmpty()) return false;
+661          return StringUtil.isAsciiLetter(charBuf[bufPos]);
+662      }
+663  
+664      boolean matchesDigit() {
+665          if (isEmpty()) return false;
+666          return StringUtil.isDigit(charBuf[bufPos]);
+667      }
+668  
+669      boolean matchConsume(String seq) {
+670          bufferUp();
+671          if (matches(seq)) {
+672              bufPos += seq.length();
+673              return true;
+674          } else {
+675              return false;
+676          }
+677      }
+678  
+679      boolean matchConsumeIgnoreCase(String seq) {
+680          if (matchesIgnoreCase(seq)) {
+681              bufPos += seq.length();
+682              return true;
+683          } else {
+684              return false;
+685          }
+686      }
+687  
+688      @Override
+689      public String toString() {
+690          if (bufLength - bufPos &lt; 0) return &quot;&quot;;
+691          return new String(charBuf, bufPos, bufLength - bufPos);
+692      }
+693  
+694      /**
+695       * Caches short strings, as a flyweight pattern, to reduce GC load. Just for this doc, to prevent leaks.
+696       * &lt;p /&gt;
+697       * Simplistic, and on hash collisions just falls back to creating a new string, vs a full HashMap with Entry list.
+698       * That saves both having to create objects as hash keys, and running through the entry list, at the expense of
+699       * some more duplicates.
+700       */
+701      private static String cacheString(final char[] charBuf, final String[] stringCache, final int start, final int count) {
+702          if (count &gt; MaxStringCacheLen) // don&#x27;t cache strings that are too big
+703              return new String(charBuf, start, count);
+704          if (count &lt; 1)
+705              return &quot;&quot;;
+706  
+707          // calculate hash:
+708          int hash = 0;
+709          int end = count + start;
+710          for (int i = start; i &lt; end; i++) {
+711              hash = 31 * hash + charBuf[i];
+712          }
+713  
+714          // get from cache
+715          final int index = hash &amp; StringCacheSize - 1;
+716          String cached = stringCache[index];
+717  
+718          if (cached != null &amp;&amp; rangeEquals(charBuf, start, count, cached)) // positive hit
+719              return cached;
+720          else {
+721              cached = new String(charBuf, start, count);
+722              stringCache[index] = cached; // add or replace, assuming most recently used are most likely to recur next
+723          }
+724  
+725          return cached;
+726      }
+727  
+728      /**
+729       * Check if the value of the provided range equals the string.
+730       */
+731      static boolean rangeEquals(final char[] charBuf, final int start, int count, final String cached) {
+732          if (count == cached.length()) {
+733              int i = start;
+734              int j = 0;
+735              while (count-- != 0) {
+736                  if (charBuf[i++] != cached.charAt(j++))
+737                      return false;
+738              }
+739              return true;
+740          }
+741          return false;
+742      }
+743  
+744      // just used for testing
+745      boolean rangeEquals(final int start, final int count, final String cached) {
+746          return rangeEquals(charBuf, start, count, cached);
+747      }
+748  
+749      @FunctionalInterface
+750      interface CharPredicate {
+751          boolean test(char c);
+752      }
+753  }
+754  </pre></html>

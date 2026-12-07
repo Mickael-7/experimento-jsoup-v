@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S017</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S016.html>&larr; S016</a><a href=S018.html>S018 &rarr;</a></nav>
+<h1>Ficha S017</h1>
+<p><b>Método-alvo:</b> <code>Attribute.isValidXmlKey(String)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/nodes/Attribute.java</code>, linhas 232 a 244 na linha de base (commit b85c4ab2)<br><a href=classes/S017_integrada.html>Classe integrada completa</a> · <a href=classes/S017_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    private static boolean isValidXmlKey(String key) {
+        // =~ [a-zA-Z_:][-a-zA-Z0-9_:.]*
+        final int length = key.length();
+        if (length == 0) return false;
+        char c = key.charAt(0);
+        if (!isValidXmlKeyStart(c)) return false;
+        for (int i = 1; i &lt; length; i++) {
+            c = key.charAt(i);
+            if (!((c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;z&#x27;) || (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;) || (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) || c == &#x27;-&#x27; || c == &#x27;_&#x27; || c == &#x27;:&#x27; || c == &#x27;.&#x27;))
+                return false;
+        }
+        return true;
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    private static boolean isValidXmlKey(String key) {
+    // =~ [a-zA-Z_:][-a-zA-Z0-9_:.]*
+    final int length = key.length();
+    if (length == 0) return false;
+    char c = key.charAt(0);
+    if (!isValidXmlKeyStart(c)) return false;
+    for (int i = 1; i &lt; length; i++) {
+        c = key.charAt(i);
+        if (!((c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;z&#x27;) || (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;) || (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) || c == &#x27;-&#x27; || c == &#x27;_&#x27; || c == &#x27;:&#x27; || c == &#x27;.&#x27;))
+            return false;
+    }
+    return true;
+}</pre>
+<h3>Método novo getValidKeyImpl(String,boolean)</h3>
+<pre>    private static String getValidKeyImpl(String key, boolean isValidXml) {
+    if (key.isEmpty()) return &quot;_&quot;;
+    if (isValidXml &amp;&amp; !isValidXmlKey(key)) {
+        key = xmlKeyReplace.matcher(key).replaceAll(&quot;_&quot;);
+        if (!isValidXmlKeyStart(key.charAt(0)))
+            key = StringUtil.concat(&#x27;_&#x27;, key);
+    } else if (!isValidXml &amp;&amp; !isValidHtmlKey(key)) {
+        key = htmlKeyReplace.matcher(key).replaceAll(&quot;_&quot;);
+    }
+    return key;
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to16__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to16__0"></td><td class="diff_header" id="from16_230">230</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;perf&nbsp;critical&nbsp;in&nbsp;html()&nbsp;so&nbsp;using&nbsp;manual&nbsp;scan&nbsp;vs&nbsp;regex:</td><td class="diff_next"></td><td class="diff_header" id="to16_230">230</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;perf&nbsp;critical&nbsp;in&nbsp;html()&nbsp;so&nbsp;using&nbsp;manual&nbsp;scan&nbsp;vs&nbsp;regex:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_231">231</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;note&nbsp;that&nbsp;we&nbsp;aren't&nbsp;using&nbsp;anything&nbsp;in&nbsp;supplemental&nbsp;space,&nbsp;so&nbsp;OK&nbsp;to&nbsp;iter&nbsp;charAt</td><td class="diff_next"></td><td class="diff_header" id="to16_231">231</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;note&nbsp;that&nbsp;we&nbsp;aren't&nbsp;using&nbsp;anything&nbsp;in&nbsp;supplemental&nbsp;space,&nbsp;so&nbsp;OK&nbsp;to&nbsp;iter&nbsp;charAt</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_232">232</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;isValidXmlKey(String&nbsp;key)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to16_232">232</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;isValidXmlKey(String&nbsp;key)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to16__1">n</a></td><td class="diff_header" id="from16_233">233</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;=~&nbsp;[a-zA-Z_:][-a-zA-Z0-9_:.]*</td><td class="diff_next"><a href="#difflib_chg_to16__1">n</a></td><td class="diff_header" id="to16_233">233</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;=~&nbsp;[a-zA-Z_:][-a-zA-Z0-9_:.]*</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_234">234</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;int&nbsp;length&nbsp;=&nbsp;key.length();</td><td class="diff_next"></td><td class="diff_header" id="to16_234">234</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;int&nbsp;length&nbsp;=&nbsp;key.length();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_235">235</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(length&nbsp;==&nbsp;0)&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to16_235">235</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(length&nbsp;==&nbsp;0)&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_236">236</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;c&nbsp;=&nbsp;key.charAt(0);</td><td class="diff_next"></td><td class="diff_header" id="to16_236">236</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;c&nbsp;=&nbsp;key.charAt(0);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_237">237</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isValidXmlKeyStart(c))&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to16_237">237</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isValidXmlKeyStart(c))&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_238">238</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;1;&nbsp;i&nbsp;&lt;&nbsp;length;&nbsp;i++)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to16_238">238</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;1;&nbsp;i&nbsp;&lt;&nbsp;length;&nbsp;i++)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_239">239</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c&nbsp;=&nbsp;key.charAt(i);</td><td class="diff_next"></td><td class="diff_header" id="to16_239">239</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c&nbsp;=&nbsp;key.charAt(i);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_240">240</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!((c&nbsp;&gt;=&nbsp;'a'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'z')&nbsp;||&nbsp;(c&nbsp;&gt;=&nbsp;'A'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'Z')&nbsp;||&nbsp;(c&nbsp;&gt;=&nbsp;'0'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'9')&nbsp;||</td><td class="diff_next"></td><td class="diff_header" id="to16_240">240</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!((c&nbsp;&gt;=&nbsp;'a'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'z')&nbsp;||&nbsp;(c&nbsp;&gt;=&nbsp;'A'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'Z')&nbsp;||&nbsp;(c&nbsp;&gt;=&nbsp;'0'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'9')&nbsp;||&nbsp;c&nbsp;=</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;c&nbsp;==&nbsp;'-'&nbsp;||&nbsp;c&nbsp;==&nbsp;'_'&nbsp;||&nbsp;c&nbsp;==&nbsp;':'&nbsp;||&nbsp;c&nbsp;==&nbsp;'.'))</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">=&nbsp;'-'&nbsp;||&nbsp;c&nbsp;==&nbsp;'_'&nbsp;||&nbsp;c&nbsp;==&nbsp;':'&nbsp;||&nbsp;c&nbsp;==&nbsp;'.'))</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_241">241</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to16_241">241</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_242">242</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to16_242">242</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_243">243</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to16_243">243</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_244">244</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_245">245</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_246">246</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;String&nbsp;getValidKeyImpl(String&nbsp;key,&nbsp;boolean&nbsp;isValidXml)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_247">247</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(key.isEmpty())&nbsp;return&nbsp;"_";</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_248">248</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isValidXml&nbsp;&amp;&amp;&nbsp;!isValidXmlKey(key))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_249">249</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;key&nbsp;=&nbsp;xmlKeyReplace.matcher(key).replaceAll("_");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_250">250</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isValidXmlKeyStart(key.charAt(0)))</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_251">251</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;key&nbsp;=&nbsp;StringUtil.concat('_',&nbsp;key);</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to16__1"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_252">252</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(!isValidXml&nbsp;&amp;&amp;&nbsp;!isValidHtmlKey(key))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_253">253</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;key&nbsp;=&nbsp;htmlKeyReplace.matcher(key).replaceAll("_");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_244">244</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to16_254">254</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to16__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to16__top">t</a></td><td class="diff_header" id="to16_255">255</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;key;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_256">256</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_245">245</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to16_257">257</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_246">246</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Check&nbsp;that&nbsp;the&nbsp;character&nbsp;can&nbsp;start&nbsp;an&nbsp;XML&nbsp;name&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to16_258">258</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Check&nbsp;that&nbsp;the&nbsp;character&nbsp;can&nbsp;start&nbsp;an&nbsp;XML&nbsp;name&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from16_247">247</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;isValidXmlKeyStart(char&nbsp;c)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to16_259">259</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;isValidXmlKeyStart(char&nbsp;c)&nbsp;{</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>14</td><td>14</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>7</td><td>7</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>12</td><td>12</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>72</td><td>79</td><td>+7</td></tr>
+<tr><td>Complexidade cognitiva</td><td>47</td><td>54</td><td>+7</td></tr>
+<tr><td>NCSS</td><td>130</td><td>141</td><td>+11</td></tr>
+<tr><td>Número de métodos</td><td>28</td><td>29</td><td>+1</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>2</td><td>3</td><td>+1</td></tr>
+</table>
+<p>Métodos criados: 1</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>getValidKeyImpl(String,boolean)</td><td>7</td><td>7</td><td>11</td><td>-</td></tr>
+</table>
+</html>

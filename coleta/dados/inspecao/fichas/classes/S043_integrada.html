@@ -1,0 +1,375 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S043: classe integrada completa (org/jsoup/internal/SimpleBufferedInput.java)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S043: classe integrada completa (org/jsoup/internal/SimpleBufferedInput.java)</h1><pre>  1  package org.jsoup.internal;
+  2  
+  3  import org.jsoup.helper.Validate;
+  4  import org.jspecify.annotations.Nullable;
+  5  
+  6  import java.io.FilterInputStream;
+  7  import java.io.IOException;
+  8  import java.io.InputStream;
+  9  
+ 10  import static org.jsoup.internal.SharedConstants.DefaultBufferSize;
+ 11  
+ 12  /**
+ 13   A simple implementation of a buffered input stream, in which we can control the byte[] buffer to recycle it. Not safe for
+ 14   use between threads; no sync or locks. The buffer is borrowed on initial demand in fill.
+ 15   @since 1.18.2
+ 16   */
+ 17  class SimpleBufferedInput extends FilterInputStream {
+ 18      static final int BufferSize = DefaultBufferSize;
+ 19      static final SoftPool&lt;byte[]&gt; BufferPool = new SoftPool&lt;&gt;(() -&gt; new byte[BufferSize]);
+ 20      private boolean capped;                 // whether pulls from the underlying stream are capped
+ 21      private int capRemaining;               // how many bytes we are allowed to pull from the underlying stream
+ 22      private int lookahead = -1;             // one byte retained when probing beyond a cap
+ 23  
+ 24      private byte @Nullable [] byteBuf;      // the byte buffer; recycled via SoftPool. Created in fill if required
+ 25      private int bufPos;
+ 26      private int bufLength;
+ 27      private int bufMark = -1;               // mark set by ControllableInputStream; -1 when unset
+ 28      private boolean inReadFully = false;    // true when the underlying inputstream has been read fully
+ 29  
+ 30      SimpleBufferedInput(@Nullable InputStream in) {
+ 31          super(in);
+ 32          if (in == null) inReadFully = true; // effectively an empty stream
+ 33      }
+ 34  
+ 35      @Override
+ 36      public int read() throws IOException {
+ 37          if (bufPos &gt;= bufLength) {
+ 38              fill();
+ 39              if (bufPos &gt;= bufLength)
+ 40                  return -1;
+ 41          }
+ 42          return getBuf()[bufPos++] &amp; 0xff;
+ 43      }
+ 44  
+ 45      @Override
+ 46      public int read(byte[] dest, int offset, int desiredLen) throws IOException {
+ 47          Validate.notNull(dest);
+ 48          if (offset &lt; 0 || desiredLen &lt; 0 || desiredLen &gt; dest.length - offset) {
+ 49              throw new IndexOutOfBoundsException();
+ 50          } else if (desiredLen == 0) {
+ 51              return 0;
+ 52          }
+ 53  
+ 54          int bufAvail = bufLength - bufPos;
+ 55          if (bufAvail &lt;= 0) { // can&#x27;t serve from the buffer
+ 56              fill();
+ 57              bufAvail = bufLength - bufPos;
+ 58          }
+ 59  
+ 60          int read = Math.min(bufAvail, desiredLen);
+ 61          if (read &lt;= 0) {
+ 62              return -1;
+ 63          }
+ 64  
+ 65          System.arraycopy(getBuf(), bufPos, dest, offset, read);
+ 66          bufPos += read;
+ 67          return read;
+ 68      }
+ 69  
+ 70      private void fill() throws IOException {
+ 71      if (inReadFully) {
+ 72          return;
+ 73      }
+ 74  
+ 75      if (byteBuf == null) {
+ 76          byteBuf = BufferPool.borrow();
+ 77      }
+ 78  
+ 79      compact();
+ 80      bufLength = bufPos;
+ 81  
+ 82      if (lookahead &gt;= 0) {
+ 83          if (capped &amp;&amp; capRemaining &lt;= 0) {
+ 84              return;
+ 85          }
+ 86  
+ 87          byteBuf[bufLength++] = (byte) lookahead;
+ 88          lookahead = -1;
+ 89  
+ 90          if (capped) {
+ 91              capRemaining--;
+ 92          }
+ 93      }
+ 94  
+ 95      int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;
+ 96      if (toRead &lt;= 0) {
+ 97          return;
+ 98      }
+ 99  
+100      int read = in.read(byteBuf, bufLength, toRead);
+101      if (read &gt; 0) {
+102          bufLength += read;
+103  
+104          if (capped) {
+105              capRemaining -= read;
+106          }
+107  
+108          while (byteBuf.length - bufLength &gt; 0 &amp;&amp; (!capped || capRemaining &gt; 0)) {
+109              try {
+110                  if (in.available() &lt; 1) {
+111                      break;
+112                  }
+113              } catch (IOException e) {
+114                  break;
+115              }
+116  
+117              toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;
+118              if (toRead &lt;= 0) {
+119                  break;
+120              }
+121  
+122              read = in.read(byteBuf, bufLength, toRead);
+123              if (read &lt;= 0) {
+124                  break;
+125              }
+126  
+127              bufLength += read;
+128  
+129              if (capped) {
+130                  capRemaining -= read;
+131              }
+132          }
+133      }
+134  
+135      if (read == -1) {
+136          inReadFully = true;
+137      }
+138  }
+139  
+140      private void compactIfNotEmpty() {
+141      if (byteBuf == null || bufPos == 0) {
+142          return;
+143      }
+144  
+145      int keepFrom = bufMark &gt;= 0 ? bufMark : bufPos;
+146      if (keepFrom &lt;= 0) {
+147          return;
+148      }
+149  
+150      int remaining = bufLength - keepFrom;
+151      if (remaining &gt; 0) {
+152          System.arraycopy(byteBuf, keepFrom, byteBuf, 0, remaining);
+153      }
+154  
+155      bufLength = remaining;
+156      bufPos -= keepFrom;
+157  
+158      if (bufMark &gt;= 0) {
+159          bufMark -= keepFrom;
+160      }
+161  }
+162  
+163      private void refill() throws IOException {
+164      if (inReadFully) {
+165          return;
+166      }
+167  
+168      int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;
+169      if (toRead &lt;= 0) {
+170          return;
+171      }
+172  
+173      int read = in.read(byteBuf, bufLength, toRead);
+174      if (read &gt; 0) {
+175          bufLength += read;
+176  
+177          if (capped) {
+178              capRemaining -= read;
+179          }
+180  
+181          while (byteBuf.length - bufLength &gt; 0 &amp;&amp; (!capped || capRemaining &gt; 0)) {
+182              try {
+183                  if (in.available() &lt; 1) {
+184                      break;
+185                  }
+186              } catch (IOException e) {
+187                  break;
+188              }
+189  
+190              toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;
+191              if (toRead &lt;= 0) {
+192                  break;
+193              }
+194  
+195              read = in.read(byteBuf, bufLength, toRead);
+196              if (read &lt;= 0) {
+197                  break;
+198              }
+199  
+200              bufLength += read;
+201  
+202              if (capped) {
+203                  capRemaining -= read;
+204              }
+205          }
+206      }
+207  
+208      if (read == -1) {
+209          inReadFully = true;
+210      }
+211  }
+212  
+213      private void refillWithLookahead() throws IOException {
+214      if (inReadFully) {
+215          return;
+216      }
+217  
+218      if (capped &amp;&amp; capRemaining &lt;= 0) {
+219          return;
+220      }
+221  
+222      int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;
+223      if (toRead &lt;= 0) {
+224          return;
+225      }
+226  
+227      byteBuf[bufLength++] = (byte) lookahead;
+228      lookahead = -1;
+229  
+230      if (capped) {
+231          capRemaining--;
+232      }
+233  
+234      refill();
+235  }
+236  
+237      private void fillWithBuffer() throws IOException {
+238      if (inReadFully) {
+239          return;
+240      }
+241  
+242      refill();
+243      compactIfNotEmpty();
+244      bufLength = bufPos;
+245  }
+246  
+247      private void fillWithLookahead() throws IOException {
+248      if (inReadFully) {
+249          return;
+250      }
+251  
+252      if (capped &amp;&amp; capRemaining &lt;= 0) {
+253          return;
+254      }
+255  
+256      byteBuf[bufLength++] = (byte) lookahead;
+257      lookahead = -1;
+258  
+259      if (capped) {
+260          capRemaining--;
+261      }
+262  
+263      fillWithBuffer();
+264  }
+265  
+266      byte[] getBuf() {
+267          Validate.notNull(byteBuf);
+268          return byteBuf;
+269      }
+270  
+271      /**
+272       Check if the underlying InputStream has been read fully. There may still content in this buffer to be consumed.
+273       @return true if the underlying inputstream has been read fully.
+274       */
+275      boolean baseReadFully() {
+276          return inReadFully;
+277      }
+278  
+279      void resetFullyRead() {
+280          if (in != null) // for null-wrapped streams, leave as fully read to avoid fill() on a null input
+281              inReadFully = false;
+282      }
+283  
+284      @Override
+285      public int available() throws IOException {
+286          int buffered = (byteBuf != null) ? (bufLength - bufPos) : 0;
+287          if (lookahead &gt;= 0 &amp;&amp; (!capped || capRemaining &gt; 0)) buffered++;
+288          if (buffered &gt; 0) {
+289              return buffered; // doesn&#x27;t include those in.available(), but mostly used as a block test
+290          }
+291          return inReadFully ? 0 : in.available();
+292      }
+293  
+294      /**
+295       Caps how many more bytes may be pulled from the underlying stream.
+296       */
+297      void capRemaining(int newRemaining) {
+298          capped = true;
+299          capRemaining = Math.max(0, newRemaining);
+300      }
+301  
+302      /**
+303       Removes the cap on pulls from the underlying stream.
+304       */
+305      void uncap() {
+306          capped = false;
+307      }
+308  
+309      /**
+310       Look one byte beyond the current cap, retaining it in case the cap is subsequently raised.
+311       */
+312      boolean hasMore() throws IOException {
+313          if (bufPos &lt; bufLength || lookahead &gt;= 0) return true;
+314          if (inReadFully) return false;
+315  
+316          int next = in.read();
+317          if (next == -1) {
+318              inReadFully = true;
+319              return false;
+320          }
+321          lookahead = next;
+322          return true;
+323      }
+324  
+325      void setMark() {
+326          bufMark = bufPos;
+327      }
+328  
+329      void rewindToMark() throws IOException {
+330          if (bufMark &lt; 0)
+331              throw new IOException(&quot;Resetting to invalid mark&quot;);
+332          bufPos = bufMark;
+333      }
+334  
+335      void clearMark() {
+336          bufMark = -1;
+337      }
+338  
+339      private void compact() {
+340          if (byteBuf == null || bufPos == 0) return;
+341          int keepFrom = bufMark &gt;= 0 ? bufMark : bufPos;
+342          if (keepFrom &lt;= 0) return;
+343  
+344          int remaining = bufLength - keepFrom;
+345          if (remaining &gt; 0) {
+346              System.arraycopy(byteBuf, keepFrom, byteBuf, 0, remaining);
+347          }
+348          bufLength = remaining;
+349          bufPos -= keepFrom;
+350          if (bufMark &gt;= 0) {
+351              bufMark -= keepFrom;
+352          }
+353      }
+354  
+355      @Override
+356      public void close() throws IOException {
+357          if (in != null) super.close();
+358          if (byteBuf == null) return; // already closed, or never allocated
+359          BufferPool.release(byteBuf); // return the buffer to the pool
+360          byteBuf = null; // NPE further attempts to read
+361      }
+362  }
+363  </pre></html>

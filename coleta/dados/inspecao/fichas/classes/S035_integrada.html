@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S035: classe integrada completa (org/jsoup/nodes/DocumentType.java)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S035: classe integrada completa (org/jsoup/nodes/DocumentType.java)</h1><pre>  1  package org.jsoup.nodes;
+  2  
+  3  import org.jsoup.internal.QuietAppendable;
+  4  import org.jsoup.internal.StringUtil;
+  5  import org.jsoup.helper.Validate;
+  6  import org.jsoup.nodes.Document.OutputSettings.Syntax;
+  7  import org.jspecify.annotations.Nullable;
+  8  
+  9  
+ 10  /**
+ 11   * A {@code &lt;!DOCTYPE&gt;} node.
+ 12   */
+ 13  public class DocumentType extends LeafNode {
+ 14      // todo needs a bit of a chunky cleanup. this level of detail isn&#x27;t needed
+ 15      public static final String PUBLIC_KEY = &quot;PUBLIC&quot;;
+ 16      public static final String SYSTEM_KEY = &quot;SYSTEM&quot;;
+ 17      private static final String NameKey = &quot;name&quot;;
+ 18      private static final String PubSysKey = &quot;pubSysKey&quot;; // PUBLIC or SYSTEM
+ 19      private static final String PublicId = &quot;publicId&quot;;
+ 20      private static final String SystemId = &quot;systemId&quot;;
+ 21      private static final String InternalSubsetKey = Attributes.internalKey(&quot;doctypeInternalSubset&quot;);
+ 22  
+ 23      /**
+ 24       * Create a new doctype element.
+ 25       * @param name the doctype&#x27;s name
+ 26       * @param publicId the doctype&#x27;s public ID
+ 27       * @param systemId the doctype&#x27;s system ID
+ 28       */
+ 29      public DocumentType(String name, String publicId, String systemId) {
+ 30          super(name);
+ 31          Validate.notNull(publicId);
+ 32          Validate.notNull(systemId);
+ 33          attributes()
+ 34              .add(NameKey, name)
+ 35              .add(PublicId, publicId)
+ 36              .add(SystemId, systemId);
+ 37          updatePubSyskey();
+ 38      }
+ 39  
+ 40      public void setPubSysKey(@Nullable String value) {
+ 41          if (value != null)
+ 42              attr(PubSysKey, value);
+ 43      }
+ 44  
+ 45      /**
+ 46       Sets the raw XML internal subset for serialization.
+ 47       @param value the internal subset contents
+ 48       */
+ 49      public void setInternalSubset(String value) {
+ 50          attributes().put(InternalSubsetKey, value);
+ 51      }
+ 52  
+ 53      private void updatePubSyskey() {
+ 54          if (has(PublicId)) {
+ 55              attributes().add(PubSysKey, PUBLIC_KEY);
+ 56          } else if (has(SystemId))
+ 57              attributes().add(PubSysKey, SYSTEM_KEY);
+ 58      }
+ 59  
+ 60      /**
+ 61       * Get this doctype&#x27;s name (when set, or empty string)
+ 62       * @return doctype name
+ 63       */
+ 64      public String name() {
+ 65          return attr(NameKey);
+ 66      }
+ 67  
+ 68      /**
+ 69       * Get this doctype&#x27;s Public ID (when set, or empty string)
+ 70       * @return doctype Public ID
+ 71       */
+ 72      public String publicId() {
+ 73          return attr(PublicId);
+ 74      }
+ 75  
+ 76      /**
+ 77       * Get this doctype&#x27;s System ID (when set, or empty string)
+ 78       * @return doctype System ID
+ 79       */
+ 80      public String systemId() {
+ 81          return attr(SystemId);
+ 82      }
+ 83  
+ 84      @Override
+ 85      public String nodeName() {
+ 86          return &quot;#doctype&quot;;
+ 87      }
+ 88  
+ 89      @Override
+ 90  void outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {
+ 91      outerHtmlHeadDoctype(accum, out);
+ 92      outerHtmlHeadName(accum, out);
+ 93      outerHtmlHeadPubSys(accum, out);
+ 94      outerHtmlHeadPublicId(accum, out);
+ 95      outerHtmlHeadSystemId(accum, out);
+ 96      outerHtmlHeadInternalSubset(accum, out);
+ 97      accum.append(&#x27;&gt;&#x27;);
+ 98  }
+ 99  
+100      private void outerHtmlHeadDoctype(QuietAppendable accum, Document.OutputSettings out) {
+101      if (out.syntax() == Syntax.html &amp;&amp; !has(PublicId) &amp;&amp; !has(SystemId)) {
+102          // looks like a html5 doctype, go lowercase for aesthetics
+103          accum.append(&quot;&lt;!doctype&quot;);
+104      } else {
+105          accum.append(&quot;&lt;!DOCTYPE&quot;);
+106      }
+107  }
+108  
+109      private void outerHtmlHeadName(QuietAppendable accum, Document.OutputSettings out) {
+110      if (has(NameKey)) {
+111          accum.append(&quot; &quot;).append(attr(NameKey));
+112      }
+113  }
+114  
+115      private void outerHtmlHeadPubSys(QuietAppendable accum, Document.OutputSettings out) {
+116      if (has(PubSysKey)) {
+117          accum.append(&quot; &quot;).append(attr(PubSysKey));
+118      }
+119  }
+120  
+121      private void outerHtmlHeadPublicId(QuietAppendable accum, Document.OutputSettings out) {
+122      if (has(PublicId)) {
+123          accum.append(&quot; \&quot;&quot;).append(attr(PublicId)).append(&#x27;&quot;&#x27;);
+124      }
+125  }
+126  
+127      private void outerHtmlHeadSystemId(QuietAppendable accum, Document.OutputSettings out) {
+128      if (has(SystemId)) {
+129          String systemId = attr(SystemId);
+130          char quote = systemId.indexOf(&#x27;&quot;&#x27;) &gt;= 0 ? &#x27;\&#x27;&#x27; : &#x27;&quot;&#x27;;
+131          accum.append(&#x27; &#x27;).append(quote).append(systemId).append(quote);
+132      }
+133  }
+134  
+135      private void outerHtmlHeadInternalSubset(QuietAppendable accum, Document.OutputSettings out) {
+136      if (attributes().hasKey(InternalSubsetKey)) {
+137          accum.append(&quot; [&quot;).append(attr(InternalSubsetKey)).append(&#x27;]&#x27;);
+138      }
+139  }
+140  
+141  
+142      private boolean has(final String attribute) {
+143          return !StringUtil.isBlank(attr(attribute));
+144      }
+145  }
+146  </pre></html>

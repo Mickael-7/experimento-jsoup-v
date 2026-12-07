@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S031</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S030.html>&larr; S030</a><a href=S032.html>S032 &rarr;</a></nav>
+<h1>Ficha S031</h1>
+<p><b>Método-alvo:</b> <code>StreamParser.selectFirst(Evaluator)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/parser/StreamParser.java</code>, linhas 250 a 273 na linha de base (commit b85c4ab2)<br><a href=classes/S031_integrada.html>Classe integrada completa</a> · <a href=classes/S031_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    public @Nullable Element selectFirst(Evaluator eval) throws IOException {
+        final Document doc = document();
+
+        // a ready match can be returned without advancing the iterator
+        Element first = doc.selectFirst(eval);
+        if (first != null &amp;&amp; it.isPending(first)) {
+            if (!it.awaitReady(first)) return null;
+            first = doc.selectFirst(eval);
+        }
+        if (first != null &amp;&amp; !it.isPending(first)) return first;
+
+        // use the iterator for linear progress
+        Element emitted = selectNext(eval);
+        if (emitted == null) {
+            if (!treeBuilder.isComplete()) return null;
+            return doc.selectFirst(eval);
+        }
+
+        // reconcile the iterator&#x27;s child-first emission order with document order
+        while ((first = doc.selectFirst(eval)) != null &amp;&amp; it.isPending(first)) {
+            if (!it.awaitReady(first)) return null;
+        }
+        return first != null ? first : emitted;
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    public @Nullable Element selectFirst(Evaluator eval) throws IOException {
+    final Document doc = document();
+
+    Element first = doc.selectFirst(eval);
+    if (first != null &amp;&amp; it.isPending(first)) {
+        if (!it.awaitReady(first)) return null;
+        first = doc.selectFirst(eval);
+    }
+    if (first != null &amp;&amp; !it.isPending(first)) return first;
+
+    Element emitted = selectNext(eval);
+    if (emitted == null) {
+        if (!treeBuilder.isComplete()) return null;
+        return doc.selectFirst(eval);
+    }
+
+    while ((first = doc.selectFirst(eval)) != null &amp;&amp; it.isPending(first)) {
+        if (!it.awaitReady(first)) return null;
+    }
+    return first != null ? first : emitted;
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to29__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to29__0"></td><td class="diff_header" id="from29_248">248</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@see&nbsp;Selector#evaluatorOf(String&nbsp;css)</td><td class="diff_next"></td><td class="diff_header" id="to29_248">248</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@see&nbsp;Selector#evaluatorOf(String&nbsp;css)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_249">249</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to29_249">249</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to29__1"></td><td class="diff_header" id="from29_250">250</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;@Nullable&nbsp;Element&nbsp;selectFirst(Evaluator&nbsp;eval)&nbsp;throws&nbsp;IOException&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to29_250">250</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;@Nullable&nbsp;Element&nbsp;selectFirst(Evaluator&nbsp;eval)&nbsp;throws&nbsp;IOException&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to29__1">n</a></td><td class="diff_header" id="from29_251">251</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;Document&nbsp;doc&nbsp;=&nbsp;document();</td><td class="diff_next"><a href="#difflib_chg_to29__1">n</a></td><td class="diff_header" id="to29_251">251</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;Document&nbsp;doc&nbsp;=&nbsp;document();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_252">252</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to29_252">252</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to29__2">n</a></td><td class="diff_header" id="from29_253">253</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;a&nbsp;ready&nbsp;match&nbsp;can&nbsp;be&nbsp;returned&nbsp;without&nbsp;advancing&nbsp;the&nbsp;iterator</span></td><td class="diff_next"><a href="#difflib_chg_to29__2">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_254">254</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;first&nbsp;=&nbsp;doc.selectFirst(eval);</td><td class="diff_next"></td><td class="diff_header" id="to29_253">253</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;first&nbsp;=&nbsp;doc.selectFirst(eval);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_255">255</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(first&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;it.isPending(first))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to29_254">254</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(first&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;it.isPending(first))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_256">256</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!it.awaitReady(first))&nbsp;return&nbsp;null;</td><td class="diff_next"></td><td class="diff_header" id="to29_255">255</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!it.awaitReady(first))&nbsp;return&nbsp;null;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_257">257</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;first&nbsp;=&nbsp;doc.selectFirst(eval);</td><td class="diff_next"></td><td class="diff_header" id="to29_256">256</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;first&nbsp;=&nbsp;doc.selectFirst(eval);</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to29__2"></td><td class="diff_header" id="from29_258">258</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to29_257">257</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_259">259</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(first&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;!it.isPending(first))&nbsp;return&nbsp;first;</td><td class="diff_next"></td><td class="diff_header" id="to29_258">258</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(first&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;!it.isPending(first))&nbsp;return&nbsp;first;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_260">260</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to29_259">259</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to29__3">n</a></td><td class="diff_header" id="from29_261">261</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;use&nbsp;the&nbsp;iterator&nbsp;for&nbsp;linear&nbsp;progress</span></td><td class="diff_next"><a href="#difflib_chg_to29__3">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_262">262</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;emitted&nbsp;=&nbsp;selectNext(eval);</td><td class="diff_next"></td><td class="diff_header" id="to29_260">260</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;emitted&nbsp;=&nbsp;selectNext(eval);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_263">263</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(emitted&nbsp;==&nbsp;null)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to29_261">261</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(emitted&nbsp;==&nbsp;null)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_264">264</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!treeBuilder.isComplete())&nbsp;return&nbsp;null;</td><td class="diff_next"></td><td class="diff_header" id="to29_262">262</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!treeBuilder.isComplete())&nbsp;return&nbsp;null;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to29__3"></td><td class="diff_header" id="from29_265">265</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;doc.selectFirst(eval);</td><td class="diff_next"></td><td class="diff_header" id="to29_263">263</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;doc.selectFirst(eval);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_266">266</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to29_264">264</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_267">267</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to29_265">265</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to29__top">t</a></td><td class="diff_header" id="from29_268">268</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;reconcile&nbsp;the&nbsp;iterator's&nbsp;child-first&nbsp;emission&nbsp;order&nbsp;with&nbsp;document&nbsp;order</span></td><td class="diff_next"><a href="#difflib_chg_to29__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_269">269</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;((first&nbsp;=&nbsp;doc.selectFirst(eval))&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;it.isPending(first))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to29_266">266</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;((first&nbsp;=&nbsp;doc.selectFirst(eval))&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;it.isPending(first))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_270">270</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!it.awaitReady(first))&nbsp;return&nbsp;null;</td><td class="diff_next"></td><td class="diff_header" id="to29_267">267</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!it.awaitReady(first))&nbsp;return&nbsp;null;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_271">271</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to29_268">268</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_272">272</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;first&nbsp;!=&nbsp;null&nbsp;?&nbsp;first&nbsp;:&nbsp;emitted;</td><td class="diff_next"></td><td class="diff_header" id="to29_269">269</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;first&nbsp;!=&nbsp;null&nbsp;?&nbsp;first&nbsp;:&nbsp;emitted;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_273">273</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to29_270">270</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_274">274</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to29_271">271</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_275">275</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to29_272">272</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from29_276">276</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Finds&nbsp;the&nbsp;next&nbsp;Element&nbsp;that&nbsp;matches&nbsp;the&nbsp;provided&nbsp;query.&nbsp;The&nbsp;input&nbsp;will&nbsp;be&nbsp;parsed&nbsp;until&nbsp;the</td><td class="diff_next"></td><td class="diff_header" id="to29_273">273</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Finds&nbsp;the&nbsp;next&nbsp;Element&nbsp;that&nbsp;matches&nbsp;the&nbsp;provided&nbsp;query.&nbsp;The&nbsp;input&nbsp;will&nbsp;be&nbsp;parsed&nbsp;until&nbsp;the</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;next&nbsp;match&nbsp;is&nbsp;found,&nbsp;or</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;next&nbsp;match&nbsp;is&nbsp;found,&nbsp;or</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>12</td><td>12</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>14</td><td>14</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>18</td><td>18</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>66</td><td>66</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>47</td><td>47</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>139</td><td>139</td><td>+0</td></tr>
+<tr><td>Número de métodos</td><td>30</td><td>30</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>1</td><td>1</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

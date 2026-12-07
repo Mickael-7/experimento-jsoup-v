@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S029: classe integrada completa (org/jsoup/nodes/FormElement.java)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S029: classe integrada completa (org/jsoup/nodes/FormElement.java)</h1><pre>  1  package org.jsoup.nodes;
+  2  
+  3  import org.jsoup.Connection;
+  4  import org.jsoup.Jsoup;
+  5  import org.jsoup.helper.HttpConnection;
+  6  import org.jsoup.helper.Validate;
+  7  import org.jsoup.internal.SharedConstants;
+  8  import org.jsoup.internal.StringUtil;
+  9  import org.jsoup.parser.Tag;
+ 10  import org.jsoup.select.Elements;
+ 11  import org.jsoup.select.Evaluator;
+ 12  import org.jsoup.select.Selector;
+ 13  import org.jspecify.annotations.Nullable;
+ 14  
+ 15  import java.util.ArrayList;
+ 16  import java.util.List;
+ 17  
+ 18  /**
+ 19   * An HTML Form Element provides ready access to the form fields/controls that are associated with it. It also allows a
+ 20   * form to easily be submitted.
+ 21   */
+ 22  public class FormElement extends Element {
+ 23      private final ArrayList&lt;Element&gt; linkedEls = new ArrayList&lt;&gt;();
+ 24      // contains form submittable elements that were linked during the parse (and due to parse rules, may no longer be a child of this form)
+ 25      private static final Evaluator submittable = Selector.evaluatorOf(StringUtil.join(SharedConstants.FormSubmitTags, &quot;, &quot;));
+ 26  
+ 27      /**
+ 28       * Create a new, standalone form element.
+ 29       *
+ 30       * @param tag        tag of this element
+ 31       * @param baseUri    the base URI
+ 32       * @param attributes initial attributes
+ 33       */
+ 34      public FormElement(Tag tag, @Nullable String baseUri, @Nullable Attributes attributes) {
+ 35          super(tag, baseUri, attributes);
+ 36      }
+ 37  
+ 38      /**
+ 39       * Get the list of form control elements associated with this form.
+ 40       * @return form controls associated with this element.
+ 41       */
+ 42      public Elements elements() {
+ 43          // As elements may have been added or removed from the DOM after parse, prepare a new list that unions them:
+ 44          Elements els = select(submittable); // current form children
+ 45          for (Element linkedEl : linkedEls) {
+ 46              if (linkedEl.ownerDocument() != null &amp;&amp; !els.contains(linkedEl)) {
+ 47                  els.add(linkedEl); // adds previously linked elements, that weren&#x27;t previously removed from the DOM
+ 48              }
+ 49          }
+ 50  
+ 51          return els;
+ 52      }
+ 53  
+ 54      /**
+ 55       * Add a form control element to this form.
+ 56       * @param element form control to add
+ 57       * @return this form element, for chaining
+ 58       */
+ 59      public FormElement addElement(Element element) {
+ 60          linkedEls.add(element);
+ 61          return this;
+ 62      }
+ 63  
+ 64      @Override
+ 65      protected void removeChild(Node out) {
+ 66          super.removeChild(out);
+ 67          linkedEls.remove(out);
+ 68      }
+ 69  
+ 70      /**
+ 71       Removes all child nodes from this form in the DOM, leaving the form itself in place.
+ 72       Controls associated with this form but located elsewhere in the document remain unchanged.
+ 73  
+ 74       @return this form
+ 75       */
+ 76      @Override
+ 77      public Element empty() {
+ 78          // clear descendant associations before their parent links are removed
+ 79          linkedEls.removeIf(this::isDescendant);
+ 80          return super.empty();
+ 81      }
+ 82  
+ 83      private boolean isDescendant(Element element) {
+ 84          for (Element parent = element.parent(); parent != null; parent = parent.parent()) {
+ 85              if (parent == this) return true;
+ 86          }
+ 87          return false;
+ 88      }
+ 89  
+ 90      /**
+ 91       Prepare to submit this form. A Connection object is created with the request set up from the form values. This
+ 92       Connection will inherit the settings and the cookies (etc) of the connection/session used to request this Document
+ 93       (if any), as available in {@link Document#connection()}
+ 94       &lt;p&gt;You can then set up other options (like user-agent, timeout, cookies), then execute it.&lt;/p&gt;
+ 95  
+ 96       @return a connection prepared from the values of this form, in the same session as the one used to request it
+ 97       @throws IllegalArgumentException if the form&#x27;s absolute action URL cannot be determined. Make sure you pass the
+ 98       document&#x27;s base URI when parsing.
+ 99       */
+100      public Connection submit() {
+101          String action = hasAttr(&quot;action&quot;) ? absUrl(&quot;action&quot;) : baseUri();
+102          Validate.notEmpty(action, &quot;Could not determine a form action URL for submit. Ensure you set a base URI when parsing.&quot;);
+103          Connection.Method method = attr(&quot;method&quot;).equalsIgnoreCase(&quot;POST&quot;) ?
+104                  Connection.Method.POST : Connection.Method.GET;
+105  
+106          Document owner = ownerDocument();
+107          Connection connection = owner != null? owner.connection().newRequest() : Jsoup.newSession();
+108          return connection.url(action)
+109                  .data(formData())
+110                  .method(method);
+111      }
+112  
+113      /**
+114       * Get the data that this form submits. The returned list is a copy of the data, and changes to the contents of the
+115       * list will not be reflected in the DOM.
+116       * @return a list of key vals
+117       */
+118      public List&lt;Connection.KeyVal&gt; formData() {
+119      return getFormDataInternal();
+120  }
+121  
+122      /**
+123   * Get the data that this form submits. The returned list is a copy of the data, and changes to the contents of the
+124   * list will not be reflected in the DOM.
+125   * @return a list of key vals
+126   */
+127  private List&lt;Connection.KeyVal&gt; getFormDataInternal() {
+128      ArrayList&lt;Connection.KeyVal&gt; data = new ArrayList&lt;&gt;();
+129  
+130      // iterate the form control elements and accumulate their values
+131      Elements formEls = elements();
+132      for (Element el: formEls) {
+133          if (!el.tag().isFormSubmittable()) continue; // contents are form listable, superset of submitable
+134          if (el.hasAttr(&quot;disabled&quot;)) continue; // skip disabled form inputs
+135          String name = el.attr(&quot;name&quot;);
+136          if (name.length() == 0) continue;
+137          String type = el.attr(&quot;type&quot;);
+138  
+139          if (type.equalsIgnoreCase(&quot;button&quot;) || type.equalsIgnoreCase(&quot;image&quot;)) continue; // browsers don&#x27;t submit these
+140  
+141          if (el.nameIs(&quot;select&quot;)) {
+142              Elements options = el.select(&quot;option[selected]&quot;);
+143              boolean set = false;
+144              for (Element option: options) {
+145                  data.add(HttpConnection.KeyVal.create(name, option.val()));
+146                  set = true;
+147              }
+148              if (!set) {
+149                  Element option = el.selectFirst(&quot;option&quot;);
+150                  if (option != null)
+151                      data.add(HttpConnection.KeyVal.create(name, option.val()));
+152              }
+153          } else if (&quot;checkbox&quot;.equalsIgnoreCase(type) || &quot;radio&quot;.equalsIgnoreCase(type)) {
+154              // only add checkbox or radio if they have the checked attribute
+155              if (el.hasAttr(&quot;checked&quot;)) {
+156                  final String val = el.val().length() &gt;  0 ? el.val() : &quot;on&quot;;
+157                  data.add(HttpConnection.KeyVal.create(name, val));
+158              }
+159          } else {
+160              data.add(HttpConnection.KeyVal.create(name, el.val()));
+161          }
+162      }
+163      return data;
+164  }
+165  
+166      @Override
+167      public FormElement clone() {
+168          return (FormElement) super.clone();
+169      }
+170  }
+171  </pre></html>

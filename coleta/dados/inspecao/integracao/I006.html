@@ -1,0 +1,618 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I006</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I005.html>&larr; I005</a><a href=I007.html>I007 &rarr;</a></nav>
+<h1>Conferência da integração: I006</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|HtmlTreeBuilderState.InTable.process@970|especifico|r4</code><br><b>Método-alvo:</b> <code>HtmlTreeBuilderState.InTable.process(Token,HtmlTreeBuilder)</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>15419</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>810</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>// Método que processa um token e um árvore de construção de HTML
+private boolean processToken(Token token, HtmlTreeBuilderState state) {
+    if (token.isWhitespace()) {
+        return true; // Ignora espaços em branco até encontrar o conteúdo
+    } else if (token.isComment()) {
+        tb.insertCommentNode(token.asComment());
+    } else if (token.isDoctype()) {
+        tb.error(this);
+        return false;
+    } else if (token.isStartTag()) {
+        return processStartTag(token, tb);
+    } else if (token.isEndTag()) {
+        return processEndTag(token, tb);
+    } else if (token.isCharacter()) {
+        tb.insertCharacterNode(token.asCharacter());
+    } else if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de início de tag
+private boolean processStartTag(Token token, HtmlTreeBuilder tb) {
+    Token.StartTag startTag = token.asStartTag();
+    String name = startTag.normalName();
+    if (name.equals(&quot;html&quot;)) {
+        tb.insertElementFor(startTag);
+        return tb.processToken(token);
+    } else if (inSorted(name, BeforeHtmlToHead)) {
+        tb.error(this);
+        tb.processStartTag(&quot;html&quot;);
+        return tb.processToken(token);
+    } else if (name.equals(&quot;head&quot;)) {
+        Element head = tb.insertElementFor(startTag);
+        tb.setHeadElement(head);
+        tb.transition(InHead);
+        return true;
+    } else if (inSorted(name, InHeadEmpty)) {
+        Element el = tb.insertEmptyElementFor(startTag);
+        // jsoup special: update base the first time it is seen
+        if (name.equals(&quot;base&quot;) &amp;&amp; el.hasAttr(&quot;href&quot;))
+            tb.maybeSetBaseUri(el);
+    } else if (name.equals(&quot;title&quot;)) {
+        HandleTextState(startTag, tb, tb.tagFor(startTag).textState());
+    } else if (inSorted(name, InHeadRaw)) {
+        HandleTextState(startTag, tb, tb.tagFor(startTag).textState());
+    } else if (name.equals(&quot;noscript&quot;)) {
+        tb.startNoscript(startTag);
+    } else if (name.equals(&quot;script&quot;)) {
+        // skips some script rules as won&#x27;t execute them
+        HandleTextState(startTag, tb, TokeniserState.ScriptData);
+    } else if (name.equals(&quot;template&quot;)) {
+        tb.insertElementFor(startTag);
+        tb.insertMarkerToFormattingElements();
+        tb.framesetOk(false);
+        tb.transition(InTemplate);
+        tb.pushTemplateMode(InTemplate);
+    } else {
+        return anythingElse(token, tb);
+    }
+    return true;
+}
+
+// Método que processa um token de fim de tag
+private boolean processEndTag(Token token, HtmlTreeBuilder tb) {
+    Token.EndTag endTag = token.asEndTag();
+    String name = endTag.normalName();
+    if (name.equals(&quot;head&quot;)) {
+        tb.pop();
+        tb.transition(AfterHead);
+    } else if (inSorted(name, InHeadEnd)) {
+        tb.processStartTag(&quot;head&quot;);
+        return tb.processToken(token);
+    } else if (name.equals(&quot;template&quot;)) {
+        if (!tb.onStack(name)) {
+            tb.error(this);
+        } else {
+            tb.generateImpliedEndTags(true);
+            if (!tb.currentElementIs(name)) tb.error(this);
+            tb.popStackToClose(name);
+            tb.clearFormattingElementsToLastMarker();
+            tb.popTemplateMode();
+            tb.resetInsertionMode();
+        }
+    } else {
+        tb.error(this);
+        return false;
+    }
+    return true;
+}
+
+// Método que processa qualquer outro token
+private boolean anythingElse(Token token, HtmlTreeBuilder tb) {
+    tb.error(this);
+    tb.processWithFosterInserts(token);
+    return true;
+}
+
+// Método que processa um token de caractere
+private boolean processCharacterToken(Token token, HtmlTreeBuilder tb) {
+    if (token.isCharacter()) {
+        Token.Character c = token.asCharacter();
+        c.normalizeNulls(false);
+        if (!c.getData().isEmpty()) tb.addPendingTableCharacters(c);
+    } else {
+        // insert gathered table text into the correct element:
+        if (tb.getPendingTableCharacters().size() &gt; 0) {
+            final Token og = tb.currentToken; // update current token, so we can track cursor pos correctly
+            for (Token.Character c : tb.getPendingTableCharacters()) {
+                tb.currentToken = c;
+                if (!isWhitespace(c)) {
+                    // InTable anything else section:
+                    tb.error(this);
+                    tb.processWithFosterInserts(c);
+                } else
+                    tb.insertCharacterNode(c);
+            }
+            tb.currentToken = og;
+            tb.resetPendingTableCharacters();
+        }
+        tb.transition(tb.originalState());
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de comentário
+private boolean processCommentToken(Token token, HtmlTreeBuilder tb) {
+    if (token.isComment()) {
+        tb.insertCommentNode(token.asComment());
+    }
+    return true;
+}
+
+// Método que processa um token de tipo doctype
+private boolean processDoctypeToken(Token token, HtmlTreeBuilder tb) {
+    if (token.isDoctype()) {
+        tb.error(this);
+        return false;
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>Aqui está o código refatorado:
+
+```java
+// Método que processa um token e um árvore de construção de HTML
+private boolean processToken(Token token, HtmlTreeBuilderState state) {
+    if (token.isWhitespace()) {
+        return true; // Ignora espaços em branco até encontrar o conteúdo
+    } else if (token.isComment()) {
+        tb.insertCommentNode(token.asComment());
+    } else if (token.isDoctype()) {
+        tb.error(this);
+        return false;
+    } else if (token.isStartTag()) {
+        return processStartTag(token, tb);
+    } else if (token.isEndTag()) {
+        return processEndTag(token, tb);
+    } else if (token.isCharacter()) {
+        tb.insertCharacterNode(token.asCharacter());
+    } else if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de início de tag
+private boolean processStartTag(Token token, HtmlTreeBuilder tb) {
+    Token.StartTag startTag = token.asStartTag();
+    String name = startTag.normalName();
+    if (name.equals(&quot;html&quot;)) {
+        tb.insertElementFor(startTag);
+        return tb.processToken(token);
+    } else if (inSorted(name, BeforeHtmlToHead)) {
+        tb.error(this);
+        tb.processStartTag(&quot;html&quot;);
+        return tb.processToken(token);
+    } else if (name.equals(&quot;head&quot;)) {
+        Element head = tb.insertElementFor(startTag);
+        tb.setHeadElement(head);
+        tb.transition(InHead);
+        return true;
+    } else if (inSorted(name, InHeadEmpty)) {
+        Element el = tb.insertEmptyElementFor(startTag);
+        // jsoup special: update base the first time it is seen
+        if (name.equals(&quot;base&quot;) &amp;&amp; el.hasAttr(&quot;href&quot;))
+            tb.maybeSetBaseUri(el);
+    } else if (name.equals(&quot;title&quot;)) {
+        HandleTextState(startTag, tb, tb.tagFor(startTag).textState());
+    } else if (inSorted(name, InHeadRaw)) {
+        HandleTextState(startTag, tb, tb.tagFor(startTag).textState());
+    } else if (name.equals(&quot;noscript&quot;)) {
+        tb.startNoscript(startTag);
+    } else if (name.equals(&quot;script&quot;)) {
+        // skips some script rules as won&#x27;t execute them
+        HandleTextState(startTag, tb, TokeniserState.ScriptData);
+    } else if (name.equals(&quot;template&quot;)) {
+        tb.insertElementFor(startTag);
+        tb.insertMarkerToFormattingElements();
+        tb.framesetOk(false);
+        tb.transition(InTemplate);
+        tb.pushTemplateMode(InTemplate);
+    } else {
+        return anythingElse(token, tb);
+    }
+    return true;
+}
+
+// Método que processa um token de fim de tag
+private boolean processEndTag(Token token, HtmlTreeBuilder tb) {
+    Token.EndTag endTag = token.asEndTag();
+    String name = endTag.normalName();
+    if (name.equals(&quot;head&quot;)) {
+        tb.pop();
+        tb.transition(AfterHead);
+    } else if (inSorted(name, InHeadEnd)) {
+        tb.processStartTag(&quot;head&quot;);
+        return tb.processToken(token);
+    } else if (name.equals(&quot;template&quot;)) {
+        if (!tb.onStack(name)) {
+            tb.error(this);
+        } else {
+            tb.generateImpliedEndTags(true);
+            if (!tb.currentElementIs(name)) tb.error(this);
+            tb.popStackToClose(name);
+            tb.clearFormattingElementsToLastMarker();
+            tb.popTemplateMode();
+            tb.resetInsertionMode();
+        }
+    } else {
+        tb.error(this);
+        return false;
+    }
+    return true;
+}
+
+// Método que processa qualquer outro token
+private boolean anythingElse(Token token, HtmlTreeBuilder tb) {
+    tb.error(this);
+    tb.processWithFosterInserts(token);
+    return true;
+}
+
+// Método que processa um token de caractere
+private boolean processCharacterToken(Token token, HtmlTreeBuilder tb) {
+    if (token.isCharacter()) {
+        Token.Character c = token.asCharacter();
+        c.normalizeNulls(false);
+        if (!c.getData().isEmpty()) tb.addPendingTableCharacters(c);
+    } else {
+        // insert gathered table text into the correct element:
+        if (tb.getPendingTableCharacters().size() &gt; 0) {
+            final Token og = tb.currentToken; // update current token, so we can track cursor pos correctly
+            for (Token.Character c : tb.getPendingTableCharacters()) {
+                tb.currentToken = c;
+                if (!isWhitespace(c)) {
+                    // InTable anything else section:
+                    tb.error(this);
+                    tb.processWithFosterInserts(c);
+                } else
+                    tb.insertCharacterNode(c);
+            }
+            tb.currentToken = og;
+            tb.resetPendingTableCharacters();
+        }
+        tb.transition(tb.originalState());
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de comentário
+private boolean processCommentToken(Token token, HtmlTreeBuilder tb) {
+    if (token.isComment()) {
+        tb.insertCommentNode(token.asComment());
+    }
+    return true;
+}
+
+// Método que processa um token de tipo doctype
+private boolean processDoctypeToken(Token token, HtmlTreeBuilder tb) {
+    if (token.isDoctype()) {
+        tb.error(this);
+        return false;
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa um token de EOF
+private boolean processEoftoken(Token token, HtmlTreeBuilder tb) {
+    if (token.isEOF()) {
+        return tb.processToken(token);
+    }
+    return true;
+}
+
+// Método que processa</pre>
+</html>

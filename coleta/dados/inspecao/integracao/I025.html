@@ -1,0 +1,534 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I025</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I024.html>&larr; I024</a><a href=I026.html>I026 &rarr;</a></nav>
+<h1>Conferência da integração: I025</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|SimpleBufferedInput.fill@70|especifico|r3</code><br><b>Método-alvo:</b> <code>SimpleBufferedInput.fill()</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>1852</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>362</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>private void fillIfRequired() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+}
+
+private void compact() {
+    if (byteBuf == null || bufPos == 0) return;
+    int keepFrom = bufMark &gt;= 0 ? bufMark : bufPos;
+    if (keepFrom &lt;= 0) return;
+
+    int remaining = bufLength - keepFrom;
+    if (remaining &gt; 0) {
+        System.arraycopy(byteBuf, keepFrom, byteBuf, 0, remaining);
+    }
+    bufLength = remaining;
+    bufPos -= keepFrom;
+    if (bufMark &gt;= 0) {
+        bufMark -= keepFrom;
+    }
+}
+
+private void fill() throws IOException {
+    fillIfRequired();
+    compact();
+    bufLength = bufPos;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+
+    int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;
+    if (toRead &lt;= 0) return;
+    int read = in.read(byteBuf, bufLength, toRead);
+    if (read &gt; 0) {
+        bufLength += read;
+        if (capped) capRemaining -= read;
+        while (byteBuf.length - bufLength &gt; 0 &amp;&amp; (!capped || capRemaining &gt; 0)) { // read in more if we have space, without blocking
+            try {
+                if (in.available() &lt; 1) break;
+            } catch (IOException e) {
+                break; // available() is advisory; keep the bytes we&#x27;ve already buffered
+            }
+            toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;
+            if (toRead &lt;= 0) break;
+            read = in.read(byteBuf, bufLength, toRead);
+            if (read &lt;= 0) break;
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+    }
+    if (read == -1) inReadFully = true;
+}
+
+private void fillLoop() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+    compact();
+    bufLength = bufPos;
+    int toRead;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+    if (capped) {
+        toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+    } else {
+        toRead = byteBuf.length - bufLength;
+    }
+    if (toRead &lt;= 0) return;
+    int read = in.read(byteBuf, bufLength, toRead);
+    if (read &gt; 0) {
+        bufLength += read;
+        if (capped) capRemaining -= read;
+        while (byteBuf.length - bufLength &gt; 0 &amp;&amp; (!capped || capRemaining &gt; 0)) { // read in more if we have space, without blocking
+            try {
+                if (in.available() &lt; 1) break;
+            } catch (IOException e) {
+                break; // available() is advisory; keep the bytes we&#x27;ve already buffered
+            }
+            if (capped) {
+                toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+            } else {
+                toRead = byteBuf.length - bufLength;
+            }
+            if (toRead &lt;= 0) break;
+            read = in.read(byteBuf, bufLength, toRead);
+            if (read &lt;= 0) break;
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+    }
+    if (read == -1) inReadFully = true;
+}
+
+private void refill() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+    compact();
+    bufLength = bufPos;
+    int toRead;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+    if (capped) {
+        toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+    } else {
+        toRead = byteBuf.length - bufLength;
+    }
+    if (toRead &lt;= 0) return;
+    int read = in.read(byteBuf, bufLength, toRead);
+    if (read &gt; 0) {
+        bufLength += read;
+        if (capped) capRemaining -= read;
+    }
+    if (read == -1) inReadFully = true;
+}
+
+private void fillLoop2() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+    compact();
+    bufLength = bufPos;
+    int toRead;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+    if (capped) {
+        toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+    } else {
+        toRead = byteBuf.length - bufLength;
+    }
+    if (toRead &gt; 0) {
+        int read = in.read(byteBuf, bufLength, toRead);
+        if (read &gt; 0) {
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+    }
+    if (in.available() &gt; 0) {
+        refill();
+    }
+    if (inReadFully) {
+        inReadFully = true;
+    }
+}
+
+private void fillLoop3() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+    compact();
+    bufLength = bufPos;
+    int toRead;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+    if (capped) {
+        toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+    } else {
+        toRead = byteBuf.length - bufLength;
+    }
+    if (toRead &gt; 0) {
+        int read = in.read(byteBuf, bufLength, toRead);
+        if (read &gt; 0) {
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+        while (byteBuf.length - bufLength &gt; 0 &amp;&amp; (!capped || capRemaining &gt; 0)) {
+            if (in.available() &lt; 1) break;
+            if (capped) {
+                toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+            } else {
+                toRead = byteBuf.length - bufLength;
+            }
+            if (toRead &lt;= 0) break;
+            read = in.read(byteBuf, bufLength, toRead);
+            if (read &lt;= 0) break;
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+    }
+    if (read == -1) inReadFully = true;
+}
+
+private void fillLoop4() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+    compact();
+    bufLength = bufPos;
+    int toRead;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+    if (capped) {
+        toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+    } else {
+        toRead = byteBuf.length - bufLength;
+    }
+    if (toRead &gt; 0) {
+        int read = in.read(byteBuf, bufLength, toRead);
+        if (read &gt; 0) {
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+        if (in.available() &gt; 0) {
+            refill();
+        }
+    }
+    if (inReadFully) {
+        inReadFully = true;
+    }
+}
+
+@Override
+public int read() throws IOException {
+    if (bufPos &gt;= bufLength) {
+        fillLoop2();
+        if (bufPos &gt;= bufLength)
+            return -1;
+    }
+    return getBuf()[bufPos++] &amp; 0xff;
+}
+
+@Override
+public int read(byte[] dest, int offset, int desiredLen) throws IOException {
+    Validate.notNull(dest);
+    if (offset &lt; 0 || desiredLen &lt; 0 || desiredLen &gt;</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+private void fillIfRequired() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+}
+
+private void compact() {
+    if (byteBuf == null || bufPos == 0) return;
+    int keepFrom = bufMark &gt;= 0 ? bufMark : bufPos;
+    if (keepFrom &lt;= 0) return;
+
+    int remaining = bufLength - keepFrom;
+    if (remaining &gt; 0) {
+        System.arraycopy(byteBuf, keepFrom, byteBuf, 0, remaining);
+    }
+    bufLength = remaining;
+    bufPos -= keepFrom;
+    if (bufMark &gt;= 0) {
+        bufMark -= keepFrom;
+    }
+}
+
+private void fill() throws IOException {
+    fillIfRequired();
+    compact();
+    bufLength = bufPos;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+
+    int toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;
+    if (toRead &lt;= 0) return;
+    int read = in.read(byteBuf, bufLength, toRead);
+    if (read &gt; 0) {
+        bufLength += read;
+        if (capped) capRemaining -= read;
+        while (byteBuf.length - bufLength &gt; 0 &amp;&amp; (!capped || capRemaining &gt; 0)) { // read in more if we have space, without blocking
+            try {
+                if (in.available() &lt; 1) break;
+            } catch (IOException e) {
+                break; // available() is advisory; keep the bytes we&#x27;ve already buffered
+            }
+            toRead = capped ? Math.min(byteBuf.length - bufLength, capRemaining) : byteBuf.length - bufLength;
+            if (toRead &lt;= 0) break;
+            read = in.read(byteBuf, bufLength, toRead);
+            if (read &lt;= 0) break;
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+    }
+    if (read == -1) inReadFully = true;
+}
+
+private void fillLoop() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+    compact();
+    bufLength = bufPos;
+    int toRead;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+    if (capped) {
+        toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+    } else {
+        toRead = byteBuf.length - bufLength;
+    }
+    if (toRead &lt;= 0) return;
+    int read = in.read(byteBuf, bufLength, toRead);
+    if (read &gt; 0) {
+        bufLength += read;
+        if (capped) capRemaining -= read;
+        while (byteBuf.length - bufLength &gt; 0 &amp;&amp; (!capped || capRemaining &gt; 0)) { // read in more if we have space, without blocking
+            try {
+                if (in.available() &lt; 1) break;
+            } catch (IOException e) {
+                break; // available() is advisory; keep the bytes we&#x27;ve already buffered
+            }
+            if (capped) {
+                toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+            } else {
+                toRead = byteBuf.length - bufLength;
+            }
+            if (toRead &lt;= 0) break;
+            read = in.read(byteBuf, bufLength, toRead);
+            if (read &lt;= 0) break;
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+    }
+    if (read == -1) inReadFully = true;
+}
+
+private void refill() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+    compact();
+    bufLength = bufPos;
+    int toRead;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+    if (capped) {
+        toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+    } else {
+        toRead = byteBuf.length - bufLength;
+    }
+    if (toRead &lt;= 0) return;
+    int read = in.read(byteBuf, bufLength, toRead);
+    if (read &gt; 0) {
+        bufLength += read;
+        if (capped) capRemaining -= read;
+    }
+    if (read == -1) inReadFully = true;
+}
+
+private void fillLoop2() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+    compact();
+    bufLength = bufPos;
+    int toRead;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+    if (capped) {
+        toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+    } else {
+        toRead = byteBuf.length - bufLength;
+    }
+    if (toRead &gt; 0) {
+        int read = in.read(byteBuf, bufLength, toRead);
+        if (read &gt; 0) {
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+    }
+    if (in.available() &gt; 0) {
+        refill();
+    }
+    if (inReadFully) {
+        inReadFully = true;
+    }
+}
+
+private void fillLoop3() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+    compact();
+    bufLength = bufPos;
+    int toRead;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+    if (capped) {
+        toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+    } else {
+        toRead = byteBuf.length - bufLength;
+    }
+    if (toRead &gt; 0) {
+        int read = in.read(byteBuf, bufLength, toRead);
+        if (read &gt; 0) {
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+        while (byteBuf.length - bufLength &gt; 0 &amp;&amp; (!capped || capRemaining &gt; 0)) {
+            if (in.available() &lt; 1) break;
+            if (capped) {
+                toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+            } else {
+                toRead = byteBuf.length - bufLength;
+            }
+            if (toRead &lt;= 0) break;
+            read = in.read(byteBuf, bufLength, toRead);
+            if (read &lt;= 0) break;
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+    }
+    if (read == -1) inReadFully = true;
+}
+
+private void fillLoop4() throws IOException {
+    if (inReadFully) return;
+    if (byteBuf == null) { // get one on first demand
+        byteBuf = BufferPool.borrow();
+    }
+    compact();
+    bufLength = bufPos;
+    int toRead;
+    if (lookahead &gt;= 0) {
+        if (capped &amp;&amp; capRemaining &lt;= 0) return;
+        byteBuf[bufLength++] = (byte) lookahead;
+        lookahead = -1;
+        if (capped) capRemaining--;
+    }
+    if (capped) {
+        toRead = Math.min(byteBuf.length - bufLength, capRemaining);
+    } else {
+        toRead = byteBuf.length - bufLength;
+    }
+    if (toRead &gt; 0) {
+        int read = in.read(byteBuf, bufLength, toRead);
+        if (read &gt; 0) {
+            bufLength += read;
+            if (capped) capRemaining -= read;
+        }
+        if (in.available() &gt; 0) {
+            refill();
+        }
+    }
+    if (inReadFully) {
+        inReadFully = true;
+    }
+}
+```
+
+```java
+@Override
+public int read() throws IOException {
+    if (bufPos &gt;= bufLength) {
+        fillLoop2();
+        if (bufPos &gt;= bufLength)
+            return -1;
+    }
+    return getBuf()[bufPos++] &amp; 0xff;
+}
+
+@Override
+public int read(byte[] dest, int offset, int desiredLen) throws IOException {
+    Validate.notNull(dest);
+    if (offset &lt; 0 || desiredLen &lt; 0 || desiredLen &gt;</pre>
+</html>

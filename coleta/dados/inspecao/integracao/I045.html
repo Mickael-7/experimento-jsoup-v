@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I045</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I044.html>&larr; I044</a><a href=I046.html>I046 &rarr;</a></nav>
+<h1>Conferência da integração: I045</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|DataUtil.detectCharset@251|generico|r5</code><br><b>Método-alvo:</b> <code>DataUtil.detectCharset(ControllableInputStream,String,String,Parser,boolean)</code><br><b>Decisão do script:</b> insegura / compilacao</p>
+<p class=aviso><b>Pergunta:</b> A integração está correta? Isto é, o método-alvo e os métodos novos na classe integrada reproduzem fielmente o código da resposta, sem perdas, duplicações ou trechos inseridos no lugar errado.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>4406</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>667 / 2048</td></tr><tr><td>Tokens do método original</td><td>780</td></tr></table>
+<h2>Detalhe da classificação</h2>
+<pre>{
+ &quot;erros&quot;: [
+  &quot;/workspace/experimento-jsoup/ferramentas/wt/w3/src/main/java/org/jsoup/helper/DataUtil.java:[285,40] cannot find symbol&quot;,
+  &quot;/workspace/experimento-jsoup/ferramentas/wt/w3/src/main/java/org/jsoup/helper/DataUtil.java:[285,40] cannot find symbol&quot;
+ ]
+}</pre>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	integrado
+alvo	DataUtil#detectCharset(ControllableInputStream,String,String,Parser,boolean)
+forma_resposta	membros
+candidatos	1
+metodos_novos	0
+membros_existentes_ignorados	0
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>private static CharsetDoc detectCharset(ControllableInputStream input, @Nullable String charsetName, String baseUri, Parser parser, boolean reuseDocIfFullyRead) throws IOException {
+    if (charsetName != null) {
+        return new CharsetDoc(Charset.forName(charsetName), null, input);
+    }
+
+    Document doc = null;
+    String bomCharset = detectCharsetFromBom(input);
+    if (bomCharset != null) {
+        charsetName = bomCharset;
+    }
+
+    if (charsetName == null) {
+        int origMax = input.max();
+        input.max(firstReadBufferSize);
+        input.resetFullyRead(); // clear any pre-read (e.g., BOM) state before capped sniff
+        input.mark(firstReadBufferSize);
+        input.allowClose(false); // ignores closes during parse, in case we need to rewind
+
+        try (Reader reader = new SimpleStreamReader(input, UTF_8)) {
+            doc = parser.parseInput(reader, baseUri);
+            input.reset();
+            input.max(origMax); // reset for a full read if required
+        } catch (UncheckedIOException e) {
+            throw e.getCause();
+        } finally {
+            input.allowClose(true);
+        }
+
+        if (doc != null &amp;&amp; reuseDocIfFullyRead &amp;&amp; input.baseReadFully()) {
+            input.close(); // the parser tried to close it
+            return new CharsetDoc(UTF_8, doc, input);
+        }
+    }
+
+    Elements metaElements = metaCharset.select(doc);
+    String foundCharset = null;
+    for (Element meta : metaElements) {
+        if (meta.hasAttr(&quot;http-equiv&quot;))
+            foundCharset = getCharsetFromContentType(meta.attr(&quot;content&quot;));
+        if (foundCharset == null &amp;&amp; meta.hasAttr(&quot;charset&quot;))
+            foundCharset = meta.attr(&quot;charset&quot;);
+        if (foundCharset != null)
+            break;
+    }
+
+    if (foundCharset == null &amp;&amp; doc.childNodeSize() &gt; 0) {
+        Node first = doc.childNode(0);
+        XmlDeclaration decl = null;
+        if (first instanceof XmlDeclaration)
+            decl = (XmlDeclaration) first;
+        else if (first instanceof Comment) {
+            Comment comment = (Comment) first;
+            if (comment.isXmlDeclaration())
+                decl = comment.asXmlDeclaration();
+        }
+        if (decl != null &amp;&amp; decl.name().equalsIgnoreCase(&quot;xml&quot;)) {
+            foundCharset = decl.attr(&quot;encoding&quot;);
+        }
+    }
+    foundCharset = validateCharset(foundCharset);
+    if (foundCharset != null &amp;&amp; !foundCharset.equalsIgnoreCase(defaultCharsetName)) { // need to re-decode. (case-insensitive check here to match how validate works)
+        foundCharset = foundCharset.trim().replaceAll(&quot;[\&quot;&#x27;]&quot;, &quot;&quot;);
+        charsetName = foundCharset;
+        doc = null;
+    } else if (reuseDocIfFullyRead &amp;&amp; input.baseReadFully()) { // keep the current parse if the caller can use a fully read doc
+        input.close(); // the parser tried to close it
+    } else {
+        doc = null;
+    }
+
+    if (doc == null) {
+        return new CharsetDoc(Charset.forName(defaultCharsetName), null, input);
+    }
+
+    return new CharsetDoc(Charset.forName(charsetName), doc, input);
+}</pre>
+<h2>Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+
+    <table class="diff" id="difflib_chg_to4__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_249">249</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_249">249</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_250">250</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Shared&nbsp;charset&nbsp;detection&nbsp;worker;&nbsp;regular&nbsp;parse&nbsp;can&nbsp;reuse&nbsp;a&nbsp;fully&nbsp;sniffed&nbsp;doc,&nbsp;stream&nbsp;pa</td><td class="diff_next"></td><td class="diff_header" id="to4_250">250</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Shared&nbsp;charset&nbsp;detection&nbsp;worker;&nbsp;regular&nbsp;parse&nbsp;can&nbsp;reuse&nbsp;a&nbsp;fully&nbsp;sniffed&nbsp;doc,&nbsp;stream&nbsp;pa</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to4__0"></td><td class="diff_header">></td><td nowrap="nowrap">rse&nbsp;cannot.&nbsp;*/</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">rse&nbsp;cannot.&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_251">251</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;CharsetDoc&nbsp;detectCharset(ControllableInputStream&nbsp;input,&nbsp;@Nullable&nbsp;String&nbsp;cha</td><td class="diff_next"></td><td class="diff_header" id="to4_251">251</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;CharsetDoc&nbsp;detectCharset(ControllableInputStream&nbsp;input,&nbsp;@Nullable&nbsp;String&nbsp;cha</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">rsetName,&nbsp;String&nbsp;baseUri,&nbsp;Parser&nbsp;parser,&nbsp;boolean&nbsp;reuseDocIfFullyRead)&nbsp;throws&nbsp;IOException&nbsp;{</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">rsetName,&nbsp;String&nbsp;baseUri,&nbsp;Parser&nbsp;parser,&nbsp;boolean&nbsp;reuseDocIfFullyRead)&nbsp;throws&nbsp;IOException&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to4__1">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to4__1">n</a></td><td class="diff_header" id="to4_252">252</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(charsetName&nbsp;!=&nbsp;null)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_253">253</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;new&nbsp;CharsetDoc(Charset.forName(charsetName),&nbsp;null,&nbsp;input);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_254">254</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_255">255</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_252">252</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;Document&nbsp;doc&nbsp;=&nbsp;null;</td><td class="diff_next"></td><td class="diff_header" id="to4_256">256</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;Document&nbsp;doc&nbsp;=&nbsp;null;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_253">253</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;read&nbsp;the&nbsp;start&nbsp;of&nbsp;the&nbsp;stream&nbsp;and&nbsp;look&nbsp;for&nbsp;a&nbsp;BOM&nbsp;or&nbsp;meta&nbsp;charset:</span></td><td class="diff_next"></td><td class="diff_header" id="to4_257">257</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;bomCharset&nbsp;=&nbsp;detectCharsetFromBom(input);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_254">254</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;look&nbsp;for&nbsp;BOM&nbsp;-&nbsp;overrides&nbsp;any&nbsp;other&nbsp;header&nbsp;or&nbsp;input</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_255">255</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;bomCharset&nbsp;=&nbsp;detectCharsetFromBom(input);&nbsp;//&nbsp;resets&nbsp;/&nbsp;consumes&nbsp;appropriately</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_256">256</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(bomCharset&nbsp;!=&nbsp;null)</td><td class="diff_next"></td><td class="diff_header" id="to4_258">258</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(bomCharset&nbsp;!=&nbsp;null)<span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to4__1"></td><td class="diff_header" id="from4_257">257</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;charsetName&nbsp;=&nbsp;bomCharset;</td><td class="diff_next"></td><td class="diff_header" id="to4_259">259</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;charsetName&nbsp;=&nbsp;bomCharset;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_260">260</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_258">258</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_261">261</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to4__2">n</a></td><td class="diff_header" id="from4_259">259</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(charsetName&nbsp;==&nbsp;null)&nbsp;{&nbsp;//&nbsp;read&nbsp;ahead&nbsp;and&nbsp;determine&nbsp;from&nbsp;meta.&nbsp;safe&nbsp;first&nbsp;parse&nbsp;as&nbsp;U</span></td><td class="diff_next"><a href="#difflib_chg_to4__2">n</a></td><td class="diff_header" id="to4_262">262</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(charsetName&nbsp;==&nbsp;null)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">TF-8</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_260">260</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;origMax&nbsp;=&nbsp;input.max();</td><td class="diff_next"></td><td class="diff_header" id="to4_263">263</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;origMax&nbsp;=&nbsp;input.max();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_261">261</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.max(firstReadBufferSize);</td><td class="diff_next"></td><td class="diff_header" id="to4_264">264</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.max(firstReadBufferSize);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_262">262</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.resetFullyRead();&nbsp;//&nbsp;clear&nbsp;any&nbsp;pre-read&nbsp;(e.g.,&nbsp;BOM)&nbsp;state&nbsp;before&nbsp;capped&nbsp;sniff</td><td class="diff_next"></td><td class="diff_header" id="to4_265">265</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.resetFullyRead();&nbsp;//&nbsp;clear&nbsp;any&nbsp;pre-read&nbsp;(e.g.,&nbsp;BOM)&nbsp;state&nbsp;before&nbsp;capped&nbsp;sniff</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_263">263</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.mark(firstReadBufferSize);</td><td class="diff_next"></td><td class="diff_header" id="to4_266">266</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.mark(firstReadBufferSize);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_264">264</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.allowClose(false);&nbsp;//&nbsp;ignores&nbsp;closes&nbsp;during&nbsp;parse,&nbsp;in&nbsp;case&nbsp;we&nbsp;need&nbsp;to&nbsp;rewind</td><td class="diff_next"></td><td class="diff_header" id="to4_267">267</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.allowClose(false);&nbsp;//&nbsp;ignores&nbsp;closes&nbsp;during&nbsp;parse,&nbsp;in&nbsp;case&nbsp;we&nbsp;need&nbsp;to&nbsp;rewind</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_265">265</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;(Reader&nbsp;reader&nbsp;=&nbsp;new&nbsp;SimpleStreamReader(input,&nbsp;UTF_8))&nbsp;{&nbsp;//&nbsp;input&nbsp;is&nbsp;currently&nbsp;</span></td><td class="diff_next"></td><td class="diff_header" id="to4_268">268</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">capped&nbsp;to&nbsp;firstReadBufferSize</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_269">269</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;(Reader&nbsp;reader&nbsp;=&nbsp;new&nbsp;SimpleStreamReader(input,&nbsp;UTF_8))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_266">266</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;doc&nbsp;=&nbsp;parser.parseInput(reader,&nbsp;baseUri);</td><td class="diff_next"></td><td class="diff_header" id="to4_270">270</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;doc&nbsp;=&nbsp;parser.parseInput(reader,&nbsp;baseUri);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_267">267</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.reset();</td><td class="diff_next"></td><td class="diff_header" id="to4_271">271</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.reset();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_268">268</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.max(origMax);&nbsp;//&nbsp;reset&nbsp;for&nbsp;a&nbsp;full&nbsp;read&nbsp;if&nbsp;required</td><td class="diff_next"></td><td class="diff_header" id="to4_272">272</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.max(origMax);&nbsp;//&nbsp;reset&nbsp;for&nbsp;a&nbsp;full&nbsp;read&nbsp;if&nbsp;required</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_269">269</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;catch&nbsp;(UncheckedIOException&nbsp;e)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to4_273">273</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;catch&nbsp;(UncheckedIOException&nbsp;e)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_270">270</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;e.getCause();</td><td class="diff_next"></td><td class="diff_header" id="to4_274">274</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;e.getCause();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_271">271</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;finally&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to4_275">275</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;finally&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to4__2"></td><td class="diff_header" id="from4_272">272</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.allowClose(true);</td><td class="diff_next"></td><td class="diff_header" id="to4_276">276</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.allowClose(true);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_273">273</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to4_277">277</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_274">274</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_278">278</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to4__3">n</a></td><td class="diff_header" id="from4_275">275</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;look&nbsp;for&nbsp;&lt;meta&nbsp;http-equiv="Content-Type"&nbsp;content="text/html;charset=gb2312"&gt;&nbsp;or&nbsp;</span></td><td class="diff_next"><a href="#difflib_chg_to4__3">n</a></td><td class="diff_header" id="to4_279">279</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(doc&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;reuseDocIfFullyRead&nbsp;&amp;&amp;&nbsp;input.baseReadFully())&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">HTML5&nbsp;&lt;meta&nbsp;charset="gb2312"&gt;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_276">276</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Elements&nbsp;metaElements&nbsp;=&nbsp;doc.select(metaCharset);</span></td><td class="diff_next"></td><td class="diff_header" id="to4_280">280</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.close();&nbsp;//&nbsp;the&nbsp;parser&nbsp;tried&nbsp;to&nbsp;close&nbsp;it</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_277">277</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;foundCharset&nbsp;=&nbsp;null;&nbsp;//&nbsp;if&nbsp;not&nbsp;found,&nbsp;will&nbsp;keep&nbsp;utf-8&nbsp;as&nbsp;best&nbsp;attempt</span></td><td class="diff_next"></td><td class="diff_header" id="to4_281">281</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;new&nbsp;CharsetDoc(UTF_8,&nbsp;doc,&nbsp;input);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_282">282</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_283">283</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_284">284</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_285">285</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Elements&nbsp;metaElements&nbsp;=&nbsp;metaCharset.select(doc);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_286">286</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;foundCharset&nbsp;=&nbsp;null;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_278">278</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Element&nbsp;meta&nbsp;:&nbsp;metaElements)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to4_287">287</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Element&nbsp;meta&nbsp;:&nbsp;metaElements)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_279">279</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(meta.hasAttr("http-equiv"))</td><td class="diff_next"></td><td class="diff_header" id="to4_288">288</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(meta.hasAttr("http-equiv"))</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_280">280</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foundCharset&nbsp;=&nbsp;getCharsetFromContentType(meta.attr("content"));</td><td class="diff_next"></td><td class="diff_header" id="to4_289">289</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foundCharset&nbsp;=&nbsp;getCharsetFromContentType(meta.attr("content"));</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_281">281</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(foundCharset&nbsp;==&nbsp;null&nbsp;&amp;&amp;&nbsp;meta.hasAttr("charset"))</td><td class="diff_next"></td><td class="diff_header" id="to4_290">290</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(foundCharset&nbsp;==&nbsp;null&nbsp;&amp;&amp;&nbsp;meta.hasAttr("charset"))</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_282">282</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foundCharset&nbsp;=&nbsp;meta.attr("charset");</td><td class="diff_next"></td><td class="diff_header" id="to4_291">291</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foundCharset&nbsp;=&nbsp;meta.attr("charset");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_283">283</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(foundCharset&nbsp;!=&nbsp;null)</td><td class="diff_next"></td><td class="diff_header" id="to4_292">292</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(foundCharset&nbsp;!=&nbsp;null)</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to4__3"></td><td class="diff_header" id="from4_284">284</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</td><td class="diff_next"></td><td class="diff_header" id="to4_293">293</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_285">285</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to4_294">294</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_286">286</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_295">295</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to4__4">n</a></td><td class="diff_header" id="from4_287">287</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;look&nbsp;for&nbsp;&lt;?xml&nbsp;encoding='ISO-8859-1'?&gt;</span></td><td class="diff_next"><a href="#difflib_chg_to4__4">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_288">288</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(foundCharset&nbsp;==&nbsp;null&nbsp;&amp;&amp;&nbsp;doc.childNodeSize()&nbsp;&gt;&nbsp;0)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to4_296">296</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(foundCharset&nbsp;==&nbsp;null&nbsp;&amp;&amp;&nbsp;doc.childNodeSize()&nbsp;&gt;&nbsp;0)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_289">289</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;first&nbsp;=&nbsp;doc.childNode(0);</td><td class="diff_next"></td><td class="diff_header" id="to4_297">297</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;first&nbsp;=&nbsp;doc.childNode(0);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_290">290</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XmlDeclaration&nbsp;decl&nbsp;=&nbsp;null;</td><td class="diff_next"></td><td class="diff_header" id="to4_298">298</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XmlDeclaration&nbsp;decl&nbsp;=&nbsp;null;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_291">291</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(first&nbsp;instanceof&nbsp;XmlDeclaration)</td><td class="diff_next"></td><td class="diff_header" id="to4_299">299</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(first&nbsp;instanceof&nbsp;XmlDeclaration)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_292">292</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;decl&nbsp;=&nbsp;(XmlDeclaration)&nbsp;first;</td><td class="diff_next"></td><td class="diff_header" id="to4_300">300</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;decl&nbsp;=&nbsp;(XmlDeclaration)&nbsp;first;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_293">293</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;if&nbsp;(first&nbsp;instanceof&nbsp;Comment)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to4_301">301</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;if&nbsp;(first&nbsp;instanceof&nbsp;Comment)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_294">294</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Comment&nbsp;comment&nbsp;=&nbsp;(Comment)&nbsp;first;</td><td class="diff_next"></td><td class="diff_header" id="to4_302">302</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Comment&nbsp;comment&nbsp;=&nbsp;(Comment)&nbsp;first;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_295">295</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(comment.isXmlDeclaration())</td><td class="diff_next"></td><td class="diff_header" id="to4_303">303</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(comment.isXmlDeclaration())</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_296">296</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;decl&nbsp;=&nbsp;comment.asXmlDeclaration();</td><td class="diff_next"></td><td class="diff_header" id="to4_304">304</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;decl&nbsp;=&nbsp;comment.asXmlDeclaration();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_297">297</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to4_305">305</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_298">298</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(decl&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;decl.name().equalsIgnoreCase("xml"))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to4_306">306</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(decl&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;decl.name().equalsIgnoreCase("xml"))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_299">299</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foundCharset&nbsp;=&nbsp;decl.attr("encoding");</td><td class="diff_next"></td><td class="diff_header" id="to4_307">307</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foundCharset&nbsp;=&nbsp;decl.attr("encoding");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_300">300</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_301">301</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to4_308">308</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_309">309</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_302">302</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;foundCharset&nbsp;=&nbsp;validateCharset(foundCharset);</td><td class="diff_next"></td><td class="diff_header" id="to4_310">310</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;foundCharset&nbsp;=&nbsp;validateCharset(foundCharset);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_303">303</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(foundCharset&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;!foundCharset.equalsIgnoreCase(defaultCharsetName))&nbsp;{&nbsp;/</td><td class="diff_next"></td><td class="diff_header" id="to4_311">311</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(foundCharset&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;!foundCharset.equalsIgnoreCase(defaultCharsetName))&nbsp;{&nbsp;//&nbsp;need&nbsp;t</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">/&nbsp;need&nbsp;to&nbsp;re-decode.&nbsp;(case-insensitive&nbsp;check&nbsp;here&nbsp;to&nbsp;match&nbsp;how&nbsp;validate&nbsp;works)</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">o&nbsp;re-decode.&nbsp;(case-insensitive&nbsp;check&nbsp;here&nbsp;to&nbsp;match&nbsp;how&nbsp;validate&nbsp;works)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_304">304</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foundCharset&nbsp;=&nbsp;foundCharset.trim().replaceAll("[\"']",&nbsp;"");</td><td class="diff_next"></td><td class="diff_header" id="to4_312">312</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foundCharset&nbsp;=&nbsp;foundCharset.trim().replaceAll("[\"']",&nbsp;"");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_305">305</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;charsetName&nbsp;=&nbsp;foundCharset;</td><td class="diff_next"></td><td class="diff_header" id="to4_313">313</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;charsetName&nbsp;=&nbsp;foundCharset;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_306">306</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;doc&nbsp;=&nbsp;null;</td><td class="diff_next"></td><td class="diff_header" id="to4_314">314</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;doc&nbsp;=&nbsp;null;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_307">307</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(reuseDocIfFullyRead&nbsp;&amp;&amp;&nbsp;input.baseReadFully())&nbsp;{&nbsp;//&nbsp;keep&nbsp;the&nbsp;current&nbsp;pars</td><td class="diff_next"></td><td class="diff_header" id="to4_315">315</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(reuseDocIfFullyRead&nbsp;&amp;&amp;&nbsp;input.baseReadFully())&nbsp;{&nbsp;//&nbsp;keep&nbsp;the&nbsp;current&nbsp;parse&nbsp;if&nbsp;the</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">e&nbsp;if&nbsp;the&nbsp;caller&nbsp;can&nbsp;use&nbsp;a&nbsp;fully&nbsp;read&nbsp;doc</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;caller&nbsp;can&nbsp;use&nbsp;a&nbsp;fully&nbsp;read&nbsp;doc</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_308">308</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.close();&nbsp;//&nbsp;the&nbsp;parser&nbsp;tried&nbsp;to&nbsp;close&nbsp;it</td><td class="diff_next"></td><td class="diff_header" id="to4_316">316</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input.close();&nbsp;//&nbsp;the&nbsp;parser&nbsp;tried&nbsp;to&nbsp;close&nbsp;it</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_309">309</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to4_317">317</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_310">310</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;doc&nbsp;=&nbsp;null;</td><td class="diff_next"></td><td class="diff_header" id="to4_318">318</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;doc&nbsp;=&nbsp;null;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_311">311</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to4_319">319</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_312">312</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{&nbsp;//&nbsp;specified&nbsp;by&nbsp;content&nbsp;type&nbsp;header&nbsp;(or&nbsp;by&nbsp;user&nbsp;on&nbsp;file&nbsp;load)</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_313">313</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Validate.notEmpty(charsetName,&nbsp;"Must&nbsp;set&nbsp;charset&nbsp;arg&nbsp;to&nbsp;character&nbsp;set&nbsp;of&nbsp;file&nbsp;to&nbsp;pa</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to4__4"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">rse.&nbsp;Set&nbsp;to&nbsp;null&nbsp;to&nbsp;attempt&nbsp;to&nbsp;detect&nbsp;from&nbsp;HTML");</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_314">314</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_315">315</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_320">320</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to4__top">t</a></td><td class="diff_header" id="from4_316">316</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;finally:&nbsp;prepare&nbsp;the&nbsp;return&nbsp;struct</span></td><td class="diff_next"><a href="#difflib_chg_to4__top">t</a></td><td class="diff_header" id="to4_321">321</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(doc&nbsp;==&nbsp;null)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_317">317</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(charsetName&nbsp;==&nbsp;null)</span></td><td class="diff_next"></td><td class="diff_header" id="to4_322">322</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;new&nbsp;CharsetDoc(Charset.forName(defaultCharsetName),&nbsp;null,&nbsp;input);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_318">318</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;charsetName&nbsp;=&nbsp;defaultCharsetName;</span></td><td class="diff_next"></td><td class="diff_header" id="to4_323">323</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_319">319</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Charset&nbsp;charset&nbsp;=&nbsp;charsetName.equals(defaultCharsetName)&nbsp;?&nbsp;UTF_8&nbsp;:&nbsp;Charset.forName(char</span></td><td class="diff_next"></td><td class="diff_header" id="to4_324">324</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">setName);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_320">320</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;new&nbsp;CharsetDoc(charset,&nbsp;doc,&nbsp;input);</td><td class="diff_next"></td><td class="diff_header" id="to4_325">325</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;new&nbsp;CharsetDoc(<span class="diff_add">Charset.forName(</span>charset<span class="diff_add">Name)</span>,&nbsp;doc,&nbsp;input);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_321">321</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to4_326">326</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_322">322</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to4_327">327</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_323">323</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;static&nbsp;Document&nbsp;parseInputStream(CharsetDoc&nbsp;charsetDoc,&nbsp;String&nbsp;baseUri,&nbsp;Parser&nbsp;parser)&nbsp;thro</td><td class="diff_next"></td><td class="diff_header" id="to4_328">328</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;static&nbsp;Document&nbsp;parseInputStream(CharsetDoc&nbsp;charsetDoc,&nbsp;String&nbsp;baseUri,&nbsp;Parser&nbsp;parser)&nbsp;thro</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">ws&nbsp;IOException&nbsp;{</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">ws&nbsp;IOException&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from4_324">324</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;if&nbsp;doc&nbsp;!=&nbsp;null&nbsp;it&nbsp;was&nbsp;fully&nbsp;parsed&nbsp;during&nbsp;charset&nbsp;detection;&nbsp;so&nbsp;just&nbsp;return&nbsp;that</td><td class="diff_next"></td><td class="diff_header" id="to4_329">329</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;if&nbsp;doc&nbsp;!=&nbsp;null&nbsp;it&nbsp;was&nbsp;fully&nbsp;parsed&nbsp;during&nbsp;charset&nbsp;detection;&nbsp;so&nbsp;just&nbsp;return&nbsp;that</td></tr>
+        </tbody>
+    </table>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+private static CharsetDoc detectCharset(ControllableInputStream input, @Nullable String charsetName, String baseUri, Parser parser, boolean reuseDocIfFullyRead) throws IOException {
+    if (charsetName != null) {
+        return new CharsetDoc(Charset.forName(charsetName), null, input);
+    }
+
+    Document doc = null;
+    String bomCharset = detectCharsetFromBom(input);
+    if (bomCharset != null) {
+        charsetName = bomCharset;
+    }
+
+    if (charsetName == null) {
+        int origMax = input.max();
+        input.max(firstReadBufferSize);
+        input.resetFullyRead(); // clear any pre-read (e.g., BOM) state before capped sniff
+        input.mark(firstReadBufferSize);
+        input.allowClose(false); // ignores closes during parse, in case we need to rewind
+
+        try (Reader reader = new SimpleStreamReader(input, UTF_8)) {
+            doc = parser.parseInput(reader, baseUri);
+            input.reset();
+            input.max(origMax); // reset for a full read if required
+        } catch (UncheckedIOException e) {
+            throw e.getCause();
+        } finally {
+            input.allowClose(true);
+        }
+
+        if (doc != null &amp;&amp; reuseDocIfFullyRead &amp;&amp; input.baseReadFully()) {
+            input.close(); // the parser tried to close it
+            return new CharsetDoc(UTF_8, doc, input);
+        }
+    }
+
+    Elements metaElements = metaCharset.select(doc);
+    String foundCharset = null;
+    for (Element meta : metaElements) {
+        if (meta.hasAttr(&quot;http-equiv&quot;))
+            foundCharset = getCharsetFromContentType(meta.attr(&quot;content&quot;));
+        if (foundCharset == null &amp;&amp; meta.hasAttr(&quot;charset&quot;))
+            foundCharset = meta.attr(&quot;charset&quot;);
+        if (foundCharset != null)
+            break;
+    }
+
+    if (foundCharset == null &amp;&amp; doc.childNodeSize() &gt; 0) {
+        Node first = doc.childNode(0);
+        XmlDeclaration decl = null;
+        if (first instanceof XmlDeclaration)
+            decl = (XmlDeclaration) first;
+        else if (first instanceof Comment) {
+            Comment comment = (Comment) first;
+            if (comment.isXmlDeclaration())
+                decl = comment.asXmlDeclaration();
+        }
+        if (decl != null &amp;&amp; decl.name().equalsIgnoreCase(&quot;xml&quot;)) {
+            foundCharset = decl.attr(&quot;encoding&quot;);
+        }
+    }
+    foundCharset = validateCharset(foundCharset);
+    if (foundCharset != null &amp;&amp; !foundCharset.equalsIgnoreCase(defaultCharsetName)) { // need to re-decode. (case-insensitive check here to match how validate works)
+        foundCharset = foundCharset.trim().replaceAll(&quot;[\&quot;&#x27;]&quot;, &quot;&quot;);
+        charsetName = foundCharset;
+        doc = null;
+    } else if (reuseDocIfFullyRead &amp;&amp; input.baseReadFully()) { // keep the current parse if the caller can use a fully read doc
+        input.close(); // the parser tried to close it
+    } else {
+        doc = null;
+    }
+
+    if (doc == null) {
+        return new CharsetDoc(Charset.forName(defaultCharsetName), null, input);
+    }
+
+    return new CharsetDoc(Charset.forName(charsetName), doc, input);
+}
+```</pre>
+</html>

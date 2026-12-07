@@ -32,7 +32,7 @@ import numpy as np
 import pandas as pd
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-D = os.path.join(RAIZ, "dados")
+D = os.path.abspath(os.environ.get("DADOS_EXPERIMENTO", os.path.join(RAIZ, "dados")))
 INS = os.path.join(D, "classificacao", "inspecao")
 VAL = os.path.join(D, "classificacao", "validacao_integracao")
 SEMENTE = 20261205

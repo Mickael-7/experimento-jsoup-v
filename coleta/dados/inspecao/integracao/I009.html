@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I009</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I008.html>&larr; I008</a><a href=I010.html>I010 &rarr;</a></nav>
+<h1>Conferência da integração: I009</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|HttpConnection.Response.execute@903|especifico|r2</code><br><b>Método-alvo:</b> <code>HttpConnection.Response.execute(HttpConnection.Request,Response)</code><br><b>Decisão do script:</b> insegura / integracao (assinatura_alterada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>10585</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>1473 / 2498</td></tr><tr><td>Tokens do método original</td><td>999</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	falha	assinatura_alterada
+alvo	HttpConnection.Response#execute(HttpConnection.Request,Response)
+forma_resposta	membros
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>@Override
+public Connection.Response execute() throws IOException {
+    Validate.isTrue(req.executing.tryLock(), &quot;Multiple threads were detected trying to execute the same request concurrently. Make sure to use Connection#newRequest() and do not share an executing request between threads.&quot;);
+    Validate.notNullParam(req, &quot;req&quot;);
+    URL url = req.url();
+    Validate.notNull(url, &quot;URL must be specified to connect&quot;);
+    String protocol = url.getProtocol();
+    if (!protocol.equals(&quot;http&quot;) &amp;&amp; !protocol.equals(&quot;https&quot;))
+        throw new MalformedURLException(&quot;Only http &amp; https protocols supported&quot;);
+    final boolean supportsBody = req.method().hasBody();
+    final boolean hasBody = req.body != null;
+    if (!supportsBody)
+        Validate.isFalse(hasBody, &quot;Cannot set a request body for HTTP method &quot; + req.method());
+
+    // set up the request for execution
+    if (!req.data().isEmpty() &amp;&amp; (!supportsBody || hasBody))
+        serialiseRequestUrl(req);
+    else if (supportsBody)
+        setOutputContentType(req);
+
+    long startTime = System.nanoTime();
+    RequestExecutor executor = RequestDispatch.get(req, null);
+    Response res = null;
+    try {
+        res = executor.execute();
+
+        Method nextMethod = redirectMethod(res.statusCode, req.method());
+        if (nextMethod != null &amp;&amp; res.hasHeader(LOCATION) &amp;&amp; req.followRedirects()) {
+            if (nextMethod == req.method() &amp;&amp; (req.body instanceof InputStream || needsMultipart(req)))
+                throw new IOException(&quot;Cannot follow redirect with a streamed request body; disable followRedirects and resend with a fresh stream&quot;);
+
+            if (nextMethod != req.method()) {
+                req.method(nextMethod);
+                req.data().clear();
+                req.requestBody(null);
+                for (String header : REDIRECT_CONTENT_HEADERS)
+                    req.removeHeader(header);
+            }
+
+            String location = res.header(LOCATION);
+            Validate.notNull(location);
+            URL redir = StringUtil.resolve(req.url(), location);
+            if (!sameOrigin(req.url(), redir)) {
+                // remove sensitive headers; defense-in-depth against open redirects
+                req.removeHeader(&quot;Authorization&quot;);
+                req.removeHeader(&quot;Cookie&quot;);
+                req.removeHeader(&quot;Cookie2&quot;);
+                req.cookies().clear();
+            }
+            req.url(redir);
+
+            return execute(req, res);
+        }
+        if ((res.statusCode &lt; 200 || res.statusCode &gt;= 400) &amp;&amp; !req.ignoreHttpErrors())
+            throw new HttpStatusException(&quot;HTTP error fetching URL&quot;, res.statusCode, req.url().toString());
+
+        // check that we can handle the returned content type; if not, abort before fetching it
+        String contentType = res.contentType();
+        boolean isText = contentType != null &amp;&amp; contentType.regionMatches(true, 0, &quot;text/&quot;, 0, 5);
+        boolean isXml = contentType != null &amp;&amp; xmlContentTypeRxp.matcher(contentType).matches();
+
+        if (contentType != null
+                &amp;&amp; !req.ignoreContentType()
+                &amp;&amp; !isText
+                &amp;&amp; !isXml
+                )
+            throw new UnsupportedMimeTypeException(&quot;Unhandled content type. Must be a text or XML media type&quot;,
+                contentType, req.url().toString());
+
+        // switch to the XML parser if content type is xml and not parser not explicitly set
+        if (isXml) {
+            if (!req.parserDefined) req.parser(Parser.xmlParser());
+        }
+
+        res.charset = DataUtil.getCharsetFromContentType(res.contentType); // may be null, readInputStream deals with it
+        if (res.contentLength != 0 &amp;&amp; req.method() != HEAD) { // -1 means unknown, chunked. sun throws an IO exception on 500 response with no content when trying to read body
+            InputStream stream = executor.responseBody();
+            if (res.hasHeaderWithValue(CONTENT_ENCODING, &quot;gzip&quot;))
+                stream = new GZIPInputStream(stream);
+            else if (res.hasHeaderWithValue(CONTENT_ENCODING, &quot;deflate&quot;))
+                stream = new InflaterInputStream(stream, new Inflater(true));
+            
+            res.bodyStream = ControllableInputStream.wrap(
+                stream, DefaultBufferSize, req.maxBodySize())
+                .timeout(startTime, req.timeout());
+
+            // todo: for compressed responses, count transport progress before decoding so processed bytes and Content-Length use the same representation
+            if (req.responseProgress != null) // set response progress listener
+                res.bodyStream.onProgress(res.contentLength, req.responseProgress, res);
+        } else {
+            res.byteData = DataUtil.emptyByteBuffer();
+        }
+    } catch (IOException e) {
+        if (res != null) res.safeClose(); // will be non-null if got to conn
+        throw e;
+    } finally {
+        req.executing.unlock();
+
+        // detach any thread local auth delegate
+        if (req.authenticator != null)
+            AuthenticationHandler.handler.remove();
+    }
+
+    res.executed = true;
+    return res;
+}
+
+/**
+ * Serializa os dados em uma requisição GET para a URL.
+ * @param req a requisição que deve ser serializada
+ * @throws IOException se ocorrer um erro de serialização
+ */
+private static void serialiseRequestUrl(HttpConnection.Request req) throws IOException {
+    UrlBuilder in = new UrlBuilder(req.url());
+
+    for (HttpConnection.KeyVal keyVal : req.data()) {
+        Validate.isFalse(keyVal.hasInputStream(), &quot;InputStream data not supported in URL query string.&quot;);
+        in.appendKeyVal(keyVal);
+    }
+    req.url(in.build());
+    req.data().clear(); // moved into url as get params
+}
+
+/**
+ * Configura o tipo de conteúdo de saída para a requisição.
+ * @param req a requisição que deve ter o tipo de conteúdo de saída configurado
+ */
+private static void setOutputContentType(HttpConnection.Request req) {
+    final String contentType = req.header(CONTENT_TYPE);
+    String bound = contentType != null &amp;&amp; contentType.contains(MULTIPART_FORM_DATA) ? req.mimeBoundary : null;
+    if (contentType != null) {
+        // no-op; don&#x27;t add content type as already set (e.g. for requestBody())
+        // todo - if content type already set, we could add charset
+
+        // if user has set content type to multipart/form-data, auto add boundary.
+        if(contentType.contains(MULTIPART_FORM_DATA) &amp;&amp; !contentType.contains(&quot;boundary&quot;)) {
+            bound = DataUtil.mimeBoundary();
+            req.header(CONTENT_TYPE, MULTIPART_FORM_DATA + &quot;; boundary=&quot; + bound);
+        }
+
+    }
+    else if (needsMultipart(req)) {
+        bound = DataUtil.mimeBoundary();
+        req.header(CONTENT_TYPE, MULTIPART_FORM_DATA + &quot;; boundary=&quot; + bound);
+    } else {
+        req.header(CONTENT_TYPE, FORM_URL_ENCODED + &quot;; charset=&quot; + req.postDataCharset());
+    }
+    req.mimeBoundary = bound;
+}</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>Aqui está o método refatorado sem alterar seu comportamento observável:
+
+```java
+@Override
+public Connection.Response execute() throws IOException {
+    Validate.isTrue(req.executing.tryLock(), &quot;Multiple threads were detected trying to execute the same request concurrently. Make sure to use Connection#newRequest() and do not share an executing request between threads.&quot;);
+    Validate.notNullParam(req, &quot;req&quot;);
+    URL url = req.url();
+    Validate.notNull(url, &quot;URL must be specified to connect&quot;);
+    String protocol = url.getProtocol();
+    if (!protocol.equals(&quot;http&quot;) &amp;&amp; !protocol.equals(&quot;https&quot;))
+        throw new MalformedURLException(&quot;Only http &amp; https protocols supported&quot;);
+    final boolean supportsBody = req.method().hasBody();
+    final boolean hasBody = req.body != null;
+    if (!supportsBody)
+        Validate.isFalse(hasBody, &quot;Cannot set a request body for HTTP method &quot; + req.method());
+
+    // set up the request for execution
+    if (!req.data().isEmpty() &amp;&amp; (!supportsBody || hasBody))
+        serialiseRequestUrl(req);
+    else if (supportsBody)
+        setOutputContentType(req);
+
+    long startTime = System.nanoTime();
+    RequestExecutor executor = RequestDispatch.get(req, null);
+    Response res = null;
+    try {
+        res = executor.execute();
+
+        Method nextMethod = redirectMethod(res.statusCode, req.method());
+        if (nextMethod != null &amp;&amp; res.hasHeader(LOCATION) &amp;&amp; req.followRedirects()) {
+            if (nextMethod == req.method() &amp;&amp; (req.body instanceof InputStream || needsMultipart(req)))
+                throw new IOException(&quot;Cannot follow redirect with a streamed request body; disable followRedirects and resend with a fresh stream&quot;);
+
+            if (nextMethod != req.method()) {
+                req.method(nextMethod);
+                req.data().clear();
+                req.requestBody(null);
+                for (String header : REDIRECT_CONTENT_HEADERS)
+                    req.removeHeader(header);
+            }
+
+            String location = res.header(LOCATION);
+            Validate.notNull(location);
+            URL redir = StringUtil.resolve(req.url(), location);
+            if (!sameOrigin(req.url(), redir)) {
+                // remove sensitive headers; defense-in-depth against open redirects
+                req.removeHeader(&quot;Authorization&quot;);
+                req.removeHeader(&quot;Cookie&quot;);
+                req.removeHeader(&quot;Cookie2&quot;);
+                req.cookies().clear();
+            }
+            req.url(redir);
+
+            return execute(req, res);
+        }
+        if ((res.statusCode &lt; 200 || res.statusCode &gt;= 400) &amp;&amp; !req.ignoreHttpErrors())
+            throw new HttpStatusException(&quot;HTTP error fetching URL&quot;, res.statusCode, req.url().toString());
+
+        // check that we can handle the returned content type; if not, abort before fetching it
+        String contentType = res.contentType();
+        boolean isText = contentType != null &amp;&amp; contentType.regionMatches(true, 0, &quot;text/&quot;, 0, 5);
+        boolean isXml = contentType != null &amp;&amp; xmlContentTypeRxp.matcher(contentType).matches();
+
+        if (contentType != null
+                &amp;&amp; !req.ignoreContentType()
+                &amp;&amp; !isText
+                &amp;&amp; !isXml
+                )
+            throw new UnsupportedMimeTypeException(&quot;Unhandled content type. Must be a text or XML media type&quot;,
+                contentType, req.url().toString());
+
+        // switch to the XML parser if content type is xml and not parser not explicitly set
+        if (isXml) {
+            if (!req.parserDefined) req.parser(Parser.xmlParser());
+        }
+
+        res.charset = DataUtil.getCharsetFromContentType(res.contentType); // may be null, readInputStream deals with it
+        if (res.contentLength != 0 &amp;&amp; req.method() != HEAD) { // -1 means unknown, chunked. sun throws an IO exception on 500 response with no content when trying to read body
+            InputStream stream = executor.responseBody();
+            if (res.hasHeaderWithValue(CONTENT_ENCODING, &quot;gzip&quot;))
+                stream = new GZIPInputStream(stream);
+            else if (res.hasHeaderWithValue(CONTENT_ENCODING, &quot;deflate&quot;))
+                stream = new InflaterInputStream(stream, new Inflater(true));
+            
+            res.bodyStream = ControllableInputStream.wrap(
+                stream, DefaultBufferSize, req.maxBodySize())
+                .timeout(startTime, req.timeout());
+
+            // todo: for compressed responses, count transport progress before decoding so processed bytes and Content-Length use the same representation
+            if (req.responseProgress != null) // set response progress listener
+                res.bodyStream.onProgress(res.contentLength, req.responseProgress, res);
+        } else {
+            res.byteData = DataUtil.emptyByteBuffer();
+        }
+    } catch (IOException e) {
+        if (res != null) res.safeClose(); // will be non-null if got to conn
+        throw e;
+    } finally {
+        req.executing.unlock();
+
+        // detach any thread local auth delegate
+        if (req.authenticator != null)
+            AuthenticationHandler.handler.remove();
+    }
+
+    res.executed = true;
+    return res;
+}
+```
+
+E aqui estão os novos métodos privados que foram criados para ajudar na refatoração:
+
+```java
+/**
+ * Serializa os dados em uma requisição GET para a URL.
+ * @param req a requisição que deve ser serializada
+ * @throws IOException se ocorrer um erro de serialização
+ */
+private static void serialiseRequestUrl(HttpConnection.Request req) throws IOException {
+    UrlBuilder in = new UrlBuilder(req.url());
+
+    for (HttpConnection.KeyVal keyVal : req.data()) {
+        Validate.isFalse(keyVal.hasInputStream(), &quot;InputStream data not supported in URL query string.&quot;);
+        in.appendKeyVal(keyVal);
+    }
+    req.url(in.build());
+    req.data().clear(); // moved into url as get params
+}
+
+/**
+ * Configura o tipo de conteúdo de saída para a requisição.
+ * @param req a requisição que deve ter o tipo de conteúdo de saída configurado
+ */
+private static void setOutputContentType(HttpConnection.Request req) {
+    final String contentType = req.header(CONTENT_TYPE);
+    String bound = contentType != null &amp;&amp; contentType.contains(MULTIPART_FORM_DATA) ? req.mimeBoundary : null;
+    if (contentType != null) {
+        // no-op; don&#x27;t add content type as already set (e.g. for requestBody())
+        // todo - if content type already set, we could add charset
+
+        // if user has set content type to multipart/form-data, auto add boundary.
+        if(contentType.contains(MULTIPART_FORM_DATA) &amp;&amp; !contentType.contains(&quot;boundary&quot;)) {
+            bound = DataUtil.mimeBoundary();
+            req.header(CONTENT_TYPE, MULTIPART_FORM_DATA + &quot;; boundary=&quot; + bound);
+        }
+
+    }
+    else if (needsMultipart(req)) {
+        bound = DataUtil.mimeBoundary();
+        req.header(CONTENT_TYPE, MULTIPART_FORM_DATA + &quot;; boundary=&quot; + bound);
+    } else {
+        req.header(CONTENT_TYPE, FORM_URL_ENCODED + &quot;; charset=&quot; + req.postDataCharset());
+    }
+    req.mimeBoundary = bound;
+}
+```
+
+Esses novos métodos foram criados para ajudar na refatoração do método `execute()` e reduzir sua complexidade.</pre>
+</html>

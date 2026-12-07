@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S008: classe original completa (org/jsoup/nodes/Attribute.java, commit b85c4ab2)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S008: classe original completa (org/jsoup/nodes/Attribute.java, commit b85c4ab2)</h1><pre>  1  package org.jsoup.nodes;
+  2  
+  3  import org.jsoup.helper.Validate;
+  4  import org.jsoup.internal.Normalizer;
+  5  import org.jsoup.internal.QuietAppendable;
+  6  import org.jsoup.internal.SharedConstants;
+  7  import org.jsoup.internal.StringUtil;
+  8  import org.jsoup.nodes.Document.OutputSettings.Syntax;
+  9  import org.jspecify.annotations.Nullable;
+ 10  
+ 11  import java.util.Arrays;
+ 12  import java.util.Map;
+ 13  import java.util.Objects;
+ 14  import java.util.regex.Pattern;
+ 15  
+ 16  /**
+ 17   Represents one attribute as a key/value pair.
+ 18   Keys preserve case and are trimmed of surrounding ASCII whitespace when created or changed.
+ 19   */
+ 20  public class Attribute implements Map.Entry&lt;String, String&gt;, Cloneable  {
+ 21      private static final String[] booleanAttributes = {
+ 22              &quot;allowfullscreen&quot;, &quot;async&quot;, &quot;autofocus&quot;, &quot;checked&quot;, &quot;compact&quot;, &quot;declare&quot;, &quot;default&quot;, &quot;defer&quot;, &quot;disabled&quot;,
+ 23              &quot;formnovalidate&quot;, &quot;hidden&quot;, &quot;inert&quot;, &quot;ismap&quot;, &quot;itemscope&quot;, &quot;multiple&quot;, &quot;muted&quot;, &quot;nohref&quot;, &quot;noresize&quot;,
+ 24              &quot;noshade&quot;, &quot;novalidate&quot;, &quot;nowrap&quot;, &quot;open&quot;, &quot;readonly&quot;, &quot;required&quot;, &quot;reversed&quot;, &quot;seamless&quot;, &quot;selected&quot;,
+ 25              &quot;sortable&quot;, &quot;truespeed&quot;, &quot;typemustmatch&quot;
+ 26      };
+ 27  
+ 28      private String key;
+ 29      @Nullable private String val;
+ 30      @Nullable Attributes parent; // used to update the holding Attributes when the key / value is changed via this interface
+ 31  
+ 32      /**
+ 33       * Create a new attribute from unencoded (raw) key and value.
+ 34       * @param key attribute key
+ 35       * @param value attribute value (may be null)
+ 36       * @see #createFromEncoded
+ 37       */
+ 38      public Attribute(String key, @Nullable String value) {
+ 39          this(key, value, null);
+ 40      }
+ 41  
+ 42      /**
+ 43       * Create a new attribute from unencoded (raw) key and value.
+ 44       * @param key attribute key
+ 45       * @param val attribute value (may be null)
+ 46       * @param parent the containing Attributes (this Attribute is not automatically added to said Attributes)
+ 47       * @see #createFromEncoded*/
+ 48      public Attribute(String key, @Nullable String val, @Nullable Attributes parent) {
+ 49          Validate.notNull(key);
+ 50          key = StringUtil.trimAsciiWhitespace(key);
+ 51          Validate.notEmpty(key); // trimming could potentially make empty, so validate here
+ 52          this.key = key;
+ 53          this.val = val;
+ 54          this.parent = parent;
+ 55      }
+ 56  
+ 57      /**
+ 58       Get the attribute&#x27;s key (aka name).
+ 59       @return the attribute key
+ 60       */
+ 61      @Override
+ 62      public String getKey() {
+ 63          return key;
+ 64      }
+ 65  
+ 66      /**
+ 67       Set the attribute key.
+ 68       @param key the new key; must not be null
+ 69       */
+ 70      public void setKey(String key) {
+ 71          Validate.notNull(key);
+ 72          key = StringUtil.trimAsciiWhitespace(key);
+ 73          Validate.notEmpty(key); // trimming could potentially make empty, so validate here
+ 74          if (parent != null) {
+ 75              int i = parent.indexOfKey(this.key);
+ 76              if (i != Attributes.NotFound) {
+ 77                  parent.keys[i] = key;
+ 78                  // Source ranges are index-aligned in the parent, so a key update keeps the same range.
+ 79              }
+ 80          }
+ 81          this.key = key;
+ 82      }
+ 83  
+ 84      /**
+ 85       Get the attribute value. Will return an empty string if the value is not set.
+ 86       @return the attribute value
+ 87       */
+ 88      @Override
+ 89      public String getValue() {
+ 90          return Attributes.checkNotNull(val);
+ 91      }
+ 92  
+ 93      /**
+ 94       * Check if this Attribute has a value. Set boolean attributes have no value.
+ 95       * @return if this is a boolean attribute / attribute without a value
+ 96       */
+ 97      public boolean hasDeclaredValue() {
+ 98          return val != null;
+ 99      }
+100  
+101      /**
+102       Set the attribute value.
+103       @param val the new attribute value; may be null (to set an enabled boolean attribute)
+104       @return the previous value (if was null; an empty string)
+105       */
+106      @Override public String setValue(@Nullable String val) {
+107          String oldVal = this.val;
+108          if (parent != null) {
+109              int i = parent.indexOfKey(this.key);
+110              if (i != Attributes.NotFound) {
+111                  oldVal = parent.get(this.key); // trust the container more
+112                  parent.vals[i] = val;
+113              }
+114          }
+115          this.val = val;
+116          return Attributes.checkNotNull(oldVal);
+117      }
+118  
+119      /**
+120       Get this attribute&#x27;s key prefix, if it has one; else the empty string.
+121       &lt;p&gt;For example, the attribute {@code og:title} has prefix {@code og}, and local {@code title}.&lt;/p&gt;
+122  
+123       @return the tag&#x27;s prefix
+124       @since 1.20.1
+125       */
+126      public String prefix() {
+127          int pos = key.indexOf(&#x27;:&#x27;);
+128          if (pos == -1) return &quot;&quot;;
+129          else return key.substring(0, pos);
+130      }
+131  
+132      /**
+133       Get this attribute&#x27;s local name. The local name is the name without the prefix (if any).
+134       &lt;p&gt;For example, the attribute key {@code og:title} has local name {@code title}.&lt;/p&gt;
+135  
+136       @return the tag&#x27;s local name
+137       @since 1.20.1
+138       */
+139      public String localName() {
+140          int pos = key.indexOf(&#x27;:&#x27;);
+141          if (pos == -1) return key;
+142          else return key.substring(pos + 1);
+143      }
+144  
+145      /**
+146       Get this attribute&#x27;s namespace URI, if the attribute was prefixed with a defined namespace name. Otherwise, returns
+147       the empty string. These will only be defined if using the XML parser.
+148       @return the tag&#x27;s namespace URI, or empty string if not defined
+149       @since 1.20.1
+150       */
+151      public String namespace() {
+152          // set as el.attributes.userData(SharedConstants.XmlnsAttr + prefix, ns)
+153          if (parent != null) {
+154              String ns = (String) parent.userData(SharedConstants.XmlnsAttr + prefix());
+155              if (ns != null)
+156                  return ns;
+157          }
+158          return &quot;&quot;;
+159      }
+160  
+161      /**
+162       Get the HTML representation of this attribute; e.g. {@code href=&quot;index.html&quot;}.
+163       @return HTML
+164       */
+165      public String html() {
+166          StringBuilder sb = StringUtil.borrowBuilder();
+167          html(QuietAppendable.wrap(sb), new Document.OutputSettings());
+168          return StringUtil.releaseBuilder(sb);
+169      }
+170  
+171      /**
+172       Get the source ranges (start to end positions) in the original input source from which this attribute&#x27;s &lt;b&gt;name&lt;/b&gt;
+173       and &lt;b&gt;value&lt;/b&gt; were parsed.
+174       &lt;p&gt;Position tracking must be enabled prior to parsing the content.&lt;/p&gt;
+175       @return the ranges for the attribute&#x27;s name and value, or {@code untracked} if the attribute does not exist or its range
+176       was not tracked.
+177       @see org.jsoup.parser.Parser#setTrackPosition(boolean)
+178       @see Attributes#sourceRange(String)
+179       @see Node#sourceRange()
+180       @see Element#endSourceRange()
+181       @since 1.17.1
+182       */
+183      public Range.AttributeRange sourceRange() {
+184          if (parent == null) return Range.AttributeRange.UntrackedAttr;
+185          return parent.sourceRange(key);
+186      }
+187  
+188      void html(QuietAppendable accum, Document.OutputSettings out) {
+189          html(key, val, accum, out);
+190      }
+191  
+192      static void html(String key, @Nullable String val, QuietAppendable accum, Document.OutputSettings out) {
+193          key = getValidKey(key, out.syntax());
+194          htmlNoValidate(key, val, accum, out);
+195      }
+196  
+197      static void htmlNoValidate(String key, @Nullable String val, QuietAppendable accum, Document.OutputSettings out) {
+198          // structured like this so that Attributes can check we can write first, so it can add whitespace correctly
+199          accum.append(key);
+200          if (!shouldCollapseAttribute(key, val, out)) {
+201              accum.append(&quot;=\&quot;&quot;);
+202              Entities.escape(accum, Attributes.checkNotNull(val), out, Entities.ForAttribute); // preserves whitespace
+203              accum.append(&#x27;&quot;&#x27;);
+204          }
+205      }
+206  
+207      private static final Pattern xmlKeyReplace = Pattern.compile(&quot;[^-a-zA-Z0-9_:.]+&quot;);
+208      private static final Pattern htmlKeyReplace = Pattern.compile(&quot;[\\x00-\\x1f\\x7f-\\x9f \&quot;&#x27;/=]+&quot;);
+209  
+210      /**
+211       Get a valid key for the output syntax. Invalid character runs are replaced with {@code _}, and XML keys with
+212       invalid starts are prefixed with {@code _}.
+213  
+214       @param key    the input key
+215       @param syntax HTML or XML
+216       @return a valid key for the output syntax
+217       */
+218      public static String getValidKey(String key, Syntax syntax) {
+219          if (key.isEmpty()) return &quot;_&quot;;
+220          if (syntax == Syntax.xml &amp;&amp; !isValidXmlKey(key)) {
+221              key = xmlKeyReplace.matcher(key).replaceAll(&quot;_&quot;);
+222              if (!isValidXmlKeyStart(key.charAt(0)))
+223                  key = StringUtil.concat(&#x27;_&#x27;, key);
+224          } else if (syntax == Syntax.html &amp;&amp; !isValidHtmlKey(key)) {
+225              key = htmlKeyReplace.matcher(key).replaceAll(&quot;_&quot;);
+226          }
+227          return key;
+228      }
+229  
+230      // perf critical in html() so using manual scan vs regex:
+231      // note that we aren&#x27;t using anything in supplemental space, so OK to iter charAt
+232      private static boolean isValidXmlKey(String key) {
+233          // =~ [a-zA-Z_:][-a-zA-Z0-9_:.]*
+234          final int length = key.length();
+235          if (length == 0) return false;
+236          char c = key.charAt(0);
+237          if (!isValidXmlKeyStart(c)) return false;
+238          for (int i = 1; i &lt; length; i++) {
+239              c = key.charAt(i);
+240              if (!((c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;z&#x27;) || (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;) || (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) || c == &#x27;-&#x27; || c == &#x27;_&#x27; || c == &#x27;:&#x27; || c == &#x27;.&#x27;))
+241                  return false;
+242          }
+243          return true;
+244      }
+245  
+246      /** Check that the character can start an XML name */
+247      private static boolean isValidXmlKeyStart(char c) {
+248          return (c &gt;= &#x27;a&#x27; &amp;&amp; c &lt;= &#x27;z&#x27;) || (c &gt;= &#x27;A&#x27; &amp;&amp; c &lt;= &#x27;Z&#x27;) || c == &#x27;_&#x27; || c == &#x27;:&#x27;;
+249      }
+250  
+251      private static boolean isValidHtmlKey(String key) {
+252          // =~ [\x00-\x1f\x7f-\x9f &quot;&#x27;/=]+
+253          final int length = key.length();
+254          if (length == 0) return false;
+255          for (int i = 0; i &lt; length; i++) {
+256              char c = key.charAt(i);
+257              if ((c &lt;= 0x1f) || (c &gt;= 0x7f &amp;&amp; c &lt;= 0x9f) || c == &#x27; &#x27; || c == &#x27;&quot;&#x27; || c == &#x27;\&#x27;&#x27; || c == &#x27;/&#x27; || c == &#x27;=&#x27;)
+258                  return false;
+259          }
+260          return true;
+261      }
+262  
+263      /**
+264       Get the string representation of this attribute, implemented as {@link #html()}.
+265       @return string
+266       */
+267      @Override
+268      public String toString() {
+269          return html();
+270      }
+271  
+272      /**
+273       * Create a new Attribute from an unencoded key and a HTML attribute encoded value.
+274       * @param unencodedKey assumes the key is not encoded, as can be only run of simple \w chars.
+275       * @param encodedValue HTML attribute encoded value
+276       * @return attribute
+277       */
+278      public static Attribute createFromEncoded(String unencodedKey, String encodedValue) {
+279          String value = Entities.unescape(encodedValue, true);
+280          return new Attribute(unencodedKey, value, null); // parent will get set when Put
+281      }
+282  
+283      protected boolean isDataAttribute() {
+284          return isDataAttribute(key);
+285      }
+286  
+287      protected static boolean isDataAttribute(String key) {
+288          return key.startsWith(Attributes.dataPrefix) &amp;&amp; key.length() &gt; Attributes.dataPrefix.length();
+289      }
+290  
+291      // collapse unknown foo=null, known checked=null, checked=&quot;&quot;, checked=checked; write out others
+292      protected static boolean shouldCollapseAttribute(final String key, @Nullable final String val, final Document.OutputSettings out) {
+293          return (out.syntax() == Syntax.html &amp;&amp;
+294                  (val == null || (val.isEmpty() || Normalizer.equalsIgnoreAsciiCase(val, key)) &amp;&amp; Attribute.isBooleanAttribute(key)));
+295      }
+296  
+297      /**
+298       * Checks if this attribute name is defined as a boolean attribute in HTML5
+299       */
+300      public static boolean isBooleanAttribute(final String key) {
+301          return Arrays.binarySearch(booleanAttributes, Normalizer.asciiLowerCase(key)) &gt;= 0;
+302      }
+303  
+304      @Override
+305      public boolean equals(@Nullable Object o) { // note parent not considered
+306          if (this == o) return true;
+307          if (o == null || getClass() != o.getClass()) return false;
+308          Attribute attribute = (Attribute) o;
+309          return Objects.equals(key, attribute.key) &amp;&amp; Objects.equals(val, attribute.val);
+310      }
+311  
+312      @Override
+313      public int hashCode() { // note parent not considered
+314          return Objects.hash(key, val);
+315      }
+316  
+317      @Override
+318      public Attribute clone() {
+319          try {
+320              return (Attribute) super.clone();
+321          } catch (CloneNotSupportedException e) {
+322              throw new RuntimeException(e);
+323          }
+324      }
+325  }
+326  </pre></html>

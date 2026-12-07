@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I054</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I053.html>&larr; I053</a><a href=I055.html>I055 &rarr;</a></nav>
+<h1>Conferência da integração: I054</h1>
+<p><b>Resposta:</b> <code>qwen3-8b|Printer.Pretty.textTrim@132|generico|r4</code><br><b>Método-alvo:</b> <code>Printer.Pretty.textTrim(TextNode,int)</code><br><b>Decisão do script:</b> insegura / testes</p>
+<p class=aviso><b>Pergunta:</b> A integração está correta? Isto é, o método-alvo e os métodos novos na classe integrada reproduzem fielmente o código da resposta, sem perdas, duplicações ou trechos inseridos no lugar errado.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>2019</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>700 / 2048</td></tr><tr><td>Tokens do método original</td><td>211</td></tr></table>
+<h2>Detalhe da classificação</h2>
+<pre>{
+ &quot;resumo&quot;: [
+  &quot;2631&quot;,
+  &quot;2&quot;,
+  &quot;0&quot;,
+  &quot;0&quot;
+ ],
+ &quot;testes_falhos&quot;: [
+  &quot;PrinterTest.spaceAfterSpanInBlock&quot;,
+  &quot;XmlTreeBuilderTest.prettyFormatsTextInline&quot;,
+  &quot;org.jsoup.nodes.PrinterTest.spaceAfterSpanInBlock&quot;,
+  &quot;org.jsoup.parser.XmlTreeBuilderTest.prettyFormatsTextInline&quot;
+ ]
+}</pre>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	integrado
+alvo	Printer.Pretty#textTrim(TextNode,int)
+forma_resposta	membros
+candidatos	1
+metodos_novos	0
+membros_existentes_ignorados	8
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>    int textTrim(TextNode node, int options) {
+        if (!isBlockEl(node.parentNode)) return options;
+
+        Node prev = node.previousSibling();
+        Node next = node.nextSibling();
+
+        if (prev == null || !(prev instanceof TextNode) &amp;&amp; shouldIndent(prev)) {
+            options |= Entities.TrimLeading;
+        }
+
+        if (next == null || !(next instanceof TextNode) &amp;&amp; shouldIndent(next)) {
+            options |= Entities.TrimTrailing;
+        } else {
+            next = nextNonBlank(next);
+            if (next instanceof TextNode &amp;&amp; StringUtil.isWhitespace(next.nodeValue().codePointAt(0))) {
+                options |= Entities.TrimTrailing;
+            }
+        }
+
+        return options;
+    }
+
+    boolean shouldIndent(@Nullable Node node) {
+        if (node == null || node == root || preserveWhitespace || isBlankText(node)) {
+            return false;
+        }
+
+        if (isBlockEl(node)) {
+            return true;
+        }
+
+        Node prevSib = previousNonblank(node);
+        if (isBlockEl(prevSib)) {
+            return true;
+        }
+
+        Element parent = (Element) node.parentNode;
+        if (!isBlockEl(parent) || parent.tag().is(Tag.InlineContainer) || !hasNonTextNodes(parent)) {
+            return false;
+        }
+
+        return prevSib == null ||
+               (!(prevSib instanceof TextNode) &amp;&amp;
+                (isBlockEl(prevSib) || !(prevSib instanceof Element)));
+    }
+
+    boolean isBlockEl(@Nullable Node node) {
+        if (node == null) return false;
+        if (node instanceof Element) {
+            Element el = (Element) node;
+            if (el.nameIs(&quot;br&quot;)) return true; // give &lt;br&gt; a newline; actually an inline tag
+            return el.isBlock() || (!el.tag.isKnownTag() &amp;&amp; (el.parentNode instanceof Document || hasChildBlocks(el)));
+        }
+
+        return false;
+    }
+
+    static boolean hasChildBlocks(Element el) {
+        Element child = el.firstElementChild();
+        for (int i = 0; i &lt; maxScan &amp;&amp; child != null; i++) {
+            if (child.isBlock() || !child.tag.isKnownTag()) return true;
+            child = child.nextElementSibling();
+        }
+        return false;
+    }
+
+    static private final int maxScan = 5;
+
+    static boolean hasNonTextNodes(Element el) {
+        Node child = el.firstChild();
+        for (int i = 0; i &lt; maxScan &amp;&amp; child != null; i++) {
+            if (!(child instanceof TextNode)) return true;
+            child = child.nextSibling();
+        }
+        return false;
+    }
+
+    static @Nullable Node previousNonblank(Node node) {
+        Node prev = node.previousSibling();
+        while (isBlankText(prev)) {
+            prev = prev.previousSibling();
+        }
+        return prev;
+    }
+
+    static @Nullable Node nextNonBlank(@Nullable Node node) {
+        while (isBlankText(node)) {
+            node = node.nextSibling();
+        }
+        return node;
+    }
+
+    static boolean isBlankText(@Nullable Node node) {
+        return node instanceof TextNode &amp;&amp; ((TextNode) node).isBlank();
+    }
+
+    static boolean tagIs(int option, @Nullable Node node) {
+        return node instanceof Element &amp;&amp; ((Element) node).tag.is(option);
+    }</pre>
+<h2>Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+
+    <table class="diff" id="difflib_chg_to13__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to13__0"></td><td class="diff_header" id="from13_130">130</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to13_130">130</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_131">131</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_131">131</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_132">132</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;textTrim(TextNode&nbsp;node,&nbsp;int&nbsp;options)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to13_132">132</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;textTrim(TextNode&nbsp;node,&nbsp;int&nbsp;options)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__1">n</a></td><td class="diff_header" id="from13_133">133</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isBlockEl(node.parentNode))&nbsp;return&nbsp;options;&nbsp;//&nbsp;don't&nbsp;trim&nbsp;inline,&nbsp;whitespace&nbsp;s</span></td><td class="diff_next"><a href="#difflib_chg_to13__1">n</a></td><td class="diff_header" id="to13_133">133</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isBlockEl(node.parentNode))&nbsp;return&nbsp;options;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">ignificant</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_134">134</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to13__1"></td><td class="diff_header" id="from13_134">134</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;prev&nbsp;=&nbsp;node.previousSibling();</td><td class="diff_next"></td><td class="diff_header" id="to13_135">135</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;prev&nbsp;=&nbsp;node.previousSibling();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_135">135</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;next&nbsp;=&nbsp;node.nextSibling();</td><td class="diff_next"></td><td class="diff_header" id="to13_136">136</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;next&nbsp;=&nbsp;node.nextSibling();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_136">136</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_137">137</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__2">n</a></td><td class="diff_header" id="from13_137">137</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;if&nbsp;previous&nbsp;is&nbsp;not&nbsp;an&nbsp;inline&nbsp;element</span></td><td class="diff_next"><a href="#difflib_chg_to13__2">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_138">138</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!(prev&nbsp;instanceof&nbsp;Element&nbsp;&amp;&amp;&nbsp;!isBlockEl(prev)))&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_139">139</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;if&nbsp;there&nbsp;is&nbsp;no&nbsp;previous&nbsp;sib;&nbsp;or&nbsp;not&nbsp;a&nbsp;text&nbsp;node&nbsp;and&nbsp;should&nbsp;be&nbsp;indented</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_140">140</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(prev&nbsp;==&nbsp;null&nbsp;||&nbsp;!(prev&nbsp;instanceof&nbsp;TextNode)&nbsp;&amp;&amp;&nbsp;shouldIndent(prev))</td><td class="diff_next"></td><td class="diff_header" id="to13_138">138</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(prev&nbsp;==&nbsp;null&nbsp;||&nbsp;!(prev&nbsp;instanceof&nbsp;TextNode)&nbsp;&amp;&amp;&nbsp;shouldIndent(prev))<span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to13__2"></td><td class="diff_header" id="from13_141">141</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimLeading;</td><td class="diff_next"></td><td class="diff_header" id="to13_139">139</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimLeading;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_142">142</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to13_140">140</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_143">143</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_141">141</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__3">n</a></td><td class="diff_header" id="from13_144">144</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(next&nbsp;==&nbsp;null&nbsp;||&nbsp;!(next&nbsp;instanceof&nbsp;TextNode)&nbsp;&amp;&amp;&nbsp;shouldIndent(next))&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to13__3">n</a></td><td class="diff_header" id="to13_142">142</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(next&nbsp;==&nbsp;null&nbsp;||&nbsp;!(next&nbsp;instanceof&nbsp;TextNode)&nbsp;&amp;&amp;&nbsp;shouldIndent(next))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_143">143</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimTrailing;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_144">144</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_145">145</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next&nbsp;=&nbsp;nextNonBlank(next);</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to13__3"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_146">146</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(next&nbsp;instanceof&nbsp;TextNode&nbsp;&amp;&amp;&nbsp;StringUtil.isWhitespace(next.nodeValue().codePointA</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">t(0)))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_145">145</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimTrailing;</td><td class="diff_next"></td><td class="diff_header" id="to13_147">147</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimTrailing;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__4">n</a></td><td class="diff_header" id="from13_146">146</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{&nbsp;//&nbsp;trim&nbsp;trailing&nbsp;whitespace&nbsp;if&nbsp;the&nbsp;next&nbsp;non-empty&nbsp;TextNode&nbsp;has&nbsp;leading&nbsp;whi</span></td><td class="diff_next"><a href="#difflib_chg_to13__4">n</a></td><td class="diff_header" id="to13_148">148</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">tespace</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_147">147</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next&nbsp;=&nbsp;nextNonBlank(next);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_148">148</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(next&nbsp;instanceof&nbsp;TextNode&nbsp;&amp;&amp;&nbsp;StringUtil.isWhitespace(next.nodeValue().codePo</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">intAt(0)))</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to13__4"></td><td class="diff_header" id="from13_149">149</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimTrailing;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_150">150</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to13_149">149</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_151">151</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_150">150</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to13__top">t</a></td><td class="diff_header" id="from13_152">152</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;options;</td><td class="diff_next"><a href="#difflib_chg_to13__top">t</a></td><td class="diff_header" id="to13_151">151</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;options;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_153">153</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to13_152">152</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_154">154</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to13_153">153</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_155">155</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;shouldIndent(@Nullable&nbsp;Node&nbsp;node)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to13_154">154</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;shouldIndent(@Nullable&nbsp;Node&nbsp;node)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from13_156">156</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(node&nbsp;==&nbsp;null&nbsp;||&nbsp;node&nbsp;==&nbsp;root&nbsp;||&nbsp;preserveWhitespace&nbsp;||&nbsp;isBlankText(node))</td><td class="diff_next"></td><td class="diff_header" id="to13_155">155</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(node&nbsp;==&nbsp;null&nbsp;||&nbsp;node&nbsp;==&nbsp;root&nbsp;||&nbsp;preserveWhitespace&nbsp;||&nbsp;isBlankText(node))</td></tr>
+        </tbody>
+    </table>
+<h2>Resposta bruta do modelo</h2>
+<pre>&lt;think&gt;
+
+&lt;/think&gt;
+
+```java
+    int textTrim(TextNode node, int options) {
+        if (!isBlockEl(node.parentNode)) return options;
+
+        Node prev = node.previousSibling();
+        Node next = node.nextSibling();
+
+        if (prev == null || !(prev instanceof TextNode) &amp;&amp; shouldIndent(prev)) {
+            options |= Entities.TrimLeading;
+        }
+
+        if (next == null || !(next instanceof TextNode) &amp;&amp; shouldIndent(next)) {
+            options |= Entities.TrimTrailing;
+        } else {
+            next = nextNonBlank(next);
+            if (next instanceof TextNode &amp;&amp; StringUtil.isWhitespace(next.nodeValue().codePointAt(0))) {
+                options |= Entities.TrimTrailing;
+            }
+        }
+
+        return options;
+    }
+
+    boolean shouldIndent(@Nullable Node node) {
+        if (node == null || node == root || preserveWhitespace || isBlankText(node)) {
+            return false;
+        }
+
+        if (isBlockEl(node)) {
+            return true;
+        }
+
+        Node prevSib = previousNonblank(node);
+        if (isBlockEl(prevSib)) {
+            return true;
+        }
+
+        Element parent = (Element) node.parentNode;
+        if (!isBlockEl(parent) || parent.tag().is(Tag.InlineContainer) || !hasNonTextNodes(parent)) {
+            return false;
+        }
+
+        return prevSib == null ||
+               (!(prevSib instanceof TextNode) &amp;&amp;
+                (isBlockEl(prevSib) || !(prevSib instanceof Element)));
+    }
+
+    boolean isBlockEl(@Nullable Node node) {
+        if (node == null) return false;
+        if (node instanceof Element) {
+            Element el = (Element) node;
+            if (el.nameIs(&quot;br&quot;)) return true; // give &lt;br&gt; a newline; actually an inline tag
+            return el.isBlock() || (!el.tag.isKnownTag() &amp;&amp; (el.parentNode instanceof Document || hasChildBlocks(el)));
+        }
+
+        return false;
+    }
+
+    static boolean hasChildBlocks(Element el) {
+        Element child = el.firstElementChild();
+        for (int i = 0; i &lt; maxScan &amp;&amp; child != null; i++) {
+            if (child.isBlock() || !child.tag.isKnownTag()) return true;
+            child = child.nextElementSibling();
+        }
+        return false;
+    }
+
+    static private final int maxScan = 5;
+
+    static boolean hasNonTextNodes(Element el) {
+        Node child = el.firstChild();
+        for (int i = 0; i &lt; maxScan &amp;&amp; child != null; i++) {
+            if (!(child instanceof TextNode)) return true;
+            child = child.nextSibling();
+        }
+        return false;
+    }
+
+    static @Nullable Node previousNonblank(Node node) {
+        Node prev = node.previousSibling();
+        while (isBlankText(prev)) {
+            prev = prev.previousSibling();
+        }
+        return prev;
+    }
+
+    static @Nullable Node nextNonBlank(@Nullable Node node) {
+        while (isBlankText(node)) {
+            node = node.nextSibling();
+        }
+        return node;
+    }
+
+    static boolean isBlankText(@Nullable Node node) {
+        return node instanceof TextNode &amp;&amp; ((TextNode) node).isBlank();
+    }
+
+    static boolean tagIs(int option, @Nullable Node node) {
+        return node instanceof Element &amp;&amp; ((Element) node).tag.is(option);
+    }
+```</pre>
+</html>

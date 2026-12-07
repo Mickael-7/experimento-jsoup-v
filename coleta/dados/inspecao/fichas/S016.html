@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S016</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S015.html>&larr; S015</a><a href=S017.html>S017 &rarr;</a></nav>
+<h1>Ficha S016</h1>
+<p><b>Método-alvo:</b> <code>HasEvaluator.Traversal.findMatch(Element,Element,Node,NodeIterator&lt;Node&gt;)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/select/HasEvaluator.java</code>, linhas 98 a 110 na linha de base (commit b85c4ab2)<br><a href=classes/S016_integrada.html>Classe integrada completa</a> · <a href=classes/S016_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>        private boolean findMatch(Element context, Element subject, Node start, @Nullable NodeIterator&lt;Node&gt; nodes) {
+            for (; start != null; start = next(start)) {
+                if (nodes != null) {
+                    nodes.restart(start);
+                    if (!startsAtSibling) nodes.next(); // search the whole tree, excluding the subject
+                }
+                do {
+                    Node candidate = nodes != null ? nodes.next() : start;
+                    if (evaluator.matches(context, candidate, subject)) return true;
+                } while (nodes != null &amp;&amp; nodes.hasNext());
+            }
+            return false;
+        }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>        private boolean findMatch(Element context, Element subject, Node start, @Nullable NodeIterator&lt;Node&gt; nodes) {
+            Node current = start;
+            while (current != null) {
+                if (nodes != null) {
+                    nodes.restart(current);
+                    if (!startsAtSibling) nodes.next(); // skip the subject itself
+                }
+                do {
+                    Node candidate = nodes != null ? nodes.next() : current;
+                    if (evaluator.matches(context, candidate, subject)) return true;
+                } while (nodes != null &amp;&amp; nodes.hasNext());
+                current = next(current);
+            }
+            return false;
+        }</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to15__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_96">96</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to15_96">96</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to15__0"></td><td class="diff_header" id="from15_97">97</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to15_97">97</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_98">98</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;boolean&nbsp;findMatch(Element&nbsp;context,&nbsp;Element&nbsp;subject,&nbsp;Node&nbsp;start,&nbsp;@Nullable&nbsp;NodeI</td><td class="diff_next"></td><td class="diff_header" id="to15_98">98</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;boolean&nbsp;findMatch(Element&nbsp;context,&nbsp;Element&nbsp;subject,&nbsp;Node&nbsp;start,&nbsp;@Nullable&nbsp;NodeI</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">terator&lt;Node&gt;&nbsp;nodes)&nbsp;{</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">terator&lt;Node&gt;&nbsp;nodes)&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to15__1"><a href="#difflib_chg_to15__1">n</a></td><td class="diff_header" id="from15_99">99</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(;&nbsp;start&nbsp;!=&nbsp;null;&nbsp;start&nbsp;=&nbsp;next(start))&nbsp;{</span></td><td class="diff_next"><a href="#difflib_chg_to15__1">n</a></td><td class="diff_header" id="to15_99">99</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;current&nbsp;=&nbsp;start;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to15_100">100</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(current&nbsp;!=&nbsp;null)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_100">100</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(nodes&nbsp;!=&nbsp;null)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to15_101">101</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(nodes&nbsp;!=&nbsp;null)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to15__2">n</a></td><td class="diff_header" id="from15_101">101</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nodes.restart(<span class="diff_chg">sta</span>rt);</td><td class="diff_next"><a href="#difflib_chg_to15__2">n</a></td><td class="diff_header" id="to15_102">102</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nodes.restart(<span class="diff_chg">cu</span>r<span class="diff_add">ren</span>t);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_102">102</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!startsAtSibling)&nbsp;nodes.next();&nbsp;//&nbsp;s<span class="diff_chg">earch</span>&nbsp;the<span class="diff_sub">&nbsp;whole&nbsp;tree,&nbsp;excluding&nbsp;the</span></td><td class="diff_next"></td><td class="diff_header" id="to15_103">103</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!startsAtSibling)&nbsp;nodes.next();&nbsp;//&nbsp;s<span class="diff_chg">kip</span>&nbsp;the&nbsp;subject<span class="diff_add">&nbsp;itself</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to15__2"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub"></span>&nbsp;subject</td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_103">103</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to15_104">104</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_104">104</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;do&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to15_105">105</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;do&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to15__3"><a href="#difflib_chg_to15__3">n</a></td><td class="diff_header" id="from15_105">105</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;candidate&nbsp;=&nbsp;nodes&nbsp;!=&nbsp;null&nbsp;?&nbsp;nodes.next()&nbsp;:&nbsp;<span class="diff_chg">sta</span>rt;</td><td class="diff_next"><a href="#difflib_chg_to15__3">n</a></td><td class="diff_header" id="to15_106">106</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;candidate&nbsp;=&nbsp;nodes&nbsp;!=&nbsp;null&nbsp;?&nbsp;nodes.next()&nbsp;:&nbsp;<span class="diff_chg">cu</span>r<span class="diff_add">ren</span>t;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_106">106</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(evaluator.matches(context,&nbsp;candidate,&nbsp;subject))&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to15_107">107</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(evaluator.matches(context,&nbsp;candidate,&nbsp;subject))&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_107">107</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;while&nbsp;(nodes&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;nodes.hasNext());</td><td class="diff_next"></td><td class="diff_header" id="to15_108">108</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;while&nbsp;(nodes&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;nodes.hasNext());</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to15__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to15__top">t</a></td><td class="diff_header" id="to15_109">109</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;current&nbsp;=&nbsp;next(current);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_108">108</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to15_110">110</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_109">109</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to15_111">111</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from15_110">110</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to15_112">112</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>8</td><td>8</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>15</td><td>15</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>11</td><td>13</td><td>+2</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>41</td><td>41</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>40</td><td>40</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>66</td><td>68</td><td>+2</td></tr>
+<tr><td>Número de métodos</td><td>11</td><td>11</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>1</td><td>1</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

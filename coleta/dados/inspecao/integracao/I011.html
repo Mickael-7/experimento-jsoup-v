@@ -1,0 +1,562 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I011</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I010.html>&larr; I010</a><a href=I012.html>I012 &rarr;</a></nav>
+<h1>Conferência da integração: I011</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|HtmlTreeBuilderState.AfterBody.process@1467|especifico|r5</code><br><b>Método-alvo:</b> <code>HtmlTreeBuilderState.AfterBody.process(Token,HtmlTreeBuilder)</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>15415</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>325</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>package org.jsoup.parser;
+
+import org.jsoup.helper.Validate;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Attributes;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.DocumentType;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.NodeInternals;
+import org.jsoup.nodes.Range;
+import org.jsoup.nodes.Token;
+import org.jsoup.nodes.TreeBuilder;
+import org.jsoup.nodes.TreeBuilderState;
+import org.jsoup.nodes.TreeBuilderState.Constants;
+import org.jsoup.nodes.TreeBuilderState.HtmlTreeBuilder;
+import org.jsoup.nodes.TreeBuilderState.HtmlTreeBuilderState;
+import org.jsoup.nodes.TreeBuilderState.InCell;
+import org.jsoup.nodes.TreeBuilderState.InTemplate;
+
+import java.util.ArrayList;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.internal.StringUtil.inSorted;
+import static org.jsoup.parser.HtmlTreeBuilder.isHtmlEl;
+import static org.jsoup.parser.HtmlTreeBuilder.isSpecial;
+import static org.jsoup.parser.HtmlTreeBuilderState.Constants.*;
+
+public enum HtmlTreeBuilderState {
+    Initial {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (isWhitespace(t)) {
+                return true; // ignore whitespace until we get the first content
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.processDoctype(t.asDoctype());
+                tb.transition(BeforeHtml);
+            } else {
+                tb.processOther(t);
+                tb.transition(BeforeHtml);
+            }
+            return true;
+        }
+    },
+    BeforeHtml {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+                tb.processStartTag(&quot;html&quot;);
+                tb.transition(BeforeHead);
+            } else if (t.isEndTag() &amp;&amp; inSorted(t.asEndTag().normalName(), BeforeHtmlToHead)) {
+                tb.processEndTag(t.asEndTag());
+                return tb.process(t);
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processOther(t);
+                return tb.process(t);
+            }
+            return true;
+        }
+    },
+    BeforeHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+                return InBody.process(t, tb);
+            } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;head&quot;)) {
+                tb.processStartTag(&quot;head&quot;);
+                tb.transition(InHead);
+            } else if (t.isEndTag() &amp;&amp; (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
+                tb.processStartTag(&quot;head&quot;);
+                return tb.process(t);
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processStartTag(&quot;head&quot;);
+                return tb.process(t);
+            }
+            return true;
+        }
+    },
+    InHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag() &amp;&amp; inSorted(t.asEndTag().normalName(), InHeadEmpty)) {
+                tb.processEndTag(t.asEndTag());
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    AfterHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag() &amp;&amp; inSorted(t.asEndTag().normalName(), AfterHeadBody)) {
+                tb.processEndTag(t.asEndTag());
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    InBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag()) {
+                tb.processEndTag(t.asEndTag());
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    InTable {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag()) {
+                tb.processEndTag(t.asEndTag());
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    InTemplate {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag()) {
+                tb.processEndTag(t.asEndTag());
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    AfterBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag() &amp;&amp; t.asEndTag().normalName().equals(&quot;html&quot;)) {
+                tb.processEndTag(t.asEndTag());
+                tb.transition(AfterAfterBody);
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    AfterFrameset {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag() &amp;&amp; t.asEndTag().normalName().equals(&quot;html&quot;)) {
+                tb.processEndTag(t.asEndTag());
+                tb.transition(AfterAfterFrameset);
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    ForeignContent {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag()) {
+                tb.processEndTag(t.asEndTag());
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    };
+
+    private void processDoctype(Token.Doctype doctype) {
+        String name = tb.settings.preserveTagCase() ? doctype.getName() : asciiLowerCase(doctype.getName());
+        DocumentType doctypeNode =</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+package org.jsoup.parser;
+
+import org.jsoup.helper.Validate;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Attributes;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.DocumentType;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.NodeInternals;
+import org.jsoup.nodes.Range;
+import org.jsoup.nodes.Token;
+import org.jsoup.nodes.TreeBuilder;
+import org.jsoup.nodes.TreeBuilderState;
+import org.jsoup.nodes.TreeBuilderState.Constants;
+import org.jsoup.nodes.TreeBuilderState.HtmlTreeBuilder;
+import org.jsoup.nodes.TreeBuilderState.HtmlTreeBuilderState;
+import org.jsoup.nodes.TreeBuilderState.InCell;
+import org.jsoup.nodes.TreeBuilderState.InTemplate;
+
+import java.util.ArrayList;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.internal.StringUtil.inSorted;
+import static org.jsoup.parser.HtmlTreeBuilder.isHtmlEl;
+import static org.jsoup.parser.HtmlTreeBuilder.isSpecial;
+import static org.jsoup.parser.HtmlTreeBuilderState.Constants.*;
+
+public enum HtmlTreeBuilderState {
+    Initial {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (isWhitespace(t)) {
+                return true; // ignore whitespace until we get the first content
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.processDoctype(t.asDoctype());
+                tb.transition(BeforeHtml);
+            } else {
+                tb.processOther(t);
+                tb.transition(BeforeHtml);
+            }
+            return true;
+        }
+    },
+    BeforeHtml {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+                tb.processStartTag(&quot;html&quot;);
+                tb.transition(BeforeHead);
+            } else if (t.isEndTag() &amp;&amp; inSorted(t.asEndTag().normalName(), BeforeHtmlToHead)) {
+                tb.processEndTag(t.asEndTag());
+                return tb.process(t);
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processOther(t);
+                return tb.process(t);
+            }
+            return true;
+        }
+    },
+    BeforeHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+                return InBody.process(t, tb);
+            } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;head&quot;)) {
+                tb.processStartTag(&quot;head&quot;);
+                tb.transition(InHead);
+            } else if (t.isEndTag() &amp;&amp; (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
+                tb.processStartTag(&quot;head&quot;);
+                return tb.process(t);
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processStartTag(&quot;head&quot;);
+                return tb.process(t);
+            }
+            return true;
+        }
+    },
+    InHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag() &amp;&amp; inSorted(t.asEndTag().normalName(), InHeadEmpty)) {
+                tb.processEndTag(t.asEndTag());
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    AfterHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag() &amp;&amp; inSorted(t.asEndTag().normalName(), AfterHeadBody)) {
+                tb.processEndTag(t.asEndTag());
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    InBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag()) {
+                tb.processEndTag(t.asEndTag());
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    InTable {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag()) {
+                tb.processEndTag(t.asEndTag());
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    InTemplate {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag()) {
+                tb.processEndTag(t.asEndTag());
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    AfterBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag() &amp;&amp; t.asEndTag().normalName().equals(&quot;html&quot;)) {
+                tb.processEndTag(t.asEndTag());
+                tb.transition(AfterAfterBody);
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    AfterFrameset {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag() &amp;&amp; t.asEndTag().normalName().equals(&quot;html&quot;)) {
+                tb.processEndTag(t.asEndTag());
+                tb.transition(AfterAfterFrameset);
+            } else if (t.isEndTag()) {
+                tb.error(this);
+                return false;
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    },
+    ForeignContent {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            if (t.isCharacter()) {
+                tb.processCharacter(t.asCharacter());
+            } else if (t.isComment()) {
+                tb.insertCommentNode(t.asComment());
+            } else if (t.isDoctype()) {
+                tb.error(this);
+                return false;
+            } else if (t.isStartTag()) {
+                tb.processStartTag(t.asStartTag());
+            } else if (t.isEndTag()) {
+                tb.processEndTag(t.asEndTag());
+            } else {
+                tb.processOther(t);
+            }
+            return true;
+        }
+    };
+
+    private void processDoctype(Token.Doctype doctype) {
+        String name = tb.settings.preserveTagCase() ? doctype.getName() : asciiLowerCase(doctype.getName());
+        DocumentType doctypeNode =</pre>
+</html>

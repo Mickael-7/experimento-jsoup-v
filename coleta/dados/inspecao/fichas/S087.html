@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S087</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S086.html>&larr; S086</a><a href=S088.html>S088 &rarr;</a></nav>
+<h1>Ficha S087</h1>
+<p><b>Método-alvo:</b> <code>Cleaner.createSafeElement(Element)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/safety/Cleaner.java</code>, linhas 188 a 235 na linha de base (commit b85c4ab2)<br><a href=classes/S087_integrada.html>Classe integrada completa</a> · <a href=classes/S087_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    private ElementMeta createSafeElement(Element sourceEl) {
+        Element dest = sourceEl.shallowClone(); // reuses tag, clones attributes and preserves any user data
+        String sourceTag = sourceEl.tagName();
+        Attributes destAttrs = dest.attributes();
+        dest.clearAttributes(); // clear all non-internal attributes, ready for safe copy
+
+        int numDiscarded = 0;
+        Attributes sourceAttrs = sourceEl.attributes();
+        for (Attribute sourceAttr : sourceAttrs) {
+            if (safelist.isSafeAttribute(sourceTag, sourceEl, sourceAttr)) { // will keep this attr
+                String key = sourceAttr.getKey();
+                String value = sourceAttr.getValue();
+
+                if (safelist.shouldAbsUrl(sourceTag, key)) { // configured to make absolute urls for this key (href)
+                    value = sourceEl.absUrl(key);
+                    if (value.isEmpty()) // could not be made abs; leave as-is to allow custom unknown protocols
+                        value = sourceAttr.getValue();
+                }
+                Range.AttributeRange range = sourceAttrs.sourceRange(key);
+                destAttrs.put(key, value);
+                NodeInternals.attributeRange(destAttrs, key, range);
+            } else
+                numDiscarded++;
+        }
+
+        Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceTag);
+        // special case for &lt;a href rel=nofollow&gt;, only apply to external links:
+        if (sourceEl.nameIs(&quot;a&quot;) &amp;&amp; enforcedAttrs.get(&quot;rel&quot;).equals(&quot;nofollow&quot;)) {
+            String href = sourceEl.absUrl(&quot;href&quot;);
+            if (!href.isEmpty()) {
+                try {
+                    URL baseUrl = new URL(sourceEl.baseUri());
+                    URL linkUrl = new URL(href);
+                    String baseHost = baseUrl.getHost();
+                    if (!baseHost.isEmpty() &amp;&amp; baseHost.equalsIgnoreCase(linkUrl.getHost())) // same site, so don&#x27;t set the nofollow
+                        enforcedAttrs.remove(&quot;rel&quot;);
+                } catch (MalformedURLException ignored) {}
+            }
+        }
+
+        // apply enforced attributes case-insensitively, so a preserved-case source attr is canonicalized to the enforced key
+        for (Attribute enforcedAttr : enforcedAttrs) {
+            destAttrs.removeIgnoreCase(enforcedAttr.getKey());
+            destAttrs.put(enforcedAttr.getKey(), enforcedAttr.getValue());
+        }
+        dest.attributes().addAll(destAttrs); // re-attach, if removed in clear
+        return new ElementMeta(dest, numDiscarded);
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    private ElementMeta createSafeElement(Element sourceEl) {
+    ElementMeta meta = new ElementMeta(sourceEl.shallowClone(), 0);
+    meta.el.clearAttributes(); // clear all non-internal attributes, ready for safe copy
+
+    Attributes sourceAttrs = sourceEl.attributes();
+    for (Attribute sourceAttr : sourceAttrs) {
+        if (safelist.isSafeAttribute(sourceEl.normalName(), sourceEl, sourceAttr)) { // will keep this attr
+            String key = sourceAttr.getKey();
+            String value = sourceAttr.getValue();
+
+            if (safelist.shouldAbsUrl(sourceEl.normalName(), key)) { // configured to make absolute urls for this key (href)
+                value = sourceEl.absUrl(key);
+                if (value.isEmpty()) // could not be made abs; leave as-is to allow custom unknown protocols
+                    value = sourceAttr.getValue();
+            }
+            Range.AttributeRange range = sourceAttrs.sourceRange(key);
+            meta.el.attributes().put(key, value);
+            NodeInternals.attributeRange(meta.el.attributes(), key, range);
+        } else
+            meta.numAttribsDiscarded++;
+    }
+
+    Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceEl.normalName());
+    // special case for &lt;a href rel=nofollow&gt;, only apply to external links:
+    if (sourceEl.nameIs(&quot;a&quot;) &amp;&amp; enforcedAttrs.get(&quot;rel&quot;).equals(&quot;nofollow&quot;)) {
+        String href = sourceEl.absUrl(&quot;href&quot;);
+        if (!href.isEmpty()) {
+            try {
+                URL baseUrl = new URL(sourceEl.baseUri());
+                URL linkUrl = new URL(href);
+                String baseHost = baseUrl.getHost();
+                if (!baseHost.isEmpty() &amp;&amp; baseHost.equalsIgnoreCase(linkUrl.getHost())) // same site, so don&#x27;t set the nofollow
+                    enforcedAttrs.remove(&quot;rel&quot;);
+            } catch (MalformedURLException ignored) {}
+        }
+    }
+
+    // apply enforced attributes case-insensitively, so a preserved-case source attr is canonicalized to the enforced key
+    for (Attribute enforcedAttr : enforcedAttrs) {
+        meta.el.attributes().removeIgnoreCase(enforcedAttr.getKey());
+        meta.el.attributes().put(enforcedAttr.getKey(), enforcedAttr.getValue());
+    }
+    meta.el.attributes().addAll(meta.el.attributes()); // re-attach, if removed in clear
+    return meta;
+}</pre>
+<h3>Método novo discardUnsafeElement(Element)</h3>
+<pre>    private int discardUnsafeElement(Element sourceEl) {
+    return safelist.isSafeTag(sourceEl.normalName()) ? 0 : 1;
+}</pre>
+<h3>Método novo discardUnsafeAttribute(Element)</h3>
+<pre>    private int discardUnsafeAttribute(Element sourceEl) {
+    Attributes sourceAttrs = sourceEl.attributes();
+    for (Attribute sourceAttr : sourceAttrs) {
+        if (!safelist.isSafeAttribute(sourceEl.normalName(), sourceEl, sourceAttr)) {
+            sourceAttrs.remove(sourceAttr.getKey());
+            return 1;
+        }
+    }
+    return 0;
+}</pre>
+<h3>Método novo discardEnforcedAttributes(Element)</h3>
+<pre>    private int discardEnforcedAttributes(Element sourceEl) {
+    Attributes enforcedAttrs = safelist.getEnforcedAttributes(sourceEl.normalName());
+    for (Attribute enforcedAttr : enforcedAttrs) {
+        sourceEl.attributes().removeIgnoreCase(enforcedAttr.getKey());
+    }
+    return enforcedAttrs.size();
+}</pre>
+<h3>Método novo discardAbsoluteUrls(Element)</h3>
+<pre>    private int discardAbsoluteUrls(Element sourceEl) {
+    Attributes sourceAttrs = sourceEl.attributes();
+    for (Attribute sourceAttr : sourceAttrs) {
+        if (safelist.shouldAbsUrl(sourceEl.normalName(), sourceAttr.getKey())) {
+            sourceAttrs.remove(sourceAttr.getKey());
+        }
+    }
+    return 0;
+}</pre>
+<h3>Método novo createSafeElementWithCopy(Element)</h3>
+<pre>    private ElementMeta createSafeElementWithCopy(Element sourceEl) {
+    ElementMeta meta = new ElementMeta(sourceEl.shallowClone(), 0);
+    meta.el.clearAttributes(); // clear all non-internal attributes, ready for safe copy
+
+    int numDiscarded = discardUnsafeElement(sourceEl) + discardUnsafeAttribute(sourceEl) + discardEnforcedAttributes(sourceEl) + discardAbsoluteUrls(sourceEl);
+
+    return new ElementMeta(meta.el, numDiscarded);
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to85__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to85__0"></td><td class="diff_header" id="from85_186">186</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to85_186">186</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_187">187</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_187">187</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_188">188</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;ElementMeta&nbsp;createSafeElement(Element&nbsp;sourceEl)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to85_188">188</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;ElementMeta&nbsp;createSafeElement(Element&nbsp;sourceEl)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to85__1">n</a></td><td class="diff_header" id="from85_189">189</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;dest&nbsp;=&nbsp;sourceEl.shallowClone();&nbsp;//&nbsp;reuses&nbsp;tag,&nbsp;clones&nbsp;attributes&nbsp;and&nbsp;preserves&nbsp;</span></td><td class="diff_next"><a href="#difflib_chg_to85__1">n</a></td><td class="diff_header" id="to85_189">189</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;ElementMeta&nbsp;meta&nbsp;=&nbsp;new&nbsp;ElementMeta(sourceEl.shallowClone(),&nbsp;0);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">any&nbsp;user&nbsp;data</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_190">190</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;sourceTag&nbsp;=&nbsp;sourceEl.tagName();</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to85__1"></td><td class="diff_header" id="from85_191">191</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;destAttrs&nbsp;=&nbsp;dest.attributes();</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_192">192</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">&nbsp;&nbsp;&nbsp;&nbsp;d</span>e<span class="diff_sub">s</span>t.clearAttributes();&nbsp;//&nbsp;clear&nbsp;all&nbsp;non-internal&nbsp;attributes,&nbsp;ready&nbsp;for&nbsp;safe&nbsp;copy</td><td class="diff_next"></td><td class="diff_header" id="to85_190">190</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">m</span>et<span class="diff_add">a.el</span>.clearAttributes();&nbsp;//&nbsp;clear&nbsp;all&nbsp;non-internal&nbsp;attributes,&nbsp;ready&nbsp;for&nbsp;safe&nbsp;copy</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_193">193</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_191">191</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to85__2">n</a></td><td class="diff_header" id="from85_194">194</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;numDiscarded&nbsp;=&nbsp;0;</span></td><td class="diff_next"><a href="#difflib_chg_to85__2">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_195">195</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;sourceAttrs&nbsp;=&nbsp;sourceEl.attributes();</td><td class="diff_next"></td><td class="diff_header" id="to85_192">192</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;sourceAttrs&nbsp;=&nbsp;sourceEl.attributes();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_196">196</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Attribute&nbsp;sourceAttr&nbsp;:&nbsp;sourceAttrs)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to85_193">193</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Attribute&nbsp;sourceAttr&nbsp;:&nbsp;sourceAttrs)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_197">197</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(safelist.isSafeAttribute(source<span class="diff_chg">T</span>a<span class="diff_chg">g</span>,&nbsp;sourceEl,&nbsp;sourceAttr))&nbsp;{&nbsp;//&nbsp;will&nbsp;keep&nbsp;this&nbsp;</td><td class="diff_next"></td><td class="diff_header" id="to85_194">194</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(safelist.isSafeAttribute(source<span class="diff_chg">El.norm</span>a<span class="diff_chg">lName()</span>,&nbsp;sourceEl,&nbsp;sourceAttr))&nbsp;{&nbsp;//&nbsp;will&nbsp;ke</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">attr</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">ep&nbsp;this&nbsp;attr</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to85__2"></td><td class="diff_header" id="from85_198">198</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;key&nbsp;=&nbsp;sourceAttr.getKey();</td><td class="diff_next"></td><td class="diff_header" id="to85_195">195</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;key&nbsp;=&nbsp;sourceAttr.getKey();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_199">199</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;value&nbsp;=&nbsp;sourceAttr.getValue();</td><td class="diff_next"></td><td class="diff_header" id="to85_196">196</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;value&nbsp;=&nbsp;sourceAttr.getValue();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_200">200</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_197">197</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to85__3">n</a></td><td class="diff_header" id="from85_201">201</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(safelist.shouldAbsUrl(source<span class="diff_chg">T</span>a<span class="diff_chg">g</span>,&nbsp;key))&nbsp;{&nbsp;//&nbsp;configured&nbsp;to&nbsp;make&nbsp;absolute&nbsp;url</td><td class="diff_next"><a href="#difflib_chg_to85__3">n</a></td><td class="diff_header" id="to85_198">198</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(safelist.shouldAbsUrl(source<span class="diff_chg">El.norm</span>a<span class="diff_chg">lName()</span>,&nbsp;key))&nbsp;{&nbsp;//&nbsp;configured&nbsp;to&nbsp;make&nbsp;abso</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">s&nbsp;for&nbsp;this&nbsp;key&nbsp;(href)</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">lute&nbsp;urls&nbsp;for&nbsp;this&nbsp;key&nbsp;(href)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_202">202</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value&nbsp;=&nbsp;sourceEl.absUrl(key);</td><td class="diff_next"></td><td class="diff_header" id="to85_199">199</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value&nbsp;=&nbsp;sourceEl.absUrl(key);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_203">203</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(value.isEmpty())&nbsp;//&nbsp;could&nbsp;not&nbsp;be&nbsp;made&nbsp;abs;&nbsp;leave&nbsp;as-is&nbsp;to&nbsp;allow&nbsp;custom&nbsp;</td><td class="diff_next"></td><td class="diff_header" id="to85_200">200</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(value.isEmpty())&nbsp;//&nbsp;could&nbsp;not&nbsp;be&nbsp;made&nbsp;abs;&nbsp;leave&nbsp;as-is&nbsp;to&nbsp;allow&nbsp;custom&nbsp;unkn</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">unknown&nbsp;protocols</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">own&nbsp;protocols</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_204">204</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value&nbsp;=&nbsp;sourceAttr.getValue();</td><td class="diff_next"></td><td class="diff_header" id="to85_201">201</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value&nbsp;=&nbsp;sourceAttr.getValue();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_205">205</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_206">206</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Range.AttributeRange&nbsp;range&nbsp;=&nbsp;sourceAttrs.sourceRange(key);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_207">207</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;destAttrs.put(key,&nbsp;value);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_208">208</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NodeInternals.attributeRange(destAttrs,&nbsp;key,&nbsp;range);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_209">209</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_210">210</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;numDiscarded++;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_211">211</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_212">212</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_213">213</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;enforcedAttrs&nbsp;=&nbsp;safelist.getEnforcedAttributes(sourceTag);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_214">214</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;special&nbsp;case&nbsp;for&nbsp;&lt;a&nbsp;href&nbsp;rel=nofollow&gt;,&nbsp;only&nbsp;apply&nbsp;to&nbsp;external&nbsp;links:</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_215">215</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(sourceEl.nameIs("a")&nbsp;&amp;&amp;&nbsp;enforcedAttrs.get("rel").equals("nofollow"))&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_216">216</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;href&nbsp;=&nbsp;sourceEl.absUrl("href");</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_217">217</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!href.isEmpty())&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_218">218</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_219">219</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;URL&nbsp;baseUrl&nbsp;=&nbsp;new&nbsp;URL(sourceEl.baseUri());</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_220">220</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;URL&nbsp;linkUrl&nbsp;=&nbsp;new&nbsp;URL(href);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_221">221</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;baseHost&nbsp;=&nbsp;baseUrl.getHost();</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_222">222</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!baseHost.isEmpty()&nbsp;&amp;&amp;&nbsp;baseHost.equalsIgnoreCase(linkUrl.getHost()))&nbsp;//</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">&nbsp;same&nbsp;site,&nbsp;so&nbsp;don't&nbsp;set&nbsp;the&nbsp;nofollow</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to85__3"></td><td class="diff_header" id="from85_223">223</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enforcedAttrs.remove("rel");</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_224">224</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;catch&nbsp;(MalformedURLException&nbsp;ignored)&nbsp;{}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_225">225</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to85_202">202</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to85__4">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to85__4">n</a></td><td class="diff_header" id="to85_203">203</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Range.AttributeRange&nbsp;range&nbsp;=&nbsp;sourceAttrs.sourceRange(key);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_204">204</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;meta.el.attributes().put(key,&nbsp;value);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_205">205</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NodeInternals.attributeRange(meta.el.attributes(),&nbsp;key,&nbsp;range);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_226">226</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to85_206">206</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<span class="diff_add">&nbsp;else</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to85__4"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_207">207</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;meta.numAttribsDiscarded++;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_208">208</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_227">227</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_209">209</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to85__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to85__top">t</a></td><td class="diff_header" id="to85_210">210</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;enforcedAttrs&nbsp;=&nbsp;safelist.getEnforcedAttributes(sourceEl.normalName());</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_211">211</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;special&nbsp;case&nbsp;for&nbsp;&lt;a&nbsp;href&nbsp;rel=nofollow&gt;,&nbsp;only&nbsp;apply&nbsp;to&nbsp;external&nbsp;links:</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_212">212</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(sourceEl.nameIs("a")&nbsp;&amp;&amp;&nbsp;enforcedAttrs.get("rel").equals("nofollow"))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_213">213</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;href&nbsp;=&nbsp;sourceEl.absUrl("href");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_214">214</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!href.isEmpty())&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_215">215</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_216">216</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;URL&nbsp;baseUrl&nbsp;=&nbsp;new&nbsp;URL(sourceEl.baseUri());</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_217">217</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;URL&nbsp;linkUrl&nbsp;=&nbsp;new&nbsp;URL(href);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_218">218</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;baseHost&nbsp;=&nbsp;baseUrl.getHost();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_219">219</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!baseHost.isEmpty()&nbsp;&amp;&amp;&nbsp;baseHost.equalsIgnoreCase(linkUrl.getHost()))&nbsp;//&nbsp;sam</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">e&nbsp;site,&nbsp;so&nbsp;don't&nbsp;set&nbsp;the&nbsp;nofollow</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_220">220</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;enforcedAttrs.remove("rel");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_221">221</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;catch&nbsp;(MalformedURLException&nbsp;ignored)&nbsp;{}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_222">222</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_223">223</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_224">224</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_228">228</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;apply&nbsp;enforced&nbsp;attributes&nbsp;case-insensitively,&nbsp;so&nbsp;a&nbsp;preserved-case&nbsp;source&nbsp;attr&nbsp;is&nbsp;can</td><td class="diff_next"></td><td class="diff_header" id="to85_225">225</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;apply&nbsp;enforced&nbsp;attributes&nbsp;case-insensitively,&nbsp;so&nbsp;a&nbsp;preserved-case&nbsp;source&nbsp;attr&nbsp;is&nbsp;canonic</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">onicalized&nbsp;to&nbsp;the&nbsp;enforced&nbsp;key</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">alized&nbsp;to&nbsp;the&nbsp;enforced&nbsp;key</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_229">229</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Attribute&nbsp;enforcedAttr&nbsp;:&nbsp;enforcedAttrs)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to85_226">226</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Attribute&nbsp;enforcedAttr&nbsp;:&nbsp;enforcedAttrs)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_230">230</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">&nbsp;&nbsp;&nbsp;&nbsp;d</span>e<span class="diff_sub">s</span>t<span class="diff_chg">A</span>ttrs.removeIgnoreCase(enforcedAttr.getKey());</td><td class="diff_next"></td><td class="diff_header" id="to85_227">227</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">m</span>et<span class="diff_chg">a.el.a</span>ttr<span class="diff_add">ibute</span>s<span class="diff_add">()</span>.removeIgnoreCase(enforcedAttr.getKey());</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_231">231</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">&nbsp;&nbsp;&nbsp;&nbsp;d</span>e<span class="diff_sub">s</span>t<span class="diff_chg">A</span>ttrs.put(enforcedAttr.getKey(),&nbsp;enforcedAttr.getValue());</td><td class="diff_next"></td><td class="diff_header" id="to85_228">228</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">m</span>et<span class="diff_chg">a.el.a</span>ttr<span class="diff_add">ibute</span>s<span class="diff_add">()</span>.put(enforcedAttr.getKey(),&nbsp;enforcedAttr.getValue());</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_232">232</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to85_229">229</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_233">233</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">&nbsp;&nbsp;&nbsp;&nbsp;d</span>e<span class="diff_sub">s</span>t.attributes().addAll(<span class="diff_chg">d</span>e<span class="diff_sub">s</span>t<span class="diff_chg">A</span>ttrs);&nbsp;//&nbsp;re-attach,&nbsp;if&nbsp;removed&nbsp;in&nbsp;clear</td><td class="diff_next"></td><td class="diff_header" id="to85_230">230</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">m</span>et<span class="diff_add">a.el</span>.attributes().addAll(<span class="diff_chg">m</span>et<span class="diff_chg">a.el.a</span>ttr<span class="diff_add">ibute</span>s<span class="diff_add">()</span>);&nbsp;//&nbsp;re-attach,&nbsp;if&nbsp;removed&nbsp;in&nbsp;clear</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_231">231</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;meta;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_232">232</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_233">233</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_234">234</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;int&nbsp;discardUnsafeElement(Element&nbsp;sourceEl)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_235">235</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;safelist.isSafeTag(sourceEl.normalName())&nbsp;?&nbsp;0&nbsp;:&nbsp;1;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_236">236</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_237">237</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_238">238</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;int&nbsp;discardUnsafeAttribute(Element&nbsp;sourceEl)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_239">239</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;sourceAttrs&nbsp;=&nbsp;sourceEl.attributes();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_240">240</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Attribute&nbsp;sourceAttr&nbsp;:&nbsp;sourceAttrs)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_241">241</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!safelist.isSafeAttribute(sourceEl.normalName(),&nbsp;sourceEl,&nbsp;sourceAttr))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_242">242</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sourceAttrs.remove(sourceAttr.getKey());</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_243">243</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;1;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_244">244</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_245">245</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_246">246</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;0;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_247">247</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_248">248</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_249">249</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;int&nbsp;discardEnforcedAttributes(Element&nbsp;sourceEl)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_250">250</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;enforcedAttrs&nbsp;=&nbsp;safelist.getEnforcedAttributes(sourceEl.normalName());</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_251">251</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Attribute&nbsp;enforcedAttr&nbsp;:&nbsp;enforcedAttrs)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_252">252</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sourceEl.attributes().removeIgnoreCase(enforcedAttr.getKey());</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_253">253</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_254">254</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;enforcedAttrs.size();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_255">255</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_256">256</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_257">257</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;int&nbsp;discardAbsoluteUrls(Element&nbsp;sourceEl)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_258">258</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;sourceAttrs&nbsp;=&nbsp;sourceEl.attributes();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_259">259</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(Attribute&nbsp;sourceAttr&nbsp;:&nbsp;sourceAttrs)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_260">260</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(safelist.shouldAbsUrl(sourceEl.normalName(),&nbsp;sourceAttr.getKey()))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_261">261</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sourceAttrs.remove(sourceAttr.getKey());</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_262">262</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_263">263</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_264">264</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;0;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_265">265</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_266">266</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_267">267</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;ElementMeta&nbsp;createSafeElementWithCopy(Element&nbsp;sourceEl)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_268">268</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;ElementMeta&nbsp;meta&nbsp;=&nbsp;new&nbsp;ElementMeta(sourceEl.shallowClone(),&nbsp;0);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_269">269</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;meta.el.clearAttributes();&nbsp;//&nbsp;clear&nbsp;all&nbsp;non-internal&nbsp;attributes,&nbsp;ready&nbsp;for&nbsp;safe&nbsp;copy</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_270">270</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_271">271</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;numDiscarded&nbsp;=&nbsp;discardUnsafeElement(sourceEl)&nbsp;+&nbsp;discardUnsafeAttribute(sourceEl)&nbsp;+&nbsp;disc</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">ardEnforcedAttributes(sourceEl)&nbsp;+&nbsp;discardAbsoluteUrls(sourceEl);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_272">272</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_234">234</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;new&nbsp;ElementMeta(<span class="diff_chg">d</span>e<span class="diff_sub">s</span>t,&nbsp;numDiscarded);</td><td class="diff_next"></td><td class="diff_header" id="to85_273">273</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;new&nbsp;ElementMeta(<span class="diff_chg">m</span>et<span class="diff_add">a.el</span>,&nbsp;numDiscarded);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_235">235</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to85_274">274</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_236">236</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to85_275">275</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_237">237</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;class&nbsp;ElementMeta&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to85_276">276</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;class&nbsp;ElementMeta&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from85_238">238</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;el;</td><td class="diff_next"></td><td class="diff_header" id="to85_277">277</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;el;</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>12</td><td>12</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>23</td><td>23</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>35</td><td>32</td><td>-3</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>30</td><td>41</td><td>+11</td></tr>
+<tr><td>Complexidade cognitiva</td><td>36</td><td>44</td><td>+8</td></tr>
+<tr><td>NCSS</td><td>95</td><td>117</td><td>+22</td></tr>
+<tr><td>Número de métodos</td><td>10</td><td>15</td><td>+5</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>2</td><td>2</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 5</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>discardUnsafeElement(Element)</td><td>2</td><td>1</td><td>2</td><td>-</td></tr>
+<tr><td>discardUnsafeAttribute(Element)</td><td>3</td><td>3</td><td>7</td><td>-</td></tr>
+<tr><td>discardEnforcedAttributes(Element)</td><td>2</td><td>1</td><td>5</td><td>-</td></tr>
+<tr><td>discardAbsoluteUrls(Element)</td><td>3</td><td>3</td><td>6</td><td>-</td></tr>
+<tr><td>createSafeElementWithCopy(Element)</td><td>1</td><td>0</td><td>5</td><td>-</td></tr>
+</table>
+</html>

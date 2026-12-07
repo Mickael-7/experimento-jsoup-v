@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S088</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S087.html>&larr; S087</a><a href=S089.html>S089 &rarr;</a></nav>
+<h1>Ficha S088</h1>
+<p><b>Método-alvo:</b> <code>Node.wrap(String)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/nodes/Node.java</code>, linhas 460 a 494 na linha de base (commit b85c4ab2)<br><a href=classes/S088_integrada.html>Classe integrada completa</a> · <a href=classes/S088_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    public Node wrap(String html) {
+        Validate.notEmpty(html);
+
+        // Parse context - parent (because wrapping), this, or null
+        Element context =
+            parentNode != null &amp;&amp; parentNode instanceof Element ? (Element) parentNode :
+                this instanceof Element ? (Element) this :
+                    null;
+        List&lt;Node&gt; wrapChildren = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());
+        Node wrapNode = wrapChildren.get(0);
+        if (!(wrapNode instanceof Element)) // nothing to wrap with; noop
+            return this;
+
+        Element wrap = (Element) wrapNode;
+        Element deepest = getDeepChild(wrap);
+        if (parentNode != null)
+            parentNode.replaceChild(this, wrap);
+        deepest.addChildren(this); // side effect of tricking wrapChildren to lose first
+
+        // remainder (unbalanced wrap, like &lt;div&gt;&lt;/div&gt;&lt;p&gt;&lt;/p&gt; -- The &lt;p&gt; is remainder
+        if (wrapChildren.size() &gt; 0) {
+            //noinspection ForLoopReplaceableByForEach (beacause it allocates an Iterator which is wasteful here)
+            for (int i = 0; i &lt; wrapChildren.size(); i++) {
+                Node remainder = wrapChildren.get(i);
+                // if no parent, this could be the wrap node, so skip
+                if (wrap == remainder)
+                    continue;
+
+                if (remainder.parentNode != null)
+                    remainder.parentNode.removeChild(remainder);
+                wrap.after(remainder);
+            }
+        }
+        return this;
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    public Node wrap(String html) {
+        Validate.notEmpty(html);
+
+        Element context = getContextElement();
+        List&lt;Node&gt; wrapChildren = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());
+        Node wrapNode = wrapChildren.get(0);
+        if (!(wrapNode instanceof Element)) // nothing to wrap with; noop
+            return this;
+
+        Element wrap = (Element) wrapNode;
+        Element deepest = getDeepChild(wrap);
+        Node parent = parentNode;
+
+        if (parent != null) {
+            parent.replaceChild(this, wrap);
+        }
+
+        deepest.addChildren(this); // side effect of tricking wrapChildren to lose first
+
+        // remainder (unbalanced wrap, like &lt;div&gt;&lt;/div&gt;&lt;p&gt;&lt;/p&gt; -- The &lt;p&gt; is remainder
+        if (wrapChildren.size() &gt; 0) {
+            for (int i = 0; i &lt; wrapChildren.size(); i++) {
+                Node remainder = wrapChildren.get(i);
+                if (remainder == wrap) continue;
+
+                if (remainder.parentNode != null) {
+                    remainder.parentNode.removeChild(remainder);
+                }
+                wrap.after(remainder);
+            }
+        }
+
+        return this;
+    }</pre>
+<h3>Método novo getContextElement()</h3>
+<pre>    private Element getContextElement() {
+        if (parentNode != null &amp;&amp; parentNode instanceof Element) {
+            return (Element) parentNode;
+        } else if (this instanceof Element) {
+            return (Element) this;
+        }
+        return null;
+    }</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to86__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to86__0"></td><td class="diff_header" id="from86_460">460</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;Node&nbsp;wrap(String&nbsp;html)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to86_460">460</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;public&nbsp;Node&nbsp;wrap(String&nbsp;html)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_461">461</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Validate.notEmpty(html);</td><td class="diff_next"></td><td class="diff_header" id="to86_461">461</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Validate.notEmpty(html);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_462">462</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_462">462</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to86__1">n</a></td><td class="diff_header" id="from86_463">463</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Parse&nbsp;context&nbsp;-&nbsp;parent&nbsp;(because&nbsp;wrapping),&nbsp;this,&nbsp;or&nbsp;null</span></td><td class="diff_next"><a href="#difflib_chg_to86__1">n</a></td><td class="diff_header" id="to86_463">463</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;context&nbsp;=&nbsp;getContextElement();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_464">464</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;context&nbsp;=</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_465">465</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parentNode&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;parentNode&nbsp;instanceof&nbsp;Element&nbsp;?&nbsp;(Element)&nbsp;parentNode&nbsp;:</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_466">466</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this&nbsp;instanceof&nbsp;Element&nbsp;?&nbsp;(Element)&nbsp;this&nbsp;:</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_467">467</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;null;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_468">468</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;List&lt;Node&gt;&nbsp;wrapChildren&nbsp;=&nbsp;NodeUtils.parser(this).parseFragmentInput(html,&nbsp;context,&nbsp;base</td><td class="diff_next"></td><td class="diff_header" id="to86_464">464</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;List&lt;Node&gt;&nbsp;wrapChildren&nbsp;=&nbsp;NodeUtils.parser(this).parseFragmentInput(html,&nbsp;context,&nbsp;base</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">Uri());</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">Uri());</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_469">469</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;wrapNode&nbsp;=&nbsp;wrapChildren.get(0);</td><td class="diff_next"></td><td class="diff_header" id="to86_465">465</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;wrapNode&nbsp;=&nbsp;wrapChildren.get(0);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_470">470</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!(wrapNode&nbsp;instanceof&nbsp;Element))&nbsp;//&nbsp;nothing&nbsp;to&nbsp;wrap&nbsp;with;&nbsp;noop</td><td class="diff_next"></td><td class="diff_header" id="to86_466">466</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!(wrapNode&nbsp;instanceof&nbsp;Element))&nbsp;//&nbsp;nothing&nbsp;to&nbsp;wrap&nbsp;with;&nbsp;noop</td></tr>
+        </tbody>        
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to86__1"></td><td class="diff_header" id="from86_472">472</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_468">468</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_473">473</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;wrap&nbsp;=&nbsp;(Element)&nbsp;wrapNode;</td><td class="diff_next"></td><td class="diff_header" id="to86_469">469</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;wrap&nbsp;=&nbsp;(Element)&nbsp;wrapNode;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_474">474</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;deepest&nbsp;=&nbsp;getDeepChild(wrap);</td><td class="diff_next"></td><td class="diff_header" id="to86_470">470</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;deepest&nbsp;=&nbsp;getDeepChild(wrap);</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to86__2">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to86__2">n</a></td><td class="diff_header" id="to86_471">471</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;parent&nbsp;=&nbsp;parentNode;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_472">472</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_475">475</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(parent<span class="diff_sub">Node</span>&nbsp;!=&nbsp;null)</td><td class="diff_next"></td><td class="diff_header" id="to86_473">473</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(parent&nbsp;!=&nbsp;null)<span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_476">476</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parent<span class="diff_sub">Node</span>.replaceChild(this,&nbsp;wrap);</td><td class="diff_next"></td><td class="diff_header" id="to86_474">474</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parent.replaceChild(this,&nbsp;wrap);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_475">475</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_476">476</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_477">477</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;deepest.addChildren(this);&nbsp;//&nbsp;side&nbsp;effect&nbsp;of&nbsp;tricking&nbsp;wrapChildren&nbsp;to&nbsp;lose&nbsp;first</td><td class="diff_next"></td><td class="diff_header" id="to86_477">477</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;deepest.addChildren(this);&nbsp;//&nbsp;side&nbsp;effect&nbsp;of&nbsp;tricking&nbsp;wrapChildren&nbsp;to&nbsp;lose&nbsp;first</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to86__2"></td><td class="diff_header" id="from86_478">478</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_478">478</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_479">479</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;remainder&nbsp;(unbalanced&nbsp;wrap,&nbsp;like&nbsp;&lt;div&gt;&lt;/div&gt;&lt;p&gt;&lt;/p&gt;&nbsp;--&nbsp;The&nbsp;&lt;p&gt;&nbsp;is&nbsp;remainder</td><td class="diff_next"></td><td class="diff_header" id="to86_479">479</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;remainder&nbsp;(unbalanced&nbsp;wrap,&nbsp;like&nbsp;&lt;div&gt;&lt;/div&gt;&lt;p&gt;&lt;/p&gt;&nbsp;--&nbsp;The&nbsp;&lt;p&gt;&nbsp;is&nbsp;remainder</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_480">480</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(wrapChildren.size()&nbsp;&gt;&nbsp;0)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to86_480">480</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(wrapChildren.size()&nbsp;&gt;&nbsp;0)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to86__3">n</a></td><td class="diff_header" id="from86_481">481</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//noinspection&nbsp;ForLoopReplaceableByForEach&nbsp;(beacause&nbsp;it&nbsp;allocates&nbsp;an&nbsp;Iterator&nbsp;which</span></td><td class="diff_next"><a href="#difflib_chg_to86__3">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to86__3"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">&nbsp;is&nbsp;wasteful&nbsp;here)</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_482">482</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;wrapChildren.size();&nbsp;i++)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to86_481">481</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;wrapChildren.size();&nbsp;i++)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_483">483</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;remainder&nbsp;=&nbsp;wrapChildren.get(i);</td><td class="diff_next"></td><td class="diff_header" id="to86_482">482</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;remainder&nbsp;=&nbsp;wrapChildren.get(i);</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to86__4">n</a></td><td class="diff_header" id="from86_484">484</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;if&nbsp;no&nbsp;parent,&nbsp;this&nbsp;could&nbsp;be&nbsp;the&nbsp;wrap&nbsp;node,&nbsp;so&nbsp;skip</span></td><td class="diff_next"><a href="#difflib_chg_to86__4">n</a></td><td class="diff_header" id="to86_483">483</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(remainder&nbsp;==&nbsp;wrap)&nbsp;continue;</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to86__4"></td><td class="diff_header" id="from86_485">485</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(wrap&nbsp;==&nbsp;remainder)</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_486">486</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;continue;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to86__5"></td><td class="diff_header" id="from86_487">487</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_484">484</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to86__5">n</a></td><td class="diff_header" id="from86_488">488</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(remainder.parentNode&nbsp;!=&nbsp;null)</td><td class="diff_next"><a href="#difflib_chg_to86__5">n</a></td><td class="diff_header" id="to86_485">485</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(remainder.parentNode&nbsp;!=&nbsp;null)<span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_489">489</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;remainder.parentNode.removeChild(remainder);</td><td class="diff_next"></td><td class="diff_header" id="to86_486">486</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;remainder.parentNode.removeChild(remainder);</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to86__6">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to86__6">n</a></td><td class="diff_header" id="to86_487">487</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to86__6"></td><td class="diff_header" id="from86_490">490</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;wrap.after(remainder);</td><td class="diff_next"></td><td class="diff_header" id="to86_488">488</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;wrap.after(remainder);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_491">491</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to86_489">489</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to86__7"></td><td class="diff_header" id="from86_492">492</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to86_490">490</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to86__7">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to86__7">n</a></td><td class="diff_header" id="to86_491">491</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_493">493</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;this;</td><td class="diff_next"></td><td class="diff_header" id="to86_492">492</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;this;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to86__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to86__top">t</a></td><td class="diff_header" id="to86_493">493</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_494">494</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_495">495</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;Element&nbsp;getContextElement()&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_496">496</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(parentNode&nbsp;!=&nbsp;null&nbsp;&amp;&amp;&nbsp;parentNode&nbsp;instanceof&nbsp;Element)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_497">497</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;(Element)&nbsp;parentNode;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_498">498</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(this&nbsp;instanceof&nbsp;Element)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_499">499</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;(Element)&nbsp;this;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_500">500</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_501">501</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;null;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_494">494</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to86_502">502</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_495">495</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to86_503">503</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from86_496">496</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to86_504">504</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>10</td><td>7</td><td>-3</td></tr>
+<tr><td>Complexidade cognitiva</td><td>15</td><td>11</td><td>-4</td></tr>
+<tr><td>NCSS</td><td>21</td><td>22</td><td>+1</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>166</td><td>167</td><td>+1</td></tr>
+<tr><td>Complexidade cognitiva</td><td>115</td><td>114</td><td>-1</td></tr>
+<tr><td>NCSS</td><td>410</td><td>418</td><td>+8</td></tr>
+<tr><td>Número de métodos</td><td>83</td><td>84</td><td>+1</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>5</td><td>3</td><td>-2</td></tr>
+</table>
+<p>Métodos criados: 1</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>getContextElement()</td><td>4</td><td>3</td><td>7</td><td>-</td></tr>
+</table>
+</html>

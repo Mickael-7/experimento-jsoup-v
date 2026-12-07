@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S028</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S027.html>&larr; S027</a><a href=S029.html>S029 &rarr;</a></nav>
+<h1>Ficha S028</h1>
+<p><b>Método-alvo:</b> <code>QueryParser.parsePseudoSelector()</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/select/QueryParser.java</code>, linhas 281 a 350 na linha de base (commit b85c4ab2)<br><a href=classes/S028_integrada.html>Classe integrada completa</a> · <a href=classes/S028_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    private Evaluator parsePseudoSelector() {
+        final String pseudo = tq.consumeCssIdentifier();
+        switch (pseudo) {
+            case &quot;lt&quot;:
+                return new Evaluator.IndexLessThan(consumeIndex());
+            case &quot;gt&quot;:
+                return new Evaluator.IndexGreaterThan(consumeIndex());
+            case &quot;eq&quot;:
+                return new Evaluator.IndexEquals(consumeIndex());
+            case &quot;has&quot;:
+                return has();
+            case &quot;is&quot;:
+                return is();
+            case &quot;contains&quot;:
+                return contains(false);
+            case &quot;containsOwn&quot;:
+                return contains(true);
+            case &quot;containsWholeText&quot;:
+                return containsWholeText(false);
+            case &quot;containsWholeOwnText&quot;:
+                return containsWholeText(true);
+            case &quot;containsData&quot;:
+                return containsData();
+            case &quot;matches&quot;:
+                return matches(false);
+            case &quot;matchesAttr&quot;:
+                return matchesAttr();
+            case &quot;matchesOwn&quot;:
+                return matches(true);
+            case &quot;matchesWholeText&quot;:
+                return matchesWholeText(false);
+            case &quot;matchesWholeOwnText&quot;:
+                return matchesWholeText(true);
+            case &quot;not&quot;:
+                return not();
+            case &quot;nth-child&quot;:
+                return cssNthChild(false, false);
+            case &quot;nth-last-child&quot;:
+                return cssNthChild(true, false);
+            case &quot;nth-of-type&quot;:
+                return cssNthChild(false, true);
+            case &quot;nth-last-of-type&quot;:
+                return cssNthChild(true, true);
+            case &quot;first-child&quot;:
+                return new Evaluator.IsFirstChild();
+            case &quot;last-child&quot;:
+                return new Evaluator.IsLastChild();
+            case &quot;first-of-type&quot;:
+                return new Evaluator.IsFirstOfType();
+            case &quot;last-of-type&quot;:
+                return new Evaluator.IsLastOfType();
+            case &quot;only-child&quot;:
+                return new Evaluator.IsOnlyChild();
+            case &quot;only-of-type&quot;:
+                return new Evaluator.IsOnlyOfType();
+            case &quot;empty&quot;:
+                return new Evaluator.IsEmpty();
+            case &quot;blank&quot;:
+                return new NodeEvaluator.BlankValue();
+            case &quot;scope&quot;:
+                return new Evaluator.IsScope();
+            case &quot;root&quot;:
+                return new Evaluator.IsRoot();
+            case &quot;matchText&quot;: {
+                throw new Selector.SelectorParseException(&quot;:matchText is no longer supported. Use Element#selectNodes(String, Class) with selector ::text and class TextNode instead.&quot;); // todo remove this in 1.25.1
+            }
+            default:
+                throw new Selector.SelectorParseException(&quot;Could not parse query &#x27;%s&#x27;: unexpected token at &#x27;%s&#x27;&quot;, query, tq.remainder());
+        }
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<p class=aviso>Sem alteração em relação ao original.</p>
+<h3>Método-alvo refatorado</h3>
+<pre>    private Evaluator parsePseudoSelector() {
+        final String pseudo = tq.consumeCssIdentifier();
+        switch (pseudo) {
+            case &quot;lt&quot;:
+                return new Evaluator.IndexLessThan(consumeIndex());
+            case &quot;gt&quot;:
+                return new Evaluator.IndexGreaterThan(consumeIndex());
+            case &quot;eq&quot;:
+                return new Evaluator.IndexEquals(consumeIndex());
+            case &quot;has&quot;:
+                return has();
+            case &quot;is&quot;:
+                return is();
+            case &quot;contains&quot;:
+                return contains(false);
+            case &quot;containsOwn&quot;:
+                return contains(true);
+            case &quot;containsWholeText&quot;:
+                return containsWholeText(false);
+            case &quot;containsWholeOwnText&quot;:
+                return containsWholeText(true);
+            case &quot;containsData&quot;:
+                return containsData();
+            case &quot;matches&quot;:
+                return matches(false);
+            case &quot;matchesAttr&quot;:
+                return matchesAttr();
+            case &quot;matchesOwn&quot;:
+                return matches(true);
+            case &quot;matchesWholeText&quot;:
+                return matchesWholeText(false);
+            case &quot;matchesWholeOwnText&quot;:
+                return matchesWholeText(true);
+            case &quot;not&quot;:
+                return not();
+            case &quot;nth-child&quot;:
+                return cssNthChild(false, false);
+            case &quot;nth-last-child&quot;:
+                return cssNthChild(true, false);
+            case &quot;nth-of-type&quot;:
+                return cssNthChild(false, true);
+            case &quot;nth-last-of-type&quot;:
+                return cssNthChild(true, true);
+            case &quot;first-child&quot;:
+                return new Evaluator.IsFirstChild();
+            case &quot;last-child&quot;:
+                return new Evaluator.IsLastChild();
+            case &quot;first-of-type&quot;:
+                return new Evaluator.IsFirstOfType();
+            case &quot;last-of-type&quot;:
+                return new Evaluator.IsLastOfType();
+            case &quot;only-child&quot;:
+                return new Evaluator.IsOnlyChild();
+            case &quot;only-of-type&quot;:
+                return new Evaluator.IsOnlyOfType();
+            case &quot;empty&quot;:
+                return new Evaluator.IsEmpty();
+            case &quot;blank&quot;:
+                return new NodeEvaluator.BlankValue();
+            case &quot;scope&quot;:
+                return new Evaluator.IsScope();
+            case &quot;root&quot;:
+                return new Evaluator.IsRoot();
+            case &quot;matchText&quot;: {
+                throw new Selector.SelectorParseException(&quot;:matchText is no longer supported. Use Element#selectNodes(String, Class) with selector ::text and class TextNode instead.&quot;); // todo remove this in 1.25.1
+            }
+            default:
+                throw new Selector.SelectorParseException(&quot;Could not parse query &#x27;%s&#x27;: unexpected token at &#x27;%s&#x27;&quot;, query, tq.remainder());
+        }
+    }</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+<p class=aviso>A classe integrada é idêntica à original: a resposta não alterou o código.</p>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>34</td><td>34</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>1</td><td>1</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>67</td><td>67</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>211</td><td>211</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>159</td><td>159</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>508</td><td>508</td><td>+0</td></tr>
+<tr><td>Número de métodos</td><td>52</td><td>52</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>9</td><td>9</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

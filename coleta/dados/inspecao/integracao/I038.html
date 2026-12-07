@@ -1,0 +1,676 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I038</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I037.html>&larr; I037</a><a href=I039.html>I039 &rarr;</a></nav>
+<h1>Conferência da integração: I038</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|TokeniserState.AfterAttributeValue_quoted.read@810|especifico|r2</code><br><b>Método-alvo:</b> <code>TokeniserState.AfterAttributeValue_quoted.read(Tokeniser,CharacterReader)</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>12750</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>172</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>// Extrair Função: readCharRef
+private void readCharRef(Tokeniser t, TokeniserState advance) {
+    int[] c = t.consumeCharacterReference(null, false, false);
+    if (c == null)
+        t.emit(&#x27;&amp;&#x27;);
+    else
+        t.emit(c);
+    t.transition(advance);
+}
+
+// Extrair Função: readRawData
+private void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {
+    switch (r.current()) {
+        case &#x27;&lt;&#x27;:
+            t.advanceTransition(advance);
+            break;
+        case nullChar:
+            t.error(current);
+            r.advance();
+            t.emit(replacementChar);
+            break;
+        case eof:
+            t.emit(new Token.EOF());
+            break;
+        default:
+            String data = r.consumeRawData();
+            t.emit(data);
+            break;
+    }
+}
+
+// Extrair Função: readEndTag
+private void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {
+    if (r.matchesAsciiAlpha()) {
+        t.createTagPending(false);
+        t.transition(endTagNameState);
+    } else {
+        t.emit(&quot;&lt;/&quot;);
+        t.transition(textState);
+    }
+}
+
+// Extrair Função: readDoctypeInternalSubset
+private void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {
+    final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;
+    byte context = None;
+    TokenData subset = t.doctypePending.internalSubset;
+
+    while (true) {
+        char c = r.consume();
+        switch (c) {
+            case &#x27;\&#x27;&#x27;:
+                subset.append(c);
+                if  (context == None) context = SingleQuote;
+                else if (context == SingleQuote) context = None;
+                break;
+            case &#x27;&quot;&#x27;:
+                subset.append(c);
+                if (context == None) context = DoubleQuote;
+                else if (context == DoubleQuote) context = None;
+                break;
+            case &#x27;&lt;&#x27;:
+                subset.append(c);
+                if (context == None) {
+                    if (r.matchConsume(&quot;!--&quot;)) {
+                        subset.append(&quot;!--&quot;);
+                        context = Comment;
+                    } else if (r.matchConsume(&quot;?&quot;)) {
+                        subset.append(&#x27;?&#x27;);
+                        context = ProcessingInstruction;
+                    }
+                }
+                break;
+            case &#x27;-&#x27;:
+                subset.append(c);
+                if (context == Comment &amp;&amp; r.matchConsume(&quot;-&gt;&quot;)) {
+                    subset.append(&quot;-&gt;&quot;);
+                    context = None;
+                }
+                break;
+            case &#x27;?&#x27;:
+                subset.append(c);
+                if (context == ProcessingInstruction &amp;&amp; r.matches(&#x27;&gt;&#x27;)) {
+                    r.advance();
+                    subset.append(&#x27;&gt;&#x27;);
+                    context = None;
+                }
+                break;
+            case &#x27;]&#x27;:
+                if (context == None) {
+                    String ws = r.consumeMatching(StringUtil::isWhitespace);
+                    if (r.matches(&#x27;&gt;&#x27;)) {
+                        r.advance();
+                        t.emitDoctypePending();
+                        t.transition(Data);
+                        return;
+                    }
+                    subset.append(c);
+                    subset.append(ws);
+                    break;
+                }
+                subset.append(c);
+                break;
+            case nullChar:
+                t.error(current);
+                subset.append(replacementChar);
+                break;
+            case eof:
+                t.eofError(current);
+                t.emitDoctypePending();
+                t.transition(Data);
+                return;
+            default:
+                subset.append(c);
+                break;
+        }
+    }
+}
+
+// Decompor Condicional: readCharRef
+private void readCharRef(Tokeniser t, TokeniserState advance) {
+    int[] c = t.consumeCharacterReference(null, false, false);
+    if (c != null) {
+        t.emit(c);
+        t.transition(advance);
+    } else {
+        t.emit(&#x27;&amp;&#x27;);
+    }
+}
+
+// Decompor Condicional: readRawData
+private void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {
+    char c = r.current();
+    switch (c) {
+        case &#x27;&lt;&#x27;:
+            t.advanceTransition(advance);
+            break;
+        case nullChar:
+            t.error(current);
+            r.advance();
+            t.emit(replacementChar);
+            break;
+        case eof:
+            t.emit(new Token.EOF());
+            break;
+        default:
+            String data = r.consumeRawData();
+            t.emit(data);
+            break;
+    }
+}
+
+// Decompor Condicional: readEndTag
+private void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {
+    char c = r.current();
+    if (c == &#x27;&lt;&#x27;) {
+        t.emit(&quot;&lt;/&quot;);
+        t.transition(textState);
+    } else if (r.matchesAsciiAlpha()) {
+        t.createTagPending(false);
+        t.transition(endTagNameState);
+    }
+}
+
+// Decompor Condicional: readDoctypeInternalSubset
+private void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {
+    char c = r.current();
+    final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;
+    byte context = None;
+    TokenData subset = t.doctypePending.internalSubset;
+
+    switch (c) {
+        case &#x27;\&#x27;&#x27;:
+            subset.append(c);
+            context = SingleQuote;
+            break;
+        case &#x27;&quot;&#x27;:
+            subset.append(c);
+            context = DoubleQuote;
+            break;
+        case &#x27;&lt;&#x27;:
+            subset.append(c);
+            if (r.matchConsume(&quot;!--&quot;)) {
+                subset.append(&quot;!--&quot;);
+                context = Comment;
+            } else if (r.matchConsume(&quot;?&quot;)) {
+                subset.append(&#x27;?&#x27;);
+                context = ProcessingInstruction;
+            }
+            break;
+        case &#x27;-&#x27;:
+            subset.append(c);
+            if (context == Comment &amp;&amp; r.matchConsume(&quot;-&gt;&quot;)) {
+                subset.append(&quot;-&gt;&quot;);
+                context = None;
+            }
+            break;
+        case &#x27;?&#x27;:
+            subset.append(c);
+            if (context == ProcessingInstruction &amp;&amp; r.matches(&#x27;&gt;&#x27;)) {
+                r.advance();
+                subset.append(&#x27;&gt;&#x27;);
+                context = None;
+            }
+            break;
+        case &#x27;]&#x27;:
+            if (context == None) {
+                String ws = r.consumeMatching(StringUtil::isWhitespace);
+                if (r.matches(&#x27;&gt;&#x27;)) {
+                    r.advance();
+                    t.emitDoctypePending();
+                    t.transition(Data);
+                    return;
+                }
+                subset.append(c);
+                subset.append(ws);
+                break;
+            }
+            subset.append(c);
+            break;
+        case nullChar:
+            t.error(current);
+            subset.append(replacementChar);
+            break;
+        case eof:
+            t.eofError(current);
+            t.emitDoctypePending();
+            t.transition(Data);
+            return;
+        default:
+            subset.append(c);
+            break;
+    }
+}
+
+// Decompor Condicional: readCharRef
+private void readCharRef(Tokeniser t, TokeniserState advance) {
+    int[] c = t.consumeCharacterReference(null, false, false);
+    if (c != null) {
+        t.emit(c);
+        t.transition(advance);
+    } else {
+        t.emit(&#x27;&amp;&#x27;);
+    }
+}
+
+// Decompor Condicional: readRawData
+private void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {
+    char c = r.current();
+    switch (c) {
+        case &#x27;&lt;&#x27;:
+            t.advanceTransition(advance);
+            break;
+        case nullChar:
+            t.error(current);
+            r.advance();
+            t.emit(replacementChar);
+            break;
+        case eof:
+            t.emit(new Token.EOF());
+            break;
+        default:
+            String data = r.consumeRawData();
+            t.emit(data);
+            break;
+    }
+}
+
+// Decompor Condicional: readEndTag
+private void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {
+    char c = r.current();
+    if (c == &#x27;&lt;&#x27;) {
+        t.emit(&quot;&lt;/&quot;);
+        t.transition(textState);
+    } else if (r.matchesAsciiAlpha()) {
+        t.createTagPending(false);
+        t.transition(endTagNameState);
+    }
+}
+
+// Decompor Condicional: readDoctypeInternalSubset
+private void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {
+    char c = r.current();
+    final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;
+    byte context = None;
+    TokenData subset = t.doctypePending.internalSubset;
+
+    switch (c) {
+        case &#x27;\&#x27;&#x27;:
+            subset.append(c);
+            context = SingleQuote;
+            break;
+        case &#x27;&quot;&#x27;:
+            subset.append(c);
+            context = DoubleQuote;
+            break;
+        case &#x27;&lt;&#x27;:
+            subset.append(c);
+            if (r.matchConsume(&quot;!--&quot;)) {
+                subset.append(&quot;!--&quot;);
+                context = Comment;
+            } else if (r.matchConsume(&quot;?&quot;)) {
+                subset.append(&#x27;?&#x27;);
+                context = ProcessingInstruction;
+            }
+            break;
+        case &#x27;-&#x27;:
+            subset.append(c);
+            if (context == Comment &amp;&amp; r.matchConsume(&quot;-&gt;&quot;)) {
+                subset.append(&quot;-&gt;&quot;);
+                context = None;
+            }
+            break;
+        case &#x27;?&#x27;:
+            subset.append(c);
+            if (context == ProcessingInstruction &amp;&amp; r.matches(&#x27;&gt;&#x27;)) {
+                r.advance();
+                subset.append(&#x27;&gt;&#x27;);
+                context = None;
+            }
+            break;
+        case &#x27;]&#x27;:
+            if (context == None) {
+                String ws = r.consumeMatching(StringUtil::isWhitespace);
+                if (</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>Aqui está o código refatorado com Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda:
+
+```java
+// Extrair Função: readCharRef
+private void readCharRef(Tokeniser t, TokeniserState advance) {
+    int[] c = t.consumeCharacterReference(null, false, false);
+    if (c == null)
+        t.emit(&#x27;&amp;&#x27;);
+    else
+        t.emit(c);
+    t.transition(advance);
+}
+
+// Extrair Função: readRawData
+private void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {
+    switch (r.current()) {
+        case &#x27;&lt;&#x27;:
+            t.advanceTransition(advance);
+            break;
+        case nullChar:
+            t.error(current);
+            r.advance();
+            t.emit(replacementChar);
+            break;
+        case eof:
+            t.emit(new Token.EOF());
+            break;
+        default:
+            String data = r.consumeRawData();
+            t.emit(data);
+            break;
+    }
+}
+
+// Extrair Função: readEndTag
+private void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {
+    if (r.matchesAsciiAlpha()) {
+        t.createTagPending(false);
+        t.transition(endTagNameState);
+    } else {
+        t.emit(&quot;&lt;/&quot;);
+        t.transition(textState);
+    }
+}
+
+// Extrair Função: readDoctypeInternalSubset
+private void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {
+    final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;
+    byte context = None;
+    TokenData subset = t.doctypePending.internalSubset;
+
+    while (true) {
+        char c = r.consume();
+        switch (c) {
+            case &#x27;\&#x27;&#x27;:
+                subset.append(c);
+                if  (context == None) context = SingleQuote;
+                else if (context == SingleQuote) context = None;
+                break;
+            case &#x27;&quot;&#x27;:
+                subset.append(c);
+                if (context == None) context = DoubleQuote;
+                else if (context == DoubleQuote) context = None;
+                break;
+            case &#x27;&lt;&#x27;:
+                subset.append(c);
+                if (context == None) {
+                    if (r.matchConsume(&quot;!--&quot;)) {
+                        subset.append(&quot;!--&quot;);
+                        context = Comment;
+                    } else if (r.matchConsume(&quot;?&quot;)) {
+                        subset.append(&#x27;?&#x27;);
+                        context = ProcessingInstruction;
+                    }
+                }
+                break;
+            case &#x27;-&#x27;:
+                subset.append(c);
+                if (context == Comment &amp;&amp; r.matchConsume(&quot;-&gt;&quot;)) {
+                    subset.append(&quot;-&gt;&quot;);
+                    context = None;
+                }
+                break;
+            case &#x27;?&#x27;:
+                subset.append(c);
+                if (context == ProcessingInstruction &amp;&amp; r.matches(&#x27;&gt;&#x27;)) {
+                    r.advance();
+                    subset.append(&#x27;&gt;&#x27;);
+                    context = None;
+                }
+                break;
+            case &#x27;]&#x27;:
+                if (context == None) {
+                    String ws = r.consumeMatching(StringUtil::isWhitespace);
+                    if (r.matches(&#x27;&gt;&#x27;)) {
+                        r.advance();
+                        t.emitDoctypePending();
+                        t.transition(Data);
+                        return;
+                    }
+                    subset.append(c);
+                    subset.append(ws);
+                    break;
+                }
+                subset.append(c);
+                break;
+            case nullChar:
+                t.error(current);
+                subset.append(replacementChar);
+                break;
+            case eof:
+                t.eofError(current);
+                t.emitDoctypePending();
+                t.transition(Data);
+                return;
+            default:
+                subset.append(c);
+                break;
+        }
+    }
+}
+
+// Decompor Condicional: readCharRef
+private void readCharRef(Tokeniser t, TokeniserState advance) {
+    int[] c = t.consumeCharacterReference(null, false, false);
+    if (c != null) {
+        t.emit(c);
+        t.transition(advance);
+    } else {
+        t.emit(&#x27;&amp;&#x27;);
+    }
+}
+
+// Decompor Condicional: readRawData
+private void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {
+    char c = r.current();
+    switch (c) {
+        case &#x27;&lt;&#x27;:
+            t.advanceTransition(advance);
+            break;
+        case nullChar:
+            t.error(current);
+            r.advance();
+            t.emit(replacementChar);
+            break;
+        case eof:
+            t.emit(new Token.EOF());
+            break;
+        default:
+            String data = r.consumeRawData();
+            t.emit(data);
+            break;
+    }
+}
+
+// Decompor Condicional: readEndTag
+private void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {
+    char c = r.current();
+    if (c == &#x27;&lt;&#x27;) {
+        t.emit(&quot;&lt;/&quot;);
+        t.transition(textState);
+    } else if (r.matchesAsciiAlpha()) {
+        t.createTagPending(false);
+        t.transition(endTagNameState);
+    }
+}
+
+// Decompor Condicional: readDoctypeInternalSubset
+private void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {
+    char c = r.current();
+    final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;
+    byte context = None;
+    TokenData subset = t.doctypePending.internalSubset;
+
+    switch (c) {
+        case &#x27;\&#x27;&#x27;:
+            subset.append(c);
+            context = SingleQuote;
+            break;
+        case &#x27;&quot;&#x27;:
+            subset.append(c);
+            context = DoubleQuote;
+            break;
+        case &#x27;&lt;&#x27;:
+            subset.append(c);
+            if (r.matchConsume(&quot;!--&quot;)) {
+                subset.append(&quot;!--&quot;);
+                context = Comment;
+            } else if (r.matchConsume(&quot;?&quot;)) {
+                subset.append(&#x27;?&#x27;);
+                context = ProcessingInstruction;
+            }
+            break;
+        case &#x27;-&#x27;:
+            subset.append(c);
+            if (context == Comment &amp;&amp; r.matchConsume(&quot;-&gt;&quot;)) {
+                subset.append(&quot;-&gt;&quot;);
+                context = None;
+            }
+            break;
+        case &#x27;?&#x27;:
+            subset.append(c);
+            if (context == ProcessingInstruction &amp;&amp; r.matches(&#x27;&gt;&#x27;)) {
+                r.advance();
+                subset.append(&#x27;&gt;&#x27;);
+                context = None;
+            }
+            break;
+        case &#x27;]&#x27;:
+            if (context == None) {
+                String ws = r.consumeMatching(StringUtil::isWhitespace);
+                if (r.matches(&#x27;&gt;&#x27;)) {
+                    r.advance();
+                    t.emitDoctypePending();
+                    t.transition(Data);
+                    return;
+                }
+                subset.append(c);
+                subset.append(ws);
+                break;
+            }
+            subset.append(c);
+            break;
+        case nullChar:
+            t.error(current);
+            subset.append(replacementChar);
+            break;
+        case eof:
+            t.eofError(current);
+            t.emitDoctypePending();
+            t.transition(Data);
+            return;
+        default:
+            subset.append(c);
+            break;
+    }
+}
+
+// Decompor Condicional: readCharRef
+private void readCharRef(Tokeniser t, TokeniserState advance) {
+    int[] c = t.consumeCharacterReference(null, false, false);
+    if (c != null) {
+        t.emit(c);
+        t.transition(advance);
+    } else {
+        t.emit(&#x27;&amp;&#x27;);
+    }
+}
+
+// Decompor Condicional: readRawData
+private void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {
+    char c = r.current();
+    switch (c) {
+        case &#x27;&lt;&#x27;:
+            t.advanceTransition(advance);
+            break;
+        case nullChar:
+            t.error(current);
+            r.advance();
+            t.emit(replacementChar);
+            break;
+        case eof:
+            t.emit(new Token.EOF());
+            break;
+        default:
+            String data = r.consumeRawData();
+            t.emit(data);
+            break;
+    }
+}
+
+// Decompor Condicional: readEndTag
+private void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {
+    char c = r.current();
+    if (c == &#x27;&lt;&#x27;) {
+        t.emit(&quot;&lt;/&quot;);
+        t.transition(textState);
+    } else if (r.matchesAsciiAlpha()) {
+        t.createTagPending(false);
+        t.transition(endTagNameState);
+    }
+}
+
+// Decompor Condicional: readDoctypeInternalSubset
+private void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {
+    char c = r.current();
+    final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;
+    byte context = None;
+    TokenData subset = t.doctypePending.internalSubset;
+
+    switch (c) {
+        case &#x27;\&#x27;&#x27;:
+            subset.append(c);
+            context = SingleQuote;
+            break;
+        case &#x27;&quot;&#x27;:
+            subset.append(c);
+            context = DoubleQuote;
+            break;
+        case &#x27;&lt;&#x27;:
+            subset.append(c);
+            if (r.matchConsume(&quot;!--&quot;)) {
+                subset.append(&quot;!--&quot;);
+                context = Comment;
+            } else if (r.matchConsume(&quot;?&quot;)) {
+                subset.append(&#x27;?&#x27;);
+                context = ProcessingInstruction;
+            }
+            break;
+        case &#x27;-&#x27;:
+            subset.append(c);
+            if (context == Comment &amp;&amp; r.matchConsume(&quot;-&gt;&quot;)) {
+                subset.append(&quot;-&gt;&quot;);
+                context = None;
+            }
+            break;
+        case &#x27;?&#x27;:
+            subset.append(c);
+            if (context == ProcessingInstruction &amp;&amp; r.matches(&#x27;&gt;&#x27;)) {
+                r.advance();
+                subset.append(&#x27;&gt;&#x27;);
+                context = None;
+            }
+            break;
+        case &#x27;]&#x27;:
+            if (context == None) {
+                String ws = r.consumeMatching(StringUtil::isWhitespace);
+                if (</pre>
+</html>

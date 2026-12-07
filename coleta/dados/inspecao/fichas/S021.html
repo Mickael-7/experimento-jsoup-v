@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S021</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S020.html>&larr; S020</a><a href=S022.html>S022 &rarr;</a></nav>
+<h1>Ficha S021</h1>
+<p><b>Método-alvo:</b> <code>UrlBuilder.appendToAscii(String,boolean,StringBuilder)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/helper/UrlBuilder.java</code>, linhas 88 a 107 na linha de base (commit b85c4ab2)<br><a href=classes/S021_integrada.html>Classe integrada completa</a> · <a href=classes/S021_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    private static void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {
+        for (int i = 0; i &lt; s.length(); i++) {
+            int c = s.codePointAt(i);
+            if (c == &#x27; &#x27;) {
+                sb.append(spaceAsPlus ? &#x27;+&#x27; : &quot;%20&quot;);
+            } else if (c == &#x27;%&#x27;) { // if already a valid escape, pass; otherwise, escape
+                if (i &lt; s.length() - 2 &amp;&amp; isHex(s.charAt(i + 1)) &amp;&amp; isHex(s.charAt(i + 2))) {
+                    sb.append(&#x27;%&#x27;).append(s.charAt(i + 1)).append(s.charAt(i + 2));
+                    i += 2; // skip the next two characters
+                } else {
+                    sb.append(&quot;%25&quot;);
+                }
+            } else if (c &lt; 0x20 || c &gt;= 0x7f || unsafeCharacters.indexOf(c) != -1) { // ascii control, past ascii, or otherwise unsafe
+                sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));
+                if (Character.charCount(c) == 2) i++; // advance past supplemental
+            } else {
+                sb.append((char) c);
+            }
+        }
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    private static void appendToAscii(String s, boolean spaceAsPlus, StringBuilder sb) throws UnsupportedEncodingException {
+    for (int i = 0; i &lt; s.length(); i++) {
+        int c = s.codePointAt(i);
+        if (c == &#x27; &#x27;) {
+            sb.append(spaceAsPlus ? &#x27;+&#x27; : &quot;%20&quot;);
+        } else if (c == &#x27;%&#x27;) {
+            if (i + 2 &lt; s.length() &amp;&amp; isHex(s.charAt(i + 1)) &amp;&amp; isHex(s.charAt(i + 2))) {
+                sb.append(&#x27;%&#x27;).append(s.charAt(i + 1)).append(s.charAt(i + 2));
+                i += 2;
+            } else {
+                sb.append(&quot;%25&quot;);
+            }
+        } else if (c &lt; 0x20 || c &gt;= 0x7f || unsafeCharacters.indexOf(c) != -1) {
+            sb.append(URLEncoder.encode(new String(Character.toChars(c)), UTF_8.name()));
+            if (Character.charCount(c) == 2) i++;
+        } else {
+            sb.append((char) c);
+        }
+    }
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to20__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_86">86</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;final&nbsp;String&nbsp;unsafeCharacters&nbsp;=&nbsp;"&lt;&gt;\"{}|\\^[]`#";</td><td class="diff_next"></td><td class="diff_header" id="to20_86">86</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;final&nbsp;String&nbsp;unsafeCharacters&nbsp;=&nbsp;"&lt;&gt;\"{}|\\^[]`#";</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to20__0"></td><td class="diff_header" id="from20_87">87</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to20_87">87</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_88">88</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;void&nbsp;appendToAscii(String&nbsp;s,&nbsp;boolean&nbsp;spaceAsPlus,&nbsp;StringBuilder&nbsp;sb)&nbsp;throws&nbsp;U</td><td class="diff_next"></td><td class="diff_header" id="to20_88">88</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;void&nbsp;appendToAscii(String&nbsp;s,&nbsp;boolean&nbsp;spaceAsPlus,&nbsp;StringBuilder&nbsp;sb)&nbsp;throws&nbsp;U</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">nsupportedEncodingException&nbsp;{</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">nsupportedEncodingException&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to20__1">n</a></td><td class="diff_header" id="from20_89">89</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;s.length();&nbsp;i++)&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to20__1">n</a></td><td class="diff_header" id="to20_89">89</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;s.length();&nbsp;i++)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_90">90</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;c&nbsp;=&nbsp;s.codePointAt(i);</td><td class="diff_next"></td><td class="diff_header" id="to20_90">90</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;c&nbsp;=&nbsp;s.codePointAt(i);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_91">91</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(c&nbsp;==&nbsp;'&nbsp;')&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to20_91">91</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(c&nbsp;==&nbsp;'&nbsp;')&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_92">92</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sb.append(spaceAsPlus&nbsp;?&nbsp;'+'&nbsp;:&nbsp;"%20");</td><td class="diff_next"></td><td class="diff_header" id="to20_92">92</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sb.append(spaceAsPlus&nbsp;?&nbsp;'+'&nbsp;:&nbsp;"%20");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_93">93</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;'%')&nbsp;{&nbsp;//&nbsp;if&nbsp;already&nbsp;a&nbsp;valid&nbsp;escape,&nbsp;pass;&nbsp;otherwise,&nbsp;escape</span></td><td class="diff_next"></td><td class="diff_header" id="to20_93">93</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;'%')&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_94">94</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(i&nbsp;&lt;&nbsp;s.length()&nbsp;<span class="diff_sub">-&nbsp;2&nbsp;</span>&amp;&amp;&nbsp;isHex(s.charAt(i&nbsp;+&nbsp;1))&nbsp;&amp;&amp;&nbsp;isHex(s.charAt(i&nbsp;+&nbsp;2)))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to20_94">94</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(i&nbsp;<span class="diff_add">+&nbsp;2&nbsp;</span>&lt;&nbsp;s.length()&nbsp;&amp;&amp;&nbsp;isHex(s.charAt(i&nbsp;+&nbsp;1))&nbsp;&amp;&amp;&nbsp;isHex(s.charAt(i&nbsp;+&nbsp;2)))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_95">95</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sb.append('%').append(s.charAt(i&nbsp;+&nbsp;1)).append(s.charAt(i&nbsp;+&nbsp;2));</td><td class="diff_next"></td><td class="diff_header" id="to20_95">95</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sb.append('%').append(s.charAt(i&nbsp;+&nbsp;1)).append(s.charAt(i&nbsp;+&nbsp;2));</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_96">96</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i&nbsp;+=&nbsp;2;&nbsp;//&nbsp;skip&nbsp;the&nbsp;next&nbsp;two&nbsp;characters</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_97">97</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_98">98</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sb.append("%25");</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_99">99</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">}</span></td><td class="diff_next"></td><td class="diff_header" id="to20_96">96</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">i&nbsp;+=&nbsp;2;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_100">100</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;&lt;&nbsp;0x20&nbsp;||&nbsp;c&nbsp;&gt;=&nbsp;0x7f&nbsp;||&nbsp;unsafeCharacters.indexOf(c)&nbsp;!=&nbsp;-1)&nbsp;{&nbsp;//&nbsp;ascii&nbsp;c</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">ontrol,&nbsp;past&nbsp;ascii,&nbsp;or&nbsp;otherwise&nbsp;unsafe</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to20__1"></td><td class="diff_header" id="from20_101">101</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sb.append(URLEncoder.encode(new&nbsp;String(Character.toChars(c)),&nbsp;UTF_8.name()));</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_102">102</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(Character.charCount(c)&nbsp;==&nbsp;2)&nbsp;i++;&nbsp;//&nbsp;advance&nbsp;past&nbsp;supplemental</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to20__2"></td><td class="diff_header" id="from20_103">103</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to20_97">97</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to20__2">n</a></td><td class="diff_header" id="from20_104">104</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sb.append(<span class="diff_chg">(char)&nbsp;c</span>);</td><td class="diff_next"><a href="#difflib_chg_to20__2">n</a></td><td class="diff_header" id="to20_98">98</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sb.append(<span class="diff_chg">"%25"</span>);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_105">105</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to20_99">99</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to20__3">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to20__3">n</a></td><td class="diff_header" id="to20_100">100</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;&lt;&nbsp;0x20&nbsp;||&nbsp;c&nbsp;&gt;=&nbsp;0x7f&nbsp;||&nbsp;unsafeCharacters.indexOf(c)&nbsp;!=&nbsp;-1)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to20_101">101</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sb.append(URLEncoder.encode(new&nbsp;String(Character.toChars(c)),&nbsp;UTF_8.name()));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to20_102">102</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(Character.charCount(c)&nbsp;==&nbsp;2)&nbsp;i++;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to20_103">103</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to20__3"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to20_104">104</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sb.append((char)&nbsp;c);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_106">106</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to20_105">105</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_107">107</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to20_106">106</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to20__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to20__top">t</a></td><td class="diff_header" id="to20_107">107</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_108">108</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to20_108">108</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_109">109</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;isHex(char&nbsp;c)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to20_109">109</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;boolean&nbsp;isHex(char&nbsp;c)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from20_110">110</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;(c&nbsp;&gt;=&nbsp;'0'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'9')&nbsp;||&nbsp;(c&nbsp;&gt;=&nbsp;'A'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'F')&nbsp;||&nbsp;(c&nbsp;&gt;=&nbsp;'a'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'f');</td><td class="diff_next"></td><td class="diff_header" id="to20_110">110</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;(c&nbsp;&gt;=&nbsp;'0'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'9')&nbsp;||&nbsp;(c&nbsp;&gt;=&nbsp;'A'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'F')&nbsp;||&nbsp;(c&nbsp;&gt;=&nbsp;'a'&nbsp;&amp;&amp;&nbsp;c&nbsp;&lt;=&nbsp;'f');</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>12</td><td>12</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>19</td><td>19</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>19</td><td>19</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>24</td><td>24</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>28</td><td>28</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>52</td><td>52</td><td>+0</td></tr>
+<tr><td>Número de métodos</td><td>6</td><td>6</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>2</td><td>2</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

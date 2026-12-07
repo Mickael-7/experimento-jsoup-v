@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S019</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S018.html>&larr; S018</a><a href=S020.html>S020 &rarr;</a></nav>
+<h1>Ficha S019</h1>
+<p><b>Método-alvo:</b> <code>TreeBuilder.trackNodePosition(Node,boolean)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/parser/TreeBuilder.java</code>, linhas 365 a 399 na linha de base (commit b85c4ab2)<br><a href=classes/S019_integrada.html>Classe integrada completa</a> · <a href=classes/S019_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    void trackNodePosition(Node node, boolean isStart) {
+        if (!trackSourceRange) return;
+
+        if (isStart &amp;&amp; node.sourceRange().isTracked())
+            return; // recreated nodes retain the position of their originating token
+        if (!isStart &amp;&amp; node instanceof Element &amp;&amp; ((Element) node).endSourceRange().isTracked())
+            return; // an element&#x27;s first close is its source close
+
+        final Token token = currentToken;
+        int startPos = token.startPos();
+        int endPos = token.endPos();
+
+        // handle implicit element open / closes.
+        if (node instanceof Element) {
+            final Element el = (Element) node;
+            if (token.isEOF()) {
+                startPos = endPos = reader.pos();
+            } else if (isStart) { // opening tag
+                if  (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {
+                    endPos = startPos;
+                }
+            } else { // closing tag
+                if (!el.tag().isEmpty() &amp;&amp; !el.tag().isSelfClosing()) {
+                    if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {
+                        endPos = startPos;
+                    }
+                }
+            }
+        }
+
+        if (isStart)
+            NodeInternals.sourceRange(node, lineMap(), startPos, endPos);
+        else if (node instanceof Element)
+            NodeInternals.endSourceRange((Element) node, lineMap(), startPos, endPos);
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    void trackNodePosition(Node node, boolean isStart) {
+    if (!trackSourceRange) return;
+
+    if (isStart &amp;&amp; node.sourceRange().isTracked())
+        return; // recreated nodes retain the position of their originating token
+    if (!isStart &amp;&amp; node instanceof Element &amp;&amp; ((Element) node).endSourceRange().isTracked())
+        return; // an element&#x27;s first close is its source close
+
+    final Token token = currentToken;
+    int startPos = token.startPos();
+    int endPos = token.endPos();
+
+    // handle implicit element open / closes.
+    if (node instanceof Element) {
+        final Element el = (Element) node;
+        if (token.isEOF()) {
+            startPos = endPos = reader.pos();
+        } else if (isStart) { // opening tag
+            if  (!token.isStartTag() || !el.normalName().equals(token.asStartTag().normalName)) {
+                endPos = startPos;
+            }
+        } else { // closing tag
+            if (!el.tag().isEmpty() &amp;&amp; !el.tag().isSelfClosing()) {
+                if (!token.isEndTag() || !el.normalName().equals(token.asEndTag().normalName)) {
+                    endPos = startPos;
+                }
+            }
+        }
+    }
+
+    if (isStart)
+        NodeInternals.sourceRange(node, lineMap(), startPos, endPos);
+    else if (node instanceof Element)
+        NodeInternals.endSourceRange((Element) node, lineMap(), startPos, endPos);
+}</pre>
+<h3>Método novo getStartPos(Token)</h3>
+<pre>    private int getStartPos(Token token) {
+    if (token.isEOF()) {
+        return reader.pos();
+    }
+    return token.startPos();
+}</pre>
+<h3>Método novo getEndPos(Token)</h3>
+<pre>    private int getEndPos(Token token) {
+    if (token.isEOF()) {
+        return reader.pos();
+    }
+    return token.endPos();
+}</pre>
+<h3>Método novo isStartTagMatch(Element,Token)</h3>
+<pre>    private boolean isStartTagMatch(Element element, Token token) {
+    return token.isStartTag() &amp;&amp; element.normalName().equals(token.asStartTag().normalName);
+}</pre>
+<h3>Método novo isEndTagMatch(Element,Token)</h3>
+<pre>    private boolean isEndTagMatch(Element element, Token token) {
+    return token.isEndTag() &amp;&amp; element.normalName().equals(token.asEndTag().normalName);
+}</pre>
+<h3>Método novo isSelfClosingElement(Element,Token)</h3>
+<pre>    private boolean isSelfClosingElement(Element element, Token token) {
+    return !element.tag().isEmpty() &amp;&amp; element.tag().isSelfClosing();
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to18__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to18__0"></td><td class="diff_header" id="from18_363">363</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to18_363">363</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_364">364</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_364">364</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to18__1"></td><td class="diff_header" id="from18_365">365</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;void&nbsp;trackNodePosition(Node&nbsp;node,&nbsp;boolean&nbsp;isStart)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to18_365">365</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;void&nbsp;trackNodePosition(Node&nbsp;node,&nbsp;boolean&nbsp;isStart)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to18__1">n</a></td><td class="diff_header" id="from18_366">366</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!trackSourceRange)&nbsp;return;</td><td class="diff_next"><a href="#difflib_chg_to18__1">n</a></td><td class="diff_header" id="to18_366">366</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!trackSourceRange)&nbsp;return;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_367">367</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_367">367</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to18__2">n</a></td><td class="diff_header" id="from18_368">368</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isStart&nbsp;&amp;&amp;&nbsp;node.sourceRange().isTracked())</td><td class="diff_next"><a href="#difflib_chg_to18__2">n</a></td><td class="diff_header" id="to18_368">368</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isStart&nbsp;&amp;&amp;&nbsp;node.sourceRange().isTracked())</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_369">369</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;&nbsp;//&nbsp;recreated&nbsp;nodes&nbsp;retain&nbsp;the&nbsp;position&nbsp;of&nbsp;their&nbsp;originating&nbsp;token</td><td class="diff_next"></td><td class="diff_header" id="to18_369">369</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;&nbsp;//&nbsp;recreated&nbsp;nodes&nbsp;retain&nbsp;the&nbsp;position&nbsp;of&nbsp;their&nbsp;originating&nbsp;token</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_370">370</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isStart&nbsp;&amp;&amp;&nbsp;node&nbsp;instanceof&nbsp;Element&nbsp;&amp;&amp;&nbsp;((Element)&nbsp;node).endSourceRange().isTracked(</td><td class="diff_next"></td><td class="diff_header" id="to18_370">370</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isStart&nbsp;&amp;&amp;&nbsp;node&nbsp;instanceof&nbsp;Element&nbsp;&amp;&amp;&nbsp;((Element)&nbsp;node).endSourceRange().isTracked())</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to18__2"></td><td class="diff_header">></td><td nowrap="nowrap">))</td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_371">371</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;&nbsp;//&nbsp;an&nbsp;element's&nbsp;first&nbsp;close&nbsp;is&nbsp;its&nbsp;source&nbsp;close</td><td class="diff_next"></td><td class="diff_header" id="to18_371">371</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;&nbsp;//&nbsp;an&nbsp;element's&nbsp;first&nbsp;close&nbsp;is&nbsp;its&nbsp;source&nbsp;close</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_372">372</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_372">372</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to18__3">n</a></td><td class="diff_header" id="from18_373">373</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;Token&nbsp;token&nbsp;=&nbsp;currentToken;</td><td class="diff_next"><a href="#difflib_chg_to18__3">n</a></td><td class="diff_header" id="to18_373">373</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;Token&nbsp;token&nbsp;=&nbsp;currentToken;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to18__3"></td><td class="diff_header" id="from18_374">374</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;startPos&nbsp;=&nbsp;token.startPos();</td><td class="diff_next"></td><td class="diff_header" id="to18_374">374</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;startPos&nbsp;=&nbsp;token.startPos();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_375">375</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;endPos&nbsp;=&nbsp;token.endPos();</td><td class="diff_next"></td><td class="diff_header" id="to18_375">375</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;endPos&nbsp;=&nbsp;token.endPos();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_376">376</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_376">376</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to18__4">n</a></td><td class="diff_header" id="from18_377">377</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;handle&nbsp;implicit&nbsp;element&nbsp;open&nbsp;/&nbsp;closes.</td><td class="diff_next"><a href="#difflib_chg_to18__4">n</a></td><td class="diff_header" id="to18_377">377</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;handle&nbsp;implicit&nbsp;element&nbsp;open&nbsp;/&nbsp;closes.</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_378">378</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(node&nbsp;instanceof&nbsp;Element)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to18_378">378</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(node&nbsp;instanceof&nbsp;Element)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_379">379</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;Element&nbsp;el&nbsp;=&nbsp;(Element)&nbsp;node;</td><td class="diff_next"></td><td class="diff_header" id="to18_379">379</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;final&nbsp;Element&nbsp;el&nbsp;=&nbsp;(Element)&nbsp;node;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_380">380</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(token.isEOF())&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to18_380">380</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(token.isEOF())&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_381">381</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;startPos&nbsp;=&nbsp;endPos&nbsp;=&nbsp;reader.pos();</td><td class="diff_next"></td><td class="diff_header" id="to18_381">381</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;startPos&nbsp;=&nbsp;endPos&nbsp;=&nbsp;reader.pos();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_382">382</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(isStart)&nbsp;{&nbsp;//&nbsp;opening&nbsp;tag</td><td class="diff_next"></td><td class="diff_header" id="to18_382">382</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(isStart)&nbsp;{&nbsp;//&nbsp;opening&nbsp;tag</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_383">383</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;&nbsp;(!token.isStartTag()&nbsp;||&nbsp;!el.normalName().equals(token.asStartTag().normalNa</td><td class="diff_next"></td><td class="diff_header" id="to18_383">383</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;&nbsp;(!token.isStartTag()&nbsp;||&nbsp;!el.normalName().equals(token.asStartTag().normalName))</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">me))&nbsp;{</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_384">384</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;endPos&nbsp;=&nbsp;startPos;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_385">385</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_386">386</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{&nbsp;//&nbsp;closing&nbsp;tag</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_387">387</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!el.tag().isEmpty()&nbsp;&amp;&amp;&nbsp;!el.tag().isSelfClosing())&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_388">388</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!token.isEndTag()&nbsp;||&nbsp;!el.normalName().equals(token.asEndTag().normalName))&nbsp;</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to18__4"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_384">384</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;endPos&nbsp;=&nbsp;startPos;</td><td class="diff_next"></td><td class="diff_header" id="to18_389">389</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;endPos&nbsp;=&nbsp;startPos;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_385">385</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to18_390">390</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to18__5">n</a></td><td class="diff_header" id="from18_386">386</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{&nbsp;//&nbsp;closing&nbsp;tag</span></td><td class="diff_next"><a href="#difflib_chg_to18__5">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_387">387</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!el.tag().isEmpty()&nbsp;&amp;&amp;&nbsp;!el.tag().isSelfClosing())&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_388">388</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!token.isEndTag()&nbsp;||&nbsp;!el.normalName().equals(token.asEndTag().normalNam</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">e))&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_389">389</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;endPos&nbsp;=&nbsp;startPos;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_390">390</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to18__5"></td><td class="diff_header" id="from18_391">391</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_392">392</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to18_391">391</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to18__6"></td><td class="diff_header" id="from18_393">393</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to18_392">392</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to18__6">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to18__6">n</a></td><td class="diff_header" id="to18_393">393</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_394">394</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_394">394</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to18__7">n</a></td><td class="diff_header" id="from18_395">395</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isStart)</td><td class="diff_next"><a href="#difflib_chg_to18__7">n</a></td><td class="diff_header" id="to18_395">395</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isStart)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_396">396</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NodeInternals.sourceRange(node,&nbsp;lineMap(),&nbsp;startPos,&nbsp;endPos);</td><td class="diff_next"></td><td class="diff_header" id="to18_396">396</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NodeInternals.sourceRange(node,&nbsp;lineMap(),&nbsp;startPos,&nbsp;endPos);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_397">397</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;if&nbsp;(node&nbsp;instanceof&nbsp;Element)</td><td class="diff_next"></td><td class="diff_header" id="to18_397">397</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;else&nbsp;if&nbsp;(node&nbsp;instanceof&nbsp;Element)</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_398">398</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NodeInternals.endSourceRange((Element)&nbsp;node,&nbsp;lineMap(),&nbsp;startPos,&nbsp;endPos);</td><td class="diff_next"></td><td class="diff_header" id="to18_398">398</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NodeInternals.endSourceRange((Element)&nbsp;node,&nbsp;lineMap(),&nbsp;startPos,&nbsp;endPos);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_399">399</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_400">400</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_401">401</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;int&nbsp;getStartPos(Token&nbsp;token)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to18__7"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_402">402</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(token.isEOF())&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_403">403</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;reader.pos();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_399">399</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to18_404">404</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to18__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to18__top">t</a></td><td class="diff_header" id="to18_405">405</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;token.startPos();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_406">406</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_407">407</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_408">408</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;int&nbsp;getEndPos(Token&nbsp;token)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_409">409</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(token.isEOF())&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_410">410</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;reader.pos();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_411">411</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_412">412</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;token.endPos();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_413">413</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_414">414</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_415">415</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;boolean&nbsp;isStartTagMatch(Element&nbsp;element,&nbsp;Token&nbsp;token)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_416">416</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;token.isStartTag()&nbsp;&amp;&amp;&nbsp;element.normalName().equals(token.asStartTag().normalName);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_417">417</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_418">418</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_419">419</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;boolean&nbsp;isEndTagMatch(Element&nbsp;element,&nbsp;Token&nbsp;token)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_420">420</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;token.isEndTag()&nbsp;&amp;&amp;&nbsp;element.normalName().equals(token.asEndTag().normalName);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_421">421</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_422">422</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_423">423</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;boolean&nbsp;isSelfClosingElement(Element&nbsp;element,&nbsp;Token&nbsp;token)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_424">424</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;!element.tag().isEmpty()&nbsp;&amp;&amp;&nbsp;element.tag().isSelfClosing();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_425">425</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_400">400</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_426">426</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_401">401</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to18_427">427</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_402">402</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Internal&nbsp;method,&nbsp;used&nbsp;by&nbsp;parser&nbsp;tokens&nbsp;to&nbsp;attach&nbsp;source&nbsp;ranges&nbsp;to&nbsp;Nodes&nbsp;and&nbsp;Attributes.</td><td class="diff_next"></td><td class="diff_header" id="to18_428">428</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Internal&nbsp;method,&nbsp;used&nbsp;by&nbsp;parser&nbsp;tokens&nbsp;to&nbsp;attach&nbsp;source&nbsp;ranges&nbsp;to&nbsp;Nodes&nbsp;and&nbsp;Attributes.</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>18</td><td>18</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>27</td><td>27</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>27</td><td>27</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>77</td><td>84</td><td>+7</td></tr>
+<tr><td>Complexidade cognitiva</td><td>49</td><td>54</td><td>+5</td></tr>
+<tr><td>NCSS</td><td>193</td><td>207</td><td>+14</td></tr>
+<tr><td>Número de métodos</td><td>41</td><td>46</td><td>+5</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>3</td><td>3</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 5</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>getStartPos(Token)</td><td>2</td><td>1</td><td>4</td><td>-</td></tr>
+<tr><td>getEndPos(Token)</td><td>2</td><td>1</td><td>4</td><td>-</td></tr>
+<tr><td>isStartTagMatch(Element,Token)</td><td>1</td><td>1</td><td>2</td><td>-</td></tr>
+<tr><td>isEndTagMatch(Element,Token)</td><td>1</td><td>1</td><td>2</td><td>-</td></tr>
+<tr><td>isSelfClosingElement(Element,Token)</td><td>1</td><td>1</td><td>2</td><td>-</td></tr>
+</table>
+</html>

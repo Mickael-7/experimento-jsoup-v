@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I042</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I041.html>&larr; I041</a><a href=I043.html>I043 &rarr;</a></nav>
+<h1>Conferência da integração: I042</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|QueryParser.cssAttribute@485|generico|r4</code><br><b>Método-alvo:</b> <code>QueryParser.cssAttribute(TokenQueue,boolean)</code><br><b>Decisão do script:</b> insegura / compilacao</p>
+<p class=aviso><b>Pergunta:</b> A integração está correta? Isto é, o método-alvo e os métodos novos na classe integrada reproduzem fielmente o código da resposta, sem perdas, duplicações ou trechos inseridos no lugar errado.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>6794</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>594 / 2048</td></tr><tr><td>Tokens do método original</td><td>355</td></tr></table>
+<h2>Detalhe da classificação</h2>
+<pre>{
+ &quot;erros&quot;: [
+  &quot;/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/select/QueryParser.java:[497,41] incompatible types: org.jsoup.select.QueryParser.AttributeValue cannot be converted to java.lang.String&quot;,
+  &quot;/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/select/QueryParser.java:[517,11] constructor Attribute in class org.jsoup.select.Evaluator.Attribute cannot be applied to given types;&quot;,
+  &quot;/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/select/QueryParser.java:[522,23] method matchesAny in class org.jsoup.parser.TokenQueue cannot be applied to given types;&quot;,
+  &quot;/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/select/QueryParser.java:[523,50] char cannot be dereferenced&quot;,
+  &quot;/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/select/QueryParser.java:[497,41] incompatible types: org.jsoup.select.QueryParser.AttributeValue cannot be converted to java.lang.String&quot;,
+  &quot;/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/select/QueryParser.java:[517,11] constructor Attribute in class org.jsoup.select.Evaluator.Attribute cannot be applied to given types;&quot;,
+  &quot;/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/select/QueryParser.java:[522,23] method matchesAny in class org.jsoup.parser.TokenQueue cannot be applied to given types;&quot;,
+  &quot;/workspace/experimento-jsoup/ferramentas/wt/w2/src/main/java/org/jsoup/select/QueryParser.java:[523,50] char cannot be dereferenced&quot;
+ ]
+}</pre>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	integrado
+alvo	QueryParser#cssAttribute(TokenQueue,boolean)
+forma_resposta	membros
+candidatos	1
+metodos_novos	4
+membros_existentes_ignorados	1
+novo	consumeAttributeName(TokenQueue)
+novo	createAttributeValue(String,String,CaseSensitivity)
+novo	createAttributeEvaluator(String,String,CaseSensitivity)
+novo	getAttributeOperator(TokenQueue)
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>// Novo método para consumir o atributo
+private static String consumeAttributeName(TokenQueue cq) {
+    Validate.notEmpty(cq.consumeCssIdentifier(), &quot;Attribute name expected&quot;);
+    return cq.consumeWhitespace() ? cq.consumeCssIdentifier() : &quot;*&quot;;
+}
+
+// Novo método para consumir o valor do atributo
+private static String consumeAttributeValue(TokenQueue cq, boolean extendedValues) {
+    Validate.isTrue(cq.matches(&#x27;\&#x27;&#x27;) || cq.matches(&#x27;&quot;&#x27;), &quot;Attribute value must be quoted&quot;);
+    return cq.chompBalancedRemainder(cq.matches(&#x27;\&#x27;&#x27;) ? &#x27;\&#x27;&#x27; : &#x27;&quot;&#x27;, cq.matches(&#x27;\&#x27;&#x27;) ? &#x27;\&#x27;&#x27; : &#x27;&quot;&#x27;);
+}
+
+// Novo método para criar o atributo
+private static AttributeValue createAttributeValue(String key, String value, CaseSensitivity flag) {
+    return new AttributeValue(value, flag);
+}
+
+// Novo método para criar a combinação do atributo
+private static Evaluator createAttributeEvaluator(String key, String value, CaseSensitivity flag) {
+    return key.equals(&quot;*&quot;)
+        ? new Evaluator.AttributeStarting(value)
+        : new Evaluator.Attribute(key, createAttributeValue(key, value, flag));
+}
+
+// Novo método para consumir a combinação do atributo
+private static AttributeOperator getAttributeOperator(TokenQueue cq) {
+    Validate.isTrue(cq.matchesAny(AttributeOperator.values()));
+    return AttributeOperator.valueOf(cq.consume().toString());
+}
+
+// Refatorado do método cssAttribute
+static Evaluator cssAttribute(TokenQueue cq, boolean extendedValues) {
+    cq.consumeWhitespace();
+    boolean prefix = cq.matchChomp(&#x27;^&#x27;);
+    if (prefix &amp;&amp; cq.isEmpty()) return new Evaluator.AttributeStarting(&quot;&quot;);
+
+    String key = consumeAttributeName(cq);
+    cq.consumeWhitespace();
+    if (cq.isEmpty()) return prefix ? new Evaluator.AttributeStarting(key) : key.equals(&quot;*&quot;)
+        ? new Evaluator.AttributeStarting(&quot;&quot;)
+        : new Evaluator.Attribute(key);
+
+    AttributeOperator operator = getAttributeOperator(cq);
+    String value = consumeAttributeValue(cq, extendedValues);
+    CaseSensitivity flag = extendedValues ? attributeCase(value) : CaseSensitivity.Default;
+    return createAttributeEvaluator(key, value, flag);
+}</pre>
+<h2>Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+
+    <table class="diff" id="difflib_chg_to1__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to1__0"></td><td class="diff_header" id="from1_483">483</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;so&nbsp;legacy&nbsp;values&nbsp;ending&nbsp;in&nbsp;{@code&nbsp;i}&nbsp;or&nbsp;{@code&nbsp;s}&nbsp;are&nbsp;not&nbsp;mistaken&nbsp;for&nbsp;case&nbsp;flags.</td><td class="diff_next"></td><td class="diff_header" id="to1_483">483</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;so&nbsp;legacy&nbsp;values&nbsp;ending&nbsp;in&nbsp;{@code&nbsp;i}&nbsp;or&nbsp;{@code&nbsp;s}&nbsp;are&nbsp;not&nbsp;mistaken&nbsp;for&nbsp;case&nbsp;flags.</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_484">484</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to1_484">484</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_485">485</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;static&nbsp;Evaluator&nbsp;cssAttribute(TokenQueue&nbsp;cq,&nbsp;boolean&nbsp;extendedValues)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to1_485">485</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;static&nbsp;Evaluator&nbsp;cssAttribute(TokenQueue&nbsp;cq,&nbsp;boolean&nbsp;extendedValues)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to1__top">t</a></td><td class="diff_header" id="from1_486">486</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;cq.consumeWhitespace();</td><td class="diff_next"><a href="#difflib_chg_to1__top">t</a></td><td class="diff_header" id="to1_486">486</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;cq.consumeWhitespace();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_487">487</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;prefix&nbsp;=&nbsp;cq.matchChomp('^');</td><td class="diff_next"></td><td class="diff_header" id="to1_487">487</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;boolean&nbsp;prefix&nbsp;=&nbsp;cq.matchChomp('^');</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_488">488</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(prefix&nbsp;&amp;&amp;&nbsp;cq.isEmpty())&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeStarting("");</td><td class="diff_next"></td><td class="diff_header" id="to1_488">488</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(prefix&nbsp;&amp;&amp;&nbsp;cq.isEmpty())&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeStarting("");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_489">489</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;key&nbsp;=&nbsp;consumeAttributeName(cq,&nbsp;cq.matchChomp('*')&nbsp;?&nbsp;"*"&nbsp;:&nbsp;cq.consumeCssIdentifie</span></td><td class="diff_next"></td><td class="diff_header" id="to1_489">489</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">r());</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_490">490</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;key&nbsp;=&nbsp;consumeAttributeName(cq);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_490">490</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;cq.consumeWhitespace();</td><td class="diff_next"></td><td class="diff_header" id="to1_491">491</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;cq.consumeWhitespace();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_491">491</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(cq.isEmpty())&nbsp;return&nbsp;prefix&nbsp;?&nbsp;new&nbsp;Evaluator.AttributeStarting(key)&nbsp;:&nbsp;key.equals("*"</td><td class="diff_next"></td><td class="diff_header" id="to1_492">492</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(cq.isEmpty())&nbsp;return&nbsp;prefix&nbsp;?&nbsp;new&nbsp;Evaluator.AttributeStarting(key)&nbsp;:&nbsp;key.equals("*")</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">)<span class="diff_sub">&nbsp;?</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_492">492</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;new&nbsp;Evaluator.AttributeStarting("")&nbsp;:&nbsp;new&nbsp;Evaluator.Attribute(key);</span></td><td class="diff_next"></td><td class="diff_header" id="to1_493">493</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;?&nbsp;new&nbsp;Evaluator.AttributeStarting("")</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_493">493</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Validate.isFalse(prefix&nbsp;||&nbsp;key.equals("*"),&nbsp;"Attribute&nbsp;value&nbsp;comparison&nbsp;requires&nbsp;an&nbsp;att</span></td><td class="diff_next"></td><td class="diff_header" id="to1_494">494</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;new&nbsp;Evaluator.Attribute(key);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">ribute&nbsp;name");</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_494">494</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AttributeOperator&nbsp;operator&nbsp;=&nbsp;null;</span></td><td class="diff_next"></td><td class="diff_header" id="to1_495">495</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_495">495</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(AttributeOperator&nbsp;candidate&nbsp;:&nbsp;AttributeOperators)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header" id="to1_496">496</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;AttributeOperator&nbsp;operator&nbsp;=&nbsp;getAttributeOperator(cq);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_496">496</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(cq.matchChomp(candidate.symbol))&nbsp;{&nbsp;operator&nbsp;=&nbsp;candidate;&nbsp;break;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_497">497</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_498">498</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Validate.notNull(operator,&nbsp;"Attribute&nbsp;operator&nbsp;expected");</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_499">499</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">&nbsp;&nbsp;&nbsp;&nbsp;At</span>tri<span class="diff_chg">buteV</span>alue&nbsp;<span class="diff_sub">operand&nbsp;</span>=&nbsp;consumeAttributeValue(cq,&nbsp;extendedValues);</td><td class="diff_next"></td><td class="diff_header" id="to1_497">497</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">S</span>tri<span class="diff_chg">ng&nbsp;v</span>alue&nbsp;=&nbsp;consumeAttributeValue(cq,&nbsp;extendedValues);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_500">500</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;value&nbsp;=&nbsp;operand.value;</span></td><td class="diff_next"></td><td class="diff_header" id="to1_498">498</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;CaseSensitivity&nbsp;flag&nbsp;=&nbsp;extendedValues&nbsp;?&nbsp;attributeCase(value)&nbsp;:&nbsp;CaseSensitivity.Default;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_501">501</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CaseSensitivity&nbsp;flag&nbsp;=&nbsp;operand.flag;</span></td><td class="diff_next"></td><td class="diff_header" id="to1_499">499</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;createAttributeEvaluator(key,&nbsp;value,&nbsp;flag);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_502">502</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch&nbsp;(operator)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header" id="to1_500">500</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_503">503</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Equals:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValue(key,&nbsp;value,&nbsp;flag);</span></td><td class="diff_next"></td><td class="diff_header" id="to1_501">501</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_504">504</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;NotEquals:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueNot(key,&nbsp;value,&nbsp;flag);</span></td><td class="diff_next"></td><td class="diff_header" id="to1_502">502</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Novo&nbsp;método&nbsp;para&nbsp;consumir&nbsp;o&nbsp;atributo</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_505">505</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;StartsWith:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueStarting(key,&nbsp;value,&nbsp;flag);</span></td><td class="diff_next"></td><td class="diff_header" id="to1_503">503</td><td nowrap="nowrap"><span class="diff_add">private&nbsp;static&nbsp;String&nbsp;consumeAttributeName(TokenQueue&nbsp;cq)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_506">506</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;EndsWith:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueEnding(key,&nbsp;value,&nbsp;flag);</span></td><td class="diff_next"></td><td class="diff_header" id="to1_504">504</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Validate.notEmpty(cq.consumeCssIdentifier(),&nbsp;"Attribute&nbsp;name&nbsp;expected");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_507">507</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Contains:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueContaining(key,&nbsp;value,&nbsp;flag);</span></td><td class="diff_next"></td><td class="diff_header" id="to1_505">505</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;cq.consumeWhitespace()&nbsp;?&nbsp;cq.consumeCssIdentifier()&nbsp;:&nbsp;"*";</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_508">508</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;ContainsToken:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueContainingToken(key,&nbsp;val</span></td><td class="diff_next"></td><td class="diff_header" id="to1_506">506</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">ue,&nbsp;flag);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_509">509</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;DashMatch:&nbsp;return&nbsp;new&nbsp;Evaluator.AttributeWithValueDashPrefix(key,&nbsp;value,&nbsp;flag)</span></td><td class="diff_next"></td><td class="diff_header" id="to1_507">507</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_510">510</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default:&nbsp;throw&nbsp;new&nbsp;IllegalArgumentException("Unknown&nbsp;attribute&nbsp;operator:&nbsp;"&nbsp;+&nbsp;operat</span></td><td class="diff_next"></td><td class="diff_header" id="to1_508">508</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Novo&nbsp;método&nbsp;para&nbsp;criar&nbsp;o&nbsp;atributo</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">or);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_511">511</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to1_509">509</td><td nowrap="nowrap"><span class="diff_add">private&nbsp;static&nbsp;AttributeValue&nbsp;createAttributeValue(String&nbsp;key,&nbsp;String&nbsp;value,&nbsp;CaseSensitivity&nbsp;fl</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">ag)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_512">512</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to1_510">510</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;new&nbsp;AttributeValue(value,&nbsp;flag);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_511">511</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_512">512</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_513">513</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Novo&nbsp;método&nbsp;para&nbsp;criar&nbsp;a&nbsp;combinação&nbsp;do&nbsp;atributo</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_514">514</td><td nowrap="nowrap"><span class="diff_add">private&nbsp;static&nbsp;Evaluator&nbsp;createAttributeEvaluator(String&nbsp;key,&nbsp;String&nbsp;value,&nbsp;CaseSensitivity&nbsp;fla</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">g)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_515">515</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;key.equals("*")</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_516">516</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;?&nbsp;new&nbsp;Evaluator.AttributeStarting(value)</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_517">517</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;new&nbsp;Evaluator.Attribute(key,&nbsp;createAttributeValue(key,&nbsp;value,&nbsp;flag));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_518">518</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_519">519</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_520">520</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Novo&nbsp;método&nbsp;para&nbsp;consumir&nbsp;a&nbsp;combinação&nbsp;do&nbsp;atributo</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_521">521</td><td nowrap="nowrap"><span class="diff_add">private&nbsp;static&nbsp;AttributeOperator&nbsp;getAttributeOperator(TokenQueue&nbsp;cq)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_522">522</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Validate.isTrue(cq.matchesAny(AttributeOperator.values()));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_523">523</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;AttributeOperator.valueOf(cq.consume().toString());</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_524">524</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_513">513</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to1_525">525</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_514">514</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;AttributeValue&nbsp;consumeAttributeValue(TokenQueue&nbsp;cq,&nbsp;boolean&nbsp;extendedValues)&nbsp;</td><td class="diff_next"></td><td class="diff_header" id="to1_526">526</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;static&nbsp;AttributeValue&nbsp;consumeAttributeValue(TokenQueue&nbsp;cq,&nbsp;boolean&nbsp;extendedValues)&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">{</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from1_515">515</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cq.consumeWhitespace();</td><td class="diff_next"></td><td class="diff_header" id="to1_527">527</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cq.consumeWhitespace();</td></tr>
+        </tbody>
+    </table>
+<h2>Resposta bruta do modelo</h2>
+<pre>Aqui está a refatoração do método `cssAttribute(TokenQueue, boolean)` e os novos métodos necessários:
+
+```java
+// Novo método para consumir o atributo
+private static String consumeAttributeName(TokenQueue cq) {
+    Validate.notEmpty(cq.consumeCssIdentifier(), &quot;Attribute name expected&quot;);
+    return cq.consumeWhitespace() ? cq.consumeCssIdentifier() : &quot;*&quot;;
+}
+
+// Novo método para consumir o valor do atributo
+private static String consumeAttributeValue(TokenQueue cq, boolean extendedValues) {
+    Validate.isTrue(cq.matches(&#x27;\&#x27;&#x27;) || cq.matches(&#x27;&quot;&#x27;), &quot;Attribute value must be quoted&quot;);
+    return cq.chompBalancedRemainder(cq.matches(&#x27;\&#x27;&#x27;) ? &#x27;\&#x27;&#x27; : &#x27;&quot;&#x27;, cq.matches(&#x27;\&#x27;&#x27;) ? &#x27;\&#x27;&#x27; : &#x27;&quot;&#x27;);
+}
+
+// Novo método para criar o atributo
+private static AttributeValue createAttributeValue(String key, String value, CaseSensitivity flag) {
+    return new AttributeValue(value, flag);
+}
+
+// Novo método para criar a combinação do atributo
+private static Evaluator createAttributeEvaluator(String key, String value, CaseSensitivity flag) {
+    return key.equals(&quot;*&quot;)
+        ? new Evaluator.AttributeStarting(value)
+        : new Evaluator.Attribute(key, createAttributeValue(key, value, flag));
+}
+
+// Novo método para consumir a combinação do atributo
+private static AttributeOperator getAttributeOperator(TokenQueue cq) {
+    Validate.isTrue(cq.matchesAny(AttributeOperator.values()));
+    return AttributeOperator.valueOf(cq.consume().toString());
+}
+
+// Refatorado do método cssAttribute
+static Evaluator cssAttribute(TokenQueue cq, boolean extendedValues) {
+    cq.consumeWhitespace();
+    boolean prefix = cq.matchChomp(&#x27;^&#x27;);
+    if (prefix &amp;&amp; cq.isEmpty()) return new Evaluator.AttributeStarting(&quot;&quot;);
+
+    String key = consumeAttributeName(cq);
+    cq.consumeWhitespace();
+    if (cq.isEmpty()) return prefix ? new Evaluator.AttributeStarting(key) : key.equals(&quot;*&quot;)
+        ? new Evaluator.AttributeStarting(&quot;&quot;)
+        : new Evaluator.Attribute(key);
+
+    AttributeOperator operator = getAttributeOperator(cq);
+    String value = consumeAttributeValue(cq, extendedValues);
+    CaseSensitivity flag = extendedValues ? attributeCase(value) : CaseSensitivity.Default;
+    return createAttributeEvaluator(key, value, flag);
+}
+```
+
+Esses novos métodos foram criados para melhorar a estrutura e a legibilidade do código. O método `consumeAttributeName` é responsável por consumir o nome do atributo, o método `consumeAttributeValue` é responsável por consumir o valor do atributo e o método `createAttributeValue` é responsável por criar a combinação do atributo. Além disso, o método `getAttributeOperator` é responsável por obter o operador do atributo e o método `createAttributeEvaluator` é responsável por criar o evaluador do atributo.</pre>
+</html>

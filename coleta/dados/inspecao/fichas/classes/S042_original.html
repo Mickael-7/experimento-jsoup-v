@@ -1,0 +1,464 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S042: classe original completa (org/jsoup/parser/StreamParser.java, commit b85c4ab2)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S042: classe original completa (org/jsoup/parser/StreamParser.java, commit b85c4ab2)</h1><pre>  1  package org.jsoup.parser;
+  2  
+  3  import org.jsoup.Connection;
+  4  import org.jsoup.helper.Validate;
+  5  import org.jsoup.nodes.Document;
+  6  import org.jsoup.nodes.Element;
+  7  import org.jsoup.nodes.Node;
+  8  import org.jsoup.select.Evaluator;
+  9  import org.jsoup.select.EvaluatorInternals;
+ 10  import org.jsoup.select.NodeVisitor;
+ 11  import org.jsoup.select.Selector;
+ 12  import org.jspecify.annotations.Nullable;
+ 13  
+ 14  import java.io.Closeable;
+ 15  import java.io.IOException;
+ 16  import java.io.Reader;
+ 17  import java.io.StringReader;
+ 18  import java.io.UncheckedIOException;
+ 19  import java.util.HashSet;
+ 20  import java.util.Iterator;
+ 21  import java.util.LinkedList;
+ 22  import java.util.List;
+ 23  import java.util.NoSuchElementException;
+ 24  import java.util.Queue;
+ 25  import java.util.Spliterator;
+ 26  import java.util.Spliterators;
+ 27  import java.util.stream.Stream;
+ 28  import java.util.stream.StreamSupport;
+ 29  
+ 30  /**
+ 31   A StreamParser provides a progressive parse of its input. As each Element is completed, it is emitted via a Stream or
+ 32   Iterator interface. Elements returned will be complete with all their children, and an (empty) next sibling, if
+ 33   applicable.
+ 34   &lt;p&gt;To conserve memory, you can {@link Node#remove() remove()} Elements (or their children) from the DOM during the
+ 35   parse. This provides a mechanism to parse an input document that would otherwise be too large to fit into memory, yet
+ 36   still providing a DOM interface to the document and its elements.&lt;/p&gt;
+ 37   &lt;p&gt;
+ 38   Additionally, the parser provides a {@link #selectFirst(String query)} / {@link #selectNext(String query)}, which will
+ 39   run the parser until a hit is found, at which point the parse is suspended. It can be resumed via another
+ 40   {@code select()} call, or via the {@link #stream()} or {@link #iterator()} methods.
+ 41   &lt;/p&gt;
+ 42   &lt;p&gt;Once the input has been fully read, the input Reader will be closed. Or, if the whole document does not need to be
+ 43   read, call {@link #stop()} and {@link #close()}.&lt;/p&gt;
+ 44   &lt;p&gt;The {@link #document()} method will return the Document being parsed into, which will be only partially complete
+ 45   until the input is fully consumed.&lt;/p&gt;
+ 46   &lt;p&gt;A StreamParser can be reused via a new {@link #parse(Reader, String)}, but is not thread-safe for concurrent inputs.
+ 47   New parsers should be used in each thread.&lt;/p&gt;
+ 48   &lt;p&gt;If created via {@link Connection.Response#streamParser()}, or another Reader that is I/O backed, the iterator and
+ 49   stream consumers will throw an {@link java.io.UncheckedIOException} if the underlying Reader errors during read.&lt;/p&gt;
+ 50   &lt;p&gt;For examples, see the jsoup
+ 51   &lt;a href=&quot;https://jsoup.org/cookbook/input/streamparser-dom-sax&quot;&gt;StreamParser cookbook.&lt;/a&gt;&lt;/p&gt;
+ 52   &lt;p&gt;
+ 53   Selectors that depend on knowing all siblings (e.g. {@code :last-child}, {@code :last-of-type}, {@code :nth-last-child},
+ 54   {@code :only-child} and their negations) cannot be correctly evaluated while streaming, because the parser does not know
+ 55   if a later sibling will appear. For those cases, run {@link #complete()} first to finish the parse (which is effectively
+ 56   the same as using {@code Jsoup.parse(...)} unless you have already removed nodes during streaming).
+ 57   &lt;/p&gt;
+ 58   @since 1.18.1 */
+ 59  public class StreamParser implements Closeable {
+ 60      final private Parser parser;
+ 61      final TreeBuilder treeBuilder;
+ 62      final private ElementIterator it = new ElementIterator();
+ 63      @Nullable private Document document;
+ 64      private boolean stopped = true;
+ 65  
+ 66      /**
+ 67       Construct a new StreamParser, using the supplied base Parser.
+ 68       The supplied parser provides configuration and collects parse errors; streaming uses an independent tree builder.
+ 69       @param parser the configured base parser
+ 70       */
+ 71      public StreamParser(Parser parser) {
+ 72          this.parser = parser;
+ 73          treeBuilder = parser.getTreeBuilder().newInstance();
+ 74          treeBuilder.nodeListener(it);
+ 75      }
+ 76  
+ 77      /**
+ 78       Provide the input for a Document parse. The input is not read until a consuming operation is called.
+ 79       @param input the input to be read.
+ 80       @param baseUri the URL of this input, for absolute link resolution
+ 81       @return this parser, for chaining
+ 82       */
+ 83      public StreamParser parse(Reader input, String baseUri) {
+ 84          close(); // probably a no-op, but ensures any previous reader is closed
+ 85          it.reset();
+ 86          treeBuilder.initialiseParse(input, baseUri, parser); // reader is not read, so no chance of IO error
+ 87          document = treeBuilder.doc;
+ 88          return this;
+ 89      }
+ 90  
+ 91      /**
+ 92       Provide the input for a Document parse. The input is not read until a consuming operation is called.
+ 93       @param input the input to be read
+ 94       @param baseUri the URL of this input, for absolute link resolution
+ 95       @return this parser
+ 96       */
+ 97      public StreamParser parse(String input, String baseUri) {
+ 98          return parse(new StringReader(input), baseUri);
+ 99      }
+100  
+101      /**
+102       Provide the input for a fragment parse. The input is not read until a consuming operation is called.
+103       @param input the input to be read
+104       @param context the optional fragment context element
+105       @param baseUri the URL of this input, for absolute link resolution
+106       @return this parser
+107       @see #completeFragment()
+108       */
+109      public StreamParser parseFragment(Reader input, @Nullable Element context, String baseUri) {
+110          parse(input, baseUri);
+111          treeBuilder.initialiseParseFragment(context);
+112          return this;
+113      }
+114  
+115      /**
+116       Provide the input for a fragment parse. The input is not read until a consuming operation is called.
+117       @param input the input to be read
+118       @param context the optional fragment context element
+119       @param baseUri the URL of this input, for absolute link resolution
+120       @return this parser
+121       @see #completeFragment()
+122       */
+123      public StreamParser parseFragment(String input, @Nullable Element context, String baseUri) {
+124          return parseFragment(new StringReader(input), context, baseUri);
+125      }
+126  
+127      /**
+128       Creates a {@link Stream} of {@link Element}s, with the input being parsed as each element is consumed. Each
+129       Element returned will be complete (that is, all of its children will be included, and if it has a next sibling, that
+130       (empty) sibling will exist at {@link Element#nextElementSibling()}). The stream will be emitted in document order as
+131       each element is closed. That means that child elements will be returned prior to their parents.
+132       &lt;p&gt;The stream will start from the current position of the backing iterator and the parse.&lt;/p&gt;
+133       &lt;p&gt;When consuming the stream, if the Reader that the Parser is reading throws an I/O exception (for example a
+134       SocketTimeoutException), that will be emitted as an {@link UncheckedIOException}&lt;/p&gt;
+135       @return a stream of Element objects
+136       @throws UncheckedIOException if the underlying Reader excepts during a read (in stream consuming methods)
+137       */
+138      public Stream&lt;Element&gt; stream() {
+139          return StreamSupport.stream(
+140              Spliterators.spliteratorUnknownSize(
+141                  it, Spliterator.DISTINCT | Spliterator.NONNULL | Spliterator.ORDERED),
+142              false);
+143      }
+144  
+145      /**
+146       Returns an {@link Iterator} of {@link Element}s, with the input being parsed as each element is consumed. Each
+147       Element returned will be complete (that is, all of its children will be included, and if it has a next sibling, that
+148       (empty) sibling will exist at {@link Element#nextElementSibling()}). The elements will be emitted in document order as
+149       each element is closed. That means that child elements will be returned prior to their parents.
+150       &lt;p&gt;The iterator will start from the current position of the parse.&lt;/p&gt;
+151       &lt;p&gt;The iterator is backed by this StreamParser, and the resources it holds.&lt;/p&gt;
+152       @return a stream of Element objects
+153       */
+154      public Iterator&lt;Element&gt; iterator() {
+155          //noinspection ReturnOfInnerClass
+156          return it;
+157      }
+158  
+159      /**
+160       Flags that the parse should be stopped; the backing iterator will not return any more Elements.
+161       @return this parser
+162       */
+163      public StreamParser stop() {
+164          stopped = true;
+165          return this;
+166      }
+167  
+168      /**
+169       Closes the input and releases resources including the underlying parser and reader.
+170       &lt;p&gt;The parser will also be closed when the input is fully read.&lt;/p&gt;
+171       &lt;p&gt;The parser can be reused with another call to {@link #parse(Reader, String)}.&lt;/p&gt;
+172      */
+173      @Override public void close() {
+174          it.deferOpenElements();
+175          stopped = true;
+176          treeBuilder.closeParse(); // closes the reader, frees resources
+177      }
+178  
+179      /**
+180       Get the current {@link Document} as it is being parsed. It will be only partially complete until the input is fully
+181       read. Structural changes (e.g. insert, remove) may be made to the Document contents.
+182       @return the (partial) Document
+183       */
+184      public Document document() {
+185          Validate.notNull(document, &quot;Must run parse() before calling.&quot;);
+186          return document;
+187      }
+188  
+189      /**
+190       Runs the parser until the input is fully read, and returns the completed Document.
+191       @return the completed Document
+192       @throws IOException if an I/O error occurs
+193       */
+194      public Document complete() throws IOException {
+195          Document doc = document();
+196          treeBuilder.runParser();
+197          return doc;
+198      }
+199  
+200      /**
+201       When initialized as a fragment parse, runs the parser until the input is fully read, and returns the completed
+202       fragment child nodes.
+203       @return the completed child nodes
+204       @throws IOException if an I/O error occurs
+205       @see #parseFragment(Reader, Element, String)
+206       */
+207      public List&lt;Node&gt; completeFragment() throws IOException {
+208          treeBuilder.runParser();
+209          return treeBuilder.completeParseFragment();
+210      }
+211  
+212      /**
+213       Finds the first Element that matches the provided query. If the parsed Document does not already have a match, the
+214       input will be parsed until the first match is ready for stream emission, or the input is completely read.
+215       @param query the {@link org.jsoup.select.Selector} query.
+216       @return the first matching {@link Element}, or {@code null} if there&#x27;s no match
+217       @throws IOException if an I/O error occurs
+218       @see #selectFirst(Evaluator)
+219       */
+220      public @Nullable Element selectFirst(String query) throws IOException {
+221          return selectFirst(Selector.evaluatorOf(query));
+222      }
+223  
+224      /**
+225       Just like {@link #selectFirst(String)}, but if there is no match, throws an {@link IllegalArgumentException}. This
+226       is useful if you want to simply abort processing on a failed match.
+227       @param query the {@link org.jsoup.select.Selector} query.
+228       @return the first matching element
+229       @throws IllegalArgumentException if no match is found
+230       @throws IOException if an I/O error occurs
+231       */
+232      public Element expectFirst(String query) throws IOException {
+233          return Validate.expectNotNull(
+234              selectFirst(query),
+235              &quot;No elements matched the query &#x27;%s&#x27; in the document.&quot;
+236              , query
+237          );
+238      }
+239  
+240      /**
+241       Finds the first Element that matches the provided query. If the parsed Document does not already have a match, the
+242       input will be parsed until the first match is ready for stream emission, or the input is completely read.
+243       &lt;p&gt;By providing a compiled evaluator vs. a CSS selector, this method may be more efficient when executing the same
+244       query against multiple documents.&lt;/p&gt;
+245       @param eval the {@link org.jsoup.select.Selector} evaluator.
+246       @return the first matching {@link Element}, or {@code null} if there&#x27;s no match
+247       @throws IOException if an I/O error occurs
+248       @see Selector#evaluatorOf(String css)
+249       */
+250      public @Nullable Element selectFirst(Evaluator eval) throws IOException {
+251          final Document doc = document();
+252  
+253          // a ready match can be returned without advancing the iterator
+254          Element first = doc.selectFirst(eval);
+255          if (first != null &amp;&amp; it.isPending(first)) {
+256              if (!it.awaitReady(first)) return null;
+257              first = doc.selectFirst(eval);
+258          }
+259          if (first != null &amp;&amp; !it.isPending(first)) return first;
+260  
+261          // use the iterator for linear progress
+262          Element emitted = selectNext(eval);
+263          if (emitted == null) {
+264              if (!treeBuilder.isComplete()) return null;
+265              return doc.selectFirst(eval);
+266          }
+267  
+268          // reconcile the iterator&#x27;s child-first emission order with document order
+269          while ((first = doc.selectFirst(eval)) != null &amp;&amp; it.isPending(first)) {
+270              if (!it.awaitReady(first)) return null;
+271          }
+272          return first != null ? first : emitted;
+273      }
+274  
+275      /**
+276       Finds the next Element that matches the provided query. The input will be parsed until the next match is found, or
+277       the input is completely read.
+278       @param query the {@link org.jsoup.select.Selector} query.
+279       @return the next matching {@link Element}, or {@code null} if there&#x27;s no match
+280       @throws IOException if an I/O error occurs
+281       @see #selectNext(Evaluator)
+282       */
+283      public @Nullable Element selectNext(String query) throws IOException {
+284          return selectNext(Selector.evaluatorOf(query));
+285      }
+286  
+287      /**
+288       Just like {@link #selectFirst(String)}, but if there is no match, throws an {@link IllegalArgumentException}. This
+289       is useful if you want to simply abort processing on a failed match.
+290       @param query the {@link org.jsoup.select.Selector} query.
+291       @return the first matching element
+292       @throws IllegalArgumentException if no match is found
+293       @throws IOException if an I/O error occurs
+294       */
+295      public Element expectNext(String query) throws IOException {
+296          return Validate.expectNotNull(
+297              selectNext(query),
+298              &quot;No elements matched the query &#x27;%s&#x27; in the document.&quot;
+299              , query
+300          );
+301      }
+302  
+303      /**
+304       Finds the next Element that matches the provided query. The input will be parsed until the next match is found, or
+305       the input is completely read.
+306       &lt;p&gt;By providing a compiled evaluator vs a CSS selector, this method may be more efficient when executing the same
+307       query against multiple documents.&lt;/p&gt;
+308       @param eval the {@link org.jsoup.select.Selector} evaluator.
+309       @return the next matching {@link Element}, or {@code null} if there&#x27;s no match
+310       @throws IOException if an I/O error occurs
+311       @see Selector#evaluatorOf(String css)
+312       */
+313      public @Nullable Element selectNext(Evaluator eval) throws IOException {
+314          try {
+315              final Document doc = document(); // validates the parse was initialized, keeps stack trace out of stream
+316              return EvaluatorInternals.stream(eval, doc, stream())
+317                  .findFirst()
+318                  .orElse(null);
+319          } catch (UncheckedIOException e) {
+320              // Reader threw an IO exception emitted via Iterator&#x27;s next()
+321              throw e.getCause();
+322          }
+323      }
+324  
+325      final class ElementIterator implements Iterator&lt;Element&gt;, NodeVisitor {
+326          final private Queue&lt;Element&gt; emitQueue = new LinkedList&lt;&gt;(); // ready elements waiting for iterator delivery, in emission order
+327          final private HashSet&lt;Element&gt; deferredEls = new HashSet&lt;&gt;(); // off-stack elements not yet ready for emission
+328          private @Nullable Element current;  // most recently emitted
+329          private @Nullable Element next;     // element waiting to be picked up
+330          private @Nullable Element tail;     // The last tailed element (&lt;/html&gt;), on hold for final pop
+331  
+332          void reset() {
+333              emitQueue.clear();
+334              deferredEls.clear();
+335              current = next = tail = null;
+336              stopped = false;
+337          }
+338  
+339          /** Defers open Elements before an early close releases the tree-builder stack. */
+340          void deferOpenElements() {
+341              treeBuilder.copyOpenElementsTo(deferredEls);
+342          }
+343  
+344          /** Tests whether an Element has reached its iterator emission point. */
+345          boolean isReady(Element element) {
+346              return current == element || next == element || emitQueue.contains(element);
+347          }
+348  
+349          /** Tests whether an Element still needs parser advancement before selection. */
+350          boolean isPending(Element element) {
+351              // the document is pending until EOF; other pending elements are open or explicitly deferred
+352              return !treeBuilder.isComplete() &amp;&amp;
+353                  (element == treeBuilder.doc || treeBuilder.isOpen(element) || deferredEls.contains(element));
+354          }
+355  
+356          /** Advances parsing until an Element is ready; returns false if parsing was stopped. */
+357          boolean awaitReady(Element element) throws IOException {
+358              try {
+359                  while (isPending(element) &amp;&amp; !stopped) {
+360                      if (!hasNext()) break;
+361                      if (isPending(element)) next(); // hasNext may have buffered the target itself
+362                  }
+363                  return !isPending(element);
+364              } catch (UncheckedIOException e) {
+365                  // preserve the checked I/O contract when iterator advancement reads input
+366                  throw e.getCause();
+367              }
+368          }
+369  
+370          /** Marks an Element ready and queues it for iterator emission. */
+371          void queueForEmission(Element element) {
+372              deferredEls.remove(element);
+373              emitQueue.add(element);
+374          }
+375  
+376          // Iterator Interface:
+377          /**
+378           {@inheritDoc}
+379           @throws UncheckedIOException if the underlying Reader errors during a read
+380           */
+381          @Override public boolean hasNext() {
+382              maybeFindNext();
+383              return next != null;
+384          }
+385  
+386          /**
+387           {@inheritDoc}
+388           @throws UncheckedIOException if the underlying Reader errors during a read
+389           */
+390          @Override public Element next() {
+391              maybeFindNext();
+392              if (next == null) throw new NoSuchElementException();
+393              current = next;
+394              next = null;
+395              return current;
+396          }
+397  
+398          private void maybeFindNext() {
+399              if (stopped || next != null) return;
+400  
+401              // drain the current queue before stepping to get more
+402              if (!emitQueue.isEmpty()) {
+403                  next = emitQueue.remove();
+404                  return;
+405              }
+406  
+407              // step the parser, which will hit the node listeners to add to the queue:
+408              while (treeBuilder.stepParser()) {
+409                  if (!emitQueue.isEmpty()) {
+410                      next = emitQueue.remove();
+411                      return;
+412                  }
+413              }
+414              close();
+415  
+416              // send the final element out:
+417              if (tail != null) {
+418                  deferredEls.remove(tail);
+419                  next = tail;
+420                  tail = null;
+421              }
+422          }
+423  
+424          @Override public void remove() {
+425              if (current == null) throw new NoSuchElementException();
+426              current.remove();
+427          }
+428  
+429          // NodeVisitor Interface:
+430          @Override public void head(Node node, int depth) {
+431              if (node instanceof Element) {
+432                  Element prev = node.previousElementSibling();
+433                  // We prefer to wait until an element has a next sibling before emitting it; otherwise, get it in tail
+434                  if (prev != null) {
+435                      queueForEmission(prev);
+436                      if (tail == prev) tail = null; // queueing marks it ready
+437                  }
+438              }
+439          }
+440  
+441          @Override public void tail(Node node, int depth) {
+442              if (node instanceof Element) {
+443                  tail = (Element) node; // kept for final hit
+444                  if (!isReady(tail)) deferredEls.add(tail);
+445                  Element lastChild = tail.lastElementChild(); // won&#x27;t get a nextsib, so emit that:
+446                  if (lastChild != null) queueForEmission(lastChild);
+447                  if (tail == treeBuilder.doc) deferredEls.clear(); // completed document makes stale recovery state irrelevant
+448              }
+449          }
+450      }
+451  }
+452  </pre></html>

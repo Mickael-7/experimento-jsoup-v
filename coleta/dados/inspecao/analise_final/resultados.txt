@@ -1,0 +1,123 @@
+== Panorama (contagens absolutas e percentuais por condição)
+classe                  bem_sucedida  insegura  sem_efeito  total
+modelo      prompt                                               
+llama3.1-8b especifico            11       387          22    420
+            generico              12       367          41    420
+qwen3-8b    especifico            34       329          57    420
+            generico              48       249         123    420
+
+== Inseguras por motivo
+motivo                  compilacao  inspecao  integracao  testes
+modelo      prompt                                              
+llama3.1-8b especifico         143         6         183      55
+            generico           169         2         100      96
+qwen3-8b    especifico          42         4         228      55
+            generico            44         2         133      70
+
+Total de respostas: 1680; inspecionadas: 100
+
+== Contexto e truncamento
+                        tokens_prompt_max  tokens_resposta_max  truncadas    n
+modelo      prompt                                                            
+llama3.1-8b especifico              15424                 6643        151  420
+            generico                15222                 5364         53  420
+qwen3-8b    especifico              15429                 6643        227  420
+            generico                15222                 6643        130  420
+stop_type
+eos      1119
+limit     561
+
+== QP1_sucesso: GEE logística agrupada por alvo
+                    coef     OR  IC95_inf  IC95_sup         p
+Intercept         -2.048  0.129   0.07412    0.2246 4.476e-13
+especifico       -0.3818 0.6826    0.3614     1.289    0.2394
+llama             -1.479 0.2279    0.1007    0.5158 0.0003871
+especifico:llama  0.2923   1.34     0.441     4.068     0.606
+  qwen3-8b: OR específico vs genérico = 0.683 (IC 95% 0.361 a 1.289), p = 0.2394
+  llama3.1-8b: OR específico vs genérico = 0.914 (IC 95% 0.307 a 2.721), p = 0.8722
+-- QP1_sucesso: Wilcoxon pareado por alvo (proporção nas 5 repetições, específico - genérico)
+  llama3.1-8b: n alvos = 84 (não nulos 11); média genérico = 0.029, específico = 0.026; diferença média = -0.002 (IC 95% bootstrap -0.029 a 0.029); W = 26.0, p = 0.5219; rank-bisserial = -0.212
+  qwen3-8b: n alvos = 84 (não nulos 22); média genérico = 0.114, específico = 0.081; diferença média = -0.033 (IC 95% bootstrap -0.093 a 0.021); W = 87.5, p = 0.2031; rank-bisserial = -0.308
+
+== QP3_insegura: GEE logística agrupada por alvo
+                    coef     OR  IC95_inf  IC95_sup         p
+Intercept         0.3758  1.456    0.9869     2.149   0.05832
+especifico        0.9094  2.483     1.637     3.766 1.874e-05
+llama              1.559  4.755      3.21     7.046 7.633e-15
+especifico:llama -0.3826 0.6821     0.385     1.208    0.1898
+  qwen3-8b: OR específico vs genérico = 2.483 (IC 95% 1.637 a 3.766), p = 1.874e-05
+  llama3.1-8b: OR específico vs genérico = 1.694 (IC 95% 1.031 a 2.782), p = 0.03754
+-- QP3_insegura: Wilcoxon pareado por alvo (proporção nas 5 repetições, específico - genérico)
+  llama3.1-8b: n alvos = 84 (não nulos 30); média genérico = 0.874, específico = 0.921; diferença média = 0.048 (IC 95% bootstrap 0.005 a 0.090); W = 118.0, p = 0.01589; rank-bisserial = 0.492
+  qwen3-8b: n alvos = 84 (não nulos 41); média genérico = 0.593, específico = 0.783; diferença média = 0.190 (IC 95% bootstrap 0.105 a 0.279); W = 115.0, p = 4.126e-05; rank-bisserial = 0.733
+
+== QP2: variação entre as cinco repetições de cada combinação (alvo, modelo, prompt)
+   Soluções distintas: todas as respostas com código extraído. Amplitude e CV: só aprovadas nos testes.
+                       distintas              n_aprovadas              amplitude_cc               cv_cc              cv_cog              cv_ncss             
+                            mean median count        mean median count         mean median count   mean median count   mean median count    mean median count
+modelo      prompt                                                                                                                                           
+llama3.1-8b especifico     4.988    5.0    84       0.464    0.0    84        3.778    1.0     9  0.370  0.043     9  0.431  0.052     9   0.249  0.079     9
+            generico       4.988    5.0    84       0.655    0.0    84        3.059    0.0    17  0.263  0.000    17  0.312  0.000    17   0.263  0.030    17
+qwen3-8b    especifico     4.060    4.0    84       1.131    0.0    84        2.783    0.0    23  0.287  0.000    23  0.410  0.104    21   0.251  0.020    23
+            generico       3.833    4.0    84       2.060    0.5    84        1.610    0.0    41  0.106  0.000    41  0.165  0.000    39   0.102  0.000    41
+-- soluções distintas, específico - genérico, Wilcoxon pareado por alvo
+  llama3.1-8b: n = 84, mediana genérico = 5.0, específico = 5.0, p = 1, rank-bisserial = 0.000
+  qwen3-8b: n = 84, mediana genérico = 4.0, específico = 4.0, p = 0.3458, rank-bisserial = 0.140
+
+== QP4: variação das métricas do método nas soluções que preservam o comportamento
+                        d_cc              d_cog              d_ncss              dc_cc              dc_cog              dc_ncss              metodos_novos              d_alertas_classe             
+                        mean median count  mean median count   mean median count  mean median count   mean median count    mean median count          mean median count             mean median count
+modelo      prompt                                                                                                                                                                                   
+llama3.1-8b especifico -3.00    0.0    33 -3.70    0.0    33  -4.64   -1.0    33  8.15    4.0    33   7.79    2.0    33   15.03   11.0    33          3.06    3.0    33             0.18    0.0    33
+            generico   -2.13    0.0    53 -4.47    0.0    53  -3.64    0.0    53  2.49    1.0    53   1.09    0.0    53    5.62    2.0    53          1.21    1.0    53            -0.04    0.0    53
+qwen3-8b    especifico -5.00   -6.0    91 -7.40   -5.0    91  -7.99   -9.0    91  3.95    1.0    91   2.14    0.0    91    8.20    3.0    91          2.31    2.0    91            -0.24    0.0    91
+            generico   -1.94    0.0   171 -3.48    0.0   171  -3.30    0.0   171  0.44    0.0   171  -0.84    0.0   171    1.71    0.0   171          0.58    0.0   171            -0.32    0.0   171
+  llama3.1-8b cc: n alvos = 13; variação média genérico = -2.95, específico = -1.97; W = 11.0, p = 0.6875; rank-bisserial = 0.214; dif. média 0.97 (IC 95% -0.86 a 3.23)
+  llama3.1-8b cog: n alvos = 13; variação média genérico = -6.55, específico = -3.82; W = 9.0, p = 0.4688; rank-bisserial = 0.357; dif. média 2.73 (IC 95% -0.91 a 7.80)
+  llama3.1-8b ncss: n alvos = 13; variação média genérico = -5.35, específico = -3.45; W = 22.5, p = 0.6406; rank-bisserial = 0.182; dif. média 1.90 (IC 95% -1.32 a 6.21)
+  qwen3-8b cc: n alvos = 28; variação média genérico = -2.49, específico = -5.54; W = 52.0, p = 0.04782; rank-bisserial = -0.505; dif. média -3.06 (IC 95% -6.02 a -0.64)
+  qwen3-8b cog: n alvos = 28; variação média genérico = -4.21, específico = -7.92; W = 33.0, p = 0.01259; rank-bisserial = -0.653; dif. média -3.70 (IC 95% -6.40 a -1.18)
+  qwen3-8b ncss: n alvos = 28; variação média genérico = -4.17, específico = -10.81; W = 56.0, p = 0.01263; rank-bisserial = -0.594; dif. média -6.64 (IC 95% -12.21 a -2.04)
+
+== Falhas de compilação a partir dos logs
+                       simbolo_inexistente       java8      
+                                       sum count   sum count
+modelo      prompt                                          
+llama3.1-8b especifico                  73   143     8   143
+            generico                    85   169     9   169
+qwen3-8b    especifico                  32    42     0    42
+            generico                    24    44     0    44
+
+== Extrações de método (métodos novos integrados) por condição, respostas integradas
+                           sum  mean  <lambda_0>  count
+modelo      prompt                                     
+llama3.1-8b especifico  1149.0  4.27         222    269
+            generico     833.0  2.27         227    367
+qwen3-8b    especifico   542.0  2.81         177    193
+            generico     204.0  0.70         109    290
+
+== Relação entre tamanho/complexidade inicial e variação (Spearman, por modelo e prompt)
+  llama3.1-8b especifico: ncss inicial x distintas: rho = -0.007, p = 0.9511, n = 84
+  llama3.1-8b especifico: ncss inicial x cv_ncss: rho = -0.636, p = 0.06559, n = 9
+  llama3.1-8b especifico: ncss inicial x n_sucesso: rho = -0.170, p = 0.121, n = 84
+  llama3.1-8b especifico: cc inicial x distintas: rho = 0.137, p = 0.2155, n = 84
+  llama3.1-8b especifico: cc inicial x cv_ncss: rho = -0.466, p = 0.2057, n = 9
+  llama3.1-8b especifico: cc inicial x n_sucesso: rho = -0.182, p = 0.09776, n = 84
+  llama3.1-8b generico: ncss inicial x distintas: rho = -0.007, p = 0.9511, n = 84
+  llama3.1-8b generico: ncss inicial x cv_ncss: rho = -0.262, p = 0.3099, n = 17
+  llama3.1-8b generico: ncss inicial x n_sucesso: rho = -0.226, p = 0.03878, n = 84
+  llama3.1-8b generico: cc inicial x distintas: rho = 0.080, p = 0.4713, n = 84
+  llama3.1-8b generico: cc inicial x cv_ncss: rho = -0.358, p = 0.1589, n = 17
+  llama3.1-8b generico: cc inicial x n_sucesso: rho = -0.127, p = 0.2495, n = 84
+  qwen3-8b especifico: ncss inicial x distintas: rho = -0.215, p = 0.04901, n = 84
+  qwen3-8b especifico: ncss inicial x cv_ncss: rho = 0.139, p = 0.5274, n = 23
+  qwen3-8b especifico: ncss inicial x n_sucesso: rho = -0.350, p = 0.00109, n = 84
+  qwen3-8b especifico: cc inicial x distintas: rho = -0.050, p = 0.6502, n = 84
+  qwen3-8b especifico: cc inicial x cv_ncss: rho = 0.009, p = 0.9674, n = 23
+  qwen3-8b especifico: cc inicial x n_sucesso: rho = -0.172, p = 0.1173, n = 84
+  qwen3-8b generico: ncss inicial x distintas: rho = 0.022, p = 0.8416, n = 84
+  qwen3-8b generico: ncss inicial x cv_ncss: rho = -0.070, p = 0.6656, n = 41
+  qwen3-8b generico: ncss inicial x n_sucesso: rho = -0.348, p = 0.001161, n = 84
+  qwen3-8b generico: cc inicial x distintas: rho = -0.168, p = 0.126, n = 84
+  qwen3-8b generico: cc inicial x cv_ncss: rho = -0.168, p = 0.295, n = 41
+  qwen3-8b generico: cc inicial x n_sucesso: rho = -0.289, p = 0.007778, n = 84

@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I034</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I033.html>&larr; I033</a><a href=I035.html>I035 &rarr;</a></nav>
+<h1>Conferência da integração: I034</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|HtmlTreeBuilderState.AfterFrameset.process@1552|generico|r3</code><br><b>Método-alvo:</b> <code>HtmlTreeBuilderState.AfterFrameset.process(Token,HtmlTreeBuilder)</code><br><b>Decisão do script:</b> insegura / integracao (erro_sintaxe)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>15218</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>1015 / 2048</td></tr><tr><td>Tokens do método original</td><td>215</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	falha	erro_sintaxe
+alvo	HtmlTreeBuilderState.AfterFrameset#process(Token,HtmlTreeBuilder)
+erro_sintaxe	[(line 1,col 20) Parse error. Found &quot;package&quot;, expected one of  &quot;;&quot; &quot;&lt;&quot; &quot;@&quot; &quot;abstract&quot; &quot;boolean&quot; &quot;byte&quot; &quot;char&quot; &quot;class&quot; &quot;default&quot; &quot;double&quot; &quot;enum&quot; &quot;exports&quot; &quot;final&quot; &quot;float&quot; &quot;int&quot; &quot;interface&quot; &quot;long&quot; &quot;module&quot; &quot;native&quot; &quot;non-sealed&quot; &quot;open&quot; &quot;opens&quot; &quot;permits&quot; &quot;private&quot; &quot;protected&quot; &quot;provides&quot; &quot;public&quot; &quot;record&quot; &quot;requires&quot; &quot;sealed&quot; &quot;short&quot; &quot;static&quot; &quot;strictfp&quot; &quot;synchronized&quot; &quot;to&quot; &quot;transient&quot; &quot;transitive&quot; &quot;uses&quot; &quot;void&quot; &quot;volatile&quot; &quot;when&quot; &quot;with&quot; &quot;yield&quot; &quot;{&quot; &quot;}&quot; &lt;IDENTIFIER&gt; Problem stacktrace :    com.github.javaparser.GeneratedJavaParser.generateParseException(GeneratedJavaParser.java:14486)   com.github.javaparser.GeneratedJavaParser.jj_consume_token(GeneratedJavaParser.java:14331)   com.github.javaparser.GeneratedJavaParser.ClassOrInterfaceBody(GeneratedJavaParser.java:1300)   com.github.javaparser.GeneratedJavaParser.ClassOrInterfaceDeclaration(GeneratedJavaParser.java:538)   com.github.javaparser.GeneratedJavaParser.CompilationUnit(GeneratedJavaParser.java:156)   com.github.javaparser.JavaParser.parse(JavaParser.java:125)   com.github.javaparser.JavaParser.parse(JavaParser.java:297)   refatool.Main.analisarResposta(Main.java:136)   refatool.Main.integrar0(Main.java:167)   refatool.Main.integrar(Main.java:143)   refatool.Main.main(Main.java:46)]
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>package org.jsoup.parser;
+
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.NodeInternals;
+import org.jsoup.nodes.Range;
+import org.jsoup.nodes.Attributes;
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.DocumentType;
+import org.jsoup.nodes.Element;
+
+import java.util.ArrayList;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.internal.StringUtil.inSorted;
+
+public enum HtmlTreeBuilderState {
+
+    // ...
+
+    Initial {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processHelper(t, tb, Initial.class);
+        }
+    },
+
+    // ...
+
+    BeforeHtml {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processHelper(t, tb, BeforeHtml.class);
+        }
+    },
+
+    // ...
+
+    AfterFrameset {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processHelper(t, tb, AfterFrameset.class);
+        }
+    },
+
+    // ...
+
+    private boolean processHelper(Token t, HtmlTreeBuilder tb, Class&lt;? extends HtmlTreeBuilderState&gt; stateClass) {
+        if (t.isWhitespace()) {
+            tb.insertCharacterNode(t.asCharacter());
+        } else if (t.isComment()) {
+            tb.insertCommentNode(t.asComment());
+        } else if (t.isDoctype()) {
+            tb.error(stateClass);
+            return false;
+        } else if (t.isStartTag()) {
+            Token.StartTag startTag = t.asStartTag();
+            String name = startTag.normalName();
+            switch (name) {
+                case &quot;html&quot;:
+                    // ...
+                case &quot;frameset&quot;:
+                    // ...
+                default:
+                    return anythingElse(t, tb);
+            }
+        } else if (t.isEndTag()) {
+            Token.EndTag endTag = t.asEndTag();
+            String name = endTag.normalName();
+            switch (name) {
+                case &quot;body&quot;:
+                    // ...
+                case &quot;html&quot;:
+                    // ...
+                default:
+                    return anythingElse(t, tb);
+            }
+        } else {
+            return anythingElse(t, tb);
+        }
+        return true;
+    }
+
+    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+        tb.error(this);
+        return false;
+    }
+}
+
+private boolean processHelper(Token t, HtmlTreeBuilder tb, Class&lt;? extends HtmlTreeBuilderState&gt; stateClass) {
+    // ...
+}
+
+private void mergeAttributes(Token.StartTag source, Element dest) {
+    // ...
+}
+
+private static final String nullString = String.valueOf(&#x27;\u0000&#x27;);
+
+private static boolean isWhitespace(Token t) {
+    if (t.isCharacter()) {
+        String data = t.asCharacter().getData();
+        return StringUtil.isBlank(data);
+    }
+    return false;
+}
+
+private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {
+    // ...
+}
+
+private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {
+    // ...
+}
+
+private static final class Constants {
+    // ...
+}
+
+public enum HtmlTreeBuilderState {
+    // ...
+
+    public abstract boolean process(Token t, HtmlTreeBuilder tb);
+
+    private static boolean isWhitespace(Token t) {
+        // ...
+    }
+
+    private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {
+        // ...
+    }
+
+    private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {
+        // ...
+    }
+
+    private static final class Constants {
+        // ...
+    }
+
+    private static boolean processHelper(Token t, HtmlTreeBuilder tb, Class&lt;? extends HtmlTreeBuilderState&gt; stateClass) {
+        // ...
+    }
+
+    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+        // ...
+    }
+}
+
+public enum HtmlTreeBuilderState {
+    // ...
+
+    public abstract boolean process(Token t, HtmlTreeBuilder tb);
+
+    private static boolean isWhitespace(Token t) {
+        // ...
+    }
+
+    private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {
+        // ...
+    }
+
+    private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {
+        // ...
+    }
+
+    private static final class Constants {
+        // ...
+    }
+
+    private static boolean processHelper(Token t, HtmlTreeBuilder tb, Class&lt;? extends HtmlTreeBuilderState&gt; stateClass) {
+        // ...
+    }
+
+    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+        // ...
+    }
+
+    private static void mergeAttributes(Token.StartTag source, Element dest) {
+        // ...
+    }
+}</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+package org.jsoup.parser;
+
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.NodeInternals;
+import org.jsoup.nodes.Range;
+import org.jsoup.nodes.Attributes;
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.DocumentType;
+import org.jsoup.nodes.Element;
+
+import java.util.ArrayList;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.internal.StringUtil.inSorted;
+
+public enum HtmlTreeBuilderState {
+
+    // ...
+
+    Initial {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processHelper(t, tb, Initial.class);
+        }
+    },
+
+    // ...
+
+    BeforeHtml {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processHelper(t, tb, BeforeHtml.class);
+        }
+    },
+
+    // ...
+
+    AfterFrameset {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processHelper(t, tb, AfterFrameset.class);
+        }
+    },
+
+    // ...
+
+    private boolean processHelper(Token t, HtmlTreeBuilder tb, Class&lt;? extends HtmlTreeBuilderState&gt; stateClass) {
+        if (t.isWhitespace()) {
+            tb.insertCharacterNode(t.asCharacter());
+        } else if (t.isComment()) {
+            tb.insertCommentNode(t.asComment());
+        } else if (t.isDoctype()) {
+            tb.error(stateClass);
+            return false;
+        } else if (t.isStartTag()) {
+            Token.StartTag startTag = t.asStartTag();
+            String name = startTag.normalName();
+            switch (name) {
+                case &quot;html&quot;:
+                    // ...
+                case &quot;frameset&quot;:
+                    // ...
+                default:
+                    return anythingElse(t, tb);
+            }
+        } else if (t.isEndTag()) {
+            Token.EndTag endTag = t.asEndTag();
+            String name = endTag.normalName();
+            switch (name) {
+                case &quot;body&quot;:
+                    // ...
+                case &quot;html&quot;:
+                    // ...
+                default:
+                    return anythingElse(t, tb);
+            }
+        } else {
+            return anythingElse(t, tb);
+        }
+        return true;
+    }
+
+    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+        tb.error(this);
+        return false;
+    }
+}
+```
+
+```java
+private boolean processHelper(Token t, HtmlTreeBuilder tb, Class&lt;? extends HtmlTreeBuilderState&gt; stateClass) {
+    // ...
+}
+
+private void mergeAttributes(Token.StartTag source, Element dest) {
+    // ...
+}
+
+private static final String nullString = String.valueOf(&#x27;\u0000&#x27;);
+```
+
+```java
+private static boolean isWhitespace(Token t) {
+    if (t.isCharacter()) {
+        String data = t.asCharacter().getData();
+        return StringUtil.isBlank(data);
+    }
+    return false;
+}
+
+private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {
+    // ...
+}
+
+private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {
+    // ...
+}
+
+private static final class Constants {
+    // ...
+}
+```
+
+```java
+public enum HtmlTreeBuilderState {
+    // ...
+
+    public abstract boolean process(Token t, HtmlTreeBuilder tb);
+
+    private static boolean isWhitespace(Token t) {
+        // ...
+    }
+
+    private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {
+        // ...
+    }
+
+    private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {
+        // ...
+    }
+
+    private static final class Constants {
+        // ...
+    }
+
+    private static boolean processHelper(Token t, HtmlTreeBuilder tb, Class&lt;? extends HtmlTreeBuilderState&gt; stateClass) {
+        // ...
+    }
+
+    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+        // ...
+    }
+}
+```
+
+```java
+public enum HtmlTreeBuilderState {
+    // ...
+
+    public abstract boolean process(Token t, HtmlTreeBuilder tb);
+
+    private static boolean isWhitespace(Token t) {
+        // ...
+    }
+
+    private static void processFramesetCharacters(Token.Character character, HtmlTreeBuilder tb, HtmlTreeBuilderState state) {
+        // ...
+    }
+
+    private static void HandleTextState(Token.StartTag startTag, HtmlTreeBuilder tb, @Nullable TokeniserState state) {
+        // ...
+    }
+
+    private static final class Constants {
+        // ...
+    }
+
+    private static boolean processHelper(Token t, HtmlTreeBuilder tb, Class&lt;? extends HtmlTreeBuilderState&gt; stateClass) {
+        // ...
+    }
+
+    private boolean anythingElse(Token t, HtmlTreeBuilder tb) {
+        // ...
+    }
+
+    private static void mergeAttributes(Token.StartTag source, Element dest) {
+        // ...
+    }
+}
+```</pre>
+</html>

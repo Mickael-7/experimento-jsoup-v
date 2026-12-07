@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I059</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I058.html>&larr; I058</a><a href=I060.html>I060 &rarr;</a></nav>
+<h1>Conferência da integração: I059</h1>
+<p><b>Resposta:</b> <code>qwen3-8b|HtmlTreeBuilder.insertAdopted@542|generico|r3</code><br><b>Método-alvo:</b> <code>HtmlTreeBuilder.insertAdopted(Node,Element)</code><br><b>Decisão do script:</b> bem_sucedida</p>
+<p class=aviso><b>Pergunta:</b> A integração está correta? Isto é, o método-alvo e os métodos novos na classe integrada reproduzem fielmente o código da resposta, sem perdas, duplicações ou trechos inseridos no lugar errado.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>10823</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>453 / 2048</td></tr><tr><td>Tokens do método original</td><td>188</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	integrado
+alvo	HtmlTreeBuilder#insertAdopted(Node,Element)
+forma_resposta	membros
+candidatos	1
+metodos_novos	2
+membros_existentes_ignorados	1
+novo	insertAdoptedWithFoster(Node,Element)
+novo	insertAdoptedWithoutFoster(Node,Element)
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>void insertAdopted(Node node, Element target) {
+    if (fosterInserts &amp;&amp; isHtmlEl(target, InTableFoster)) {
+        insertAdoptedWithFoster(node, target);
+    } else {
+        insertAdoptedWithoutFoster(node, target);
+    }
+}
+
+private void insertAdoptedWithFoster(Node node, Element target) {
+    for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+        Element el = stack.get(pos);
+        if (isHtmlEl(el, &quot;template&quot;)) {
+            insertAdopted(node, el, null);
+            return;
+        }
+        if (isHtmlEl(el, &quot;table&quot;)) {
+            Element parent = el.parent();
+            if (parent != null) {
+                insertAdopted(node, parent, el);
+            } else {
+                insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);
+            }
+            return;
+        }
+    }
+    target = stack.get(0);
+    insertAdopted(node, target, null);
+}
+
+private void insertAdoptedWithoutFoster(Node node, Element target) {
+    insertAdopted(node, insertionTarget(target), null);
+}
+
+static void insertAdopted(Node node, Element parent, @Nullable Node before) {
+    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm
+    // 4.15: If lastNode&#x27;s parent is non-null, then remove lastNode.
+    if (node.parent() != null) node.remove();
+    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.
+    if (node.parent() != null || (before != null &amp;&amp; before.parent() != parent)) return;
+    if (parent instanceof Document &amp;&amp; parent.childrenSize() != 0) return;
+    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {
+        if (ancestor == node) return;
+    }
+    if (before == null) {
+        parent.appendChild(node);
+    } else {
+        before.before(node);
+    }
+}</pre>
+<h2>Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+
+    <table class="diff" id="difflib_chg_to18__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to18__0"></td><td class="diff_header" id="from18_540">540</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_540">540</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_541">541</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Moves&nbsp;a&nbsp;node&nbsp;for&nbsp;adoption&nbsp;agency&nbsp;recovery&nbsp;to&nbsp;its&nbsp;adjusted&nbsp;insertion&nbsp;location.&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to18_541">541</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**&nbsp;Moves&nbsp;a&nbsp;node&nbsp;for&nbsp;adoption&nbsp;agency&nbsp;recovery&nbsp;to&nbsp;its&nbsp;adjusted&nbsp;insertion&nbsp;location.&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_542">542</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;void&nbsp;insertAdopted(Node&nbsp;node,&nbsp;Element&nbsp;target)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to18_542">542</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;void&nbsp;insertAdopted(Node&nbsp;node,&nbsp;Element&nbsp;target)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to18__top">t</a></td><td class="diff_header" id="from18_543">543</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(fosterInserts&nbsp;&amp;&amp;&nbsp;isHtmlEl(target,&nbsp;InTableFoster))&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to18__top">t</a></td><td class="diff_header" id="to18_543">543</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(fosterInserts&nbsp;&amp;&amp;&nbsp;isHtmlEl(target,&nbsp;InTableFoster))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_544">544</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;insertAdoptedWithFoster(node,&nbsp;target);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_545">545</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_546">546</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;insertAdoptedWithoutFoster(node,&nbsp;target);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_547">547</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_548">548</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_549">549</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_550">550</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;insertAdoptedWithFoster(Node&nbsp;node,&nbsp;Element&nbsp;target)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_544">544</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;pos&nbsp;=&nbsp;stack.size()&nbsp;-&nbsp;1;&nbsp;pos&nbsp;&gt;=&nbsp;0;&nbsp;pos--)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to18_551">551</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;pos&nbsp;=&nbsp;stack.size()&nbsp;-&nbsp;1;&nbsp;pos&nbsp;&gt;=&nbsp;0;&nbsp;pos--)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_545">545</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;el&nbsp;=&nbsp;stack.get(pos);</td><td class="diff_next"></td><td class="diff_header" id="to18_552">552</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;el&nbsp;=&nbsp;stack.get(pos);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_546">546</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isHtmlEl(el,&nbsp;"template"))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to18_553">553</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isHtmlEl(el,&nbsp;"template"))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_547">547</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;insertAdopted(node,&nbsp;el,&nbsp;null);&nbsp;//&nbsp;template&nbsp;contents&nbsp;are&nbsp;stored&nbsp;on&nbsp;the&nbsp;eleme</span></td><td class="diff_next"></td><td class="diff_header" id="to18_554">554</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;insertAdopted(node,&nbsp;el,&nbsp;null);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">nt</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_548">548</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;</td><td class="diff_next"></td><td class="diff_header" id="to18_555">555</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_549">549</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to18_556">556</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_550">550</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isHtmlEl(el,&nbsp;"table"))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to18_557">557</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isHtmlEl(el,&nbsp;"table"))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_551">551</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;parent&nbsp;=&nbsp;el.parent();</td><td class="diff_next"></td><td class="diff_header" id="to18_558">558</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Element&nbsp;parent&nbsp;=&nbsp;el.parent();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_552">552</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(parent&nbsp;!=&nbsp;null)</td><td class="diff_next"></td><td class="diff_header" id="to18_559">559</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(parent&nbsp;!=&nbsp;null)<span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_553">553</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;insertAdopted(node,&nbsp;parent,&nbsp;el);</td><td class="diff_next"></td><td class="diff_header" id="to18_560">560</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;insertAdopted(node,&nbsp;parent,&nbsp;el);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_554">554</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;else</td><td class="diff_next"></td><td class="diff_header" id="to18_561">561</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="diff_chg">}</span>&nbsp;else<span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_555">555</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;insertAdopted(node,&nbsp;insertionTarget(stack.get(pos&nbsp;-&nbsp;1)),&nbsp;null);</td><td class="diff_next"></td><td class="diff_header" id="to18_562">562</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;insertAdopted(node,&nbsp;insertionTarget(stack.get(pos&nbsp;-&nbsp;1)),&nbsp;null);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_556">556</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_557">557</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to18_563">563</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_564">564</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_558">558</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to18_565">565</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_566">566</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_559">559</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;target&nbsp;=&nbsp;stack.get(0);</td><td class="diff_next"></td><td class="diff_header" id="to18_567">567</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;target&nbsp;=&nbsp;stack.get(0);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_560">560</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to18_568">568</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;insertAdopted(node,&nbsp;target,&nbsp;null);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_569">569</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_570">570</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_571">571</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;insertAdoptedWithoutFoster(Node&nbsp;node,&nbsp;Element&nbsp;target)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_561">561</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;insertAdopted(node,&nbsp;insertionTarget(target),&nbsp;null);</td><td class="diff_next"></td><td class="diff_header" id="to18_572">572</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;insertAdopted(node,&nbsp;insertionTarget(target),&nbsp;null);</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_562">562</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to18_573">573</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_563">563</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to18_574">574</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_564">564</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to18_575">575</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from18_565">565</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Moves&nbsp;a&nbsp;node&nbsp;to&nbsp;a&nbsp;resolved&nbsp;parent&nbsp;and&nbsp;position,&nbsp;subject&nbsp;to&nbsp;the&nbsp;DOM&nbsp;insertion&nbsp;validity&nbsp;rule</td><td class="diff_next"></td><td class="diff_header" id="to18_576">576</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Moves&nbsp;a&nbsp;node&nbsp;to&nbsp;a&nbsp;resolved&nbsp;parent&nbsp;and&nbsp;position,&nbsp;subject&nbsp;to&nbsp;the&nbsp;DOM&nbsp;insertion&nbsp;validity&nbsp;rule</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">s.</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">s.</td></tr>
+        </tbody>
+    </table>
+<h2>Resposta bruta do modelo</h2>
+<pre>&lt;think&gt;
+
+&lt;/think&gt;
+
+```java
+void insertAdopted(Node node, Element target) {
+    if (fosterInserts &amp;&amp; isHtmlEl(target, InTableFoster)) {
+        insertAdoptedWithFoster(node, target);
+    } else {
+        insertAdoptedWithoutFoster(node, target);
+    }
+}
+
+private void insertAdoptedWithFoster(Node node, Element target) {
+    for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+        Element el = stack.get(pos);
+        if (isHtmlEl(el, &quot;template&quot;)) {
+            insertAdopted(node, el, null);
+            return;
+        }
+        if (isHtmlEl(el, &quot;table&quot;)) {
+            Element parent = el.parent();
+            if (parent != null) {
+                insertAdopted(node, parent, el);
+            } else {
+                insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);
+            }
+            return;
+        }
+    }
+    target = stack.get(0);
+    insertAdopted(node, target, null);
+}
+
+private void insertAdoptedWithoutFoster(Node node, Element target) {
+    insertAdopted(node, insertionTarget(target), null);
+}
+
+static void insertAdopted(Node node, Element parent, @Nullable Node before) {
+    // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm
+    // 4.15: If lastNode&#x27;s parent is non-null, then remove lastNode.
+    if (node.parent() != null) node.remove();
+    // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.
+    if (node.parent() != null || (before != null &amp;&amp; before.parent() != parent)) return;
+    if (parent instanceof Document &amp;&amp; parent.childrenSize() != 0) return;
+    for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {
+        if (ancestor == node) return;
+    }
+    if (before == null) {
+        parent.appendChild(node);
+    } else {
+        before.before(node);
+    }
+}
+```</pre>
+</html>

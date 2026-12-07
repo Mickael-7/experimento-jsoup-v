@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S079: classe original completa (org/jsoup/internal/CssMatching.java, commit b85c4ab2)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S079: classe original completa (org/jsoup/internal/CssMatching.java, commit b85c4ab2)</h1><pre>  1  package org.jsoup.internal;
+  2  
+  3  import org.jsoup.nodes.Attribute;
+  4  import org.jsoup.nodes.Document;
+  5  import org.jsoup.nodes.Element;
+  6  import org.jsoup.nodes.Node;
+  7  import org.jsoup.parser.HtmlTreeBuilder;
+  8  import org.jsoup.parser.Parser;
+  9  import org.jspecify.annotations.Nullable;
+ 10  
+ 11  import java.util.concurrent.atomic.AtomicReference;
+ 12  import java.util.function.Predicate;
+ 13  
+ 14  import static org.jsoup.internal.Normalizer.asciiLowerCase;
+ 15  import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+ 16  
+ 17  /**
+ 18   Shares CSS matching rules between selectors and class checks.
+ 19   Public for access between jsoup packages; not a supported user API.
+ 20   */
+ 21  public final class CssMatching {
+ 22      private static final String[] InsensitiveAttributes = {
+ 23          &quot;accept&quot;, &quot;accept-charset&quot;, &quot;align&quot;, &quot;alink&quot;, &quot;axis&quot;, &quot;bgcolor&quot;, &quot;charset&quot;, &quot;checked&quot;, &quot;clear&quot;, &quot;codetype&quot;,
+ 24          &quot;color&quot;,
+ 25          &quot;compact&quot;, &quot;declare&quot;, &quot;defer&quot;, &quot;dir&quot;, &quot;direction&quot;, &quot;disabled&quot;, &quot;enctype&quot;, &quot;face&quot;, &quot;frame&quot;, &quot;hreflang&quot;,
+ 26          &quot;http-equiv&quot;,
+ 27          &quot;lang&quot;, &quot;language&quot;, &quot;link&quot;, &quot;media&quot;, &quot;method&quot;, &quot;multiple&quot;, &quot;nohref&quot;, &quot;noresize&quot;, &quot;noshade&quot;, &quot;nowrap&quot;,
+ 28          &quot;readonly&quot;,
+ 29          &quot;rel&quot;, &quot;rev&quot;, &quot;rules&quot;, &quot;scope&quot;, &quot;scrolling&quot;,
+ 30          &quot;selected&quot;, &quot;shape&quot;, &quot;target&quot;, &quot;text&quot;, &quot;type&quot;, &quot;valign&quot;, &quot;valuetype&quot;, &quot;vlink&quot;
+ 31      };
+ 32  
+ 33      private CssMatching() {
+ 34      }
+ 35  
+ 36      private static final ThreadLocal&lt;@Nullable DocumentLookup&gt; CurrentDocument = new ThreadLocal&lt;&gt;();
+ 37  
+ 38      /**
+ 39       Caches the query context&#x27;s document to avoid repeated ancestor walks. Lookup happens on first evaluation so lazy
+ 40       queries use the current document. Restoring the previous lookup after each test supports nested queries.
+ 41       */
+ 42      public static &lt;T&gt; Predicate&lt;T&gt; withDocument(Node context, Predicate&lt;T&gt; predicate) {
+ 43          AtomicReference&lt;@Nullable DocumentLookup&gt; lookup = new AtomicReference&lt;&gt;();
+ 44          return candidate -&gt; {
+ 45              DocumentLookup active = lookup.get();
+ 46              if (active == null) {
+ 47                  lookup.compareAndSet(null, new DocumentLookup(context, context.ownerDocument()));
+ 48                  active = lookup.get();
+ 49              }
+ 50              DocumentLookup previous = CurrentDocument.get();
+ 51              CurrentDocument.set(active);
+ 52              try {
+ 53                  return predicate.test(candidate);
+ 54              } finally {
+ 55                  CurrentDocument.set(previous);
+ 56              }
+ 57          };
+ 58      }
+ 59  
+ 60      /**
+ 61       Reuses the cached document only for the same query context.
+ 62       */
+ 63      private static @Nullable Document document(Node context) {
+ 64          DocumentLookup lookup = CurrentDocument.get();
+ 65          return lookup != null &amp;&amp; lookup.context == context ? lookup.document : context.ownerDocument();
+ 66      }
+ 67  
+ 68      /**
+ 69       Caches the document only; parser and quirks settings are read as needed.
+ 70       */
+ 71      private static final class DocumentLookup {
+ 72          final Node context;
+ 73          final @Nullable Document document;
+ 74  
+ 75          DocumentLookup(Node context, @Nullable Document document) {
+ 76              this.context = context;
+ 77              this.document = document;
+ 78          }
+ 79      }
+ 80  
+ 81      /**
+ 82       Uses the context document&#x27;s parser and the node&#x27;s namespace to choose HTML rules; detached trees use the namespace.
+ 83       */
+ 84      public static boolean isHtmlElement(Node context, Node node) {
+ 85          if (!(node instanceof Element) || !((Element) node).tag().namespace().equals(Parser.NamespaceHtml))
+ 86              return false;
+ 87          Document doc = document(context);
+ 88          return doc == null || doc.parser().getTreeBuilder() instanceof HtmlTreeBuilder;
+ 89      }
+ 90  
+ 91      /**
+ 92       Checks whether the node&#x27;s document uses quirks mode.
+ 93       */
+ 94      public static boolean isQuirksMode(Node node) {
+ 95          Document doc = document(node);
+ 96          return doc != null &amp;&amp; doc.quirksMode() == Document.QuirksMode.quirks;
+ 97      }
+ 98  
+ 99      /**
+100       Attribute value case flags: Default uses document rules, Insensitive represents i, and Sensitive represents s.
+101       */
+102      public enum CaseSensitivity {Default, Insensitive, Sensitive}
+103  
+104      /**
+105       Token comparison rules. UnicodeInsensitive is only needed for legacy class matching.
+106       */
+107      public enum TokenCase {Sensitive, AsciiInsensitive, UnicodeInsensitive}
+108  
+109      /**
+110       Attribute selector operators and their CSS syntax.
+111       */
+112      public enum AttributeOperator {
+113          Equals(&quot;=&quot;), NotEquals(&quot;!=&quot;), StartsWith(&quot;^=&quot;), EndsWith(&quot;$=&quot;), Contains(&quot;*=&quot;),
+114          ContainsToken(&quot;~=&quot;), DashMatch(&quot;|=&quot;);
+115  
+116          public final String symbol;
+117  
+118          AttributeOperator(String symbol) {
+119              this.symbol = symbol;
+120          }
+121      }
+122  
+123      /**
+124       Gets an attribute value using HTML or XML name rules, resolving {@code abs:} URLs when needed.
+125       */
+126      public static @Nullable String attributeValue(Node node, String key, boolean html) {
+127          String value = rawAttributeValue(node, key, html);
+128          // a nonempty literal abs:href attribute takes precedence over resolving href
+129          if (!key.startsWith(&quot;abs:&quot;) || value != null &amp;&amp; !value.isEmpty()) return value;
+130          String relative = rawAttributeValue(node, key.substring(4), html);
+131          if (relative == null) return value;
+132          String absolute = StringUtil.resolve(node.baseUri(), relative);
+133          return absolute.isEmpty() ? value : absolute;
+134      }
+135  
+136      /**
+137       Looks up a literal attribute name without interpreting the abs: prefix.
+138       */
+139      private static @Nullable String rawAttributeValue(Node node, String key, boolean html) {
+140          if (node.attributesSize() == 0) return null;
+141          for (Attribute attr : node.attributes()) {
+142              boolean htmlName = html &amp;&amp; attr.namespace().isEmpty();
+143              if (htmlName ? equalsIgnoreAsciiCase(attr.getKey(), key) : attr.getKey().equals(key))
+144                  return attr.getValue();
+145          }
+146          return null;
+147      }
+148  
+149      /**
+150       Identifies HTML attributes whose values ignore ASCII case by default.
+151       */
+152      public static boolean isCaseInsensitiveAttribute(String key) {
+153          return StringUtil.inSorted(asciiLowerCase(key), InsensitiveAttributes);
+154      }
+155  
+156      /**
+157       Matches an attribute value, optionally ignoring ASCII case.
+158       */
+159      public static boolean matchesAttributeValue(@Nullable String actual, String value, AttributeOperator operator,
+160                                                  boolean ignoreCase) {
+161          if (operator == AttributeOperator.NotEquals)
+162              return !matchesAttributeValue(actual, value, AttributeOperator.Equals, ignoreCase);
+163          if (actual == null) return false;
+164          if (ignoreCase) {
+165              actual = asciiLowerCase(actual);
+166              value = asciiLowerCase(value);
+167          }
+168          switch (operator) {
+169              case Equals:
+170                  return actual.equals(value);
+171              case StartsWith:
+172                  return !value.isEmpty() &amp;&amp; actual.startsWith(value);
+173              case EndsWith:
+174                  return !value.isEmpty() &amp;&amp; actual.endsWith(value);
+175              case Contains:
+176                  return !value.isEmpty() &amp;&amp; actual.contains(value);
+177              case DashMatch:
+178                  return actual.equals(value) || actual.startsWith(value + &quot;-&quot;);
+179              case ContainsToken:
+180                  return matchesToken(actual, value, TokenCase.Sensitive);
+181              default:
+182                  throw new IllegalArgumentException(&quot;Unknown attribute operator: &quot; + operator);
+183          }
+184      }
+185  
+186      /**
+187       Matches a complete token separated by ASCII whitespace.
+188       */
+189      public static boolean matchesToken(String tokens, String value, TokenCase tokenCase) {
+190          int len = tokens.length(), wantLen = value.length();
+191          if (wantLen == 0 || len &lt; wantLen) return false;
+192          if (len == wantLen) {
+193              // the whole-string shortcut must still require a single token
+194              for (int i = 0; i &lt; wantLen; i++) if (StringUtil.isWhitespace(value.charAt(i))) return false;
+195              if (tokenCase == TokenCase.Sensitive) return value.equals(tokens);
+196              if (tokenCase == TokenCase.UnicodeInsensitive) return value.equalsIgnoreCase(tokens);
+197              return matchesAsciiRegion(tokens, 0, value);
+198          }
+199  
+200          boolean unicodeInsensitive = tokenCase == TokenCase.UnicodeInsensitive;
+201          for (int i = 0; i &lt; len; ) {
+202              while (i &lt; len &amp;&amp; StringUtil.isWhitespace(tokens.charAt(i))) i++;
+203              int start = i;
+204              if (start == len) return false;
+205              while (i &lt; len &amp;&amp; !StringUtil.isWhitespace(tokens.charAt(i))) i++;
+206              if (i - start == wantLen) {
+207                  boolean matches = tokenCase == TokenCase.AsciiInsensitive ? matchesAsciiRegion(tokens, start, value) :
+208                      tokens.regionMatches(unicodeInsensitive, start, value, 0, wantLen);
+209                  if (matches) return true;
+210              }
+211          }
+212          return false;
+213      }
+214  
+215      /**
+216       Compares a token region ignoring ASCII case, without folding Unicode letters.
+217       */
+218      private static boolean matchesAsciiRegion(String tokens, int start, String value) {
+219          for (int i = 0; i &lt; value.length(); i++) {
+220              if (Normalizer.asciiLowerCase(tokens.charAt(start + i)) != Normalizer.asciiLowerCase(value.charAt(i)))
+221                  return false;
+222          }
+223          return true;
+224      }
+225  
+226      /**
+227       Matches a complete class token using the element&#x27;s document rules.
+228       */
+229      public static boolean hasClass(Element element, String name) {
+230          return hasClass(element, element, name);
+231      }
+232  
+233      /**
+234       Matches class names using the query context&#x27;s HTML/XML and quirks-mode rules.
+235       */
+236      public static boolean hasClass(Node context, Element element, String name) {
+237          if (element.attributesSize() == 0 || name.isEmpty()) return false;
+238          String classes = isHtmlElement(context, element) ?
+239              element.attributes().getIgnoreCase(&quot;class&quot;) : element.attributes().get(&quot;class&quot;);
+240          return matchesToken(classes, name, isQuirksMode(context) ? TokenCase.AsciiInsensitive : TokenCase.Sensitive);
+241      }
+242  
+243      /**
+244       Checks whether two elements have the same namespace and local name.
+245       */
+246      public static boolean sameType(Node first, Element second) {
+247          if (!(first instanceof Element)) return false;
+248          Element element = (Element) first;
+249          return element.tag().namespace().equals(second.tag().namespace()) &amp;&amp; element.tag().localName().equals(second.tag().localName());
+250      }
+251  
+252  }
+253  </pre></html>

@@ -1,0 +1,1334 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S032: classe integrada completa (org/jsoup/parser/HtmlTreeBuilder.java)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S032: classe integrada completa (org/jsoup/parser/HtmlTreeBuilder.java)</h1><pre>   1  package org.jsoup.parser;
+   2  
+   3  import org.jsoup.helper.Validate;
+   4  import org.jsoup.internal.Normalizer;
+   5  import org.jsoup.internal.StringUtil;
+   6  import org.jsoup.nodes.Attributes;
+   7  import org.jsoup.nodes.CDataNode;
+   8  import org.jsoup.nodes.Comment;
+   9  import org.jsoup.nodes.DataNode;
+  10  import org.jsoup.nodes.Document;
+  11  import org.jsoup.nodes.Element;
+  12  import org.jsoup.nodes.FormElement;
+  13  import org.jsoup.nodes.Node;
+  14  import org.jsoup.nodes.NodeInternals;
+  15  import org.jsoup.nodes.ProcessingInstruction;
+  16  import org.jsoup.nodes.TextNode;
+  17  import org.jspecify.annotations.Nullable;
+  18  
+  19  import java.io.Reader;
+  20  import java.util.ArrayList;
+  21  import java.util.Collection;
+  22  import java.util.List;
+  23  
+  24  import static org.jsoup.internal.StringUtil.inSorted;
+  25  import static org.jsoup.parser.HtmlTreeBuilderState.Constants.Headings;
+  26  import static org.jsoup.parser.HtmlTreeBuilderState.Constants.InTableFoster;
+  27  import static org.jsoup.parser.HtmlTreeBuilderState.ForeignContent;
+  28  import static org.jsoup.parser.Parser.*;
+  29  
+  30  /**
+  31   * HTML Tree Builder; creates a DOM from Tokens.
+  32   */
+  33  public class HtmlTreeBuilder extends TreeBuilder {
+  34      static final String[] TagMathMlTextIntegration = new String[]{&quot;mi&quot;, &quot;mn&quot;, &quot;mo&quot;, &quot;ms&quot;, &quot;mtext&quot;};
+  35      static final String[] TagSvgHtmlIntegration = new String[]{&quot;desc&quot;, &quot;foreignObject&quot;, &quot;title&quot;};
+  36      static final String[] TagFormListed = {
+  37          &quot;button&quot;, &quot;fieldset&quot;, &quot;input&quot;, &quot;keygen&quot;, &quot;object&quot;, &quot;output&quot;, &quot;select&quot;, &quot;textarea&quot;
+  38      };
+  39  
+  40      private HtmlTreeBuilderState state; // the current state
+  41      private HtmlTreeBuilderState originalState; // original / marked state
+  42  
+  43      private boolean baseUriSetFromDoc;
+  44      private @Nullable Element headElement; // the current head element
+  45      private @Nullable FormElement formElement; // the current form element
+  46      private @Nullable Element contextElement; // context copy and fragment output container; not on the stack
+  47      private @Nullable Element fragmentRoot; // internal stack root; contextElement receives fragment nodes
+  48      ArrayList&lt;@Nullable Element&gt; formattingElements; // active formatting elements and null scope markers
+  49      private ArrayList&lt;HtmlTreeBuilderState&gt; tmplInsertMode; // stack of Template Insertion modes
+  50      private @Nullable NoscriptState noscriptState; // active noscript island state
+  51      private List&lt;Token.Character&gt; pendingTableCharacters; // chars in table to be shifted out
+  52      private Token.EndTag emptyEnd; // reused empty end tag
+  53  
+  54      private boolean framesetOk; // if ok to go into frameset
+  55      private boolean fosterInserts; // if next inserts should be fostered
+  56      private boolean fragmentParsing; // if parsing a fragment of html
+  57  
+  58      @Override ParseSettings defaultSettings() {
+  59          return ParseSettings.htmlDefault;
+  60      }
+  61  
+  62      @Override
+  63      HtmlTreeBuilder newInstance() {
+  64          return new HtmlTreeBuilder();
+  65      }
+  66  
+  67      @Override
+  68      protected void initialiseParse(Reader input, String baseUri, Parser parser) {
+  69          super.initialiseParse(input, baseUri, parser);
+  70  
+  71          // this is a bit mucky. todo - probably just create new parser objects to ensure all reset.
+  72          state = HtmlTreeBuilderState.Initial;
+  73          originalState = null;
+  74          baseUriSetFromDoc = false;
+  75          headElement = null;
+  76          formElement = null;
+  77          contextElement = null;
+  78          fragmentRoot = null;
+  79          formattingElements = new ArrayList&lt;&gt;();
+  80          tmplInsertMode = new ArrayList&lt;&gt;();
+  81          noscriptState = null;
+  82          pendingTableCharacters = new ArrayList&lt;&gt;();
+  83          emptyEnd = new Token.EndTag(this);
+  84          framesetOk = true;
+  85          fosterInserts = false;
+  86          fragmentParsing = false;
+  87      }
+  88  
+  89      @Override void initialiseParseFragment(@Nullable Element context) {
+  90          // context may be null
+  91          state = HtmlTreeBuilderState.Initial;
+  92          fragmentParsing = true;
+  93  
+  94          if (context != null) {
+  95              final String contextName = context.normalName();
+  96              contextElement = new Element(context.tag(), baseUri);
+  97              contextElement.attributes().addAll(context.attributes());
+  98              if (context.ownerDocument() != null) // quirks setup:
+  99                  doc.quirksMode(context.ownerDocument().quirksMode());
+ 100  
+ 101              // initialise the tokeniser state
+ 102              Tag contextTag = contextElement.tag();
+ 103              boolean htmlContext = NamespaceHtml.equals(contextTag.namespace());
+ 104              TokeniserState contextState = contextTag.textState(); // style, xmp, title, textarea, etc; or custom
+ 105              if (contextState == null) contextState = TokeniserState.Data;
+ 106  
+ 107              switch (contextName) {
+ 108                  case &quot;script&quot;:
+ 109                      if (htmlContext) {
+ 110                          contextState = TokeniserState.ScriptData;
+ 111                      } else if (NamespaceSvg.equals(contextTag.namespace())) {
+ 112                          // svg script enters script data during document parsing, but fragments start in data so markup creates svg children
+ 113                          contextState = TokeniserState.Data;
+ 114                      }
+ 115                      break;
+ 116                  case &quot;plaintext&quot;:
+ 117                      if (htmlContext) contextState = TokeniserState.PLAINTEXT;
+ 118                      break;
+ 119                  case &quot;template&quot;:
+ 120                      if (htmlContext) {
+ 121                          contextState = TokeniserState.Data;
+ 122                          pushTemplateMode(HtmlTreeBuilderState.InTemplate);
+ 123                      }
+ 124                      break;
+ 125              }
+ 126              tokeniser.transition(contextState);
+ 127              fragmentRoot = new Element(tagFor(&quot;html&quot;, &quot;html&quot;, NamespaceHtml, settings), baseUri);
+ 128              doc.appendChild(contextElement);
+ 129              push(fragmentRoot);
+ 130              resetInsertionMode();
+ 131  
+ 132              // setup form element to nearest form on context (up ancestor chain). ensures form controls are associated
+ 133              // with form correctly
+ 134              Element formSearch = context;
+ 135              while (formSearch != null) {
+ 136                  if (formSearch instanceof FormElement) {
+ 137                      formElement = (FormElement) formSearch;
+ 138                      break;
+ 139                  }
+ 140                  formSearch = formSearch.parent();
+ 141              }
+ 142  
+ 143              if (htmlContext &amp;&amp; contextName.equals(&quot;noscript&quot;)) enterNoscript(fragmentRoot);
+ 144          }
+ 145      }
+ 146  
+ 147      @Override List&lt;Node&gt; completeParseFragment() {
+ 148          return (contextElement != null ? contextElement : doc).childNodes();
+ 149      }
+ 150  
+ 151      /**
+ 152       Reads a token, separating leading whitespace in insertion modes that handle it separately.
+ 153       */
+ 154      @Override
+ 155      Token readToken() {
+ 156          // the spec processes Data characters individually; return leading whitespace first
+ 157          // so that the current insertion mode handles it, before following text takes another route
+ 158          if (noscriptState == null &amp;&amp; useCurrentOrForeignInsert(tokeniser.charPending)) {
+ 159              switch (state) {
+ 160                  case Initial:
+ 161                  case BeforeHtml:
+ 162                  case BeforeHead:
+ 163                  case InHead:
+ 164                  case AfterHead:
+ 165                  case InColumnGroup:
+ 166                  case AfterBody:
+ 167                  case AfterAfterBody:
+ 168                  case AfterAfterFrameset:
+ 169                      return tokeniser.readWhitespace();
+ 170              }
+ 171          }
+ 172          return tokeniser.read();
+ 173      }
+ 174  
+ 175      @Override
+ 176      protected boolean process(Token token) {
+ 177          if (noscriptState != null &amp;&amp; state != HtmlTreeBuilderState.Text)
+ 178              return processNoscriptToken(token);
+ 179          HtmlTreeBuilderState dispatch = useCurrentOrForeignInsert(token) ? this.state : ForeignContent;
+ 180          return dispatch.process(token, this);
+ 181      }
+ 182  
+ 183      /**
+ 184       Handles tokens in a noscript island as plain contained markup. This diverges from the spec intentionally so that
+ 185       content is available in the DOM and round-trip serializable, but errant content won&#x27;t change the parser&#x27;s context
+ 186       (e.g. an `a` won&#x27;t kick out of InHead).
+ 187       */
+ 188      private boolean processNoscriptToken(Token token) {
+ 189          switch (token.type) {
+ 190              case StartTag:
+ 191                  return insertNoscriptStartTag(token.asStartTag());
+ 192              case EndTag:
+ 193                  return closeNoscriptEndTag(token.asEndTag());
+ 194              case Comment:
+ 195                  insertCommentNode(token.asComment());
+ 196                  return true;
+ 197              case Character:
+ 198                  Token.Character character = token.asCharacter();
+ 199                  insertCharacterNode(character);
+ 200                  if (!StringUtil.isBlank(character.getData()))
+ 201                      framesetOk(false);
+ 202                  return true;
+ 203              case Doctype:
+ 204                  error(state);
+ 205                  return false;
+ 206              case EOF:
+ 207                  error(state);
+ 208                  endNoscript();
+ 209                  return process(token);
+ 210              default:
+ 211                  Validate.wtf(&quot;Unexpected state: &quot; + token.type); // XmlDecl only in XmlTreeBuilder
+ 212                  return false;
+ 213          }
+ 214      }
+ 215  
+ 216      /**
+ 217       Inserts a start tag inside a noscript island as plain markup.
+ 218       */
+ 219      private boolean insertNoscriptStartTag(Token.StartTag start) {
+ 220          TokeniserState textState = tagFor(start).textState();
+ 221          Element el = insertElementFor(start);
+ 222          if (textState != null) { // plaintext is intentionally not TagSet-driven and remains plain fallback markup.
+ 223              if (start.isSelfClosing()) {
+ 224                  if (currentElement() == el)
+ 225                      pop();
+ 226              } else {
+ 227                  tokeniser.transition(textState);
+ 228                  markInsertionMode();
+ 229                  transition(HtmlTreeBuilderState.Text);
+ 230              }
+ 231          }
+ 232  
+ 233          framesetOk(false);
+ 234          return true;
+ 235      }
+ 236  
+ 237      /**
+ 238       Closes an island element if it matches above the current noscript boundary.
+ 239       */
+ 240      private boolean closeNoscriptEndTag(Token.EndTag end) {
+ 241          String name = end.normalName();
+ 242          NoscriptState island = Validate.expectNotNull(noscriptState, &quot;Bug: noscript end tag processed with no island state&quot;);
+ 243          if (name.equals(&quot;noscript&quot;) &amp;&amp; island.boundary != fragmentRoot) {
+ 244              endNoscript();
+ 245              return true;
+ 246          }
+ 247          if (!inNoscriptScope(name)) {
+ 248              error(state);
+ 249              return false;
+ 250          }
+ 251          if (!currentElementIs(name))
+ 252              error(state);
+ 253          popStackToClose(name);
+ 254          return true;
+ 255      }
+ 256  
+ 257      private boolean useCurrentOrForeignInsert(Token token) {
+ 258      if (stack.isEmpty()) {
+ 259          return true;
+ 260      }
+ 261  
+ 262      Element el = adjustedCurrentElement();
+ 263      String ns = el.tag().namespace();
+ 264  
+ 265      if (NamespaceHtml.equals(ns)) {
+ 266          return true;
+ 267      }
+ 268  
+ 269      if (isMathmlTextIntegration(el)) {
+ 270          if (token.isStartTag() &amp;&amp; !&quot;mglyph&quot;.equals(token.asStartTag().normalName) &amp;&amp; !&quot;malignmark&quot;.equals(token.asStartTag().normalName)) {
+ 271              return true;
+ 272          }
+ 273          if (token.isCharacter()) {
+ 274              return true;
+ 275          }
+ 276      }
+ 277  
+ 278      if (Parser.NamespaceMathml.equals(ns) &amp;&amp; el.nameIs(&quot;annotation-xml&quot;) &amp;&amp; token.isStartTag() &amp;&amp; &quot;svg&quot;.equals(token.asStartTag().normalName)) {
+ 279          return true;
+ 280      }
+ 281  
+ 282      if (isHtmlIntegration(el) &amp;&amp; (token.isStartTag() || token.isCharacter())) {
+ 283          return true;
+ 284      }
+ 285  
+ 286      return token.isEOF();
+ 287  }
+ 288  
+ 289      static boolean isMathmlTextIntegration(Element el) {
+ 290          /*
+ 291          A node is a MathML text integration point if it is one of the following elements:
+ 292          A MathML mi element
+ 293          A MathML mo element
+ 294          A MathML mn element
+ 295          A MathML ms element
+ 296          A MathML mtext element
+ 297           */
+ 298          return (Parser.NamespaceMathml.equals(el.tag().namespace())
+ 299              &amp;&amp; StringUtil.inSorted(el.normalName(), TagMathMlTextIntegration));
+ 300      }
+ 301  
+ 302      /** Tests if an element is in the HTML namespace. */
+ 303      static boolean isHtmlEl(Element el) {
+ 304          return NamespaceHtml.equals(el.tag().namespace());
+ 305      }
+ 306  
+ 307      /** Tests if an HTML element has the supplied normal name. */
+ 308      static boolean isHtmlEl(Element el, String normalName) {
+ 309          return isHtmlEl(el) &amp;&amp; el.normalName().equals(normalName);
+ 310      }
+ 311  
+ 312      /** Tests if an HTML element has one of the supplied sorted normal names. */
+ 313      static boolean isHtmlEl(Element el, String[] normalNames) {
+ 314          return isHtmlEl(el) &amp;&amp; inSorted(el.normalName(), normalNames);
+ 315      }
+ 316  
+ 317      static boolean isHtmlIntegration(Element el) {
+ 318          /*
+ 319          A node is an HTML integration point if it is one of the following elements:
+ 320          A MathML annotation-xml element whose start tag token had an attribute with the name &quot;encoding&quot; whose value was an ASCII case-insensitive match for the string &quot;text/html&quot;
+ 321          A MathML annotation-xml element whose start tag token had an attribute with the name &quot;encoding&quot; whose value was an ASCII case-insensitive match for the string &quot;application/xhtml+xml&quot;
+ 322          An SVG foreignObject element
+ 323          An SVG desc element
+ 324          An SVG title element
+ 325           */
+ 326          if (Parser.NamespaceMathml.equals(el.tag().namespace())
+ 327              &amp;&amp; el.nameIs(&quot;annotation-xml&quot;)) {
+ 328              String encoding = Normalizer.asciiLowerCase(el.attr(&quot;encoding&quot;));
+ 329              if (encoding.equals(&quot;text/html&quot;) || encoding.equals(&quot;application/xhtml+xml&quot;))
+ 330                  return true;
+ 331          }
+ 332          // note using .tagName for case-sensitive hit here of foreignObject
+ 333          return Parser.NamespaceSvg.equals(el.tag().namespace()) &amp;&amp; StringUtil.in(el.tagName(), TagSvgHtmlIntegration);
+ 334      }
+ 335  
+ 336      boolean process(Token token, HtmlTreeBuilderState state) {
+ 337          return state.process(token, this);
+ 338      }
+ 339  
+ 340      void transition(HtmlTreeBuilderState state) {
+ 341          this.state = state;
+ 342      }
+ 343  
+ 344      HtmlTreeBuilderState state() {
+ 345          return state;
+ 346      }
+ 347  
+ 348      void markInsertionMode() {
+ 349          originalState = state;
+ 350      }
+ 351  
+ 352      HtmlTreeBuilderState originalState() {
+ 353          return originalState;
+ 354      }
+ 355  
+ 356      void framesetOk(boolean framesetOk) {
+ 357          this.framesetOk = framesetOk;
+ 358      }
+ 359  
+ 360      boolean framesetOk() {
+ 361          return framesetOk;
+ 362      }
+ 363  
+ 364      Document getDocument() {
+ 365          return doc;
+ 366      }
+ 367  
+ 368      String getBaseUri() {
+ 369          return baseUri;
+ 370      }
+ 371  
+ 372      void maybeSetBaseUri(Element base) {
+ 373          if (baseUriSetFromDoc) // only listen to the first &lt;base href&gt; in parse
+ 374              return;
+ 375  
+ 376          String href = base.absUrl(&quot;href&quot;);
+ 377          if (href.length() != 0) { // ignore &lt;base target&gt; etc
+ 378              baseUri = href;
+ 379              baseUriSetFromDoc = true;
+ 380              doc.setBaseUri(href); // set on the doc so doc.createElement(Tag) will get updated base, and to update all descendants
+ 381          }
+ 382      }
+ 383  
+ 384      boolean isFragmentParsing() {
+ 385          return fragmentParsing;
+ 386      }
+ 387  
+ 388      /** Tests whether this fragment was created with the named HTML context element. */
+ 389      boolean fragmentContextIs(String normalName) {
+ 390          return fragmentParsing &amp;&amp; contextElement != null &amp;&amp; isHtmlEl(contextElement, normalName);
+ 391      }
+ 392  
+ 393      /** Tests whether the parser is inside a template or using a template fragment context. */
+ 394      boolean isParsingTemplateContents() {
+ 395          return onStack(&quot;template&quot;) || fragmentContextIs(&quot;template&quot;);
+ 396      }
+ 397  
+ 398      void error(HtmlTreeBuilderState state) {
+ 399          if (parser.getErrors().canAddError())
+ 400              parser.getErrors().add(new ParseError(reader, &quot;Unexpected %s token [%s] when in state [%s]&quot;,
+ 401                  currentToken.tokenType(), currentToken, state));
+ 402      }
+ 403  
+ 404      /** Creates an element after normalizing its attributes for the selected namespace. */
+ 405      Element createElementFor(Token.StartTag startTag, String namespace) {
+ 406          // normalize before deduping so differently cased names resolve to one attribute
+ 407          Attributes attributes = startTag.attributes;
+ 408          boolean isHtml = NamespaceHtml.equals(namespace);
+ 409          if (attributes != null &amp;&amp; !attributes.isEmpty()) {
+ 410              if (isHtml)
+ 411                  settings.normalizeAttributes(attributes);
+ 412              else if (!settings.preserveAttributeCase())
+ 413                  ForeignNames.normalizeAttributes(attributes, namespace);
+ 414              int dupes = attributes.deduplicate(settings);
+ 415              if (dupes &gt; 0)
+ 416                  error(&quot;Dropped duplicate attribute(s) in tag [%s]&quot;, startTag.normalName);
+ 417              startTag.finaliseAttributeRanges(settings);
+ 418          }
+ 419  
+ 420          Tag tag = tagFor(startTag.name(), startTag.normalName, namespace, isHtml ? settings : ParseSettings.preserveCase);
+ 421          if (isHtml &amp;&amp; tag.normalName().equals(&quot;form&quot;))
+ 422              return new FormElement(tag, null, attributes);
+ 423          return new Element(tag, null, attributes);
+ 424      }
+ 425  
+ 426      /** Inserts an HTML element for the given tag */
+ 427      Element insertElementFor(final Token.StartTag startTag) {
+ 428          Element el = createElementFor(startTag, NamespaceHtml);
+ 429          doInsertElement(el);
+ 430  
+ 431          // handle self-closing tags. when the spec expects an empty (void) tag, will directly hit insertEmpty, so won&#x27;t generate this fake end tag.
+ 432          if (startTag.isSelfClosing()) {
+ 433              Tag tag = el.tag();
+ 434              tag.setSeenSelfClose(); // can infer output if in xml syntax
+ 435              if (tag.isEmpty()) {
+ 436                  // treated as empty below; nothing further
+ 437              } else if (tag.isKnownTag() &amp;&amp; tag.isSelfClosing()) {
+ 438                  // ok, allow it. effectively a pop, but fiddles with the state. handles empty style, title etc which would otherwise leave us in data state
+ 439                  tokeniser.transition(TokeniserState.Data); // handles &lt;script /&gt;, otherwise needs breakout steps from script data
+ 440                  tokeniser.emit(emptyEnd.reset().name(el.tagName()));  // ensure we get out of whatever state we are in. emitted for yielded processing
+ 441              } else {
+ 442                  // error it, and leave the inserted element on
+ 443                  tokeniser.error(&quot;Tag [%s] cannot be self-closing; not a void tag&quot;, tag.normalName());
+ 444              }
+ 445          }
+ 446  
+ 447          if (el.tag().isEmpty()) {
+ 448              pop(); // custom void tags behave like built-in voids (no children, not left on the stack); known empty go via insertEmpty
+ 449          }
+ 450  
+ 451          return el;
+ 452      }
+ 453  
+ 454      /** Inserts a foreign element with its configured SVG or MathML name adjustments. */
+ 455      Element insertForeignElementFor(final Token.StartTag startTag, String namespace) {
+ 456          if (!settings.preserveTagCase())
+ 457              startTag.name(ForeignNames.tagName(startTag.name(), namespace));
+ 458          Element el = createElementFor(startTag, namespace);
+ 459          doInsertElement(el);
+ 460  
+ 461          if (startTag.isSelfClosing()) { // foreign els are OK to self-close
+ 462              el.tag().setSeenSelfClose(); // remember this is self-closing for output
+ 463              pop();
+ 464          }
+ 465  
+ 466          return el;
+ 467      }
+ 468  
+ 469      Element insertEmptyElementFor(Token.StartTag startTag) {
+ 470          Element el = createElementFor(startTag, NamespaceHtml);
+ 471          doInsertElement(el);
+ 472          pop();
+ 473          return el;
+ 474      }
+ 475  
+ 476      /** Inserts a form and leaves the form pointer unset while parsing template contents. */
+ 477      FormElement insertFormElement(Token.StartTag startTag, boolean onStack) {
+ 478          FormElement el = (FormElement) createElementFor(startTag, NamespaceHtml);
+ 479          if (!isParsingTemplateContents()) setFormElement(el);
+ 480  
+ 481          doInsertElement(el);
+ 482          if (!onStack) pop();
+ 483          return el;
+ 484      }
+ 485  
+ 486      /** Inserts the Element onto the stack. All element inserts must run through this method. Performs any general
+ 487       tests on the Element before insertion.
+ 488       * @param el the Element to insert and make the current element
+ 489       */
+ 490      private void doInsertElement(Element el) {
+ 491          enforceStackDepthLimit();
+ 492  
+ 493          if (formElement != null &amp;&amp; isHtmlEl(el, TagFormListed))
+ 494              formElement.addElement(el); // connect form controls to their form element
+ 495  
+ 496          // in HTML, the xmlns attribute if set must match what the parser set the tag&#x27;s namespace to
+ 497          if (parser.getErrors().canAddError() &amp;&amp; el.hasAttr(&quot;xmlns&quot;) &amp;&amp; !el.attr(&quot;xmlns&quot;).equals(el.tag().namespace()))
+ 498              error(&quot;Invalid xmlns attribute [%s] on tag [%s]&quot;, el.attr(&quot;xmlns&quot;), el.tagName());
+ 499  
+ 500          insertNode(el, currentElOrDoc());
+ 501          push(el);
+ 502      }
+ 503  
+ 504      /** Inserts a node into the target, applying foster parenting when required. */
+ 505      void insertNode(Node node, Element target) {
+ 506          if (fosterInserts &amp;&amp; isHtmlEl(target, InTableFoster))
+ 507              insertInFosterParent(node);
+ 508          else
+ 509              insertionTarget(target).appendChild(node);
+ 510      }
+ 511  
+ 512      /** Inserts a node at the foster parenting location. */
+ 513      void insertInFosterParent(Node node) {
+ 514          for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+ 515              Element el = stack.get(pos);
+ 516              if (isHtmlEl(el, &quot;template&quot;)) {
+ 517                  el.appendChild(node); // template contents are stored on the element
+ 518                  return;
+ 519              }
+ 520              if (isHtmlEl(el, &quot;table&quot;)) {
+ 521                  Element parent = el.parent();
+ 522                  if (parent != null)
+ 523                      el.before(node);
+ 524                  else
+ 525                      insertionTarget(stack.get(pos - 1)).appendChild(node);
+ 526                  return;
+ 527              }
+ 528          }
+ 529          // https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node
+ 530          // fragment case: insert into the first element on the stack (the html element)
+ 531          insertionTarget(stack.get(0)).appendChild(node);
+ 532      }
+ 533  
+ 534      /** Moves a node for adoption agency recovery to its adjusted insertion location. */
+ 535      void insertAdopted(Node node, Element target) {
+ 536          if (fosterInserts &amp;&amp; isHtmlEl(target, InTableFoster)) {
+ 537              for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+ 538                  Element el = stack.get(pos);
+ 539                  if (isHtmlEl(el, &quot;template&quot;)) {
+ 540                      insertAdopted(node, el, null); // template contents are stored on the element
+ 541                      return;
+ 542                  }
+ 543                  if (isHtmlEl(el, &quot;table&quot;)) {
+ 544                      Element parent = el.parent();
+ 545                      if (parent != null)
+ 546                          insertAdopted(node, parent, el);
+ 547                      else
+ 548                          insertAdopted(node, insertionTarget(stack.get(pos - 1)), null);
+ 549                      return;
+ 550                  }
+ 551              }
+ 552              target = stack.get(0);
+ 553          }
+ 554          insertAdopted(node, insertionTarget(target), null);
+ 555      }
+ 556  
+ 557      /**
+ 558       Moves a node to a resolved parent and position, subject to the DOM insertion validity rules.
+ 559       @param node the node to remove and reinsert
+ 560       @param parent the element to insert the node into
+ 561       @param before a child of {@code parent} to insert the node before, or {@code null} to append the node
+ 562       */
+ 563      static void insertAdopted(Node node, Element parent, @Nullable Node before) {
+ 564          // https://html.spec.whatwg.org/multipage/parsing.html#adoption-agency-algorithm
+ 565          // 4.15: If lastNode&#x27;s parent is non-null, then remove lastNode.
+ 566          if (node.parent() != null) node.remove();
+ 567          // 4.16: Insert lastNode into target before refNode only if pre-insert validity holds.
+ 568          if (node.parent() != null || (before != null &amp;&amp; before.parent() != parent)) return;
+ 569          if (parent instanceof Document &amp;&amp; parent.childrenSize() != 0) return;
+ 570          for (Node ancestor = parent; ancestor != null; ancestor = ancestor.parent()) {
+ 571              if (ancestor == node) return;
+ 572          }
+ 573          if (before == null)
+ 574              parent.appendChild(node);
+ 575          else
+ 576              before.before(node);
+ 577      }
+ 578  
+ 579      /** Inserts a comment into the current element, or the document when there is none. */
+ 580      void insertCommentNode(Token.Comment token) {
+ 581          insertCommentNode(token, currentElOrDoc());
+ 582      }
+ 583  
+ 584      /** Inserts a comment into the supplied target. */
+ 585      void insertCommentNode(Token.Comment token, Element target) {
+ 586          Node node;
+ 587          if (token.isPI()) {
+ 588              Token.PI piToken = token.asPI();
+ 589              ProcessingInstruction instruction = new ProcessingInstruction(piToken.target(), token.getData());
+ 590              NodeInternals.sourceDataStart(instruction, piToken.dataStartPos);
+ 591              node = instruction;
+ 592          } else {
+ 593              node = new Comment(token.getData());
+ 594          }
+ 595          insertionTarget(target).appendChild(node);
+ 596          onNodeInserted(node);
+ 597      }
+ 598  
+ 599      /** Inserts the provided character token into the current element, or the document when there is none. */
+ 600      void insertCharacterNode(Token.Character characterToken) {
+ 601          insertCharacterNode(characterToken, false);
+ 602      }
+ 603  
+ 604      /**
+ 605       Inserts the provided character token into the current element, or the document when there is none.
+ 606       The tokenizer will have already raised precise character errors.
+ 607  
+ 608       @param characterToken the character token to insert
+ 609       @param replace if true, replaces any null chars in the data with the replacement char (U+FFFD). If false, removes
+ 610       null chars.
+ 611       */
+ 612      void insertCharacterNode(Token.Character characterToken, boolean replace) {
+ 613          characterToken.normalizeNulls(replace);
+ 614          if (characterToken.getData().isEmpty()) return;
+ 615          Element target = currentElOrDoc();
+ 616          Node node = createCharacterNode(characterToken, insertionTarget(target));
+ 617          insertNode(node, target);
+ 618          onNodeInserted(node);
+ 619      }
+ 620  
+ 621      /** Inserts the provided character token into the provided element. */
+ 622      void insertCharacterToElement(Token.Character characterToken, Element el) {
+ 623          Element target = insertionTarget(el);
+ 624          Node node = createCharacterNode(characterToken, target);
+ 625          target.appendChild(node); // insert at the requested element, without foster parenting
+ 626          onNodeInserted(node);
+ 627      }
+ 628  
+ 629      /** Creates the text or data node represented by a character token. */
+ 630      private Node createCharacterNode(Token.Character characterToken, Element target) {
+ 631          final String data = characterToken.getData();
+ 632  
+ 633          if (characterToken.isCData())
+ 634              return new CDataNode(data);
+ 635          else if (target.tag().is(Tag.Data))
+ 636              return new DataNode(data);
+ 637          else
+ 638              return new TextNode(data);
+ 639      }
+ 640  
+ 641      ArrayList&lt;Element&gt; getStack() {
+ 642          return stack;
+ 643      }
+ 644  
+ 645      /** Gets the insertion target for fragment content. */
+ 646      private Element insertionTarget(Element target) {
+ 647          // the html root is only used by the tree builder; content belongs in the context copy
+ 648          return target == fragmentRoot &amp;&amp; contextElement != null ? contextElement : target;
+ 649      }
+ 650  
+ 651      /** Notifies listeners that a node was inserted. */
+ 652      @Override void onNodeInserted(Node node) {
+ 653          // listeners observe the fragment&#x27;s context copy, not its parser-only html root
+ 654          super.onNodeInserted(node == fragmentRoot &amp;&amp; contextElement != null ? contextElement : node);
+ 655      }
+ 656  
+ 657      /** Notifies listeners that a node was closed. */
+ 658      @Override void onNodeClosed(Node node) {
+ 659          super.onNodeClosed(node == fragmentRoot &amp;&amp; contextElement != null ? contextElement : node);
+ 660      }
+ 661  
+ 662      /** Tests whether an element is open. */
+ 663      @Override boolean isOpen(Element element) {
+ 664          // the context copy remains open for streaming while its parser root is open
+ 665          return super.isOpen(element == contextElement &amp;&amp; fragmentRoot != null ? fragmentRoot : element);
+ 666      }
+ 667  
+ 668      /** Copies the open elements. */
+ 669      @Override void copyOpenElementsTo(Collection&lt;? super Element&gt; elements) {
+ 670          // streaming tracks the context copy in place of the parser-only root
+ 671          for (Element element : stack)
+ 672              elements.add(insertionTarget(element));
+ 673      }
+ 674  
+ 675      boolean onStack(Element el) {
+ 676          return stack.contains(el);
+ 677      }
+ 678  
+ 679      /** Checks if there is an HTML element with the given name on the stack. */
+ 680      boolean onStack(String elName) {
+ 681          return getFromStack(elName) != null;
+ 682      }
+ 683  
+ 684      /** Gets the adjusted current element for foreign-content dispatch. */
+ 685      private Element adjustedCurrentElement() {
+ 686          // fragment parsing uses the context at the parser root
+ 687          return fragmentParsing &amp;&amp; stack.size() == 1 &amp;&amp; contextElement != null ? contextElement : currentElement();
+ 688      }
+ 689  
+ 690      /** Gets the namespace used to process the current token. */
+ 691      @Override String currentElNs() {
+ 692          return adjustedCurrentElement().tag().namespace();
+ 693      }
+ 694  
+ 695      /** Gets the nearest (lowest) HTML element with the given name from the stack. */
+ 696      @Nullable
+ 697      Element getFromStack(String elName) {
+ 698          for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+ 699              Element next = stack.get(pos);
+ 700              if (isHtmlEl(next, elName)) {
+ 701                  return next;
+ 702              }
+ 703          }
+ 704          return null;
+ 705      }
+ 706  
+ 707      boolean removeFromStack(Element el) {
+ 708          for (int pos = stack.size() -1; pos &gt;= 0; pos--) {
+ 709              Element next = stack.get(pos);
+ 710              if (next == el) {
+ 711                  stack.remove(pos);
+ 712                  onNodeClosed(el);
+ 713                  return true;
+ 714              }
+ 715          }
+ 716          return false;
+ 717      }
+ 718  
+ 719      @Override
+ 720      void onStackPrunedForDepth(Element element) {
+ 721          // handle other effects of popping to keep state correct
+ 722          if (element == headElement) headElement = null;
+ 723          if (element == formElement) setFormElement(null);
+ 724          removeFromActiveFormattingElements(element);
+ 725          if (element.nameIs(&quot;template&quot;)) {
+ 726              clearFormattingElementsToLastMarker();
+ 727              if (templateModeSize() &gt; 0)
+ 728                  popTemplateMode();
+ 729              resetInsertionMode();
+ 730          } else if (noscriptState != null &amp;&amp; element == noscriptState.boundary) {
+ 731              restoreNoscriptState();
+ 732          }
+ 733      }
+ 734  
+ 735      /** Pops the stack until the given HTML element is removed. */
+ 736      @Nullable
+ 737      Element popStackToClose(String elName) {
+ 738          for (int pos = stack.size() -1; pos &gt;= 0; pos--) {
+ 739              Element el = pop();
+ 740              if (isHtmlEl(el, elName)) {
+ 741                  return el;
+ 742              }
+ 743          }
+ 744          return null;
+ 745      }
+ 746  
+ 747      /** Pops the stack until an element with the supplied name is removed, irrespective of namespace. */
+ 748      @Nullable
+ 749      Element popStackToCloseAnyNamespace(String elName) {
+ 750          for (int pos = stack.size() -1; pos &gt;= 0; pos--) {
+ 751              Element el = pop();
+ 752              if (el.nameIs(elName)) {
+ 753                  return el;
+ 754              }
+ 755          }
+ 756          return null;
+ 757      }
+ 758  
+ 759      /** Pops the stack until one of the given HTML elements is removed. */
+ 760      void popStackToClose(String... elNames) { // elnames is sorted, comes from Constants
+ 761          for (int pos = stack.size() -1; pos &gt;= 0; pos--) {
+ 762              Element el = pop();
+ 763              if (isHtmlEl(el, elNames)) {
+ 764                  break;
+ 765              }
+ 766          }
+ 767      }
+ 768  
+ 769      void clearStackToTableContext() {
+ 770          clearStackToContext(&quot;table&quot;, &quot;template&quot;);
+ 771      }
+ 772  
+ 773      void clearStackToTableBodyContext() {
+ 774          clearStackToContext(&quot;tbody&quot;, &quot;tfoot&quot;, &quot;thead&quot;, &quot;template&quot;);
+ 775      }
+ 776  
+ 777      void clearStackToTableRowContext() {
+ 778          clearStackToContext(&quot;tr&quot;, &quot;template&quot;);
+ 779      }
+ 780  
+ 781      /** Removes elements from the stack until one of the supplied HTML elements is removed. */
+ 782      private void clearStackToContext(String... nodeNames) {
+ 783          for (int pos = stack.size() -1; pos &gt;= 0; pos--) {
+ 784              Element next = stack.get(pos);
+ 785              if (isHtmlEl(next) &amp;&amp;
+ 786                  (StringUtil.in(next.normalName(), nodeNames) || next.nameIs(&quot;html&quot;)))
+ 787                  break;
+ 788              else
+ 789                  pop();
+ 790          }
+ 791      }
+ 792  
+ 793      /**
+ 794       Gets the Element immediately above the supplied element on the stack. Which due to adoption, may not necessarily be
+ 795       its parent.
+ 796  
+ 797       @param el
+ 798       @return the Element immediately above the supplied element, or null if there is no such element.
+ 799       */
+ 800      @Nullable Element aboveOnStack(Element el) {
+ 801          if (!onStack(el)) return null;
+ 802          for (int pos = stack.size() -1; pos &gt; 0; pos--) {
+ 803              Element next = stack.get(pos);
+ 804              if (next == el) {
+ 805                  return stack.get(pos-1);
+ 806              }
+ 807          }
+ 808          return null;
+ 809      }
+ 810  
+ 811      /** Inserts an element immediately after an existing stack entry. */
+ 812      void insertOnStackAfter(Element after, Element in) {
+ 813          int i = stack.lastIndexOf(after);
+ 814          if (i == -1) {
+ 815              error(&quot;Unable to place &lt;%s&gt; after &lt;%s&gt; while recovering misnested formatting&quot;, in.tagName(), after.tagName());
+ 816              stack.add(in);
+ 817          } else {
+ 818              stack.add(i + 1, in);
+ 819          }
+ 820      }
+ 821  
+ 822      /** Replaces an existing element without changing any scope markers. */
+ 823      private static void replaceInQueue(ArrayList&lt;@Nullable Element&gt; queue, Element out, Element in) {
+ 824          int i = queue.lastIndexOf(out);
+ 825          Validate.isTrue(i != -1);
+ 826          queue.set(i, in);
+ 827      }
+ 828  
+ 829      /** Reset the insertion mode by searching up the stack for an appropriate insertion mode. */
+ 830      boolean resetInsertionMode() {
+ 831          // https://html.spec.whatwg.org/multipage/parsing.html#the-insertion-mode
+ 832          final HtmlTreeBuilderState origState = this.state;
+ 833  
+ 834          if (stack.size() == 0) { // nothing left of stack, just get to body
+ 835              transition(HtmlTreeBuilderState.InBody);
+ 836          }
+ 837  
+ 838          LOOP: for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+ 839              boolean last = pos == 0;
+ 840              Element node = last &amp;&amp; fragmentParsing ? contextElement : stack.get(pos);
+ 841              String name = node != null &amp;&amp; isHtmlEl(node) ? node.normalName() : &quot;&quot;;
+ 842  
+ 843              switch (name) {
+ 844                  case &quot;td&quot;:
+ 845                  case &quot;th&quot;:
+ 846                      if (!last) {
+ 847                          transition(HtmlTreeBuilderState.InCell);
+ 848                          break LOOP;
+ 849                      }
+ 850                      break;
+ 851                  case &quot;tr&quot;:
+ 852                      transition(HtmlTreeBuilderState.InRow);
+ 853                      break LOOP;
+ 854                  case &quot;tbody&quot;:
+ 855                  case &quot;thead&quot;:
+ 856                  case &quot;tfoot&quot;:
+ 857                      transition(HtmlTreeBuilderState.InTableBody);
+ 858                      break LOOP;
+ 859                  case &quot;caption&quot;:
+ 860                      transition(HtmlTreeBuilderState.InCaption);
+ 861                      break LOOP;
+ 862                  case &quot;colgroup&quot;:
+ 863                      transition(HtmlTreeBuilderState.InColumnGroup);
+ 864                      break LOOP;
+ 865                  case &quot;table&quot;:
+ 866                      transition(HtmlTreeBuilderState.InTable);
+ 867                      break LOOP;
+ 868                  case &quot;template&quot;:
+ 869                      HtmlTreeBuilderState tmplState = currentTemplateMode();
+ 870                      Validate.notNull(tmplState, &quot;Bug: no template insertion mode on stack!&quot;);
+ 871                      transition(tmplState);
+ 872                      break LOOP;
+ 873                  case &quot;head&quot;:
+ 874                      if (!last) {
+ 875                          transition(HtmlTreeBuilderState.InHead);
+ 876                          break LOOP;
+ 877                      }
+ 878                      break;
+ 879                  case &quot;body&quot;:
+ 880                      transition(HtmlTreeBuilderState.InBody);
+ 881                      break LOOP;
+ 882                  case &quot;frameset&quot;:
+ 883                      transition(HtmlTreeBuilderState.InFrameset);
+ 884                      break LOOP;
+ 885                  case &quot;html&quot;:
+ 886                      transition(headElement == null ? HtmlTreeBuilderState.BeforeHead : HtmlTreeBuilderState.AfterHead);
+ 887                      break LOOP;
+ 888              }
+ 889              if (last) {
+ 890                  transition(HtmlTreeBuilderState.InBody);
+ 891                  break;
+ 892              }
+ 893          }
+ 894          return state != origState;
+ 895      }
+ 896  
+ 897      /** Places the body back onto the stack and moves to InBody, for cases in AfterBody / AfterAfterBody when more content comes */
+ 898      void resetBody() {
+ 899          if (!onStack(&quot;body&quot;)) {
+ 900              stack.add(doc.body()); // not onNodeInserted, as already seen
+ 901          }
+ 902          transition(HtmlTreeBuilderState.InBody);
+ 903      }
+ 904  
+ 905      /**
+ 906       Test if the target element is in the requested scope.
+ 907       */
+ 908      private boolean inSpecificScope(String targetName, int boundaryOptions) {
+ 909          // https://html.spec.whatwg.org/multipage/parsing.html#has-an-element-in-the-specific-scope
+ 910          for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+ 911              Element el = stack.get(pos);
+ 912              Tag tag = el.tag();
+ 913              if (isHtmlEl(el) &amp;&amp; el.normalName().equals(targetName))
+ 914                  return true;
+ 915              if (tag.hasParserOption(boundaryOptions))
+ 916                  return false;
+ 917          }
+ 918          return false;
+ 919      }
+ 920  
+ 921      /**
+ 922       Test if any heading element is in scope.
+ 923       */
+ 924      boolean hasHeadingInScope() {
+ 925          for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+ 926              Element el = stack.get(pos);
+ 927              Tag tag = el.tag();
+ 928              if (isHtmlEl(el, Headings))
+ 929                  return true;
+ 930              if (tag.hasParserOption(HtmlTagOptions.Scope))
+ 931                  return false;
+ 932          }
+ 933          return false;
+ 934      }
+ 935  
+ 936      boolean inScope(String targetName) {
+ 937          return inSpecificScope(targetName, HtmlTagOptions.Scope);
+ 938      }
+ 939  
+ 940      /** Tests whether this element is on the stack before a scope boundary. */
+ 941      boolean inScope(Element target) {
+ 942          for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+ 943              Element el = stack.get(pos);
+ 944              if (el == target) return true;
+ 945              if (el.tag().hasParserOption(HtmlTagOptions.Scope)) return false;
+ 946          }
+ 947          return false;
+ 948      }
+ 949  
+ 950      boolean inListItemScope(String targetName) {
+ 951          return inSpecificScope(targetName, HtmlTagOptions.Scope | HtmlTagOptions.ListScope);
+ 952      }
+ 953  
+ 954      boolean inButtonScope(String targetName) {
+ 955          return inSpecificScope(targetName, HtmlTagOptions.Scope | HtmlTagOptions.ButtonScope);
+ 956      }
+ 957  
+ 958      boolean inTableScope(String targetName) {
+ 959          return inSpecificScope(targetName, HtmlTagOptions.TableScope);
+ 960      }
+ 961  
+ 962      /** Tests if there is some element on the stack that is not in the provided set. */
+ 963      boolean onStackNot(String[] allowedTags) {
+ 964          for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+ 965              final String elName = stack.get(pos).normalName();
+ 966              if (!inSorted(elName, allowedTags))
+ 967                  return true;
+ 968          }
+ 969          return false;
+ 970      }
+ 971  
+ 972      void setHeadElement(Element headElement) {
+ 973          this.headElement = headElement;
+ 974      }
+ 975  
+ 976      Element getHeadElement() {
+ 977          return headElement;
+ 978      }
+ 979  
+ 980      /** Processes a token using the in body insertion mode with foster parenting enabled. */
+ 981      void processWithFosterInserts(Token token) {
+ 982          boolean previous = fosterInserts;
+ 983          fosterInserts = true;
+ 984          process(token, HtmlTreeBuilderState.InBody);
+ 985          fosterInserts = previous;
+ 986      }
+ 987  
+ 988      @Nullable FormElement getFormElement() {
+ 989          return formElement;
+ 990      }
+ 991  
+ 992      void setFormElement(@Nullable FormElement formElement) {
+ 993          this.formElement = formElement;
+ 994      }
+ 995  
+ 996      private static final class NoscriptState {
+ 997          final Element boundary;
+ 998          final @Nullable FormElement savedFormElement;
+ 999  
+1000          /**
+1001           Captures parser state isolated by the active noscript island.
+1002          */
+1003          NoscriptState(Element boundary, @Nullable FormElement formElement) {
+1004              this.boundary = boundary;
+1005              this.savedFormElement = formElement;
+1006          }
+1007      }
+1008  
+1009      /** Starts a noscript island, preserving parser-global state for restoration on close. */
+1010      void startNoscript(Token.StartTag startTag) {
+1011          Element boundary = insertElementFor(startTag);
+1012          enterNoscript(boundary);
+1013      }
+1014  
+1015      /** Enters a noscript island around the provided boundary element. */
+1016      private void enterNoscript(Element boundary) {
+1017          noscriptState = new NoscriptState(boundary, formElement);
+1018          // Fallback form elements should not leak through the parser form pointer.
+1019          setFormElement(null);
+1020      }
+1021  
+1022      /** Tests if the named element is above the current noscript boundary. */
+1023      private boolean inNoscriptScope(String name) {
+1024          NoscriptState state = noscriptState;
+1025          if (state == null)
+1026              return false;
+1027          for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+1028              Element el = stack.get(pos);
+1029              if (el == state.boundary)
+1030                  return false;
+1031              if (el.nameIs(name))
+1032                  return true;
+1033          }
+1034          return false;
+1035      }
+1036  
+1037      /** Closes the active noscript subtree and restores isolated parser state. */
+1038      private void endNoscript() {
+1039          NoscriptState state = Validate.expectNotNull(noscriptState, &quot;Bug: noscript fallback closed with no island state&quot;);
+1040          int boundary = noscriptBoundaryIndex(state);
+1041          if (boundary == -1) {
+1042              error(this.state);
+1043              restoreNoscriptState();
+1044              return;
+1045          }
+1046          if (stack.get(stack.size() - 1) != state.boundary)
+1047              error(this.state);
+1048          while (stack.size() &gt; boundary)
+1049              pop();
+1050          restoreNoscriptState();
+1051      }
+1052  
+1053      /** Finds the active noscript boundary on the stack by identity. */
+1054      private int noscriptBoundaryIndex(NoscriptState state) {
+1055          for (int pos = stack.size() - 1; pos &gt;= 0; pos--) {
+1056              if (stack.get(pos) == state.boundary)
+1057                  return pos;
+1058          }
+1059          return -1;
+1060      }
+1061  
+1062      /** Restores parser-global state from the active noscript island. */
+1063      private void restoreNoscriptState() {
+1064          NoscriptState state = Validate.expectNotNull(noscriptState, &quot;Bug: no noscript island state to restore&quot;);
+1065          noscriptState = null;
+1066          setFormElement(state.savedFormElement);
+1067      }
+1068  
+1069      void resetPendingTableCharacters() {
+1070          pendingTableCharacters.clear();
+1071      }
+1072  
+1073      List&lt;Token.Character&gt; getPendingTableCharacters() {
+1074          return pendingTableCharacters;
+1075      }
+1076  
+1077      void addPendingTableCharacters(Token.Character c) {
+1078          // make a copy of the token to maintain its state (as Tokens are otherwise reset)
+1079          Token.Character copy = new Token.Character(c);
+1080          pendingTableCharacters.add(copy);
+1081      }
+1082  
+1083      /**
+1084       13.2.6.3 Closing elements that have implied end tags
+1085       When the steps below require the UA to generate implied end tags, then, while the current node is a dd element, a dt element, an li element, an optgroup element, an option element, a p element, an rb element, an rp element, an rt element, or an rtc element, the UA must pop the current node off the stack of open elements.
+1086  
+1087       If a step requires the UA to generate implied end tags but lists an element to exclude from the process, then the UA must perform the above steps as if that element was not in the above list.
+1088  
+1089       When the steps below require the UA to generate all implied end tags thoroughly, then, while the current node is a caption element, a colgroup element, a dd element, a dt element, an li element, an optgroup element, an option element, a p element, an rb element, an rp element, an rt element, an rtc element, a tbody element, a td element, a tfoot element, a th element, a thead element, or a tr element, the UA must pop the current node off the stack of open elements.
+1090  
+1091       @param excludeTag If a step requires the UA to generate implied end tags but lists an element to exclude from the
+1092       process, then the UA must perform the above steps as if that element was not in the above list.
+1093       */
+1094      void generateImpliedEndTags(String excludeTag) {
+1095          while (hasCurrentElement() &amp;&amp; currentElement().tag().hasParserOption(HtmlTagOptions.ImpliedEnd)) {
+1096              if (excludeTag != null &amp;&amp; currentElementIs(excludeTag))
+1097                  break;
+1098              pop();
+1099          }
+1100      }
+1101  
+1102      void generateImpliedEndTags() {
+1103          generateImpliedEndTags(false);
+1104      }
+1105  
+1106      /**
+1107       Pops HTML elements off the stack according to the implied end tag rules
+1108       @param thorough if we are thorough (includes table elements etc) or not
+1109       */
+1110      void generateImpliedEndTags(boolean thorough) {
+1111          final int option = thorough ? HtmlTagOptions.ThoroughImpliedEnd : HtmlTagOptions.ImpliedEnd;
+1112          while (true) {
+1113              if (!hasCurrentElement()) break;
+1114              Tag tag = currentElement().tag();
+1115              if (!tag.hasParserOption(option))
+1116                  break;
+1117              pop();
+1118          }
+1119      }
+1120  
+1121      void closeElement(String name) {
+1122          generateImpliedEndTags(name);
+1123          if (!currentElementIs(name)) error(state());
+1124          popStackToClose(name);
+1125      }
+1126  
+1127      static boolean isSpecial(Element el) {
+1128          return el.tag().hasParserOption(HtmlTagOptions.Special);
+1129      }
+1130  
+1131      /** Returns the last entry, or null for a scope marker or an empty list. */
+1132      @Nullable Element lastFormattingElement() {
+1133          return formattingElements.size() &gt; 0 ? formattingElements.get(formattingElements.size()-1) : null;
+1134      }
+1135  
+1136      /** Removes the last entry, returning null for a scope marker or an empty list. */
+1137      @Nullable Element removeLastFormattingElement() {
+1138          int size = formattingElements.size();
+1139          if (size &gt; 0)
+1140              return formattingElements.remove(size-1);
+1141          else
+1142              return null;
+1143      }
+1144  
+1145      // active formatting elements
+1146      void pushActiveFormattingElements(Element in) {
+1147          checkActiveFormattingElements(in);
+1148          addFormattingElement(formattingElements.size(), in);
+1149      }
+1150  
+1151      /** Inserts a formatting element or null scope marker, dropping the oldest entry if over the limit. */
+1152      private void addFormattingElement(int pos, @Nullable Element element) {
+1153          formattingElements.add(pos, element);
+1154          if (formattingElements.size() &gt; MaxFormattingElements)
+1155              formattingElements.remove(0);
+1156      }
+1157  
+1158      /** Replaces a formatting entry at its original position or after a moved bookmark. */
+1159      void replaceFormattingElement(Element out, Element in, Element bookmark) {
+1160          int pos = formattingElements.indexOf(bookmark);
+1161          if (pos == -1) {
+1162              error(&quot;Unable to restore formatting order for &lt;%s&gt;&quot;, out.tagName());
+1163              removeFromActiveFormattingElements(out);
+1164              addFormattingElement(formattingElements.size(), in);
+1165          } else if (bookmark == out) {
+1166              formattingElements.set(pos, in);
+1167          } else {
+1168              removeFromActiveFormattingElements(out);
+1169              addFormattingElement(formattingElements.indexOf(bookmark) + 1, in);
+1170          }
+1171      }
+1172  
+1173      void checkActiveFormattingElements(Element in){
+1174          int numSeen = 0;
+1175          final int size = formattingElements.size() -1;
+1176          int ceil = size - MaxUsedFormattingElements; if (ceil &lt;0) ceil = 0;
+1177  
+1178          for (int pos = size; pos &gt;= ceil; pos--) {
+1179              Element el = formattingElements.get(pos);
+1180              if (el == null) // marker
+1181                  break;
+1182  
+1183              if (isSameFormattingElement(in, el))
+1184                  numSeen++;
+1185  
+1186              if (numSeen == 3) {
+1187                  formattingElements.remove(pos);
+1188                  break;
+1189              }
+1190          }
+1191      }
+1192  
+1193      private static boolean isSameFormattingElement(Element a, Element b) {
+1194          // same if: same namespace, tag, and attributes. Element.equals only checks tag, might in future check children
+1195          return a.normalName().equals(b.normalName()) &amp;&amp;
+1196                  // a.namespace().equals(b.namespace()) &amp;&amp;
+1197                  a.attributes().equals(b.attributes());
+1198          // todo: namespaces
+1199      }
+1200  
+1201      void reconstructFormattingElements() {
+1202          Element last = lastFormattingElement();
+1203          if (last == null || onStack(last))
+1204              return;
+1205  
+1206          Element entry = last;
+1207          int size = formattingElements.size();
+1208          int ceil = size - MaxUsedFormattingElements; if (ceil &lt;0) ceil = 0;
+1209          int pos = size - 1;
+1210          boolean skip = false;
+1211          while (true) {
+1212              if (pos == ceil) { // step 4. if none before, skip to 8
+1213                  skip = true;
+1214                  break;
+1215              }
+1216              entry = formattingElements.get(--pos); // step 5. one earlier than entry
+1217              if (entry == null || onStack(entry)) // step 6 - neither marker nor on stack
+1218                  break; // jump to 8, else continue back to 4
+1219          }
+1220          while(true) {
+1221              if (!skip) // step 7: on later than entry
+1222                  entry = formattingElements.get(++pos);
+1223              entry = Validate.expectNotNull(entry); // should not occur, as we break at last element
+1224  
+1225              // 8. create new element from element, 9 insert into current node, onto stack
+1226              skip = false; // can only skip increment from 4.
+1227              Element newEl = recreateElement(entry);
+1228              doInsertElement(newEl);
+1229  
+1230              // 10. replace entry with new entry
+1231              formattingElements.set(pos, newEl);
+1232  
+1233              // 11
+1234              if (pos == size-1) // if not last entry in list, jump to 7
+1235                  break;
+1236          }
+1237      }
+1238  
+1239      /** Copies an element&#x27;s originating source ranges, ready to track a new close. */
+1240      Element recreateElement(Element source) {
+1241          Element element = new Element(source.tag(), null, source.attributes().clone());
+1242          NodeInternals.clearEndSourceRange(element);
+1243          return element;
+1244      }
+1245  
+1246      static final int MaxFormattingElements = 512; // includes markers, which also consume recovery history
+1247      static final int MaxUsedFormattingElements = 12; // limit how many elements get recreated
+1248  
+1249      void clearFormattingElementsToLastMarker() {
+1250          while (!formattingElements.isEmpty()) {
+1251              Element el = removeLastFormattingElement();
+1252              if (el == null)
+1253                  break;
+1254          }
+1255      }
+1256  
+1257      void removeFromActiveFormattingElements(Element el) {
+1258          for (int pos = formattingElements.size() -1; pos &gt;= 0; pos--) {
+1259              Element next = formattingElements.get(pos);
+1260              if (next == el) {
+1261                  formattingElements.remove(pos);
+1262                  break;
+1263              }
+1264          }
+1265      }
+1266  
+1267      boolean isInActiveFormattingElements(Element el) {
+1268          return formattingElements.contains(el);
+1269      }
+1270  
+1271      @Nullable
+1272      Element getActiveFormattingElement(String nodeName) {
+1273          for (int pos = formattingElements.size() -1; pos &gt;= 0; pos--) {
+1274              Element next = formattingElements.get(pos);
+1275              if (next == null) // scope marker
+1276                  break;
+1277              else if (next.nameIs(nodeName))
+1278                  return next;
+1279          }
+1280          return null;
+1281      }
+1282  
+1283      void replaceActiveFormattingElement(Element out, Element in) {
+1284          replaceInQueue(formattingElements, out, in);
+1285      }
+1286  
+1287      void insertMarkerToFormattingElements() {
+1288          addFormattingElement(formattingElements.size(), null);
+1289      }
+1290  
+1291      // Template Insertion Mode stack
+1292      void pushTemplateMode(HtmlTreeBuilderState state) {
+1293          tmplInsertMode.add(state);
+1294      }
+1295  
+1296      @Nullable HtmlTreeBuilderState popTemplateMode() {
+1297          if (tmplInsertMode.size() &gt; 0) {
+1298              return tmplInsertMode.remove(tmplInsertMode.size() -1);
+1299          } else {
+1300              return null;
+1301          }
+1302      }
+1303  
+1304      int templateModeSize() {
+1305          return tmplInsertMode.size();
+1306      }
+1307  
+1308      @Nullable HtmlTreeBuilderState currentTemplateMode() {
+1309          return (tmplInsertMode.size() &gt; 0) ? tmplInsertMode.get(tmplInsertMode.size() -1)  : null;
+1310      }
+1311  
+1312      @Override
+1313      public String toString() {
+1314          return &quot;TreeBuilder{&quot; +
+1315                  &quot;currentToken=&quot; + currentToken +
+1316                  &quot;, state=&quot; + state +
+1317                  &quot;, currentElement=&quot; + (hasCurrentElement() ? currentElement() : &quot;none&quot;) +
+1318                  &#x27;}&#x27;;
+1319      }
+1320  
+1321  }
+1322  </pre></html>

@@ -1,0 +1,793 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S084: classe integrada completa (org/jsoup/select/QueryParser.java)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S084: classe integrada completa (org/jsoup/select/QueryParser.java)</h1><pre>  1  package org.jsoup.select;
+  2  
+  3  import org.jsoup.helper.Regex;
+  4  import org.jsoup.internal.StringUtil;
+  5  import org.jsoup.internal.QueryMode;
+  6  import org.jsoup.helper.Validate;
+  7  import org.jsoup.internal.CssMatching.AttributeOperator;
+  8  import org.jsoup.internal.CssMatching.CaseSensitivity;
+  9  import org.jsoup.nodes.CDataNode;
+ 10  import org.jsoup.nodes.Comment;
+ 11  import org.jsoup.nodes.DataNode;
+ 12  import org.jsoup.nodes.LeafNode;
+ 13  import org.jsoup.nodes.Node;
+ 14  import org.jsoup.nodes.ProcessingInstruction;
+ 15  import org.jsoup.nodes.TextNode;
+ 16  import org.jsoup.parser.TokenQueue;
+ 17  import org.jsoup.select.HasEvaluator.Traversal;
+ 18  import org.jspecify.annotations.Nullable;
+ 19  
+ 20  import java.util.ArrayList;
+ 21  import java.util.Collections;
+ 22  import java.util.List;
+ 23  import java.util.function.Function;
+ 24  import java.util.regex.Matcher;
+ 25  import java.util.regex.Pattern;
+ 26  
+ 27  import static org.jsoup.internal.Normalizer.asciiLowerCase;
+ 28  import static org.jsoup.internal.StringUtil.trimAsciiWhitespace;
+ 29  import static org.jsoup.select.StructuralEvaluator.ImmediateParentRun;
+ 30  
+ 31  /**
+ 32   * Parses a CSS selector into an Evaluator tree.
+ 33   */
+ 34  public class QueryParser implements AutoCloseable {
+ 35      private final static char[] Combinators = {&#x27;&gt;&#x27;, &#x27;+&#x27;, &#x27;~&#x27;}; // &#x27; &#x27; is also a combinator, but found implicitly
+ 36      private static final AttributeOperator[] AttributeOperators = AttributeOperator.values();
+ 37      private final static char[] SequenceEnders = {&#x27;,&#x27;, &#x27;)&#x27;};
+ 38      static final int MaxQueryComplexity = 128;
+ 39  
+ 40      private final TokenQueue tq;
+ 41      private final String query;
+ 42      private final boolean web;
+ 43      private boolean inNodeContext; // ::comment:contains should act on node value, vs element text
+ 44      private int complexity;
+ 45  
+ 46      /**
+ 47       * Create a new QueryParser.
+ 48       * @param query CSS query
+ 49       */
+ 50      private QueryParser(String query, boolean web) {
+ 51          this.web = web;
+ 52          Validate.notEmpty(query);
+ 53          query = trimAsciiWhitespace(query);
+ 54          this.query = query;
+ 55          this.tq = new TokenQueue(query);
+ 56      }
+ 57  
+ 58      /**
+ 59       Parse a CSS query into an Evaluator. If you are evaluating the same query repeatedly, it may be more efficient to
+ 60       parse it once and reuse the Evaluator.
+ 61  
+ 62       &lt;p&gt;A query may contain at most {@value #MaxQueryComplexity} combinators, node selectors, and {@code :has()},
+ 63       {@code :is()}, or {@code :not()} expressions in total, across all selector alternatives.&lt;/p&gt;
+ 64  
+ 65       @param query CSS query
+ 66       @return Evaluator
+ 67       @see Selector selector query syntax
+ 68       @throws Selector.SelectorParseException if the CSS query is invalid or exceeds the complexity limit
+ 69       */
+ 70      public static Evaluator parse(String query) {
+ 71          return parse(query, QueryMode.current() == QueryMode.Web);
+ 72      }
+ 73  
+ 74      static Evaluator parse(String query, boolean web) {
+ 75          return Evaluator.withMode(web, () -&gt; {
+ 76              try (QueryParser p = new QueryParser(query, web)) {
+ 77                  return p.parse();
+ 78              } catch (IllegalArgumentException e) {
+ 79                  throw new Selector.SelectorParseException(e.getMessage());
+ 80              }
+ 81          });
+ 82      }
+ 83  
+ 84      /**
+ 85       Parse the query. We use this simplified expression of the grammar:
+ 86       &lt;pre&gt;
+ 87       SelectorGroup   ::= Selector (&#x27;,&#x27; Selector)*
+ 88       Selector        ::= [ Combinator ] SimpleSequence ( Combinator SimpleSequence )*
+ 89       SimpleSequence  ::= [ TypeSelector ] ( ID | Class | Attribute | Pseudo )*
+ 90       Pseudo           ::= &#x27;:&#x27; Name [ &#x27;(&#x27; SelectorGroup &#x27;)&#x27; ]
+ 91       Combinator      ::= S+         // descendant (whitespace)
+ 92       | &#x27;&gt;&#x27;       // child
+ 93       | &#x27;+&#x27;       // adjacent sibling
+ 94       | &#x27;~&#x27;       // general sibling
+ 95       &lt;/pre&gt;
+ 96  
+ 97       See &lt;a href=&quot;https://www.w3.org/TR/selectors-4/#grammar&quot;&gt;selectors-4&lt;/a&gt; for the real thing
+ 98       */
+ 99      Evaluator parse() {
+100          Evaluator eval = parseSelectorGroup().evaluator();
+101          tq.consumeWhitespace();
+102          if (!tq.isEmpty())
+103              throw new Selector.SelectorParseException(&quot;Could not parse query &#x27;%s&#x27;: unexpected token at &#x27;%s&#x27;&quot;, query, tq.remainder());
+104          return eval;
+105      }
+106  
+107      /** Parses an ordered group of comma-separated selectors. */
+108      private SelectorGroup parseSelectorGroup() {
+109          List&lt;ComplexSelector&gt; selectors = new ArrayList&lt;&gt;();
+110          do {
+111              selectors.add(parseSelector());
+112          } while (tq.matchChomp(&#x27;,&#x27;));
+113          return new SelectorGroup(selectors);
+114      }
+115  
+116      private ComplexSelector parseSelector() {
+117          tq.consumeWhitespace();
+118          char leading = tq.matchesAny(Combinators) ? tq.consume() : 0;
+119          if (leading != 0) consumeStructuralStep();
+120          List&lt;Evaluator&gt; compounds = Collections.singletonList(parseSimpleSequence());
+121          List&lt;Character&gt; combinators = Collections.emptyList();
+122          while (true) {
+123              char combinator = tq.consumeWhitespace() ? &#x27; &#x27; : 0;
+124              if (tq.matchesAny(Combinators)) combinator = tq.consume();
+125              else if (tq.matchesAny(SequenceEnders) || tq.isEmpty()) break;
+126              if (combinator == 0) break;
+127              consumeStructuralStep();
+128              if (combinators.isEmpty()) {
+129                  compounds = new ArrayList&lt;&gt;(compounds);
+130                  combinators = new ArrayList&lt;&gt;();
+131              }
+132              combinators.add(combinator);
+133              compounds.add(parseSimpleSequence());
+134          }
+135          return new ComplexSelector(compounds, combinators, leading);
+136      }
+137  
+138      /** Stores selector parts and relationships, such as {@code div.product &gt; a}, for ordinary queries and {@code :has()}. */
+139      private final class ComplexSelector {
+140          final List&lt;Evaluator&gt; compounds;
+141          final List&lt;Character&gt; combinators;
+142          final char leadingCombinator;
+143  
+144          ComplexSelector(List&lt;Evaluator&gt; compounds, List&lt;Character&gt; combinators, char leading) {
+145              this.compounds = compounds;
+146              this.combinators = combinators;
+147              leadingCombinator = leading;
+148          }
+149  
+150          Evaluator evaluator() {
+151              return evaluator(leadingCombinator != 0 ? new StructuralEvaluator.QueryRoot() : null);
+152          }
+153  
+154          Evaluator relativeEvaluator() {
+155              if (compounds.size() == 1 &amp;&amp; (leadingCombinator != &#x27;+&#x27; || !wantsNodes()))
+156                  return compounds.get(0); // traversal already guarantees the leading relationship
+157              return evaluator(leadingCombinator != 0 || web ? new StructuralEvaluator.RelativeAnchor() : null);
+158          }
+159  
+160          private Evaluator evaluator(@Nullable Evaluator anchor) {
+161              Evaluator left = compounds.get(0);
+162              if (anchor != null) left = combinator(anchor, leadingCombinator == 0 ? &#x27; &#x27; : leadingCombinator, left);
+163              for (int i = 0; i &lt; combinators.size(); i++)
+164                  left = combinator(left, combinators.get(i), compounds.get(i + 1));
+165              return left;
+166          }
+167  
+168          boolean wantsNodes() {
+169              for (Evaluator compound : compounds) if (compound.wantsNodes()) return true;
+170              return false;
+171          }
+172  
+173          @Override public String toString() {
+174              StringBuilder out = new StringBuilder();
+175              if (leadingCombinator != 0) out.append(leadingCombinator).append(&#x27; &#x27;);
+176              out.append(compounds.get(0));
+177              for (int i = 0; i &lt; combinators.size(); i++) {
+178                  char relation = combinators.get(i);
+179                  out.append(&#x27; &#x27;);
+180                  if (relation != &#x27; &#x27;) out.append(relation).append(&#x27; &#x27;);
+181                  out.append(compounds.get(i + 1));
+182              }
+183              return out.toString();
+184          }
+185      }
+186  
+187      /** A parsed selector group that can be compiled or rendered in source order. */
+188      private static final class SelectorGroup {
+189          final List&lt;ComplexSelector&gt; selectors;
+190  
+191          /** Creates a group from its selectors in source order. */
+192          SelectorGroup(List&lt;ComplexSelector&gt; selectors) {
+193              this.selectors = selectors;
+194          }
+195  
+196          /** Build the selectors into a single evaluator. */
+197          Evaluator evaluator() {
+198              Evaluator first = selectors.get(0).evaluator();
+199              if (selectors.size() == 1)
+200                  return first;
+201  
+202              ArrayList&lt;Evaluator&gt; evaluators = new ArrayList&lt;&gt;(selectors.size());
+203              // preserve a leading Or&#x27;s flat evaluation order, e.g. the two alternatives compiled for *|tag
+204              if (first instanceof CombiningEvaluator.Or)
+205                  evaluators.addAll(((CombiningEvaluator.Or) first).evaluators);
+206              else
+207                  evaluators.add(first);
+208              for (int i = 1; i &lt; selectors.size(); i++)
+209                  evaluators.add(selectors.get(i).evaluator());
+210              return new CombiningEvaluator.Or(evaluators);
+211          }
+212  
+213          @Override public String toString() {
+214              return StringUtil.join(selectors, &quot;, &quot;);
+215          }
+216      }
+217  
+218      Evaluator parseSimpleSequence() {
+219          // SimpleSequence ::= TypeSelector? ( Hash | Class | Pseudo )*
+220          Evaluator first = null;
+221          tq.consumeWhitespace();
+222  
+223          // one optional type selector
+224          if (tq.matchesWord() || tq.matches(&quot;*|&quot;))
+225              first = byTag();
+226          else if (tq.matchChomp(&#x27;*&#x27;))
+227              first = new Evaluator.AllElements();
+228  
+229          // use the first subclass when there is no type selector
+230          if (first == null)
+231              first = parseSubclass();
+232  
+233          if (first == null)
+234              throw new Selector.SelectorParseException(&quot;Could not parse query &#x27;%s&#x27;: unexpected token at &#x27;%s&#x27;&quot;, query, tq.remainder());
+235  
+236          return parseRemainingSubclasses(first);
+237      }
+238  
+239      /** Parses and combines any subclasses that follow the first evaluator. */
+240      private Evaluator parseRemainingSubclasses(Evaluator first) {
+241          Evaluator next = parseSubclass();
+242          if (next == null)
+243              return first;
+244  
+245          ArrayList&lt;Evaluator&gt; evaluators = new ArrayList&lt;&gt;(4);
+246          evaluators.add(first);
+247          do {
+248              evaluators.add(next);
+249          } while ((next = parseSubclass()) != null);
+250          return new CombiningEvaluator.And(evaluators);
+251      }
+252  
+253      static Evaluator combinator(Evaluator left, char combinator, Evaluator right) {
+254          switch (combinator) {
+255              case &#x27;&gt;&#x27;:
+256                  ImmediateParentRun run = left instanceof ImmediateParentRun ?
+257                      (ImmediateParentRun) left : new ImmediateParentRun(left);
+258                  run.add(right);
+259                  return run;
+260              case &#x27; &#x27;:
+261                  return new CombiningEvaluator.And(new StructuralEvaluator.Ancestor(left), right);
+262              case &#x27;+&#x27;:
+263                  return new CombiningEvaluator.And(new StructuralEvaluator.ImmediatePreviousSibling(left), right);
+264              case &#x27;~&#x27;:
+265                  return new CombiningEvaluator.And(new StructuralEvaluator.PreviousSibling(left), right);
+266              default:
+267                  throw new Selector.SelectorParseException(&quot;Unknown combinator &#x27;%s&#x27;&quot;, combinator);
+268          }
+269      }
+270  
+271      @Nullable Evaluator parseSubclass() {
+272          //  Subclass: ID | Class | Attribute | Pseudo
+273          if      (tq.matchChomp(&#x27;#&#x27;))    return byId();
+274          else if (tq.matchChomp(&#x27;.&#x27;))    return byClass();
+275          else if (tq.matches(&#x27;[&#x27;))       return byAttribute();
+276          else if (tq.matchChomp(&quot;::&quot;))   return parseNodeSelector(); // ::comment etc
+277          else if (tq.matchChomp(&#x27;:&#x27;))    return parsePseudoSelector();
+278          else                            return null;
+279      }
+280  
+281      private Evaluator parsePseudoSelector() {
+282          final String pseudo = tq.consumeCssIdentifier();
+283          return handlePseudoSelector(pseudo);
+284      }
+285  
+286      private Evaluator handlePseudoSelector(String pseudo) {
+287          switch (pseudo) {
+288              case &quot;lt&quot;:
+289                  return new Evaluator.IndexLessThan(consumeIndex());
+290              case &quot;gt&quot;:
+291                  return new Evaluator.IndexGreaterThan(consumeIndex());
+292              case &quot;eq&quot;:
+293                  return new Evaluator.IndexEquals(consumeIndex());
+294              case &quot;has&quot;:
+295                  return has();
+296              case &quot;is&quot;:
+297                  return is();
+298              case &quot;contains&quot;:
+299                  return contains(false);
+300              case &quot;containsOwn&quot;:
+301                  return contains(true);
+302              case &quot;containsWholeText&quot;:
+303                  return containsWholeText(false);
+304              case &quot;containsWholeOwnText&quot;:
+305                  return containsWholeText(true);
+306              case &quot;containsData&quot;:
+307                  return containsData();
+308              case &quot;matches&quot;:
+309                  return matches(false);
+310              case &quot;matchesAttr&quot;:
+311                  return matchesAttr();
+312              case &quot;matchesOwn&quot;:
+313                  return matches(true);
+314              case &quot;matchesWholeText&quot;:
+315                  return matchesWholeText(false);
+316              case &quot;matchesWholeOwnText&quot;:
+317                  return matchesWholeText(true);
+318              case &quot;not&quot;:
+319                  return not();
+320              case &quot;nth-child&quot;:
+321                  return cssNthChild(false, false);
+322              case &quot;nth-last-child&quot;:
+323                  return cssNthChild(true, false);
+324              case &quot;nth-of-type&quot;:
+325                  return cssNthChild(false, true);
+326              case &quot;nth-last-of-type&quot;:
+327                  return cssNthChild(true, true);
+328              case &quot;first-child&quot;:
+329                  return new Evaluator.IsFirstChild();
+330              case &quot;last-child&quot;:
+331                  return new Evaluator.IsLastChild();
+332              case &quot;first-of-type&quot;:
+333                  return new Evaluator.IsFirstOfType();
+334              case &quot;last-of-type&quot;:
+335                  return new Evaluator.IsLastOfType();
+336              case &quot;only-child&quot;:
+337                  return new Evaluator.IsOnlyChild();
+338              case &quot;only-of-type&quot;:
+339                  return new Evaluator.IsOnlyOfType();
+340              case &quot;empty&quot;:
+341                  return new Evaluator.IsEmpty();
+342              case &quot;blank&quot;:
+343                  return new NodeEvaluator.BlankValue();
+344              case &quot;scope&quot;:
+345                  return new Evaluator.IsScope();
+346              case &quot;root&quot;:
+347                  return new Evaluator.IsRoot();
+348              case &quot;matchText&quot;: {
+349                  throw new Selector.SelectorParseException(&quot;:matchText is no longer supported. Use Element#selectNodes(String, Class) with selector ::text and class TextNode instead.&quot;); // todo remove this in 1.25.1
+350              }
+351              default:
+352                  throw new Selector.SelectorParseException(&quot;Could not parse query &#x27;%s&#x27;: unexpected token at &#x27;%s&#x27;&quot;, query, tq.remainder());
+353          }
+354      }
+355  
+356      /** Parses a node selector and its subclasses in node-value context. */
+357      private Evaluator parseNodeSelector() {
+358          consumeStructuralStep();
+359          final String pseudo = tq.consumeCssIdentifier();
+360          Evaluator nodeType;
+361          switch (pseudo) {
+362              case &quot;node&quot;:
+363                  nodeType = new NodeEvaluator.InstanceType(Node.class, pseudo);
+364                  break;
+365              case &quot;leafnode&quot;:
+366                  nodeType = new NodeEvaluator.InstanceType(LeafNode.class, pseudo);
+367                  break;
+368              case &quot;text&quot;:
+369                  nodeType = new NodeEvaluator.InstanceType(TextNode.class, pseudo);
+370                  break;
+371              case &quot;comment&quot;:
+372                  nodeType = new NodeEvaluator.InstanceType(Comment.class, pseudo);
+373                  break;
+374              case &quot;data&quot;:
+375                  nodeType = new NodeEvaluator.InstanceType(DataNode.class, pseudo);
+376                  break;
+377              case &quot;cdata&quot;:
+378                  nodeType = new NodeEvaluator.InstanceType(CDataNode.class, pseudo);
+379                  break;
+380              case &quot;pi&quot;:
+381                  nodeType = piSelector();
+382                  break;
+383              default:
+384                  throw new Selector.SelectorParseException(
+385                      &quot;Could not parse query &#x27;%s&#x27;: unknown node type &#x27;::%s&#x27;&quot;, query, pseudo);
+386          }
+387  
+388          // nested selectors can enter node context again, e.g. ::comment:not(::text):contains(foo)
+389          // restore the caller&#x27;s context even if parsing a subclass throws
+390          boolean previousNodeContext = inNodeContext;
+391          inNodeContext = true;
+392          try {
+393              return parseRemainingSubclasses(nodeType);
+394          } finally {
+395              inNodeContext = previousNodeContext;
+396          }
+397      }
+398  
+399      /** Parses an optional processing-instruction target. */
+400      private Evaluator piSelector() {
+401          if (!tq.matches(&#x27;(&#x27;))
+402              return new NodeEvaluator.InstanceType(ProcessingInstruction.class, &quot;pi&quot;);
+403  
+404          String argument = trimAsciiWhitespace(consumeParens());
+405          Validate.notEmpty(argument, &quot;::pi target must not be empty&quot;);
+406          try (TokenQueue targetQueue = new TokenQueue(argument)) {
+407              String target = targetQueue.consumeCssIdentifier();
+408              targetQueue.consumeWhitespace();
+409              Validate.isTrue(targetQueue.isEmpty(), &quot;::pi target must be a CSS identifier&quot;);
+410              return new NodeEvaluator.ProcessingInstructionTarget(target);
+411          }
+412      }
+413  
+414      private Evaluator byId() {
+415          String id = tq.consumeCssIdentifier();
+416          Validate.notEmpty(id);
+417          return new Evaluator.Id(id);
+418      }
+419  
+420      private Evaluator byClass() {
+421          String className = tq.consumeCssIdentifier();
+422          Validate.notEmpty(className);
+423          return new Evaluator.Class(className.trim());
+424      }
+425  
+426      private Evaluator byTag() {
+427          String tagName = tq.consumeElementSelector();
+428          Validate.notEmpty(tagName);
+429  
+430          // namespaces:
+431          if (tagName.startsWith(&quot;*|&quot;)) { // namespaces: wildcard match equals(tagName) or ending in &quot;:&quot;+tagName
+432              String plainTag = tagName.substring(2); // strip *|
+433              return new CombiningEvaluator.Or(
+434                  new Evaluator.Tag(plainTag),
+435                  new Evaluator.TagEndsWith(&quot;:&quot; + plainTag)
+436              );
+437          } else if (tagName.endsWith(&quot;|*&quot;)) { // ns|*
+438              String ns = tagName.substring(0, tagName.length() - 2) + &quot;:&quot;; // strip |*, to ns:
+439              return new Evaluator.TagStartsWith(ns);
+440          } else if (tagName.contains(&quot;|&quot;)) { // flip &quot;abc|def&quot; to &quot;abc:def&quot;
+441              tagName = tagName.replace(&quot;|&quot;, &quot;:&quot;);
+442          }
+443  
+444          return new Evaluator.Tag(tagName);
+445      }
+446  
+447      private Evaluator byAttribute() {
+448          if (!web) return LegacyQueryParser.attribute(tq, query);
+449          String attribute = peekCssAttribute(query, tq.pos(), true);
+450          try (TokenQueue css = new TokenQueue(attribute)) {
+451              Evaluator eval = cssAttribute(css, true);
+452              consumeAttribute(tq, attribute);
+453              return eval;
+454          }
+455      }
+456  
+457      /** Reads the contents of {@code [...]} without advancing the query, allowing legacy parsing to retry. */
+458      static String peekCssAttribute(String query, int offset, boolean extendedValues) {
+459          int start = offset + 1;
+460          char quote = 0;
+461          int depth = 1;
+462          for (int pos = start; pos &lt; query.length(); pos++) {
+463              char c = query.charAt(pos);
+464              if (c == &#x27;\\&#x27;) {
+465                  pos++;
+466                  continue;
+467              }
+468              if (quote != 0) {
+469                  if (c == quote) quote = 0;
+470              } else if (c == &#x27;\&#x27;&#x27; || c == &#x27;&quot;&#x27;) {
+471                  quote = c;
+472              } else if (extendedValues &amp;&amp; c == &#x27;[&#x27;) {
+473                  depth++; // preserve unquoted values such as http://[::1]/
+474              } else if (c == &#x27;]&#x27; &amp;&amp; --depth == 0) {
+475                  return query.substring(start, pos);
+476              }
+477          }
+478          throw new Selector.SelectorParseException(&quot;Did not find balanced marker at &#x27;%s&#x27;&quot;, query.substring(start));
+479      }
+480  
+481      static void consumeAttribute(TokenQueue tq, String attribute) {
+482          for (int i = 0; i &lt; attribute.length() + 2; i++) tq.advance();
+483      }
+484  
+485      /**
+486       Parses an attribute selector. With {@code extendedValues} false, unquoted values must be CSS identifiers
+487       so legacy values ending in {@code i} or {@code s} are not mistaken for case flags.
+488       */
+489      static Evaluator cssAttribute(TokenQueue cq, boolean extendedValues) {
+490          cq.consumeWhitespace();
+491          boolean prefix = cq.matchChomp(&#x27;^&#x27;);
+492          if (prefix &amp;&amp; cq.isEmpty()) return new Evaluator.AttributeStarting(&quot;&quot;);
+493          String key = consumeAttributeName(cq, cq.matchChomp(&#x27;*&#x27;) ? &quot;*&quot; : cq.consumeCssIdentifier());
+494          cq.consumeWhitespace();
+495          if (cq.isEmpty()) return prefix ? new Evaluator.AttributeStarting(key) : key.equals(&quot;*&quot;) ?
+496              new Evaluator.AttributeStarting(&quot;&quot;) : new Evaluator.Attribute(key);
+497          Validate.isFalse(prefix || key.equals(&quot;*&quot;), &quot;Attribute value comparison requires an attribute name&quot;);
+498          AttributeOperator operator = null;
+499          for (AttributeOperator candidate : AttributeOperators) {
+500              if (cq.matchChomp(candidate.symbol)) { operator = candidate; break; }
+501          }
+502          Validate.notNull(operator, &quot;Attribute operator expected&quot;);
+503          AttributeValue operand = consumeAttributeValue(cq, extendedValues);
+504          String value = operand.value;
+505          CaseSensitivity flag = operand.flag;
+506          switch (operator) {
+507              case Equals: return new Evaluator.AttributeWithValue(key, value, flag);
+508              case NotEquals: return new Evaluator.AttributeWithValueNot(key, value, flag);
+509              case StartsWith: return new Evaluator.AttributeWithValueStarting(key, value, flag);
+510              case EndsWith: return new Evaluator.AttributeWithValueEnding(key, value, flag);
+511              case Contains: return new Evaluator.AttributeWithValueContaining(key, value, flag);
+512              case ContainsToken: return new Evaluator.AttributeWithValueContainingToken(key, value, flag);
+513              case DashMatch: return new Evaluator.AttributeWithValueDashPrefix(key, value, flag);
+514              default: throw new IllegalArgumentException(&quot;Unknown attribute operator: &quot; + operator);
+515          }
+516      }
+517  
+518      private static AttributeValue consumeAttributeValue(TokenQueue cq, boolean extendedValues) {
+519          cq.consumeWhitespace();
+520          boolean quoted = cq.matches(&#x27;\&#x27;&#x27;) || cq.matches(&#x27;&quot;&#x27;);
+521          String value;
+522          CaseSensitivity flag = CaseSensitivity.Default;
+523          if (extendedValues &amp;&amp; !quoted) {
+524              StringBuilder out = new StringBuilder();
+525              String whitespace = &quot;&quot;;
+526              while (!cq.isEmpty()) {
+527                  String part = cq.consumeCssValue(true);
+528                  StringBuilder nextWhitespace = new StringBuilder();
+529                  while (cq.matchesWhitespace()) nextWhitespace.append(cq.consume());
+530                  CaseSensitivity nextFlag = attributeCase(part);
+531                  if (cq.isEmpty() &amp;&amp; out.length() != 0 &amp;&amp; nextFlag != CaseSensitivity.Default)
+532                      flag = nextFlag;
+533                  else
+534                      out.append(whitespace).append(part);
+535                  whitespace = nextWhitespace.toString();
+536              }
+537              value = out.toString();
+538          } else {
+539              Validate.isFalse(cq.isEmpty(), &quot;Attribute value expected&quot;);
+540              value = cq.consumeCssValue();
+541              boolean separated = cq.consumeWhitespace();
+542              if (!cq.isEmpty()) {
+543                  Validate.isTrue(quoted || separated, &quot;Attribute flag must follow a quoted value or whitespace&quot;);
+544                  String name = cq.consumeCssIdentifier();
+545                  flag = attributeCase(name);
+546                  Validate.isTrue(flag != CaseSensitivity.Default, &quot;Unknown attribute case flag: &quot; + asciiLowerCase(name));
+547                  cq.consumeWhitespace();
+548              }
+549          }
+550          Validate.isTrue(cq.isEmpty(), &quot;Unexpected token after attribute value&quot;);
+551          return new AttributeValue(value, flag);
+552      }
+553  
+554      private static final class AttributeValue {
+555          final String value;
+556          final CaseSensitivity flag;
+557  
+558          AttributeValue(String value, CaseSensitivity flag) {
+559              this.value = value;
+560              this.flag = flag;
+561          }
+562      }
+563  
+564      private static CaseSensitivity attributeCase(String value) {
+565          String name = asciiLowerCase(value);
+566          return name.equals(&quot;i&quot;) ? CaseSensitivity.Insensitive :
+567              name.equals(&quot;s&quot;) ? CaseSensitivity.Sensitive : CaseSensitivity.Default;
+568      }
+569  
+570      /**
+571       Allows attribute names containing a colon, including {@code abs:href}.
+572       */
+573      private static String consumeAttributeName(TokenQueue cq, String key) {
+574          Validate.notEmpty(key, &quot;Attribute name expected&quot;);
+575          if (cq.matchChomp(&#x27;:&#x27;)) {
+576              String local = cq.consumeCssIdentifier();
+577              Validate.isFalse(key.equals(&quot;abs&quot;) &amp;&amp; local.isEmpty(), &quot;Absolute attribute key must have a name&quot;);
+578              Validate.notEmpty(local, &quot;Attribute name expected&quot;);
+579              key += &quot;:&quot; + local;
+580          }
+581          return key;
+582      }
+583  
+584      /**
+585       Parses {@code :matchesAttr()}, leaving regex escapes intact.
+586       */
+587      private Evaluator matchesAttr() {
+588          Validate.isTrue(tq.matchChomp(&#x27;(&#x27;), &quot;:matchesAttr requires an attribute name and regex&quot;);
+589          tq.consumeWhitespace();
+590          String key = consumeAttributeName(tq, tq.consumeCssIdentifier());
+591          tq.consumeWhitespace();
+592          Validate.isTrue(tq.matchChomp(&#x27;,&#x27;), &quot;:matchesAttr requires an attribute name and regex&quot;);
+593          tq.consumeWhitespace();
+594          String pattern = tq.chompBalancedRemainder(&#x27;(&#x27;, &#x27;)&#x27;);
+595          Validate.notEmpty(pattern, &quot;:matchesAttr requires a regex&quot;);
+596          return new Evaluator.AttributeWithValueMatching(key, Regex.compile(pattern));
+597      }
+598  
+599      //pseudo selectors :first-child, :last-child, :nth-child, ...
+600      private static final Pattern NthStepOffset = Pattern.compile(&quot;(([+-])?(\\d+)?)n(\\s*([+-])?\\s*\\d+)?&quot;, Pattern.CASE_INSENSITIVE);
+601      private static final Pattern NthOffset = Pattern.compile(&quot;([+-])?(\\d+)&quot;);
+602  
+603      private Evaluator cssNthChild(boolean last, boolean ofType) {
+604          String arg = asciiLowerCase(trimAsciiWhitespace(consumeParens())); // arg is like &quot;odd&quot;, or &quot;-n+2&quot;, within nth-child(odd)
+605          final int step, offset;
+606          if (&quot;odd&quot;.equals(arg)) {
+607              step = 2;
+608              offset = 1;
+609          } else if (&quot;even&quot;.equals(arg)) {
+610              step = 2;
+611              offset = 0;
+612          } else {
+613              Matcher stepOffsetM, stepM;
+614              if ((stepOffsetM = NthStepOffset.matcher(arg)).matches()) {
+615                  if (stepOffsetM.group(3) != null) // has digits, like 3n+2 or -3n+2
+616                      step = Integer.parseInt(stepOffsetM.group(1).replaceFirst(&quot;^\\+&quot;, &quot;&quot;));
+617                  else // no digits, might be like n+2, or -n+2. if group(2) == &quot;-&quot;, it’s -1;
+618                      step = &quot;-&quot;.equals(stepOffsetM.group(2)) ? -1 : 1;
+619                  offset =
+620                      stepOffsetM.group(4) != null ? Integer.parseInt(stepOffsetM.group(4).replaceFirst(&quot;^\\+&quot;, &quot;&quot;)) : 0;
+621              } else if ((stepM = NthOffset.matcher(arg)).matches()) {
+622                  step = 0;
+623                  offset = Integer.parseInt(stepM.group().replaceFirst(&quot;^\\+&quot;, &quot;&quot;));
+624              } else {
+625                  throw new Selector.SelectorParseException(&quot;Could not parse nth-index &#x27;%s&#x27;: unexpected format&quot;, arg);
+626              }
+627          }
+628  
+629          return ofType
+630              ? (last ? new Evaluator.IsNthLastOfType(step, offset) : new Evaluator.IsNthOfType(step, offset))
+631              : (last ? new Evaluator.IsNthLastChild(step, offset) : new Evaluator.IsNthChild(step, offset));
+632      }
+633  
+634      /** Consumes a parenthesized argument, requiring its opening delimiter. */
+635      private String consumeParens() {
+636          Validate.isTrue(tq.matches(&#x27;(&#x27;), &quot;Expected &#x27;(&#x27; in query &#x27;&quot; + query + &quot;&#x27;&quot;);
+637          return tq.chompBalanced(&#x27;(&#x27;, &#x27;)&#x27;);
+638      }
+639  
+640      private int consumeIndex() {
+641          String index = consumeParens().trim();
+642          Validate.isTrue(StringUtil.isNumeric(index), &quot;Index must be numeric&quot;);
+643          return Integer.parseInt(index);
+644      }
+645  
+646      /** Parses {@code :has()}, grouping consecutive alternatives that can share a traversal. */
+647      private Evaluator has() {
+648          String err = &quot;:has() must have a selector&quot;;
+649          SelectorGroup group = parseNestedSelectorGroup(err);
+650          return new HasEvaluator(group.toString(), planTraversals(group));
+651      }
+652  
+653      /**
+654       Groups alternatives that check the same elements.
+655       For example, {@code :has(&gt; a, &gt; span)} checks the children once.
+656       */
+657      private List&lt;Traversal&gt; planTraversals(SelectorGroup group) {
+658          List&lt;Traversal&gt; traversals = new ArrayList&lt;&gt;();
+659          ArrayList&lt;Evaluator&gt; alternatives = new ArrayList&lt;&gt;();
+660          boolean startsAtSibling = false, descend = false, nextSiblingOnly = false;
+661          for (ComplexSelector selector : group.selectors) {
+662              char leading = selector.leadingCombinator;
+663              boolean siblings = leading == &#x27;+&#x27; || leading == &#x27;~&#x27;;
+664              boolean trees = selector.compounds.size() &gt; 1 || !siblings &amp;&amp; leading != &#x27;&gt;&#x27;;
+665              boolean nextOnly = leading == &#x27;+&#x27; &amp;&amp; !selector.wantsNodes() &amp;&amp;
+666                  !selector.combinators.contains(&#x27;+&#x27;) &amp;&amp; !selector.combinators.contains(&#x27;~&#x27;);
+667              if (!alternatives.isEmpty() &amp;&amp;
+668                  (siblings != startsAtSibling || trees != descend || nextOnly != nextSiblingOnly)) {
+669                  traversals.add(new Traversal(alternatives, startsAtSibling, descend, nextSiblingOnly));
+670                  alternatives = new ArrayList&lt;&gt;();
+671              }
+672              alternatives.add(selector.relativeEvaluator());
+673              startsAtSibling = siblings;
+674              descend = trees;
+675              nextSiblingOnly = nextOnly;
+676          }
+677          traversals.add(new Traversal(alternatives, startsAtSibling, descend, nextSiblingOnly));
+678          return traversals;
+679      }
+680  
+681      // pseudo selector :is()
+682      private Evaluator is() {
+683          return parseNested(StructuralEvaluator.Is::new, &quot;:is() must have a selector&quot;);
+684      }
+685  
+686      /** Parses a nested selector group and applies its compiled evaluator. */
+687      private Evaluator parseNested(Function&lt;Evaluator, Evaluator&gt; func, String err) {
+688          return func.apply(parseNestedSelectorGroup(err).evaluator());
+689      }
+690  
+691      /** Parses a non-empty selector group enclosed in parentheses. */
+692      private SelectorGroup parseNestedSelectorGroup(String err) {
+693          Validate.isTrue(tq.matchChomp(&#x27;(&#x27;), err);
+694          tq.consumeWhitespace();
+695          Validate.isTrue(!tq.isEmpty() &amp;&amp; !tq.matches(&#x27;)&#x27;), err);
+696          consumeStructuralStep();
+697          SelectorGroup group = parseSelectorGroup();
+698          Validate.isTrue(tq.matchChomp(&#x27;)&#x27;), err);
+699          return group;
+700      }
+701  
+702      /** Bounds parser and evaluator recursion by counting structural steps across the whole query. */
+703      private void consumeStructuralStep() {
+704          Validate.isTrue(++complexity &lt;= MaxQueryComplexity, &quot;Query complexity exceeds maximum of &quot; + MaxQueryComplexity);
+705      }
+706  
+707      // pseudo selector :contains(text), containsOwn(text)
+708      private Evaluator contains(boolean own) {
+709          String query = own ? &quot;:containsOwn&quot; : &quot;:contains&quot;;
+710          String searchText = TokenQueue.unescape(consumeParens());
+711          Validate.notEmpty(searchText, query + &quot;(text) query must not be empty&quot;);
+712  
+713          if (inNodeContext)
+714              return new NodeEvaluator.ContainsValue(searchText);
+715  
+716          return own
+717              ? new Evaluator.ContainsOwnText(searchText)
+718              : new Evaluator.ContainsText(searchText);
+719      }
+720  
+721      private Evaluator containsWholeText(boolean own) {
+722          String query = own ? &quot;:containsWholeOwnText&quot; : &quot;:containsWholeText&quot;;
+723          String searchText = TokenQueue.unescape(consumeParens());
+724          Validate.notEmpty(searchText, query + &quot;(text) query must not be empty&quot;);
+725          return own
+726              ? new Evaluator.ContainsWholeOwnText(searchText)
+727              : new Evaluator.ContainsWholeText(searchText);
+728      }
+729  
+730      // pseudo selector :containsData(data)
+731      private Evaluator containsData() {
+732          String searchText = TokenQueue.unescape(consumeParens());
+733          Validate.notEmpty(searchText, &quot;:containsData(text) query must not be empty&quot;);
+734          return new Evaluator.ContainsData(searchText);
+735      }
+736  
+737      // :matches(regex), matchesOwn(regex)
+738      private Evaluator matches(boolean own) {
+739          String query = own ? &quot;:matchesOwn&quot; : &quot;:matches&quot;;
+740          Regex pattern = consumeRegex(query);
+741  
+742          if (inNodeContext)
+743              return new NodeEvaluator.MatchesValue(pattern);
+744  
+745          return own
+746              ? new Evaluator.MatchesOwn(pattern)
+747              : new Evaluator.Matches(pattern);
+748      }
+749  
+750      // :matchesWholeText(regex), matchesWholeOwnText(regex)
+751      private Evaluator matchesWholeText(boolean own) {
+752          String query = own ? &quot;:matchesWholeOwnText&quot; : &quot;:matchesWholeText&quot;;
+753          Regex pattern = consumeRegex(query);
+754          return own
+755              ? new Evaluator.MatchesWholeOwnText(pattern)
+756              : new Evaluator.MatchesWholeText(pattern);
+757      }
+758  
+759      /** Consumes and compiles a non-empty regex argument, preserving its escapes. */
+760      private Regex consumeRegex(String pseudo) {
+761          String regex = consumeParens();
+762          Validate.notEmpty(regex, pseudo + &quot;(regex) query must not be empty&quot;);
+763          return Regex.compile(regex);
+764      }
+765  
+766      /** Parses the selector group negated by {@code :not()}. */
+767      private Evaluator not() {
+768          return parseNested(StructuralEvaluator.Not::new, &quot;:not(selector) subselect must not be empty&quot;);
+769      }
+770  
+771      @Override
+772      public String toString() {
+773          return query;
+774      }
+775  
+776      @Override
+777      public void close() {
+778          tq.close();
+779      }
+780  }
+781  </pre></html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S074</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S073.html>&larr; S073</a><a href=S075.html>S075 &rarr;</a></nav>
+<h1>Ficha S074</h1>
+<p><b>Método-alvo:</b> <code>Attributes.equals(Object)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/nodes/Attributes.java</code>, linhas 605 a 627 na linha de base (commit b85c4ab2)<br><a href=classes/S074_integrada.html>Classe integrada completa</a> · <a href=classes/S074_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    @Override
+    public boolean equals(@Nullable Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Attributes that = (Attributes) o;
+        if (size() != that.size()) return false;
+        for (int i = 0; i &lt; size; i++) {
+            String key = keys[i];
+            assert key != null;
+            if (isInternalKey(key)) continue;
+
+            int here = 0, there = 0;
+            for (int j = 0; j &lt; size; j++) {
+                if (key.equals(keys[j]) &amp;&amp; Objects.equals(vals[i], vals[j])) here++;
+            }
+            for (int j = 0; j &lt; that.size; j++) {
+                if (key.equals(that.keys[j]) &amp;&amp; Objects.equals(vals[i], that.vals[j])) there++;
+            }
+            if (here != there) return false;
+        }
+        return true;
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    @Override
+public boolean equals(@Nullable Object o) {
+    if (this == o) return true;
+    if (o == null || getClass() != o.getClass()) return false;
+
+    Attributes that = (Attributes) o;
+    return equalsInternal(that);
+}</pre>
+<h3>Método novo equalsInternal(Attributes)</h3>
+<pre>    private boolean equalsInternal(Attributes that) {
+    if (size() != that.size()) return false;
+
+    for (int i = 0; i &lt; size(); i++) {
+        String key = keys[i];
+        assert key != null;
+        if (isInternalKey(key)) continue;
+
+        int here = 0, there = 0;
+        for (int j = 0; j &lt; size(); j++) {
+            if (key.equals(keys[j]) &amp;&amp; Objects.equals(vals[i], vals[j])) here++;
+        }
+        for (int j = 0; j &lt; that.size; j++) {
+            if (key.equals(that.keys[j]) &amp;&amp; Objects.equals(vals[i], that.vals[j])) there++;
+        }
+        if (here != there) return false;
+    }
+    return true;
+}</pre>
+<h3>Método novo calculateHashCode()</h3>
+<pre>    private int calculateHashCode() {
+    int result = 0;
+    for (int i = 0; i &lt; size(); i++) {
+        String key = keys[i];
+        assert key != null;
+        if (!isInternalKey(key))
+            result += 31 * key.hashCode() + Objects.hashCode(vals[i]);
+    }
+    return result;
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to72__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to72__0"></td><td class="diff_header" id="from72_603">603</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@return&nbsp;if&nbsp;both&nbsp;sets&nbsp;of&nbsp;attributes&nbsp;have&nbsp;the&nbsp;same&nbsp;content</td><td class="diff_next"></td><td class="diff_header" id="to72_603">603</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@return&nbsp;if&nbsp;both&nbsp;sets&nbsp;of&nbsp;attributes&nbsp;have&nbsp;the&nbsp;same&nbsp;content</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_604">604</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to72_604">604</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_605">605</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td><td class="diff_next"></td><td class="diff_header" id="to72_605">605</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to72__1">n</a></td><td class="diff_header" id="from72_606">606</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>public&nbsp;boolean&nbsp;equals(@Nullable&nbsp;Object&nbsp;o)&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to72__1">n</a></td><td class="diff_header" id="to72_606">606</td><td nowrap="nowrap">public&nbsp;boolean&nbsp;equals(@Nullable&nbsp;Object&nbsp;o)&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to72__1"></td><td class="diff_header" id="from72_607">607</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(this&nbsp;==&nbsp;o)&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to72_607">607</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(this&nbsp;==&nbsp;o)&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_608">608</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(o&nbsp;==&nbsp;null&nbsp;||&nbsp;getClass()&nbsp;!=&nbsp;o.getClass())&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to72_608">608</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(o&nbsp;==&nbsp;null&nbsp;||&nbsp;getClass()&nbsp;!=&nbsp;o.getClass())&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_609">609</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_609">609</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to72__2">n</a></td><td class="diff_header" id="from72_610">610</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;that&nbsp;=&nbsp;(Attributes)&nbsp;o;</td><td class="diff_next"><a href="#difflib_chg_to72__2">n</a></td><td class="diff_header" id="to72_610">610</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;that&nbsp;=&nbsp;(Attributes)&nbsp;o;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_611">611</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;equalsInternal(that);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_612">612</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_613">613</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_614">614</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;boolean&nbsp;equalsInternal(Attributes&nbsp;that)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_611">611</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(size()&nbsp;!=&nbsp;that.size())&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to72_615">615</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(size()&nbsp;!=&nbsp;that.size())&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_616">616</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_612">612</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;size;&nbsp;i++)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to72_617">617</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;size<span class="diff_add">()</span>;&nbsp;i++)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_613">613</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;key&nbsp;=&nbsp;keys[i];</td><td class="diff_next"></td><td class="diff_header" id="to72_618">618</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;key&nbsp;=&nbsp;keys[i];</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to72__2"></td><td class="diff_header" id="from72_614">614</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;key&nbsp;!=&nbsp;null;</td><td class="diff_next"></td><td class="diff_header" id="to72_619">619</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;key&nbsp;!=&nbsp;null;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_615">615</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isInternalKey(key))&nbsp;continue;</td><td class="diff_next"></td><td class="diff_header" id="to72_620">620</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isInternalKey(key))&nbsp;continue;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_616">616</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_621">621</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to72__3">n</a></td><td class="diff_header" id="from72_617">617</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;here&nbsp;=&nbsp;0,&nbsp;there&nbsp;=&nbsp;0;</td><td class="diff_next"><a href="#difflib_chg_to72__3">n</a></td><td class="diff_header" id="to72_622">622</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;here&nbsp;=&nbsp;0,&nbsp;there&nbsp;=&nbsp;0;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_618">618</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;j&nbsp;=&nbsp;0;&nbsp;j&nbsp;&lt;&nbsp;size;&nbsp;j++)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to72_623">623</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;j&nbsp;=&nbsp;0;&nbsp;j&nbsp;&lt;&nbsp;size<span class="diff_add">()</span>;&nbsp;j++)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_619">619</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(key.equals(keys[j])&nbsp;&amp;&amp;&nbsp;Objects.equals(vals[i],&nbsp;vals[j]))&nbsp;here++;</td><td class="diff_next"></td><td class="diff_header" id="to72_624">624</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(key.equals(keys[j])&nbsp;&amp;&amp;&nbsp;Objects.equals(vals[i],&nbsp;vals[j]))&nbsp;here++;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_620">620</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to72_625">625</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_621">621</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;j&nbsp;=&nbsp;0;&nbsp;j&nbsp;&lt;&nbsp;that.size;&nbsp;j++)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to72_626">626</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;j&nbsp;=&nbsp;0;&nbsp;j&nbsp;&lt;&nbsp;that.size;&nbsp;j++)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_622">622</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(key.equals(that.keys[j])&nbsp;&amp;&amp;&nbsp;Objects.equals(vals[i],&nbsp;that.vals[j]))&nbsp;there++;</td><td class="diff_next"></td><td class="diff_header" id="to72_627">627</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(key.equals(that.keys[j])&nbsp;&amp;&amp;&nbsp;Objects.equals(vals[i],&nbsp;that.vals[j]))&nbsp;there++;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_623">623</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to72_628">628</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_624">624</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(here&nbsp;!=&nbsp;there)&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to72_629">629</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(here&nbsp;!=&nbsp;there)&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_625">625</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to72_630">630</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_626">626</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to72_631">631</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_632">632</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_633">633</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_634">634</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;int&nbsp;calculateHashCode()&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_635">635</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;result&nbsp;=&nbsp;0;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_636">636</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;size();&nbsp;i++)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_637">637</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;key&nbsp;=&nbsp;keys[i];</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_638">638</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;key&nbsp;!=&nbsp;null;</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to72__3"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_639">639</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isInternalKey(key))</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_640">640</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result&nbsp;+=&nbsp;31&nbsp;*&nbsp;key.hashCode()&nbsp;+&nbsp;Objects.hashCode(vals[i]);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_627">627</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to72_641">641</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to72__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to72__top">t</a></td><td class="diff_header" id="to72_642">642</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;result;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_643">643</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_628">628</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to72_644">644</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_629">629</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to72_645">645</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from72_630">630</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Calculates&nbsp;an&nbsp;order-independent&nbsp;hash&nbsp;code&nbsp;from&nbsp;attribute&nbsp;names&nbsp;and&nbsp;values,&nbsp;excluding&nbsp;inter</td><td class="diff_next"></td><td class="diff_header" id="to72_646">646</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Calculates&nbsp;an&nbsp;order-independent&nbsp;hash&nbsp;code&nbsp;from&nbsp;attribute&nbsp;names&nbsp;and&nbsp;values,&nbsp;excluding&nbsp;inter</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">nal&nbsp;attributes.</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">nal&nbsp;attributes.</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>14</td><td>4</td><td>-10</td></tr>
+<tr><td>Complexidade cognitiva</td><td>21</td><td>3</td><td>-18</td></tr>
+<tr><td>NCSS</td><td>23</td><td>7</td><td>-16</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>149</td><td>153</td><td>+4</td></tr>
+<tr><td>Complexidade cognitiva</td><td>136</td><td>139</td><td>+3</td></tr>
+<tr><td>NCSS</td><td>362</td><td>372</td><td>+10</td></tr>
+<tr><td>Número de métodos</td><td>62</td><td>64</td><td>+2</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>3</td><td>3</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 2</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>equalsInternal(Attributes)</td><td>11</td><td>18</td><td>18</td><td>CognitiveComplexity, CyclomaticComplexity</td></tr>
+<tr><td>calculateHashCode()</td><td>3</td><td>3</td><td>8</td><td>-</td></tr>
+</table>
+</html>

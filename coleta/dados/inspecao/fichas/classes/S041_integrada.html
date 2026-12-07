@@ -1,0 +1,1084 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S041: classe integrada completa (org/jsoup/nodes/Node.java)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S041: classe integrada completa (org/jsoup/nodes/Node.java)</h1><pre>   1  package org.jsoup.nodes;
+   2  
+   3  import org.jsoup.helper.Validate;
+   4  import org.jsoup.internal.QuietAppendable;
+   5  import org.jsoup.internal.StringUtil;
+   6  import org.jsoup.parser.ParseSettings;
+   7  import org.jsoup.select.NodeFilter;
+   8  import org.jsoup.select.NodeVisitor;
+   9  import org.jspecify.annotations.Nullable;
+  10  
+  11  import java.io.IOException;
+  12  import java.util.ArrayList;
+  13  import java.util.Arrays;
+  14  import java.util.Collections;
+  15  import java.util.Iterator;
+  16  import java.util.LinkedList;
+  17  import java.util.List;
+  18  import java.util.function.Consumer;
+  19  import java.util.stream.Stream;
+  20  
+  21  /**
+  22   The base, abstract Node model. {@link Element}, {@link Document}, {@link Comment}, {@link TextNode}, et al.,
+  23   are instances of Node.
+  24  
+  25   @author Jonathan Hedley, jonathan@hedley.net */
+  26  public abstract class Node implements Cloneable {
+  27      static final List&lt;Node&gt; EmptyNodes = Collections.emptyList();
+  28      static final String EmptyString = &quot;&quot;;
+  29      @Nullable Element parentNode; // Nodes don&#x27;t always have parents
+  30      int siblingIndex;
+  31  
+  32      /**
+  33       * Default constructor. Doesn&#x27;t set up base uri, children, or attributes; use with caution.
+  34       */
+  35      protected Node() {
+  36      }
+  37  
+  38      /**
+  39       Get the node name of this node. Use for debugging purposes and not logic switching (for that, use instanceof).
+  40       @return node name
+  41       */
+  42      public abstract String nodeName();
+  43  
+  44      /**
+  45       Get the normalized name of this node. For node types other than Element, this is the same as {@link #nodeName()}.
+  46       For an Element, will be the lower-cased tag name.
+  47       @return normalized node name
+  48       @since 1.15.4.
+  49       */
+  50      public String normalName() {
+  51          return nodeName();
+  52      }
+  53  
+  54      /**
+  55       Get the node&#x27;s value. For a TextNode, the whole text; for a Comment, the comment data; for an Element,
+  56       wholeOwnText. Returns &quot;&quot; if there is no value.
+  57       @return the node&#x27;s value
+  58       */
+  59      public String nodeValue() {
+  60          return &quot;&quot;;
+  61      }
+  62  
+  63      /**
+  64       Test if this node has the specified normalized name, in any namespace.
+  65       * @param normalName a normalized element name (e.g. {@code div}).
+  66       * @return true if the element&#x27;s normal name matches exactly
+  67       * @since 1.17.2
+  68       */
+  69      public boolean nameIs(String normalName) {
+  70          return normalName().equals(normalName);
+  71      }
+  72  
+  73      /**
+  74       Test if this node&#x27;s parent has the specified normalized name.
+  75       * @param normalName a normalized name (e.g. {@code div}).
+  76       * @return true if the parent element&#x27;s normal name matches exactly
+  77       * @since 1.17.2
+  78       */
+  79      public boolean parentNameIs(String normalName) {
+  80          return parentNode != null &amp;&amp; parentNode.normalName().equals(normalName);
+  81      }
+  82  
+  83      /**
+  84       Test if this node&#x27;s parent is an Element with the specified normalized name and namespace.
+  85       * @param normalName a normalized element name (e.g. {@code div}).
+  86       * @param namespace the namespace
+  87       * @return true if the parent element&#x27;s normal name matches exactly, and that element is in the specified namespace
+  88       * @since 1.17.2
+  89       */
+  90      public boolean parentElementIs(String normalName, String namespace) {
+  91          return parentNode != null &amp;&amp; parentNode instanceof Element
+  92              &amp;&amp; ((Element) parentNode).elementIs(normalName, namespace);
+  93      }
+  94  
+  95      /**
+  96       * Check if this Node has an actual Attributes object.
+  97       */
+  98      protected abstract boolean hasAttributes();
+  99  
+ 100      /**
+ 101       Checks if this node has a parent. Nodes won&#x27;t have parents if (e.g.) they are newly created and not added as a child
+ 102       to an existing node, or if they are a {@link #shallowClone()}. In such cases, {@link #parent()} will return {@code null}.
+ 103       @return if this node has a parent.
+ 104       */
+ 105      public boolean hasParent() {
+ 106          return parentNode != null;
+ 107      }
+ 108  
+ 109      /**
+ 110       * Get an attribute&#x27;s value by its key. &lt;b&gt;Case insensitive&lt;/b&gt;
+ 111       * &lt;p&gt;
+ 112       * To get an absolute URL from an attribute that may be a relative URL, prefix the key with &lt;code&gt;&lt;b&gt;abs:&lt;/b&gt;&lt;/code&gt;,
+ 113       * which is a shortcut to the {@link #absUrl} method.
+ 114       * &lt;/p&gt;
+ 115       * E.g.:
+ 116       * &lt;blockquote&gt;&lt;code&gt;String url = a.attr(&quot;abs:href&quot;);&lt;/code&gt;&lt;/blockquote&gt;
+ 117       *
+ 118       * @param attributeKey The attribute key.
+ 119       * @return The attribute, or empty string if not present (to avoid nulls).
+ 120       * @see #attributes()
+ 121       * @see #hasAttr(String)
+ 122       * @see #absUrl(String)
+ 123       */
+ 124      public String attr(String attributeKey) {
+ 125          Validate.notNull(attributeKey);
+ 126          if (!hasAttributes())
+ 127              return EmptyString;
+ 128  
+ 129          String val = attributes().getIgnoreCase(attributeKey);
+ 130          if (val.length() &gt; 0)
+ 131              return val;
+ 132          else if (attributeKey.startsWith(&quot;abs:&quot;))
+ 133              return absUrl(attributeKey.substring(&quot;abs:&quot;.length()));
+ 134          else return &quot;&quot;;
+ 135      }
+ 136  
+ 137      /**
+ 138       * Get each of the Element&#x27;s attributes.
+ 139       * @return attributes (which implements Iterable, with the same order as presented in the original HTML).
+ 140       */
+ 141      public abstract Attributes attributes();
+ 142  
+ 143      /**
+ 144       Get the number of attributes that this Node has.
+ 145       @return the number of attributes
+ 146       @since 1.14.2
+ 147       */
+ 148      public int attributesSize() {
+ 149          // added so that we can test how many attributes exist without implicitly creating the Attributes object
+ 150          return hasAttributes() ? attributes().size() : 0;
+ 151      }
+ 152  
+ 153      /**
+ 154       * Set an attribute (key=value). If the attribute already exists, it is replaced. The attribute key comparison is
+ 155       * &lt;b&gt;case insensitive&lt;/b&gt;. The key will be set with case sensitivity as set in the parser settings.
+ 156       * @param attributeKey The attribute key.
+ 157       * @param attributeValue The attribute value.
+ 158       * @return this (for chaining)
+ 159       */
+ 160      public Node attr(String attributeKey, String attributeValue) {
+ 161          Document doc = ownerDocument();
+ 162          ParseSettings settings = doc != null ? doc.parser().settings() : ParseSettings.htmlDefault;
+ 163          attributeKey = settings.normalizeAttribute(attributeKey);
+ 164          attributes().putIgnoreCase(attributeKey, attributeValue);
+ 165          return this;
+ 166      }
+ 167  
+ 168      /**
+ 169       * Test if this Node has an attribute. &lt;b&gt;Case insensitive&lt;/b&gt;.
+ 170       * @param attributeKey The attribute key to check.
+ 171       * @return true if the attribute exists, false if not.
+ 172       */
+ 173      public boolean hasAttr(String attributeKey) {
+ 174          Validate.notNull(attributeKey);
+ 175          if (!hasAttributes())
+ 176              return false;
+ 177  
+ 178          if (attributeKey.startsWith(&quot;abs:&quot;)) {
+ 179              String key = attributeKey.substring(&quot;abs:&quot;.length());
+ 180              if (attributes().hasKeyIgnoreCase(key) &amp;&amp; !absUrl(key).isEmpty())
+ 181                  return true;
+ 182          }
+ 183          return attributes().hasKeyIgnoreCase(attributeKey);
+ 184      }
+ 185  
+ 186      /**
+ 187       * Remove an attribute from this node.
+ 188       * @param attributeKey The attribute to remove.
+ 189       * @return this (for chaining)
+ 190       */
+ 191      public Node removeAttr(String attributeKey) {
+ 192          Validate.notNull(attributeKey);
+ 193          if (hasAttributes())
+ 194              attributes().removeIgnoreCase(attributeKey);
+ 195          return this;
+ 196      }
+ 197  
+ 198      /**
+ 199       * Clear (remove) each of the attributes in this node.
+ 200       * @return this, for chaining
+ 201       */
+ 202      public Node clearAttributes() {
+ 203          if (hasAttributes()) {
+ 204              Iterator&lt;Attribute&gt; it = attributes().iterator();
+ 205              while (it.hasNext()) {
+ 206                  it.next();
+ 207                  it.remove();
+ 208              }
+ 209          }
+ 210          return this;
+ 211      }
+ 212  
+ 213      /**
+ 214       Get the base URI that applies to this node. Will return an empty string if not defined. Used to make relative links
+ 215       absolute.
+ 216  
+ 217       @return base URI
+ 218       @see #absUrl
+ 219       */
+ 220      public abstract String baseUri();
+ 221  
+ 222      /**
+ 223       * Set the baseUri for just this node (not its descendants), if this Node tracks base URIs.
+ 224       * @param baseUri new URI
+ 225       */
+ 226      protected abstract void doSetBaseUri(String baseUri);
+ 227  
+ 228      /**
+ 229       Update the base URI of this node and all of its descendants.
+ 230       @param baseUri base URI to set
+ 231       */
+ 232      public void setBaseUri(final String baseUri) {
+ 233          Validate.notNull(baseUri);
+ 234          doSetBaseUri(baseUri);
+ 235      }
+ 236  
+ 237      /**
+ 238       * Get an absolute URL from a URL attribute that may be relative (such as an &lt;code&gt;&amp;lt;a href&amp;gt;&lt;/code&gt; or
+ 239       * &lt;code&gt;&amp;lt;img src&amp;gt;&lt;/code&gt;).
+ 240       * &lt;p&gt;
+ 241       * E.g.: &lt;code&gt;String absUrl = linkEl.absUrl(&quot;href&quot;);&lt;/code&gt;
+ 242       * &lt;/p&gt;
+ 243       * &lt;p&gt;
+ 244       * If the attribute value is already absolute (i.e. it starts with a protocol, like
+ 245       * &lt;code&gt;http://&lt;/code&gt; or &lt;code&gt;https://&lt;/code&gt; etc), and it successfully parses as a URL, the attribute is
+ 246       * returned directly. Otherwise, it is treated as a URL relative to the element&#x27;s {@link #baseUri}, and made
+ 247       * absolute using that.
+ 248       * &lt;/p&gt;
+ 249       * &lt;p&gt;
+ 250       * As an alternate, you can use the {@link #attr} method with the &lt;code&gt;abs:&lt;/code&gt; prefix, e.g.:
+ 251       * &lt;code&gt;String absUrl = linkEl.attr(&quot;abs:href&quot;);&lt;/code&gt;
+ 252       * &lt;/p&gt;
+ 253       *
+ 254       * @param attributeKey The attribute key
+ 255       * @return An absolute URL if one could be made, or an empty string (not null) if the attribute was missing or
+ 256       * could not be made successfully into a URL.
+ 257       * @see #attr
+ 258       * @see java.net.URL#URL(java.net.URL, String)
+ 259       */
+ 260      public String absUrl(String attributeKey) {
+ 261          Validate.notEmpty(attributeKey);
+ 262          if (!(hasAttributes() &amp;&amp; attributes().hasKeyIgnoreCase(attributeKey))) // not using hasAttr, so that we don&#x27;t recurse down hasAttr-&gt;absUrl
+ 263              return &quot;&quot;;
+ 264  
+ 265          return StringUtil.resolve(baseUri(), attributes().getIgnoreCase(attributeKey));
+ 266      }
+ 267  
+ 268      protected abstract List&lt;Node&gt; ensureChildNodes();
+ 269  
+ 270      /**
+ 271       Get a child node by its 0-based index.
+ 272       @param index index of child node
+ 273       @return the child node at this index.
+ 274       @throws IndexOutOfBoundsException if the index is out of bounds.
+ 275       */
+ 276      public Node childNode(int index) {
+ 277          return ensureChildNodes().get(index);
+ 278      }
+ 279  
+ 280      /**
+ 281       Get this node&#x27;s children. Presented as an unmodifiable list: new children can not be added, but the child nodes
+ 282       themselves can be manipulated.
+ 283       @return list of children. If no children, returns an empty list.
+ 284       */
+ 285      public List&lt;Node&gt; childNodes() {
+ 286          if (childNodeSize() == 0)
+ 287              return EmptyNodes;
+ 288  
+ 289          List&lt;Node&gt; children = ensureChildNodes();
+ 290          List&lt;Node&gt; rewrap = new ArrayList&lt;&gt;(children.size()); // wrapped so that looping and moving will not throw a CME as the source changes
+ 291          rewrap.addAll(children);
+ 292          return Collections.unmodifiableList(rewrap);
+ 293      }
+ 294  
+ 295      /**
+ 296       * Returns a deep copy of this node&#x27;s children. Changes made to these nodes will not be reflected in the original
+ 297       * nodes
+ 298       * @return a deep copy of this node&#x27;s children
+ 299       */
+ 300      public List&lt;Node&gt; childNodesCopy() {
+ 301          final List&lt;Node&gt; nodes = ensureChildNodes();
+ 302          final ArrayList&lt;Node&gt; children = new ArrayList&lt;&gt;(nodes.size());
+ 303          for (Node node : nodes) {
+ 304              children.add(node.clone());
+ 305          }
+ 306          return children;
+ 307      }
+ 308  
+ 309      /**
+ 310       * Get the number of child nodes that this node holds.
+ 311       * @return the number of child nodes that this node holds.
+ 312       */
+ 313      public abstract int childNodeSize();
+ 314  
+ 315      protected Node[] childNodesAsArray() {
+ 316          return ensureChildNodes().toArray(new Node[0]);
+ 317      }
+ 318  
+ 319      /**
+ 320       * Delete all this node&#x27;s children.
+ 321       * @return this node, for chaining
+ 322       */
+ 323      public abstract Node empty();
+ 324  
+ 325      /**
+ 326       Gets this node&#x27;s parent node. This is always an Element.
+ 327       @return parent node; or null if no parent.
+ 328       @see #hasParent()
+ 329       @see #parentElement();
+ 330       */
+ 331      public @Nullable Node parent() {
+ 332          return parentNode;
+ 333      }
+ 334  
+ 335      /**
+ 336       Gets this node&#x27;s parent Element.
+ 337       @return parent element; or null if this node has no parent.
+ 338       @see #hasParent()
+ 339       @since 1.21.1
+ 340       */
+ 341      public @Nullable Element parentElement() {
+ 342          return parentNode;
+ 343      }
+ 344  
+ 345      /**
+ 346       Gets this node&#x27;s parent node. Not overridable by extending classes, so useful if you really just need the Node type.
+ 347       @return parent node; or null if no parent.
+ 348       */
+ 349      public @Nullable final Node parentNode() {
+ 350          return parentNode;
+ 351      }
+ 352  
+ 353      /**
+ 354       * Get this node&#x27;s root node; that is, its topmost ancestor. If this node is the top ancestor, returns {@code this}.
+ 355       * @return topmost ancestor.
+ 356       */
+ 357      public Node root() {
+ 358          Node node = this;
+ 359          while (node.parentNode != null)
+ 360              node = node.parentNode;
+ 361          return node;
+ 362      }
+ 363  
+ 364      /**
+ 365       * Gets the Document associated with this Node.
+ 366       * @return the Document associated with this Node, or null if there is no such Document.
+ 367       */
+ 368      public @Nullable Document ownerDocument() {
+ 369          Node node = this;
+ 370          while (node != null) {
+ 371              if (node instanceof Document) return (Document) node;
+ 372              node = node.parentNode;
+ 373          }
+ 374          return null;
+ 375      }
+ 376  
+ 377      /**
+ 378       * Remove (delete) this node from the DOM tree. If this node has children, they are also removed. If this node is
+ 379       * an orphan, nothing happens.
+ 380       */
+ 381      public void remove() {
+ 382          if (parentNode != null)
+ 383              parentNode.removeChild(this);
+ 384      }
+ 385  
+ 386      /**
+ 387       * Insert the specified HTML into the DOM before this node (as a preceding sibling).
+ 388       * @param html HTML to add before this node
+ 389       * @return this node, for chaining
+ 390       * @see #after(String)
+ 391       */
+ 392      public Node before(String html) {
+ 393          addSiblingHtml(siblingIndex(), html);
+ 394          return this;
+ 395      }
+ 396  
+ 397      /**
+ 398       * Insert the specified node into the DOM before this node (as a preceding sibling).
+ 399       * @param node to add before this node
+ 400       * @return this node, for chaining
+ 401       * @see #after(Node)
+ 402       */
+ 403      public Node before(Node node) {
+ 404          Validate.notNull(node);
+ 405          Validate.notNull(parentNode);
+ 406          if (node == this) return this;
+ 407  
+ 408          // if the incoming node is a sibling of this, remove it first so siblingIndex is correct on add
+ 409          if (node.parentNode == parentNode) node.remove();
+ 410  
+ 411          parentNode.addChildren(siblingIndex(), node);
+ 412          return this;
+ 413      }
+ 414  
+ 415      /**
+ 416       * Insert the specified HTML into the DOM after this node (as a following sibling).
+ 417       * @param html HTML to add after this node
+ 418       * @return this node, for chaining
+ 419       * @see #before(String)
+ 420       */
+ 421      public Node after(String html) {
+ 422          addSiblingHtml(siblingIndex() + 1, html);
+ 423          return this;
+ 424      }
+ 425  
+ 426      /**
+ 427       * Insert the specified node into the DOM after this node (as a following sibling).
+ 428       * @param node to add after this node
+ 429       * @return this node, for chaining
+ 430       * @see #before(Node)
+ 431       */
+ 432      public Node after(Node node) {
+ 433          Validate.notNull(node);
+ 434          Validate.notNull(parentNode);
+ 435          if (node == this) return this;
+ 436  
+ 437          // if the incoming node is a sibling of this, remove it first so siblingIndex is correct on add
+ 438          if (node.parentNode == parentNode) node.remove();
+ 439  
+ 440          parentNode.addChildren(siblingIndex() + 1, node);
+ 441          return this;
+ 442      }
+ 443  
+ 444      private void addSiblingHtml(int index, String html) {
+ 445          Validate.notNull(html);
+ 446          Validate.notNull(parentNode);
+ 447  
+ 448          Element context = parentNode instanceof Element ? (Element) parentNode : null;
+ 449          List&lt;Node&gt; nodes = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());
+ 450          parentNode.addChildren(index, nodes.toArray(new Node[0]));
+ 451      }
+ 452  
+ 453      /**
+ 454       Wrap the supplied HTML around this node.
+ 455  
+ 456       @param html HTML to wrap around this node, e.g. {@code &lt;div class=&quot;head&quot;&gt;&lt;/div&gt;}. Can be arbitrarily deep. If
+ 457       the input HTML does not parse to a result starting with an Element, this will be a no-op.
+ 458       @return this node, for chaining.
+ 459       */
+ 460      public Node wrap(String html) {
+ 461          Validate.notEmpty(html);
+ 462  
+ 463          // Parse context - parent (because wrapping), this, or null
+ 464          Element context =
+ 465              parentNode != null &amp;&amp; parentNode instanceof Element ? (Element) parentNode :
+ 466                  this instanceof Element ? (Element) this :
+ 467                      null;
+ 468          List&lt;Node&gt; wrapChildren = NodeUtils.parser(this).parseFragmentInput(html, context, baseUri());
+ 469          Node wrapNode = wrapChildren.get(0);
+ 470          if (!(wrapNode instanceof Element)) // nothing to wrap with; noop
+ 471              return this;
+ 472  
+ 473          Element wrap = (Element) wrapNode;
+ 474          Element deepest = getDeepChild(wrap);
+ 475          if (parentNode != null)
+ 476              parentNode.replaceChild(this, wrap);
+ 477          deepest.addChildren(this); // side effect of tricking wrapChildren to lose first
+ 478  
+ 479          // remainder (unbalanced wrap, like &lt;div&gt;&lt;/div&gt;&lt;p&gt;&lt;/p&gt; -- The &lt;p&gt; is remainder
+ 480          if (wrapChildren.size() &gt; 0) {
+ 481              //noinspection ForLoopReplaceableByForEach (beacause it allocates an Iterator which is wasteful here)
+ 482              for (int i = 0; i &lt; wrapChildren.size(); i++) {
+ 483                  Node remainder = wrapChildren.get(i);
+ 484                  // if no parent, this could be the wrap node, so skip
+ 485                  if (wrap == remainder)
+ 486                      continue;
+ 487  
+ 488                  if (remainder.parentNode != null)
+ 489                      remainder.parentNode.removeChild(remainder);
+ 490                  wrap.after(remainder);
+ 491              }
+ 492          }
+ 493          return this;
+ 494      }
+ 495  
+ 496      /**
+ 497       * Removes this node from the DOM, and moves its children up into the node&#x27;s parent. This has the effect of dropping
+ 498       * the node but keeping its children.
+ 499       * &lt;p&gt;
+ 500       * For example, with the input html:
+ 501       * &lt;/p&gt;
+ 502       * &lt;p&gt;{@code &lt;div&gt;One &lt;span&gt;Two &lt;b&gt;Three&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;}&lt;/p&gt;
+ 503       * Calling {@code element.unwrap()} on the {@code span} element will result in the html:
+ 504       * &lt;p&gt;{@code &lt;div&gt;One Two &lt;b&gt;Three&lt;/b&gt;&lt;/div&gt;}&lt;/p&gt;
+ 505       * and the {@code &quot;Two &quot;} {@link TextNode} being returned.
+ 506       *
+ 507       * @return the first child of this node, after the node has been unwrapped. @{code Null} if the node had no children.
+ 508       * @see #remove()
+ 509       * @see #wrap(String)
+ 510       */
+ 511      public @Nullable Node unwrap() {
+ 512          Validate.notNull(parentNode);
+ 513          Node firstChild = firstChild();
+ 514          parentNode.addChildren(siblingIndex(), this.childNodesAsArray());
+ 515          this.remove();
+ 516  
+ 517          return firstChild;
+ 518      }
+ 519  
+ 520      private static Element getDeepChild(Element el) {
+ 521          Element child = el.firstElementChild();
+ 522          while (child != null) {
+ 523              el = child;
+ 524              child = child.firstElementChild();
+ 525          }
+ 526          return el;
+ 527      }
+ 528  
+ 529      /**
+ 530       * Replace this node in the DOM with the supplied node.
+ 531       * @param in the node that will replace the existing node.
+ 532       */
+ 533      public void replaceWith(Node in) {
+ 534          Validate.notNull(in);
+ 535          if (parentNode == null) parentNode = in.parentNode; // allows old to have been temp removed before replacing
+ 536          Validate.notNull(parentNode);
+ 537          parentNode.replaceChild(this, in);
+ 538      }
+ 539  
+ 540      protected void setParentNode(Node parentNode) {
+ 541          Validate.notNull(parentNode);
+ 542          assert parentNode instanceof Element;
+ 543          parentNode.validateChild(this);
+ 544          setParentNodeUnchecked((Element) parentNode);
+ 545      }
+ 546  
+ 547      /** Reparents this node without cycle validation; callers must validate first. */
+ 548      private void setParentNodeUnchecked(Element parentNode) {
+ 549          if (this.parentNode != null)
+ 550              this.parentNode.removeChild(this);
+ 551          this.parentNode = parentNode;
+ 552      }
+ 553  
+ 554      private static final String CycleError = &quot;Cannot add a node here because it would create a cycle.&quot;;
+ 555  
+ 556      /** Checks that the child is neither this node nor an ancestor of this node. */
+ 557      private void validateChild(Node child) {
+ 558          Validate.isFalse(child == this, CycleError);
+ 559          if (child.childNodeSize() == 0) return;
+ 560  
+ 561          for (Node ancestor = parentNode; ancestor != null; ancestor = ancestor.parentNode)
+ 562              Validate.isFalse(ancestor == child, CycleError);
+ 563      }
+ 564  
+ 565      /** Checks every child before reparenting any of them. */
+ 566      private void validateChildren(Node[] children) {
+ 567          Validate.notNull(children);
+ 568          for (Node child : children) {
+ 569              Validate.notNull(child, &quot;Array must not contain any null objects&quot;);
+ 570              validateChild(child);
+ 571          }
+ 572      }
+ 573  
+ 574      protected void replaceChild(Node out, Node in) {
+ 575          Validate.isTrue(out.parentNode == this);
+ 576          Validate.notNull(in);
+ 577          if (out == in) return; // no-op self replacement
+ 578  
+ 579          Element parent = (Element) this;
+ 580          validateChild(in);
+ 581          in.setParentNodeUnchecked(parent);
+ 582  
+ 583          final int index = out.siblingIndex();
+ 584          ensureChildNodes().set(index, in);
+ 585          in.setSiblingIndex(index);
+ 586          out.parentNode = null;
+ 587  
+ 588          parent.childNodes.incrementMod(); // as mod count not changed in set(), requires explicit update, to invalidate the child element cache
+ 589      }
+ 590  
+ 591      protected void removeChild(Node out) {
+ 592          Validate.isTrue(out.parentNode == this);
+ 593          Element el = (Element) this;
+ 594          if (el.hasValidChildren()) // can remove by index
+ 595              ensureChildNodes().remove(out.siblingIndex);
+ 596          else
+ 597              ensureChildNodes().remove(out); // iterates, but potentially not every one
+ 598  
+ 599          el.invalidateChildren();
+ 600          out.parentNode = null;
+ 601      }
+ 602  
+ 603      protected void addChildren(Node... children) {
+ 604          // appending only assigns new indexes; existing siblings do not move
+ 605          validateChildren(children);
+ 606  
+ 607          final List&lt;Node&gt; nodes = ensureChildNodes();
+ 608          assert this instanceof Element;
+ 609          Element parent = (Element) this;
+ 610  
+ 611          for (Node child: children) {
+ 612              child.setParentNodeUnchecked(parent);
+ 613              nodes.add(child);
+ 614              child.setSiblingIndex(nodes.size()-1);
+ 615          }
+ 616      }
+ 617  
+ 618      protected void addChildren(int index, Node... children) {
+ 619          validateChildren(children);
+ 620          addChildrenInternal(index, children);
+ 621      }
+ 622  
+ 623      private void addChildrenInternal(int index, Node[] children) {
+ 624          List&lt;Node&gt; nodes = ensureChildNodes();
+ 625          Element parent = (Element) this;
+ 626  
+ 627          for (Node child : children) {
+ 628              child.setParentNodeUnchecked(parent);
+ 629          }
+ 630  
+ 631          nodes.addAll(index, Arrays.asList(children));
+ 632          if (parent.hasValidChildren()) {
+ 633              parent.reindexChildren(index);
+ 634          }
+ 635      }
+ 636      
+ 637      protected void reparentChild(Node child) {
+ 638          child.setParentNode(this);
+ 639      }
+ 640  
+ 641      /**
+ 642       Retrieves this node&#x27;s sibling nodes. Similar to {@link #childNodes() node.parent.childNodes()}, but does not
+ 643       include this node (a node is not a sibling of itself).
+ 644       @return node siblings. If the node has no parent, returns an empty list.
+ 645       */
+ 646      public List&lt;Node&gt; siblingNodes() {
+ 647          if (parentNode == null)
+ 648              return Collections.emptyList();
+ 649  
+ 650          List&lt;Node&gt; nodes = parentNode.ensureChildNodes();
+ 651          List&lt;Node&gt; siblings = new ArrayList&lt;&gt;(nodes.size() - 1);
+ 652          for (Node node: nodes)
+ 653              if (node != this)
+ 654                  siblings.add(node);
+ 655          return siblings;
+ 656      }
+ 657  
+ 658      /**
+ 659       Get this node&#x27;s next sibling.
+ 660       @return next sibling, or {@code null} if this is the last sibling
+ 661       */
+ 662      public @Nullable Node nextSibling() {
+ 663          if (parentNode == null)
+ 664              return null; // root
+ 665  
+ 666          final List&lt;Node&gt; siblings = parentNode.ensureChildNodes();
+ 667          final int index = siblingIndex() + 1;
+ 668          if (siblings.size() &gt; index) {
+ 669              Node node = siblings.get(index);
+ 670              assert (node.siblingIndex == index); // sanity test that invalidations haven&#x27;t missed
+ 671              return node;
+ 672          } else
+ 673              return null;
+ 674      }
+ 675  
+ 676      /**
+ 677       Get this node&#x27;s previous sibling.
+ 678       @return the previous sibling, or @{code null} if this is the first sibling
+ 679       */
+ 680      public @Nullable Node previousSibling() {
+ 681          if (parentNode == null)
+ 682              return null; // root
+ 683  
+ 684          if (siblingIndex() &gt; 0)
+ 685              return parentNode.ensureChildNodes().get(siblingIndex-1);
+ 686          else
+ 687              return null;
+ 688      }
+ 689  
+ 690      /**
+ 691       * Get the list index of this node in its node sibling list. E.g. if this is the first node
+ 692       * sibling, returns 0.
+ 693       * @return position in node sibling list
+ 694       * @see org.jsoup.nodes.Element#elementSiblingIndex()
+ 695       */
+ 696      public int siblingIndex() {
+ 697          if (parentNode != null &amp;&amp; !parentNode.childNodes.validChildren) {
+ 698              // the last child&#x27;s position is known without repairing other siblings
+ 699              if (parentNode.lastChild() == this)
+ 700                  siblingIndex = parentNode.childNodeSize() - 1;
+ 701              else
+ 702                  parentNode.reindexChildren(0);
+ 703          }
+ 704  
+ 705          return siblingIndex;
+ 706      }
+ 707  
+ 708      protected void setSiblingIndex(int siblingIndex) {
+ 709          this.siblingIndex = siblingIndex;
+ 710      }
+ 711  
+ 712      /**
+ 713       Gets the first child node of this node, or {@code null} if there is none. This could be any Node type, such as an
+ 714       Element, TextNode, Comment, etc. Use {@link Element#firstElementChild()} to get the first Element child.
+ 715       @return the first child node, or null if there are no children.
+ 716       @see Element#firstElementChild()
+ 717       @see #lastChild()
+ 718       @since 1.15.2
+ 719       */
+ 720      public @Nullable Node firstChild() {
+ 721          if (childNodeSize() == 0) return null;
+ 722          return ensureChildNodes().get(0);
+ 723      }
+ 724  
+ 725      /**
+ 726       Gets the last child node of this node, or {@code null} if there is none.
+ 727       @return the last child node, or null if there are no children.
+ 728       @see Element#lastElementChild()
+ 729       @see #firstChild()
+ 730       @since 1.15.2
+ 731       */
+ 732      public @Nullable Node lastChild() {
+ 733          final int size = childNodeSize();
+ 734          if (size == 0) return null;
+ 735          List&lt;Node&gt; children = ensureChildNodes();
+ 736          return children.get(size - 1);
+ 737      }
+ 738  
+ 739      /**
+ 740       Gets the first sibling of this node. That may be this node.
+ 741  
+ 742       @return the first sibling node
+ 743       @since 1.21.1
+ 744       */
+ 745      public Node firstSibling() {
+ 746          if (parentNode != null) {
+ 747              //noinspection DataFlowIssue
+ 748              return parentNode.firstChild();
+ 749          } else
+ 750              return this; // orphan is its own first sibling
+ 751      }
+ 752  
+ 753      /**
+ 754       Gets the last sibling of this node. That may be this node.
+ 755  
+ 756       @return the last sibling (aka the parent&#x27;s last child)
+ 757       @since 1.21.1
+ 758       */
+ 759      public Node lastSibling() {
+ 760          if (parentNode != null) {
+ 761              //noinspection DataFlowIssue (not nullable, would be this if no other sibs)
+ 762              return parentNode.lastChild();
+ 763          } else
+ 764              return this;
+ 765      }
+ 766  
+ 767      /**
+ 768       Gets the next sibling Element of this node. E.g., if a {@code div} contains two {@code p}s, the
+ 769       {@code nextElementSibling} of the first {@code p} is the second {@code p}.
+ 770       &lt;p&gt;This is similar to {@link #nextSibling()}, but specifically finds only Elements.&lt;/p&gt;
+ 771  
+ 772       @return the next element, or null if there is no next element
+ 773       @see #previousElementSibling()
+ 774       */
+ 775      public @Nullable Element nextElementSibling() {
+ 776          Node next = this;
+ 777          while ((next = next.nextSibling()) != null) {
+ 778              if (next instanceof Element) return (Element) next;
+ 779          }
+ 780          return null;
+ 781      }
+ 782  
+ 783      /**
+ 784       Gets the previous Element sibling of this node.
+ 785  
+ 786       @return the previous element, or null if there is no previous element
+ 787       @see #nextElementSibling()
+ 788       */
+ 789      public @Nullable Element previousElementSibling() {
+ 790          Node prev = this;
+ 791          while ((prev = prev.previousSibling()) != null) {
+ 792              if (prev instanceof Element) return (Element) prev;
+ 793          }
+ 794          return null;
+ 795      }
+ 796  
+ 797      /**
+ 798       * Perform a depth-first traversal through this node and its descendants.
+ 799       * @param nodeVisitor the visitor callbacks to perform on each node
+ 800       * @return this node, for chaining
+ 801       */
+ 802      public Node traverse(NodeVisitor nodeVisitor) {
+ 803          Validate.notNull(nodeVisitor);
+ 804          nodeVisitor.traverse(this);
+ 805          return this;
+ 806      }
+ 807  
+ 808      /**
+ 809       Perform the supplied action on this Node and each of its descendants, during a depth-first traversal. Nodes may be
+ 810       inspected, changed, added, replaced, or removed.
+ 811       @param action the function to perform on the node
+ 812       @return this Node, for chaining
+ 813       @see Element#forEach(Consumer)
+ 814       */
+ 815      public Node forEachNode(Consumer&lt;? super Node&gt; action) {
+ 816          Validate.notNull(action);
+ 817          nodeStream().forEach(action);
+ 818          return this;
+ 819      }
+ 820  
+ 821      /**
+ 822       * Perform a depth-first controllable traversal through this node and its descendants.
+ 823       * @param nodeFilter the filter callbacks to perform on each node
+ 824       * @return this node, for chaining
+ 825       */
+ 826      public Node filter(NodeFilter nodeFilter) {
+ 827          Validate.notNull(nodeFilter);
+ 828          nodeFilter.traverse(this);
+ 829          return this;
+ 830      }
+ 831  
+ 832      /**
+ 833       Returns a Stream of this Node and all of its descendant Nodes. The stream has document order.
+ 834       @return a stream of all nodes.
+ 835       @see Element#stream()
+ 836       @since 1.17.1
+ 837       */
+ 838      public Stream&lt;Node&gt; nodeStream() {
+ 839          return NodeUtils.stream(this, Node.class);
+ 840      }
+ 841  
+ 842      /**
+ 843       Returns a Stream of this and descendant nodes, containing only nodes of the specified type. The stream has document
+ 844       order.
+ 845       @return a stream of nodes filtered by type.
+ 846       @see Element#stream()
+ 847       @since 1.17.1
+ 848       */
+ 849      public &lt;T extends Node&gt; Stream&lt;T&gt; nodeStream(Class&lt;T&gt; type) {
+ 850          return NodeUtils.stream(this, type);
+ 851      }
+ 852  
+ 853      /**
+ 854       Get the outer HTML of this node. For example, on a {@code p} element, this may return {@code &lt;p&gt;Para&lt;/p&gt;}.
+ 855       @return the outer HTML of this node
+ 856       @see Element#html()
+ 857       @see #outerHtml(Appendable)
+ 858       @see Element#text()
+ 859       */
+ 860      public String outerHtml() {
+ 861          StringBuilder sb = StringUtil.borrowBuilder();
+ 862          outerHtml(QuietAppendable.wrap(sb));
+ 863          return StringUtil.releaseBuilder(sb);
+ 864      }
+ 865  
+ 866      /**
+ 867       Append the outer HTML of this node to the supplied {@link Appendable}. This includes the node itself; for example,
+ 868       on a {@code p} element this appends {@code &lt;p&gt;Para&lt;/p&gt;}. To append only an Element&#x27;s contents, use
+ 869       {@link Element#html(Appendable)}.
+ 870  
+ 871       @param appendable the {@link Appendable} that will receive the HTML.
+ 872       @return the supplied {@link Appendable}, for chaining.
+ 873       @throws org.jsoup.SerializationException if the appendable throws an IOException.
+ 874       @see #outerHtml()
+ 875       @see Element#html(Appendable)
+ 876       @since 1.23.1
+ 877       */
+ 878      public &lt;T extends Appendable&gt; T outerHtml(T appendable) {
+ 879          outerHtml(QuietAppendable.wrap(appendable));
+ 880          return appendable;
+ 881      }
+ 882  
+ 883      /** Append the outer HTML of this node to the internal output. */
+ 884      protected void outerHtml(QuietAppendable accum) {
+ 885          Printer printer = Printer.printerFor(this, accum);
+ 886          printer.traverse(this);
+ 887      }
+ 888  
+ 889      /**
+ 890       Append this node&#x27;s opening or complete HTML to the internal output.
+ 891       @param accum the internal output
+ 892       @param out the output settings
+ 893       */
+ 894      abstract void outerHtmlHead(final QuietAppendable accum, final Document.OutputSettings out);
+ 895  
+ 896      /**
+ 897       Append this node&#x27;s closing HTML, if any, to the internal output.
+ 898       @param accum the internal output
+ 899       @param out the output settings
+ 900       */
+ 901      abstract void outerHtmlTail(final QuietAppendable accum, final Document.OutputSettings out);
+ 902  
+ 903      /**
+ 904       Append the HTML of this node to the supplied {@link Appendable}. For an {@link Element}, this appends the element&#x27;s
+ 905       inner HTML, consistent with {@link Element#html()}. For other node types, this appends the node&#x27;s outer HTML.
+ 906  
+ 907       @param appendable the {@link Appendable} that will receive the HTML.
+ 908       @return the supplied {@link Appendable}, for chaining.
+ 909       @throws org.jsoup.SerializationException if the appendable throws an IOException.
+ 910       @see Element#html(Appendable)
+ 911       @see #outerHtml(Appendable)
+ 912       */
+ 913      public &lt;T extends Appendable&gt; T html(T appendable) {
+ 914          outerHtml(appendable);
+ 915          return appendable;
+ 916      }
+ 917  
+ 918      /**
+ 919       Get the source range (start and end positions) in the original input source from which this node was parsed.
+ 920       Position tracking must be enabled prior to parsing the content. For an Element, this will be the positions of the
+ 921       start tag.
+ 922       @return the range for the start of the node, or {@code untracked} if its range was not tracked.
+ 923       @see org.jsoup.parser.Parser#setTrackPosition(boolean)
+ 924       @see Range#isImplicit()
+ 925       @see Element#endSourceRange()
+ 926       @see Attributes#sourceRange(String name)
+ 927       @since 1.15.2
+ 928       */
+ 929      public Range sourceRange() {
+ 930          return Range.ofStart(this);
+ 931      }
+ 932  
+ 933      /**
+ 934       Gets the range spans, if source tracking was used.
+ 935       */
+ 936      Range.@Nullable Spans spans() {
+ 937          if (!hasAttributes()) return null;
+ 938          return attributes().spans();
+ 939      }
+ 940  
+ 941      /**
+ 942       Gets or creates range spans for this node.
+ 943       */
+ 944      Range.Spans ensureSpans() {
+ 945          return attributes().ensureSpans();
+ 946      }
+ 947  
+ 948      /**
+ 949       * Gets this node&#x27;s outer HTML.
+ 950       * @return outer HTML.
+ 951       * @see #outerHtml()
+ 952       */
+ 953      @Override
+ 954      public String toString() {
+ 955          return outerHtml();
+ 956      }
+ 957  
+ 958      /**
+ 959       * Check if this node is the same instance of another (object identity test).
+ 960       * &lt;p&gt;For a node value equality check, see {@link #hasSameValue(Object)}&lt;/p&gt;
+ 961       * @param o other object to compare to
+ 962       * @return true if the content of this node is the same as the other
+ 963       * @see Node#hasSameValue(Object)
+ 964       */
+ 965      @Override
+ 966      public boolean equals(@Nullable Object o) {
+ 967          // implemented just so that javadoc is clear this is an identity test
+ 968          return this == o;
+ 969      }
+ 970  
+ 971      /**
+ 972       Provides a hashCode for this Node, based on its object identity. Changes to the Node&#x27;s content will not impact the
+ 973       result.
+ 974       @return an object identity based hashcode for this Node
+ 975       */
+ 976      @Override
+ 977      public int hashCode() {
+ 978          // implemented so that javadoc and scanners are clear this is an identity test
+ 979          return super.hashCode();
+ 980      }
+ 981  
+ 982      /**
+ 983       * Check if this node has the same content as another node. A node is considered the same if its name, attributes and content match the
+ 984       * other node; particularly its position in the tree does not influence its similarity.
+ 985       * @param o other object to compare to
+ 986       * @return true if the content of this node is the same as the other
+ 987       */
+ 988      public boolean hasSameValue(@Nullable Object o) {
+ 989          if (this == o) return true;
+ 990          if (o == null || getClass() != o.getClass()) return false;
+ 991  
+ 992          return this.outerHtml().equals(((Node) o).outerHtml());
+ 993      }
+ 994  
+ 995      /**
+ 996       Create a stand-alone, deep copy of this node, and all of its children. The cloned node will have no siblings.
+ 997       &lt;p&gt;&lt;ul&gt;
+ 998       &lt;li&gt;If this node is a {@link LeafNode}, the clone will have no parent.&lt;/li&gt;
+ 999       &lt;li&gt;If this node is an {@link Element}, the clone will have a simple owning {@link Document} to retain the
+1000       configured output settings and parser.&lt;/li&gt;
+1001       &lt;/ul&gt;&lt;/p&gt;
+1002       &lt;p&gt;The cloned node may be adopted into another Document or node structure using
+1003       {@link Element#appendChild(Node)}.&lt;/p&gt;
+1004  
+1005       @return a stand-alone cloned node, including clones of any children
+1006       @see #shallowClone()
+1007       */
+1008      @SuppressWarnings(&quot;MethodDoesntCallSuperMethod&quot;)
+1009      // because it does call super.clone in doClone - analysis just isn&#x27;t following
+1010      @Override
+1011      public Node clone() {
+1012          Node thisClone = doClone(null); // splits for orphan
+1013  
+1014          // Queue up nodes that need their children cloned (BFS).
+1015          final LinkedList&lt;Node&gt; nodesToProcess = new LinkedList&lt;&gt;();
+1016          nodesToProcess.add(thisClone);
+1017  
+1018          while (!nodesToProcess.isEmpty()) {
+1019              Node currParent = nodesToProcess.remove();
+1020  
+1021              final int size = currParent.childNodeSize();
+1022              for (int i = 0; i &lt; size; i++) {
+1023                  final List&lt;Node&gt; childNodes = currParent.ensureChildNodes();
+1024                  Node childClone = childNodes.get(i).doClone(currParent);
+1025                  childNodes.set(i, childClone);
+1026                  nodesToProcess.add(childClone);
+1027              }
+1028          }
+1029  
+1030          return thisClone;
+1031      }
+1032  
+1033      /**
+1034       * Create a stand-alone, shallow copy of this node. None of its children (if any) will be cloned, and it will have
+1035       * no parent or sibling nodes.
+1036       * @return a single independent copy of this node
+1037       * @see #clone()
+1038       */
+1039      public Node shallowClone() {
+1040          return doClone(null);
+1041      }
+1042  
+1043      /*
+1044       * Return a clone of the node using the given parent (which can be null).
+1045       * Not a deep copy of children.
+1046       */
+1047      protected Node doClone(@Nullable Node parent) {
+1048          assert parent == null || parent instanceof Element;
+1049          Node clone;
+1050  
+1051          try {
+1052              clone = (Node) super.clone();
+1053          } catch (CloneNotSupportedException e) {
+1054              throw new RuntimeException(e);
+1055          }
+1056  
+1057          clone.parentNode = (Element) parent; // can be null, to create an orphan split
+1058          clone.siblingIndex = parent == null ? 0 : siblingIndex();
+1059          // if not keeping the parent, shallowClone the ownerDocument to preserve its settings
+1060          if (parent == null &amp;&amp; !(this instanceof Document)) {
+1061              Document doc = ownerDocument();
+1062              if (doc != null) {
+1063                  Document docClone = doc.shallowClone();
+1064                  clone.parentNode = docClone;
+1065                  docClone.ensureChildNodes().add(clone);
+1066              }
+1067          }
+1068  
+1069          return clone;
+1070      }
+1071  }
+1072  </pre></html>

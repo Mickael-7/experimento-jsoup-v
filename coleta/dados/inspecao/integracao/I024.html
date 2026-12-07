@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I024</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I023.html>&larr; I023</a><a href=I025.html>I025 &rarr;</a></nav>
+<h1>Conferência da integração: I024</h1>
+<p><b>Resposta:</b> <code>qwen3-8b|W3CDom.asString@126|especifico|r4</code><br><b>Método-alvo:</b> <code>W3CDom.asString(Document,Map&lt;String,String&gt;)</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>5635</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>253</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>package org.jsoup.helper;
+
+import org.jsoup.internal.NamespaceBindings;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Attributes;
+import org.jsoup.nodes.CDataNode;
+import org.jsoup.nodes.Comment;
+import org.jsoup.nodes.DataNode;
+import org.jsoup.nodes.ProcessingInstruction;
+import org.jsoup.nodes.TextNode;
+import org.jsoup.nodes.XmlDeclaration;
+import org.jsoup.select.NodeVisitor;
+import org.w3c.dom.DOMException;
+import org.w3c.dom.Document;
+import org.w3c.dom.DocumentType;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+import org.jspecify.annotations.Nullable;
+
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import javax.xml.xpath.XPathConstants;
+import javax.xml.xpath.XPathExpression;
+import javax.xml.xpath.XPathExpressionException;
+import javax.xml.xpath.XPathFactory;
+import javax.xml.xpath.XPathFactoryConfigurationException;
+import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static javax.xml.transform.OutputKeys.METHOD;
+import static org.jsoup.nodes.Document.OutputSettings.Syntax;
+
+/**
+ * Helper class to transform a {@link org.jsoup.nodes.Document} to a {@link org.w3c.dom.Document org.w3c.dom.Document},
+ * for integration with toolsets that use the W3C DOM.
+ */
+public class W3CDom {
+    /** For W3C Documents created by this class, this property is set on each node to link back to the original jsoup node. */
+    public static final String SourceProperty = &quot;jsoupSource&quot;;
+    private static final String ContextProperty = &quot;jsoupContextSource&quot;; // tracks the jsoup context element on w3c doc
+    private static final String ContextNodeProperty = &quot;jsoupContextNode&quot;; // the w3c node used as the creating context
+
+    /**
+     To get support for XPath versions &amp;gt; 1, set this property to the classname of an alternate XPathFactory
+     implementation. (For e.g. {@code net.sf.saxon.xpath.XPathFactoryImpl}).
+     */
+    public static final String XPathFactoryProperty = &quot;javax.xml.xpath.XPathFactory:jsoup&quot;;
+
+    protected DocumentBuilderFactory factory;
+    private boolean namespaceAware = true; // false when using selectXpath, for user&#x27;s query convenience
+
+    public W3CDom() {
+        factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+    }
+
+    /**
+     Returns if this W3C DOM is namespace aware. By default, this will be {@code true}, but is disabled for simplicity
+     when using XPath selectors in {@link org.jsoup.nodes.Element#selectXpath(String)}.
+     @return the current namespace aware setting.
+     */
+    public boolean namespaceAware() {
+        return namespaceAware;
+    }
+
+    /**
+     Update the namespace aware setting. This impacts the factory that is used to create W3C nodes from jsoup nodes.
+     &lt;p&gt;For HTML documents, controls if the document will be in the default {@code http://www.w3.org/1999/xhtml}
+     namespace if otherwise unset.&lt;/p&gt;.
+     @param namespaceAware the updated setting
+     @return this W3CDom, for chaining.
+     */
+    public W3CDom namespaceAware(boolean namespaceAware) {
+        this.namespaceAware = namespaceAware;
+        factory.setNamespaceAware(namespaceAware);
+        return this;
+    }
+
+    /**
+     * Converts a jsoup DOM to a W3C DOM.
+     *
+     * @param in jsoup Document
+     * @return W3C Document
+     */
+    public static Document convert(org.jsoup.nodes.Document in) {
+        return (new W3CDom().fromJsoup(in));
+    }
+
+    /**
+     * Serialize a W3C document to a String. Provide Properties to define output settings including if HTML or XML. If
+     * you don&#x27;t provide the properties ({@code null}), the output will be auto-detected based on the content of the
+     * document.
+     *
+     * @param doc Document
+     * @param properties (optional/nullable) the output properties to use. See {@link
+     *     Transformer#setOutputProperties(Properties)} and {@link OutputKeys}
+     * @return Document as string
+     * @see #OutputHtml
+     * @see #OutputXml
+     * @see OutputKeys#ENCODING
+     * @see OutputKeys#OMIT_XML_DECLARATION
+     * @see OutputKeys#STANDALONE
+     * @see OutputKeys#DOCTYPE_PUBLIC
+     * @see OutputKeys#CDATA_SECTION_ELEMENTS
+     * @see OutputKeys#INDENT
+     * @see OutputKeys#MEDIA_TYPE
+     */
+    public static String asString(Document doc, @Nullable Map&lt;String, String&gt; properties) {
+        setupTransformer(doc, properties);
+        return transformDocument(doc);
+    }
+
+    private static void setupTransformer(Document doc, @Nullable Map&lt;String, String&gt; properties) {
+        try {
+            DOMSource domSource = new DOMSource(doc);
+            StringWriter writer = new StringWriter();
+            StreamResult result = new StreamResult(writer);
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            if (properties != null)
+                transformer.setOutputProperties(propertiesFromMap(properties));
+
+            if (doc.getDoctype() != null) {
+                DocumentType doctype = doc.getDoctype();
+                if (!StringUtil.isBlank(doctype.getPublicId()))
+                    transformer.setOutputProperty(OutputKeys.DOCTYPE_PUBLIC, doctype.getPublicId());
+                if (!StringUtil.isBlank(doctype.getSystemId()))
+                    transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, doctype.getSystemId());
+                else if (doctype.getName().equalsIgnoreCase(&quot;html&quot;)
+                    &amp;&amp; StringUtil.isBlank(doctype.getPublicId())
+                    &amp;&amp; StringUtil.isBlank(doctype.getSystemId()))
+                    transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, &quot;about:legacy-compat&quot;);
+            }
+
+        } catch (TransformerException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static Properties propertiesFromMap(Map&lt;String, String&gt; map) {
+        Properties props = new Properties();
+        props.putAll(map);
+        return props;
+    }
+
+    /** Canned default for HTML output. */
+    public static HashMap&lt;String, String&gt; OutputHtml() {
+        return methodMap(&quot;html&quot;);
+    }
+
+    /** Canned default for XML output. */
+    public static HashMap&lt;String, String&gt; OutputXml() {
+        return methodMap(&quot;xml&quot;);
+    }
+
+    private static HashMap&lt;String, String&gt; methodMap(String method) {
+        HashMap&lt;String, String&gt; map = new HashMap&lt;&gt;();
+        map.put(METHOD, method);
+        return map;
+    }
+
+    /**
+     * Converts a jsoup Document to a W3C Document. The created nodes will link back to the original
+     * jsoup nodes in the user property {@link #SourceProperty} (but after conversion, changes on one side will not
+     * flow to the other).
+     *
+     * @param in jsoup doc
+     * @return a W3C DOM Document representing the jsoup Document or Element contents.
+     */
+    public Document fromJsoup(org.jsoup.nodes.Document in) {
+        // just method API backcompat
+        return fromJsoup((org.jsoup.nodes.Element) in);
+    }
+
+    /**
+     * Convert a jsoup DOM to a W3C Document. The created nodes will link back to the original
+     * jsoup nodes in the user property {@link #SourceProperty} (but after conversion, changes on one side will not
+     * flow to the other). The input Element is used as a context node, but the whole surrounding jsoup Document is
+     * converted. (If you just want a subtree converted, use {@link #convert(org.jsoup.nodes.Element, Document)}.)
+     *
+     * @param in jsoup element or doc
+     * @return a W3C DOM Document representing the jsoup Document or Element contents.
+     * @see #sourceNodes(NodeList, Class)
+     * @see #contextNode(Document)
+     */
+    public Document fromJsoup(org.jsoup.nodes.Element in) {
+        Validate.notNull(in);
+        DocumentBuilder builder;
+        try {
+            builder = factory.newDocumentBuilder();
+            Document out = builder.newDocument();
+            org.jsoup.nodes.Document inDoc = in.ownerDocument();
+            out.setXmlStandalone(true);
+            // if in is Document, use the root element, not the wrapping document, as the context:
+            org.jsoup.nodes.Element context = (in instanceof org.jsoup.nodes.Document) ? in.firstElementChild() : in;
+            out.setUserData(ContextProperty, context, null);
+            convert(inDoc != null ? inDoc : in, out);
+            return out;
+        } catch (ParserConfigurationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * Converts a jsoup document into the provided W3C Document. If required, you can set options on the output
+     * document before converting.
+     *
+     * @param in jsoup doc
+     * @param out w3c doc
+     * @see org.jsoup.helper.W3CDom#fromJsoup(org.jsoup.nodes.Element)
+     */
+    public void convert(org.jsoup.nodes.Document in, Document out) {
+        // just provides method API backcompat
+        convert((org.jsoup.nodes.Element) in, out);
+    }
+
+    /**
+     * Converts a jsoup element into the provided W3C Document. If required, you can set options on the output
+     * document before converting.
+     *
+     * @param</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>&lt;think&gt;
+
+&lt;/think&gt;
+
+```java
+package org.jsoup.helper;
+
+import org.jsoup.internal.NamespaceBindings;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Attributes;
+import org.jsoup.nodes.CDataNode;
+import org.jsoup.nodes.Comment;
+import org.jsoup.nodes.DataNode;
+import org.jsoup.nodes.ProcessingInstruction;
+import org.jsoup.nodes.TextNode;
+import org.jsoup.nodes.XmlDeclaration;
+import org.jsoup.select.NodeVisitor;
+import org.w3c.dom.DOMException;
+import org.w3c.dom.Document;
+import org.w3c.dom.DocumentType;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+import org.jspecify.annotations.Nullable;
+
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import javax.xml.xpath.XPathConstants;
+import javax.xml.xpath.XPathExpression;
+import javax.xml.xpath.XPathExpressionException;
+import javax.xml.xpath.XPathFactory;
+import javax.xml.xpath.XPathFactoryConfigurationException;
+import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static javax.xml.transform.OutputKeys.METHOD;
+import static org.jsoup.nodes.Document.OutputSettings.Syntax;
+
+/**
+ * Helper class to transform a {@link org.jsoup.nodes.Document} to a {@link org.w3c.dom.Document org.w3c.dom.Document},
+ * for integration with toolsets that use the W3C DOM.
+ */
+public class W3CDom {
+    /** For W3C Documents created by this class, this property is set on each node to link back to the original jsoup node. */
+    public static final String SourceProperty = &quot;jsoupSource&quot;;
+    private static final String ContextProperty = &quot;jsoupContextSource&quot;; // tracks the jsoup context element on w3c doc
+    private static final String ContextNodeProperty = &quot;jsoupContextNode&quot;; // the w3c node used as the creating context
+
+    /**
+     To get support for XPath versions &amp;gt; 1, set this property to the classname of an alternate XPathFactory
+     implementation. (For e.g. {@code net.sf.saxon.xpath.XPathFactoryImpl}).
+     */
+    public static final String XPathFactoryProperty = &quot;javax.xml.xpath.XPathFactory:jsoup&quot;;
+
+    protected DocumentBuilderFactory factory;
+    private boolean namespaceAware = true; // false when using selectXpath, for user&#x27;s query convenience
+
+    public W3CDom() {
+        factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+    }
+
+    /**
+     Returns if this W3C DOM is namespace aware. By default, this will be {@code true}, but is disabled for simplicity
+     when using XPath selectors in {@link org.jsoup.nodes.Element#selectXpath(String)}.
+     @return the current namespace aware setting.
+     */
+    public boolean namespaceAware() {
+        return namespaceAware;
+    }
+
+    /**
+     Update the namespace aware setting. This impacts the factory that is used to create W3C nodes from jsoup nodes.
+     &lt;p&gt;For HTML documents, controls if the document will be in the default {@code http://www.w3.org/1999/xhtml}
+     namespace if otherwise unset.&lt;/p&gt;.
+     @param namespaceAware the updated setting
+     @return this W3CDom, for chaining.
+     */
+    public W3CDom namespaceAware(boolean namespaceAware) {
+        this.namespaceAware = namespaceAware;
+        factory.setNamespaceAware(namespaceAware);
+        return this;
+    }
+
+    /**
+     * Converts a jsoup DOM to a W3C DOM.
+     *
+     * @param in jsoup Document
+     * @return W3C Document
+     */
+    public static Document convert(org.jsoup.nodes.Document in) {
+        return (new W3CDom().fromJsoup(in));
+    }
+
+    /**
+     * Serialize a W3C document to a String. Provide Properties to define output settings including if HTML or XML. If
+     * you don&#x27;t provide the properties ({@code null}), the output will be auto-detected based on the content of the
+     * document.
+     *
+     * @param doc Document
+     * @param properties (optional/nullable) the output properties to use. See {@link
+     *     Transformer#setOutputProperties(Properties)} and {@link OutputKeys}
+     * @return Document as string
+     * @see #OutputHtml
+     * @see #OutputXml
+     * @see OutputKeys#ENCODING
+     * @see OutputKeys#OMIT_XML_DECLARATION
+     * @see OutputKeys#STANDALONE
+     * @see OutputKeys#DOCTYPE_PUBLIC
+     * @see OutputKeys#CDATA_SECTION_ELEMENTS
+     * @see OutputKeys#INDENT
+     * @see OutputKeys#MEDIA_TYPE
+     */
+    public static String asString(Document doc, @Nullable Map&lt;String, String&gt; properties) {
+        setupTransformer(doc, properties);
+        return transformDocument(doc);
+    }
+
+    private static void setupTransformer(Document doc, @Nullable Map&lt;String, String&gt; properties) {
+        try {
+            DOMSource domSource = new DOMSource(doc);
+            StringWriter writer = new StringWriter();
+            StreamResult result = new StreamResult(writer);
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            if (properties != null)
+                transformer.setOutputProperties(propertiesFromMap(properties));
+
+            if (doc.getDoctype() != null) {
+                DocumentType doctype = doc.getDoctype();
+                if (!StringUtil.isBlank(doctype.getPublicId()))
+                    transformer.setOutputProperty(OutputKeys.DOCTYPE_PUBLIC, doctype.getPublicId());
+                if (!StringUtil.isBlank(doctype.getSystemId()))
+                    transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, doctype.getSystemId());
+                else if (doctype.getName().equalsIgnoreCase(&quot;html&quot;)
+                    &amp;&amp; StringUtil.isBlank(doctype.getPublicId())
+                    &amp;&amp; StringUtil.isBlank(doctype.getSystemId()))
+                    transformer.setOutputProperty(OutputKeys.DOCTYPE_SYSTEM, &quot;about:legacy-compat&quot;);
+            }
+
+        } catch (TransformerException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static Properties propertiesFromMap(Map&lt;String, String&gt; map) {
+        Properties props = new Properties();
+        props.putAll(map);
+        return props;
+    }
+
+    /** Canned default for HTML output. */
+    public static HashMap&lt;String, String&gt; OutputHtml() {
+        return methodMap(&quot;html&quot;);
+    }
+
+    /** Canned default for XML output. */
+    public static HashMap&lt;String, String&gt; OutputXml() {
+        return methodMap(&quot;xml&quot;);
+    }
+
+    private static HashMap&lt;String, String&gt; methodMap(String method) {
+        HashMap&lt;String, String&gt; map = new HashMap&lt;&gt;();
+        map.put(METHOD, method);
+        return map;
+    }
+
+    /**
+     * Converts a jsoup Document to a W3C Document. The created nodes will link back to the original
+     * jsoup nodes in the user property {@link #SourceProperty} (but after conversion, changes on one side will not
+     * flow to the other).
+     *
+     * @param in jsoup doc
+     * @return a W3C DOM Document representing the jsoup Document or Element contents.
+     */
+    public Document fromJsoup(org.jsoup.nodes.Document in) {
+        // just method API backcompat
+        return fromJsoup((org.jsoup.nodes.Element) in);
+    }
+
+    /**
+     * Convert a jsoup DOM to a W3C Document. The created nodes will link back to the original
+     * jsoup nodes in the user property {@link #SourceProperty} (but after conversion, changes on one side will not
+     * flow to the other). The input Element is used as a context node, but the whole surrounding jsoup Document is
+     * converted. (If you just want a subtree converted, use {@link #convert(org.jsoup.nodes.Element, Document)}.)
+     *
+     * @param in jsoup element or doc
+     * @return a W3C DOM Document representing the jsoup Document or Element contents.
+     * @see #sourceNodes(NodeList, Class)
+     * @see #contextNode(Document)
+     */
+    public Document fromJsoup(org.jsoup.nodes.Element in) {
+        Validate.notNull(in);
+        DocumentBuilder builder;
+        try {
+            builder = factory.newDocumentBuilder();
+            Document out = builder.newDocument();
+            org.jsoup.nodes.Document inDoc = in.ownerDocument();
+            out.setXmlStandalone(true);
+            // if in is Document, use the root element, not the wrapping document, as the context:
+            org.jsoup.nodes.Element context = (in instanceof org.jsoup.nodes.Document) ? in.firstElementChild() : in;
+            out.setUserData(ContextProperty, context, null);
+            convert(inDoc != null ? inDoc : in, out);
+            return out;
+        } catch (ParserConfigurationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * Converts a jsoup document into the provided W3C Document. If required, you can set options on the output
+     * document before converting.
+     *
+     * @param in jsoup doc
+     * @param out w3c doc
+     * @see org.jsoup.helper.W3CDom#fromJsoup(org.jsoup.nodes.Element)
+     */
+    public void convert(org.jsoup.nodes.Document in, Document out) {
+        // just provides method API backcompat
+        convert((org.jsoup.nodes.Element) in, out);
+    }
+
+    /**
+     * Converts a jsoup element into the provided W3C Document. If required, you can set options on the output
+     * document before converting.
+     *
+     * @param</pre>
+</html>

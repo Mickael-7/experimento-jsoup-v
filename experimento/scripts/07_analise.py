@@ -33,7 +33,7 @@ import statsmodels.api as sm
 import statsmodels.formula.api as smf
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-D = os.path.join(RAIZ, "dados")
+D = os.path.abspath(os.environ.get("DADOS_EXPERIMENTO", os.path.join(RAIZ, "dados")))
 OUT = os.path.join(D, "analise")
 SEMENTE = 20261205
 saida = []
@@ -44,7 +44,7 @@ def rel(txt=""):
     print(txt)
 
 
-def carregar():
+def carregar(usar_inspecao=True):
     linhas = []
     for arq in sorted(glob.glob(os.path.join(D, "classificacao", "automatica", "*", "*", "*.json"))):
         c = json.load(open(arq, encoding="utf-8"))
@@ -67,15 +67,26 @@ def carregar():
         })
     df = pd.DataFrame(linhas)
     df["classe"], df["motivo"] = df["classe_auto"], df["motivo_auto"]
-    cons = os.path.join(D, "classificacao", "inspecao", "consenso.csv")
     df["inspecionada"] = False
-    if os.path.exists(cons):
-        ins = pd.read_csv(cons)
-        for _, r in ins.iterrows():
-            i = df.index[df["id"] == r["id"]]
-            df.loc[i, "inspecionada"] = True
-            if str(r["comportamento_preservado"]).strip().lower() == "nao":
-                df.loc[i, "classe"], df.loc[i, "motivo"] = "insegura", "inspecao"
+    if usar_inspecao:
+        aplicar_consenso(df)
+    return df
+
+
+def aplicar_consenso(df):
+    """Reclassifica como insegura/inspecao as soluções com comportamento alterado no consenso da inspeção
+    (<dados>/inspecao/consenso.csv, gerado por inspecao_consolidar.py). A classificação automática
+    continua nas colunas classe_auto e motivo_auto."""
+    cons = os.path.join(os.environ.get("INSPECAO", os.path.join(D, "inspecao")), "consenso.csv")
+    if not os.path.exists(cons):
+        return df
+    ins = pd.read_csv(cons, dtype=str).fillna("")
+    for _, r in ins.iterrows():
+        i = df.index[df["id"] == r["id"]]
+        assert len(i) == 1, r["id"]
+        df.loc[i, "inspecionada"] = True
+        if r["comportamento_alterado"].strip().lower() == "sim":
+            df.loc[i, "classe"], df.loc[i, "motivo"] = "insegura", "inspecao"
     return df
 
 
@@ -114,6 +125,8 @@ def rank_bisserial(dif):
 
 
 def comparar_prompts(df, desfecho, rotulo):
+    """Imprime e grava os resultados; devolve {'gee': {modelo: (OR, ic_inf, ic_sup, p)}, 'wilcoxon': {...}}."""
+    out = {"gee": {}, "wilcoxon": {}}
     rel(f"\n== {rotulo}: GEE logística agrupada por alvo")
     d = df.copy()
     d["y"] = desfecho(d).astype(int)
@@ -135,8 +148,11 @@ def comparar_prompts(df, desfecho, rotulo):
                 est, ci, p = float(t.effect[0]), t.conf_int()[0], float(t.pvalue)
             else:
                 est, ci, p = g.params[termo], g.conf_int().loc[termo].values, g.pvalues[termo]
+            out["gee"][modelo] = (float(np.exp(est)), float(np.exp(ci[0])), float(np.exp(ci[1])), float(p))
             rel(f"  {modelo}: OR específico vs genérico = {np.exp(est):.3f} "
                 f"(IC 95% {np.exp(ci[0]):.3f} a {np.exp(ci[1]):.3f}), p = {p:.4g}")
+        out["gee"]["llama_vs_qwen_generico"] = (float(res.loc["llama", "OR"]), float(res.loc["llama", "IC95_inf"]),
+                                                 float(res.loc["llama", "IC95_sup"]), float(res.loc["llama", "p"]))
         res.to_csv(os.path.join(OUT, f"gee_{rotulo}.csv"))
     except Exception as e:
         rel(f"  GEE não convergiu: {e!r}")
@@ -157,8 +173,11 @@ def comparar_prompts(df, desfecho, rotulo):
             f"(IC 95% bootstrap {ci[0]:.3f} a {ci[1]:.3f}); W = {w.statistic:.1f}, p = {w.pvalue:.4g}; "
             f"rank-bisserial = {rb:.3f}")
         linhas.append({"modelo": modelo, "n_alvos": len(dif), "n_nao_nulos": len(nz), "dif_media": dif.mean(),
-                       "ic_inf": ci[0], "ic_sup": ci[1], "W": w.statistic, "p": w.pvalue, "rank_bisserial": rb})
+                       "ic_inf": ci[0], "ic_sup": ci[1], "W": w.statistic, "p": w.pvalue, "rank_bisserial": rb,
+                       "media_generico": p["generico"].mean(), "media_especifico": p["especifico"].mean()})
+        out["wilcoxon"][modelo] = linhas[-1]
     pd.DataFrame(linhas).to_csv(os.path.join(OUT, f"wilcoxon_{rotulo}.csv"), index=False)
+    return out
 
 
 def qp2(df):
@@ -206,9 +225,9 @@ def qp4(df):
         p[f"d_{k}"] = p[f"{k}_depois"].astype(float) - p[f"{k}_antes"].astype(float)
         p[f"dc_{k}"] = p[f"classe_soma_{k}_depois"].astype(float) - p[f"classe_soma_{k}_antes"].astype(float)
     p["d_alertas_classe"] = p.classe_alertas_projeto_depois - p.classe_alertas_projeto_antes
-    rel(p.groupby(["modelo", "prompt"])[["d_cc", "d_cog", "d_ncss", "dc_cc", "dc_cog", "dc_ncss",
-                                           "metodos_novos", "d_alertas_classe"]].agg(["mean", "median", "count"])
-        .round(2).to_string())
+    tabela = p.groupby(["modelo", "prompt"])[["d_cc", "d_cog", "d_ncss", "dc_cc", "dc_cog", "dc_ncss",
+                                              "metodos_novos", "d_alertas_classe"]].agg(["mean", "median", "count"])
+    rel(tabela.round(2).to_string())
     p.to_csv(os.path.join(OUT, "qp4_solucoes_preservadas.csv"), index=False)
     linhas = []
     for modelo, g in p.groupby("modelo"):
@@ -228,6 +247,7 @@ def qp4(df):
             linhas.append({"modelo": modelo, "metrica": k, "n_alvos": len(dif), "W": w.statistic, "p": w.pvalue,
                            "rank_bisserial": rank_bisserial(dif), "dif_media": dif.mean(), "ic_inf": ci[0], "ic_sup": ci[1]})
     pd.DataFrame(linhas).to_csv(os.path.join(OUT, "qp4_wilcoxon.csv"), index=False)
+    return tabela, linhas
 
 
 def logs_compilacao(df):

@@ -1,0 +1,446 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S086: classe original completa (org/jsoup/nodes/Entities.java, commit b85c4ab2)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S086: classe original completa (org/jsoup/nodes/Entities.java, commit b85c4ab2)</h1><pre>  1  package org.jsoup.nodes;
+  2  
+  3  import org.jsoup.helper.DataUtil;
+  4  import org.jsoup.internal.QuietAppendable;
+  5  import org.jsoup.internal.StringUtil;
+  6  import org.jsoup.helper.Validate;
+  7  import org.jsoup.nodes.Document.OutputSettings;
+  8  import org.jsoup.parser.CharacterReader;
+  9  import org.jsoup.parser.Parser;
+ 10  
+ 11  import java.nio.CharBuffer;
+ 12  import java.nio.charset.Charset;
+ 13  import java.nio.charset.CharsetEncoder;
+ 14  import java.util.ArrayList;
+ 15  import java.util.Arrays;
+ 16  import java.util.Collections;
+ 17  import java.util.HashMap;
+ 18  
+ 19  import static org.jsoup.nodes.Entities.EscapeMode.base;
+ 20  import static org.jsoup.nodes.Entities.EscapeMode.extended;
+ 21  
+ 22  /**
+ 23   * HTML entities, and escape routines. Source: &lt;a href=&quot;http://www.w3.org/TR/html5/named-character-references.html#named-character-references&quot;&gt;W3C
+ 24   * HTML named character references&lt;/a&gt;.
+ 25   */
+ 26  public class Entities {
+ 27      // constants for escape options:
+ 28      static final int ForText = 0x1;
+ 29      static final int ForAttribute = 0x2;
+ 30      static final int Normalise = 0x4;
+ 31      static final int TrimLeading = 0x8;
+ 32      static final int TrimTrailing = 0x10;
+ 33  
+ 34      private static final int empty = -1;
+ 35      private static final String emptyName = &quot;&quot;;
+ 36      static final int codepointRadix = 36;
+ 37      private static final char[] codeDelims = {&#x27;,&#x27;, &#x27;;&#x27;};
+ 38      private static final HashMap&lt;String, String&gt; multipoints = new HashMap&lt;&gt;(); // name -&gt; multiple character references
+ 39  
+ 40      private static final int BaseCount = 106;
+ 41      private static final ArrayList&lt;String&gt; baseSorted = new ArrayList&lt;&gt;(BaseCount); // names sorted longest first, for prefix matching
+ 42  
+ 43      public enum EscapeMode {
+ 44          /**
+ 45           * Restricted entities suitable for XHTML output: lt, gt, amp, and quot only.
+ 46           */
+ 47          xhtml(EntitiesData.xmlPoints, 4),
+ 48          /**
+ 49           * Default HTML output entities.
+ 50           */
+ 51          base(EntitiesData.basePoints, 106),
+ 52          /**
+ 53           * Complete HTML entities.
+ 54           */
+ 55          extended(EntitiesData.fullPoints, 2125);
+ 56  
+ 57          static {
+ 58              // sort the base names by length, for prefix matching
+ 59              Collections.addAll(baseSorted, base.nameKeys);
+ 60              baseSorted.sort((a, b) -&gt; b.length() - a.length());
+ 61          }
+ 62  
+ 63          // table of named references to their codepoints. sorted so we can binary search. built by BuildEntities.
+ 64          private String[] nameKeys;
+ 65          private int[] codeVals; // limitation is the few references with multiple characters; those go into multipoints.
+ 66  
+ 67          // table of codepoints to named entities.
+ 68          private int[] codeKeys; // we don&#x27;t support multicodepoints to single named value currently
+ 69          private String[] nameVals;
+ 70  
+ 71          EscapeMode(String file, int size) {
+ 72              load(this, file, size);
+ 73          }
+ 74  
+ 75          int codepointForName(final String name) {
+ 76              int index = Arrays.binarySearch(nameKeys, name);
+ 77              return index &gt;= 0 ? codeVals[index] : empty;
+ 78          }
+ 79  
+ 80          String nameForCodepoint(final int codepoint) {
+ 81              final int index = Arrays.binarySearch(codeKeys, codepoint);
+ 82              if (index &gt;= 0) {
+ 83                  // the results are ordered so lower case versions of same codepoint come after uppercase, and we prefer to emit lower
+ 84                  // (and binary search for same item with multi results is undefined
+ 85                  return (index &lt; nameVals.length - 1 &amp;&amp; codeKeys[index + 1] == codepoint) ?
+ 86                      nameVals[index + 1] : nameVals[index];
+ 87              }
+ 88              return emptyName;
+ 89          }
+ 90      }
+ 91  
+ 92      private Entities() {
+ 93      }
+ 94  
+ 95      /**
+ 96       * Check if the input is a known named entity
+ 97       *
+ 98       * @param name the possible entity name (e.g. &quot;lt&quot; or &quot;amp&quot;)
+ 99       * @return true if a known named entity
+100       */
+101      public static boolean isNamedEntity(final String name) {
+102          return extended.codepointForName(name) != empty;
+103      }
+104  
+105      /**
+106       * Check if the input is a known named entity in the base entity set.
+107       *
+108       * @param name the possible entity name (e.g. &quot;lt&quot; or &quot;amp&quot;)
+109       * @return true if a known named entity in the base set
+110       * @see #isNamedEntity(String)
+111       */
+112      public static boolean isBaseNamedEntity(final String name) {
+113          return base.codepointForName(name) != empty;
+114      }
+115  
+116      /**
+117       * Get the character(s) represented by the named entity
+118       *
+119       * @param name entity (e.g. &quot;lt&quot; or &quot;amp&quot;)
+120       * @return the string value of the character(s) represented by this entity, or &quot;&quot; if not defined
+121       */
+122      public static String getByName(String name) {
+123          String val = multipoints.get(name);
+124          if (val != null)
+125              return val;
+126          int codepoint = extended.codepointForName(name);
+127          if (codepoint != empty)
+128              return new String(new int[]{codepoint}, 0, 1);
+129          return emptyName;
+130      }
+131  
+132      public static int codepointsForName(final String name, final int[] codepoints) {
+133          String val = multipoints.get(name);
+134          if (val != null) {
+135              codepoints[0] = val.codePointAt(0);
+136              codepoints[1] = val.codePointAt(1);
+137              return 2;
+138          }
+139          int codepoint = extended.codepointForName(name);
+140          if (codepoint != empty) {
+141              codepoints[0] = codepoint;
+142              return 1;
+143          }
+144          return 0;
+145      }
+146  
+147      /**
+148       Finds the longest base named entity that is a prefix of the input. That is, input &quot;notit&quot; would return &quot;not&quot;.
+149  
+150       @return longest entity name that is a prefix of the input, or &quot;&quot; if no entity matches
+151       */
+152      public static String findPrefix(String input) {
+153          for (String name : baseSorted) {
+154              if (input.startsWith(name)) return name;
+155          }
+156          return emptyName;
+157          // if perf critical, could look at using a Trie vs a scan
+158      }
+159  
+160      /**
+161       HTML escape an input string. That is, {@code &lt;} is returned as {@code &amp;lt;}. The escaped string is suitable for use
+162       both in attributes and in text data.
+163       @param data the un-escaped string to escape
+164       @param out the output settings to use. This configures the character set escaped against (that is, if a
+165       character is supported in the output character set, it doesn&#x27;t have to be escaped), and also HTML or XML
+166       settings.
+167       @return the escaped string
+168       */
+169      public static String escape(String data, OutputSettings out) {
+170          return escapeString(data, out.escapeMode(), out.charset());
+171      }
+172  
+173      /**
+174       HTML escape an input string, using the default settings (UTF-8, base entities). That is, {@code &lt;} is
+175       returned as {@code &amp;lt;}. The escaped string is suitable for use both in attributes and in text data.
+176       @param data the un-escaped string to escape
+177       @return the escaped string
+178       @see #escape(String, OutputSettings)
+179       */
+180      public static String escape(String data) {
+181          return escapeString(data, base, DataUtil.UTF_8);
+182      }
+183  
+184      private static String escapeString(String data, EscapeMode escapeMode, Charset charset) {
+185          if (data == null) return &quot;&quot;;
+186          StringBuilder sb = StringUtil.borrowBuilder();
+187          doEscape(data, QuietAppendable.wrap(sb), escapeMode, charset, ForText | ForAttribute);
+188          return StringUtil.releaseBuilder(sb);
+189      }
+190  
+191      static void escape(QuietAppendable accum, String data, OutputSettings out, int options) {
+192          doEscape(data, accum, out.escapeMode(), out.charset(), options);
+193      }
+194  
+195      private static void doEscape(String data, QuietAppendable accum, EscapeMode mode, Charset charset, int options) {
+196          final CoreCharset coreCharset = CoreCharset.byName(charset.name());
+197          final CharsetEncoder fallback = encoderFor(charset);
+198          final int length = data.length();
+199  
+200          int codePoint;
+201          boolean lastWasWhite = false;
+202          boolean reachedNonWhite = false;
+203          boolean skipped = false;
+204          for (int offset = 0; offset &lt; length; offset += Character.charCount(codePoint)) {
+205              codePoint = data.codePointAt(offset);
+206  
+207              if ((options &amp; Normalise) != 0) {
+208                  if (StringUtil.isWhitespace(codePoint)) {
+209                      if ((options &amp; TrimLeading) != 0 &amp;&amp; !reachedNonWhite) continue;
+210                      if (lastWasWhite) continue;
+211                      if ((options &amp; TrimTrailing) != 0) {
+212                          skipped = true;
+213                          continue;
+214                      }
+215                      accum.append(&#x27; &#x27;);
+216                      lastWasWhite = true;
+217                      continue;
+218                  } else {
+219                      lastWasWhite = false;
+220                      reachedNonWhite = true;
+221                      if (skipped) {
+222                          accum.append(&#x27; &#x27;); // wasn&#x27;t the end, so need to place a normalized space
+223                          skipped = false;
+224                      }
+225                  }
+226              }
+227              appendEscaped(codePoint, accum, options, mode, coreCharset, fallback);
+228          }
+229      }
+230  
+231      private static void appendEscaped(int codePoint, QuietAppendable accum, int options, EscapeMode escapeMode,
+232          CoreCharset coreCharset, CharsetEncoder fallback) {
+233          // specific character range for xml 1.0; drop (not encode) if so
+234          if (EscapeMode.xhtml == escapeMode &amp;&amp; !isValidXmlChar(codePoint)) {
+235              return;
+236          }
+237  
+238          // surrogate pairs, split implementation for efficiency on single char common case (saves creating strings, char[]):
+239          final char c = (char) codePoint;
+240          if (codePoint &lt; Character.MIN_SUPPLEMENTARY_CODE_POINT) {
+241              // html specific and required escapes:
+242              switch (c) {
+243                  case &#x27;&amp;&#x27;:
+244                      accum.append(&quot;&amp;amp;&quot;);
+245                      break;
+246                  case 0xA0:
+247                      appendNbsp(accum, escapeMode);
+248                      break;
+249                  case &#x27;&lt;&#x27;:
+250                      accum.append(&quot;&amp;lt;&quot;);
+251                      break;
+252                  case &#x27;&gt;&#x27;:
+253                      accum.append(&quot;&amp;gt;&quot;);
+254                      break;
+255                  case &#x27;&quot;&#x27;:
+256                      if ((options &amp; ForAttribute) != 0) accum.append(&quot;&amp;quot;&quot;);
+257                      else accum.append(c);
+258                      break;
+259                  case &#x27;\&#x27;&#x27;:
+260                      // special case for the Entities.escape(string) method when we are maximally escaping. Otherwise, because we output attributes in &quot;&quot;, there&#x27;s no need to escape.
+261                      appendApos(accum, options, escapeMode);
+262                      break;
+263                  // we escape ascii control &lt;x20 (other than tab, line-feed, carriage return) for XML compliance (required) and HTML ease of reading (not required) - https://www.w3.org/TR/xml/#charsets
+264                  case 0x9:
+265                  case 0xA:
+266                  case 0xD:
+267                      accum.append(c);
+268                      break;
+269                  default:
+270                      if (c &lt; 0x20 || !canEncode(coreCharset, codePoint, fallback)) appendEncoded(accum, escapeMode, codePoint);
+271                      else accum.append(c);
+272              }
+273          } else {
+274              if (canEncode(coreCharset, codePoint, fallback)) {
+275                  // reads into charBuf - we go through these steps to avoid GC objects as much as possible (would be a new String and a new char[2] for each character)
+276                  char[] chars = charBuf.get();
+277                  int len = Character.toChars(codePoint, chars, 0);
+278                  accum.append(chars, 0, len);
+279              } else {
+280                  appendEncoded(accum, escapeMode, codePoint);
+281              }
+282          }
+283      }
+284  
+285      private static final ThreadLocal&lt;char[]&gt; charBuf = ThreadLocal.withInitial(() -&gt; new char[2]);
+286  
+287      private static void appendNbsp(QuietAppendable accum, EscapeMode escapeMode) {
+288          if (escapeMode != EscapeMode.xhtml) accum.append(&quot;&amp;nbsp;&quot;);
+289          else accum.append(&quot;&amp;#xa0;&quot;);
+290      }
+291  
+292      private static void appendApos(QuietAppendable accum, int options, EscapeMode escapeMode) {
+293          if ((options &amp; ForAttribute) != 0 &amp;&amp; (options &amp; ForText) != 0) {
+294              if (escapeMode == EscapeMode.xhtml) accum.append(&quot;&amp;#x27;&quot;);
+295              else accum.append(&quot;&amp;apos;&quot;);
+296          } else {
+297              accum.append(&#x27;\&#x27;&#x27;);
+298          }
+299      }
+300  
+301      private static void appendEncoded(QuietAppendable accum, EscapeMode escapeMode, int codePoint) {
+302          final String name = escapeMode.nameForCodepoint(codePoint);
+303          if (!emptyName.equals(name)) // ok for identity check
+304              accum.append(&#x27;&amp;&#x27;).append(name).append(&#x27;;&#x27;);
+305          else
+306              accum.append(&quot;&amp;#x&quot;).append(Integer.toHexString(codePoint)).append(&#x27;;&#x27;);
+307      }
+308  
+309      /**
+310       * Un-escape an HTML escaped string. That is, {@code &amp;lt;} is returned as {@code &lt;}.
+311       *
+312       * @param string the HTML string to un-escape
+313       * @return the unescaped string
+314       */
+315      public static String unescape(String string) {
+316          return unescape(string, false);
+317      }
+318  
+319      /**
+320       * Unescape the input string.
+321       *
+322       * @param string to un-HTML-escape
+323       * @param strict if &quot;strict&quot; (that is, requires trailing &#x27;;&#x27; char, otherwise that&#x27;s optional)
+324       * @return unescaped string
+325       */
+326      static String unescape(String string, boolean strict) {
+327          return Parser.unescapeEntities(string, strict);
+328      }
+329  
+330      /*
+331       * Provides a fast-path for Encoder.canEncode, which drastically improves performance on Android post JellyBean.
+332       * After KitKat, the implementation of canEncode degrades to the point of being useless. For non ASCII or UTF,
+333       * performance may be bad. We can add more encoders for common character sets that are impacted by performance
+334       * issues on Android if required.
+335       *
+336       * Benchmarks:     *
+337       * OLD toHtml() impl v New (fastpath) in millis
+338       * Wiki: 1895, 16
+339       * CNN: 6378, 55
+340       * Alterslash: 3013, 28
+341       * Jsoup: 167, 2
+342       */
+343      private static boolean canEncode(final CoreCharset charset, final int codePoint, final CharsetEncoder fallback) {
+344          // todo add more charset tests if impacted by Android&#x27;s bad perf in canEncode
+345          switch (charset) {
+346              case ascii:
+347                  return codePoint &lt; 0x80;
+348              case utf:
+349                  // reject unpaired UTF-16 surrogate code units; valid supplementary code points are outside this range
+350                  return codePoint &lt; Character.MIN_SURROGATE || codePoint &gt; Character.MAX_SURROGATE;
+351              default:
+352                  if (codePoint &lt; Character.MIN_SUPPLEMENTARY_CODE_POINT)
+353                      return fallback.canEncode((char) codePoint);
+354  
+355                  // check the complete UTF-16 pair; checking only the low 16 bits could accept an unencodable code point
+356                  char[] chars = charBuf.get();
+357                  int len = Character.toChars(codePoint, chars, 0);
+358                  return fallback.canEncode(CharBuffer.wrap(chars, 0, len));
+359          }
+360      }
+361  
+362      private static boolean isValidXmlChar(int codePoint) {
+363          // https://www.w3.org/TR/2006/REC-xml-20060816/Overview.html#charsets
+364          // Char	   ::=   	#x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF]	any Unicode character, excluding the surrogate blocks, FFFE, and FFFF.
+365          return (codePoint == 0x9 || codePoint == 0xA || codePoint == 0xD || (codePoint &gt;= 0x20 &amp;&amp; codePoint &lt;= 0xD7FF)
+366              || (codePoint &gt;= 0xE000 &amp;&amp; codePoint &lt;= 0xFFFD) || (codePoint &gt;= 0x10000 &amp;&amp; codePoint &lt;= 0x10FFFF));
+367      }
+368  
+369      enum CoreCharset {
+370          ascii, utf, fallback;
+371  
+372          static CoreCharset byName(final String name) {
+373              if (name.equals(&quot;US-ASCII&quot;))
+374                  return ascii;
+375              if (name.startsWith(&quot;UTF-&quot;)) // covers UTF-8, UTF-16, et al
+376                  return utf;
+377              return fallback;
+378          }
+379      }
+380  
+381      // cache the last used fallback encoder to save recreating on every use
+382      private static final ThreadLocal&lt;CharsetEncoder&gt; LocalEncoder = new ThreadLocal&lt;&gt;();
+383      private static CharsetEncoder encoderFor(Charset charset) {
+384          CharsetEncoder encoder = LocalEncoder.get();
+385          if (encoder == null || !encoder.charset().equals(charset)) {
+386              encoder = charset.newEncoder();
+387              LocalEncoder.set(encoder);
+388          }
+389          return encoder;
+390      }
+391  
+392      private static void load(EscapeMode e, String pointsData, int size) {
+393          e.nameKeys = new String[size];
+394          e.codeVals = new int[size];
+395          e.codeKeys = new int[size];
+396          e.nameVals = new String[size];
+397  
+398          int i = 0;
+399          try (CharacterReader reader = new CharacterReader(pointsData)) {
+400              while (!reader.isEmpty()) {
+401                  // NotNestedLessLess=10913,824;1887&amp;
+402  
+403                  final String name = reader.consumeTo(&#x27;=&#x27;);
+404                  reader.advance();
+405                  final int cp1 = Integer.parseInt(reader.consumeToAny(codeDelims), codepointRadix);
+406                  final char codeDelim = reader.current();
+407                  reader.advance();
+408                  final int cp2;
+409                  if (codeDelim == &#x27;,&#x27;) {
+410                      cp2 = Integer.parseInt(reader.consumeTo(&#x27;;&#x27;), codepointRadix);
+411                      reader.advance();
+412                  } else {
+413                      cp2 = empty;
+414                  }
+415                  final String indexS = reader.consumeTo(&#x27;&amp;&#x27;);
+416                  final int index = Integer.parseInt(indexS, codepointRadix);
+417                  reader.advance();
+418  
+419                  e.nameKeys[i] = name;
+420                  e.codeVals[i] = cp1;
+421                  e.codeKeys[index] = cp1;
+422                  e.nameVals[index] = name;
+423  
+424                  if (cp2 != empty) {
+425                      multipoints.put(name, new String(new int[]{cp1, cp2}, 0, 2));
+426                  }
+427                  i++;
+428              }
+429  
+430              Validate.isTrue(i == size, &quot;Unexpected count of entities loaded&quot;);
+431          }
+432      }
+433  }
+434  </pre></html>

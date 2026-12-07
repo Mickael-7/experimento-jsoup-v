@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S055</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S054.html>&larr; S054</a><a href=S056.html>S056 &rarr;</a></nav>
+<h1>Ficha S055</h1>
+<p><b>Método-alvo:</b> <code>Printer.Pretty.textTrim(TextNode,int)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/nodes/Printer.java</code>, linhas 132 a 153 na linha de base (commit b85c4ab2)<br><a href=classes/S055_integrada.html>Classe integrada completa</a> · <a href=classes/S055_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>        int textTrim(TextNode node, int options) {
+            if (!isBlockEl(node.parentNode)) return options; // don&#x27;t trim inline, whitespace significant
+            Node prev = node.previousSibling();
+            Node next = node.nextSibling();
+
+            // if previous is not an inline element
+            if (!(prev instanceof Element &amp;&amp; !isBlockEl(prev))) {
+                // if there is no previous sib; or not a text node and should be indented
+                if (prev == null || !(prev instanceof TextNode) &amp;&amp; shouldIndent(prev))
+                    options |= Entities.TrimLeading;
+            }
+
+            if (next == null || !(next instanceof TextNode) &amp;&amp; shouldIndent(next)) {
+                options |= Entities.TrimTrailing;
+            } else { // trim trailing whitespace if the next non-empty TextNode has leading whitespace
+                next = nextNonBlank(next);
+                if (next instanceof TextNode &amp;&amp; StringUtil.isWhitespace(next.nodeValue().codePointAt(0)))
+                    options |= Entities.TrimTrailing;
+            }
+
+            return options;
+        }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>        int textTrim(TextNode node, int options) {
+            if (!isBlockEl(node.parentNode)) {
+                return options;
+            }
+
+            Node prev = node.previousSibling();
+            Node next = node.nextSibling();
+
+            if (!(prev instanceof Element &amp;&amp; !isBlockEl(prev))) {
+                if (prev == null || !(prev instanceof TextNode) &amp;&amp; shouldIndent(prev)) {
+                    options |= Entities.TrimLeading;
+                }
+            }
+
+            if (next == null || !(next instanceof TextNode) &amp;&amp; shouldIndent(next)) {
+                options |= Entities.TrimTrailing;
+            } else {
+                next = nextNonBlank(next);
+                if (next instanceof TextNode &amp;&amp; StringUtil.isWhitespace(next.nodeValue().codePointAt(0))) {
+                    options |= Entities.TrimTrailing;
+                }
+            }
+
+            return options;
+        }</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to53__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to53__0"></td><td class="diff_header" id="from53_130">130</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to53_130">130</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_131">131</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to53_131">131</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_132">132</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;textTrim(TextNode&nbsp;node,&nbsp;int&nbsp;options)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to53_132">132</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;textTrim(TextNode&nbsp;node,&nbsp;int&nbsp;options)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to53__1">n</a></td><td class="diff_header" id="from53_133">133</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isBlockEl(node.parentNode))&nbsp;return&nbsp;options;&nbsp;//&nbsp;don't&nbsp;trim&nbsp;inline,&nbsp;whitespace&nbsp;s</span></td><td class="diff_next"><a href="#difflib_chg_to53__1">n</a></td><td class="diff_header" id="to53_133">133</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isBlockEl(node.parentNode))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">ignificant</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to53_134">134</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;options;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to53_135">135</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to53_136">136</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to53__1"></td><td class="diff_header" id="from53_134">134</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;prev&nbsp;=&nbsp;node.previousSibling();</td><td class="diff_next"></td><td class="diff_header" id="to53_137">137</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;prev&nbsp;=&nbsp;node.previousSibling();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_135">135</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;next&nbsp;=&nbsp;node.nextSibling();</td><td class="diff_next"></td><td class="diff_header" id="to53_138">138</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Node&nbsp;next&nbsp;=&nbsp;node.nextSibling();</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to53__2"></td><td class="diff_header" id="from53_136">136</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to53_139">139</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to53__2">n</a></td><td class="diff_header" id="from53_137">137</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;if&nbsp;previous&nbsp;is&nbsp;not&nbsp;an&nbsp;inline&nbsp;element</span></td><td class="diff_next"><a href="#difflib_chg_to53__2">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_138">138</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!(prev&nbsp;instanceof&nbsp;Element&nbsp;&amp;&amp;&nbsp;!isBlockEl(prev)))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to53_140">140</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!(prev&nbsp;instanceof&nbsp;Element&nbsp;&amp;&amp;&nbsp;!isBlockEl(prev)))&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to53__3"><a href="#difflib_chg_to53__3">n</a></td><td class="diff_header" id="from53_139">139</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;if&nbsp;there&nbsp;is&nbsp;no&nbsp;previous&nbsp;sib;&nbsp;or&nbsp;not&nbsp;a&nbsp;text&nbsp;node&nbsp;and&nbsp;should&nbsp;be&nbsp;indented</span></td><td class="diff_next"><a href="#difflib_chg_to53__3">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_140">140</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(prev&nbsp;==&nbsp;null&nbsp;||&nbsp;!(prev&nbsp;instanceof&nbsp;TextNode)&nbsp;&amp;&amp;&nbsp;shouldIndent(prev))</td><td class="diff_next"></td><td class="diff_header" id="to53_141">141</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(prev&nbsp;==&nbsp;null&nbsp;||&nbsp;!(prev&nbsp;instanceof&nbsp;TextNode)&nbsp;&amp;&amp;&nbsp;shouldIndent(prev))<span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_141">141</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimLeading;</td><td class="diff_next"></td><td class="diff_header" id="to53_142">142</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimLeading;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to53__4">n</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to53__4">n</a></td><td class="diff_header" id="to53_143">143</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_142">142</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to53_144">144</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to53__4"></td><td class="diff_header" id="from53_143">143</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to53_145">145</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_144">144</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(next&nbsp;==&nbsp;null&nbsp;||&nbsp;!(next&nbsp;instanceof&nbsp;TextNode)&nbsp;&amp;&amp;&nbsp;shouldIndent(next))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to53_146">146</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(next&nbsp;==&nbsp;null&nbsp;||&nbsp;!(next&nbsp;instanceof&nbsp;TextNode)&nbsp;&amp;&amp;&nbsp;shouldIndent(next))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_145">145</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimTrailing;</td><td class="diff_next"></td><td class="diff_header" id="to53_147">147</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimTrailing;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to53__5"><a href="#difflib_chg_to53__5">n</a></td><td class="diff_header" id="from53_146">146</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{&nbsp;//&nbsp;trim&nbsp;trailing&nbsp;whitespace&nbsp;if&nbsp;the&nbsp;next&nbsp;non-empty&nbsp;TextNode&nbsp;has&nbsp;leading&nbsp;whi</span></td><td class="diff_next"><a href="#difflib_chg_to53__5">n</a></td><td class="diff_header" id="to53_148">148</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">tespace</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_147">147</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next&nbsp;=&nbsp;nextNonBlank(next);</td><td class="diff_next"></td><td class="diff_header" id="to53_149">149</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;next&nbsp;=&nbsp;nextNonBlank(next);</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to53__6"><a href="#difflib_chg_to53__6">n</a></td><td class="diff_header" id="from53_148">148</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(next&nbsp;instanceof&nbsp;TextNode&nbsp;&amp;&amp;&nbsp;StringUtil.isWhitespace(next.nodeValue().codePo</td><td class="diff_next"><a href="#difflib_chg_to53__6">n</a></td><td class="diff_header" id="to53_150">150</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(next&nbsp;instanceof&nbsp;TextNode&nbsp;&amp;&amp;&nbsp;StringUtil.isWhitespace(next.nodeValue().codePo</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">intAt(0)))</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">intAt(0)))<span class="diff_add">&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_149">149</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimTrailing;</td><td class="diff_next"></td><td class="diff_header" id="to53_151">151</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;options&nbsp;|=&nbsp;Entities.TrimTrailing;</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to53__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to53__top">t</a></td><td class="diff_header" id="to53_152">152</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_150">150</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to53_153">153</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_151">151</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to53_154">154</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from53_152">152</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;options;</td><td class="diff_next"></td><td class="diff_header" id="to53_155">155</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;options;</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>12</td><td>12</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>14</td><td>14</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>15</td><td>15</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>91</td><td>91</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>78</td><td>78</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>144</td><td>144</td><td>+0</td></tr>
+<tr><td>Número de métodos</td><td>26</td><td>26</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>3</td><td>3</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

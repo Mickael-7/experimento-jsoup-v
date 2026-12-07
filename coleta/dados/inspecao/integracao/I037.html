@@ -1,0 +1,524 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I037</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I036.html>&larr; I036</a><a href=I038.html>I038 &rarr;</a></nav>
+<h1>Conferência da integração: I037</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|HtmlTreeBuilderState.AfterHead.process@197|especifico|r1</code><br><b>Método-alvo:</b> <code>HtmlTreeBuilderState.AfterHead.process(Token,HtmlTreeBuilder)</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>15415</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>353</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>package org.jsoup.parser;
+
+import org.jsoup.helper.Validate;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Attributes;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.DocumentType;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.NodeInternals;
+import org.jsoup.nodes.Range;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.internal.StringUtil.inSorted;
+import static org.jsoup.parser.HtmlTreeBuilder.isHtmlEl;
+import static org.jsoup.parser.HtmlTreeBuilder.isSpecial;
+import static org.jsoup.parser.HtmlTreeBuilderState.Constants.*;
+
+/**
+ * The Tree Builder&#x27;s current state. Each state embodies the processing for the state, and transitions to other states.
+ */
+enum HtmlTreeBuilderState {
+    Initial {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInitial(t, tb);
+        }
+    },
+    BeforeHtml {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processBeforeHtml(t, tb);
+        }
+    },
+    BeforeHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processBeforeHead(t, tb);
+        }
+    },
+    InHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInHead(t, tb);
+        }
+    },
+    AfterHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterHead(t, tb);
+        }
+    },
+    InBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInBody(t, tb);
+        }
+    },
+    Text {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processText(t, tb);
+        }
+    },
+    InTable {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInTable(t, tb);
+        }
+    },
+    InTableText {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInTableText(t, tb);
+        }
+    },
+    InCaption {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInCaption(t, tb);
+        }
+    },
+    InColumnGroup {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInColumnGroup(t, tb);
+        }
+    },
+    InTableBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInTableBody(t, tb);
+        }
+    },
+    InRow {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInRow(t, tb);
+        }
+    },
+    InCell {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInCell(t, tb);
+        }
+    },
+    InTemplate {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInTemplate(t, tb);
+        }
+    },
+    AfterBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterBody(t, tb);
+        }
+    },
+    InFrameset {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInFrameset(t, tb);
+        }
+    },
+    AfterFrameset {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterFrameset(t, tb);
+        }
+    },
+    AfterAfterBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterAfterBody(t, tb);
+        }
+    },
+    AfterAfterFrameset {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterAfterFrameset(t, tb);
+        }
+    },
+    ForeignContent {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processForeignContent(t, tb);
+        }
+    };
+
+    private boolean processInitial(Token t, HtmlTreeBuilder tb) {
+        if (isWhitespace(t)) {
+            return true; // ignore whitespace until we get the first content
+        } else if (t.isComment()) {
+            tb.insertCommentNode(t.asComment());
+        } else if (t.isDoctype()) {
+            // todo: parse error check on expected doctypes
+            Token.Doctype d = t.asDoctype();
+            String name = tb.settings.preserveTagCase() ? d.getName() : asciiLowerCase(d.getName());
+            DocumentType doctype = new DocumentType(name, d.getPublicIdentifier(), d.getSystemIdentifier());
+            doctype.setPubSysKey(d.getPubSysKey());
+            tb.getDocument().appendChild(doctype);
+            tb.onNodeInserted(doctype);
+            // todo: quirk state check on more doctype ids, if deemed useful (most are ancient legacy and presumably irrelevant)
+            if (d.isForceQuirks() || !doctype.name().equals(&quot;html&quot;) || equalsIgnoreAsciiCase(doctype.publicId(), &quot;HTML&quot;))
+                tb.getDocument().quirksMode(Document.QuirksMode.quirks);
+            tb.transition(BeforeHtml);
+        } else {
+            // todo: check not iframe srcdoc
+            tb.getDocument().quirksMode(Document.QuirksMode.quirks); // missing doctype
+            tb.transition(BeforeHtml);
+            return tb.process(t); // re-process token
+        }
+        return true;
+    }
+
+    private boolean processBeforeHtml(Token t, HtmlTreeBuilder tb) {
+        if (t.isDoctype()) {
+            tb.error(this);
+            return false;
+        } else if (t.isComment()) {
+            tb.insertCommentNode(t.asComment());
+        } else if (isWhitespace(t)) {
+            tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+        } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+            tb.insertElementFor(t.asStartTag());
+            tb.transition(BeforeHead);
+        } else if (t.isEndTag() &amp;&amp; (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
+            return anythingElse(t, tb);
+        } else if (t.isEndTag()) {
+            tb.error(this);
+            return false;
+        } else {
+            return anythingElse(t, tb);
+        }
+        return true;
+    }
+
+    private boolean processBeforeHead(Token t, HtmlTreeBuilder tb) {
+        if (isWhitespace(t)) {
+            tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+        } else if (t.isComment()) {
+            tb.insertCommentNode(t.asComment());
+        } else if (t.isDoctype()) {
+            tb.error(this);
+            return false;
+        } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+            return InBody.process(t, tb); // does not transition
+        } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;head&quot;)) {
+            Element head = tb.insertElementFor(t.asStartTag());
+            tb.setHeadElement(head);
+            tb.transition(InHead);
+        } else if (t.isEndTag() &amp;&amp; (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
+            tb.processStartTag(&quot;head&quot;);
+            return tb.process(t);
+        } else if (t.isEndTag()) {
+            tb.error(this);
+            return false;
+        } else {
+            tb.processStartTag(&quot;head&quot;);
+            return tb.process(t);
+        }
+        return true;
+    }
+
+    private boolean processInHead(Token t, HtmlTreeBuilder tb) {
+        if (isWhitespace(t)) {
+            tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+        }
+        final String name;
+        switch (t.type) {
+            case Comment:
+                tb.insertCommentNode(t.asComment());
+                break;
+            case Doctype:
+                tb.error(this);
+                return false;
+            case StartTag:
+                Token.StartTag start = t.asStartTag();
+                name = start.normalName();
+                if (name.equals(&quot;html&quot;)) {
+                    return InBody.process(t, tb);
+                } else if (inSorted(name, InHeadEmpty)) {
+                    Element el = tb.insertEmptyElementFor(start);
+                    // jsoup special: update base the first time it is seen
+                    if (name.equals(&quot;base&quot;) &amp;&amp; el.hasAttr(&quot;href&quot;))
+                        tb.maybeSetBaseUri(el);
+                } else if (name.equals(&quot;meta&quot;)) {
+                    tb.insertEmptyElementFor(start);
+                } else if (name.equals(&quot;title&quot;)) {
+                    HandleTextState(start, tb, tb.tagFor(start).textState());
+                } else if (inSorted(name, InHeadRaw)) {
+                    HandleTextState(start, tb, tb.tagFor(start).textState());
+                } else if (name.equals(&quot;noscript&quot;)) {
+                    tb.startNoscript(start);
+                } else if (name.equals(&quot;script&quot;)) {
+                    // skips some script rules as won&#x27;t execute them
+                    HandleTextState(start, tb, TokeniserState.ScriptData);
+                } else if (name.equals(&quot;head&quot;)) {
+                    tb.error(this);
+                    return false;
+                } else if (name.equals(&quot;template&quot;)) {
+                    tb.insertElementFor(start);
+                    tb.insertMarkerToFormattingElements();
+                    tb.framesetOk(false);
+                    tb.transition(In</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>Aqui está a refatoração do método `process(Token, HtmlTreeBuilder)` da classe `HtmlTreeBuilderState`. Foi aplicada a refatoração Extrair Função, Decompor Condicional e Substituir Condicional Aninhada por Cláusulas de Guarda, sem alterar seu comportamento observável.
+
+```java
+package org.jsoup.parser;
+
+import org.jsoup.helper.Validate;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.Attribute;
+import org.jsoup.nodes.Attributes;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.DocumentType;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.NodeInternals;
+import org.jsoup.nodes.Range;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+
+import static org.jsoup.internal.Normalizer.asciiLowerCase;
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.internal.StringUtil.inSorted;
+import static org.jsoup.parser.HtmlTreeBuilder.isHtmlEl;
+import static org.jsoup.parser.HtmlTreeBuilder.isSpecial;
+import static org.jsoup.parser.HtmlTreeBuilderState.Constants.*;
+
+/**
+ * The Tree Builder&#x27;s current state. Each state embodies the processing for the state, and transitions to other states.
+ */
+enum HtmlTreeBuilderState {
+    Initial {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInitial(t, tb);
+        }
+    },
+    BeforeHtml {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processBeforeHtml(t, tb);
+        }
+    },
+    BeforeHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processBeforeHead(t, tb);
+        }
+    },
+    InHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInHead(t, tb);
+        }
+    },
+    AfterHead {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterHead(t, tb);
+        }
+    },
+    InBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInBody(t, tb);
+        }
+    },
+    Text {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processText(t, tb);
+        }
+    },
+    InTable {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInTable(t, tb);
+        }
+    },
+    InTableText {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInTableText(t, tb);
+        }
+    },
+    InCaption {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInCaption(t, tb);
+        }
+    },
+    InColumnGroup {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInColumnGroup(t, tb);
+        }
+    },
+    InTableBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInTableBody(t, tb);
+        }
+    },
+    InRow {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInRow(t, tb);
+        }
+    },
+    InCell {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInCell(t, tb);
+        }
+    },
+    InTemplate {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInTemplate(t, tb);
+        }
+    },
+    AfterBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterBody(t, tb);
+        }
+    },
+    InFrameset {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processInFrameset(t, tb);
+        }
+    },
+    AfterFrameset {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterFrameset(t, tb);
+        }
+    },
+    AfterAfterBody {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterAfterBody(t, tb);
+        }
+    },
+    AfterAfterFrameset {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processAfterAfterFrameset(t, tb);
+        }
+    },
+    ForeignContent {
+        @Override boolean process(Token t, HtmlTreeBuilder tb) {
+            return processForeignContent(t, tb);
+        }
+    };
+
+    private boolean processInitial(Token t, HtmlTreeBuilder tb) {
+        if (isWhitespace(t)) {
+            return true; // ignore whitespace until we get the first content
+        } else if (t.isComment()) {
+            tb.insertCommentNode(t.asComment());
+        } else if (t.isDoctype()) {
+            // todo: parse error check on expected doctypes
+            Token.Doctype d = t.asDoctype();
+            String name = tb.settings.preserveTagCase() ? d.getName() : asciiLowerCase(d.getName());
+            DocumentType doctype = new DocumentType(name, d.getPublicIdentifier(), d.getSystemIdentifier());
+            doctype.setPubSysKey(d.getPubSysKey());
+            tb.getDocument().appendChild(doctype);
+            tb.onNodeInserted(doctype);
+            // todo: quirk state check on more doctype ids, if deemed useful (most are ancient legacy and presumably irrelevant)
+            if (d.isForceQuirks() || !doctype.name().equals(&quot;html&quot;) || equalsIgnoreAsciiCase(doctype.publicId(), &quot;HTML&quot;))
+                tb.getDocument().quirksMode(Document.QuirksMode.quirks);
+            tb.transition(BeforeHtml);
+        } else {
+            // todo: check not iframe srcdoc
+            tb.getDocument().quirksMode(Document.QuirksMode.quirks); // missing doctype
+            tb.transition(BeforeHtml);
+            return tb.process(t); // re-process token
+        }
+        return true;
+    }
+
+    private boolean processBeforeHtml(Token t, HtmlTreeBuilder tb) {
+        if (t.isDoctype()) {
+            tb.error(this);
+            return false;
+        } else if (t.isComment()) {
+            tb.insertCommentNode(t.asComment());
+        } else if (isWhitespace(t)) {
+            tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+        } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+            tb.insertElementFor(t.asStartTag());
+            tb.transition(BeforeHead);
+        } else if (t.isEndTag() &amp;&amp; (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
+            return anythingElse(t, tb);
+        } else if (t.isEndTag()) {
+            tb.error(this);
+            return false;
+        } else {
+            return anythingElse(t, tb);
+        }
+        return true;
+    }
+
+    private boolean processBeforeHead(Token t, HtmlTreeBuilder tb) {
+        if (isWhitespace(t)) {
+            tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+        } else if (t.isComment()) {
+            tb.insertCommentNode(t.asComment());
+        } else if (t.isDoctype()) {
+            tb.error(this);
+            return false;
+        } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;html&quot;)) {
+            return InBody.process(t, tb); // does not transition
+        } else if (t.isStartTag() &amp;&amp; t.asStartTag().normalName().equals(&quot;head&quot;)) {
+            Element head = tb.insertElementFor(t.asStartTag());
+            tb.setHeadElement(head);
+            tb.transition(InHead);
+        } else if (t.isEndTag() &amp;&amp; (inSorted(t.asEndTag().normalName(), BeforeHtmlToHead))) {
+            tb.processStartTag(&quot;head&quot;);
+            return tb.process(t);
+        } else if (t.isEndTag()) {
+            tb.error(this);
+            return false;
+        } else {
+            tb.processStartTag(&quot;head&quot;);
+            return tb.process(t);
+        }
+        return true;
+    }
+
+    private boolean processInHead(Token t, HtmlTreeBuilder tb) {
+        if (isWhitespace(t)) {
+            tb.insertCharacterNode(t.asCharacter()); // out of spec - include whitespace
+        }
+        final String name;
+        switch (t.type) {
+            case Comment:
+                tb.insertCommentNode(t.asComment());
+                break;
+            case Doctype:
+                tb.error(this);
+                return false;
+            case StartTag:
+                Token.StartTag start = t.asStartTag();
+                name = start.normalName();
+                if (name.equals(&quot;html&quot;)) {
+                    return InBody.process(t, tb);
+                } else if (inSorted(name, InHeadEmpty)) {
+                    Element el = tb.insertEmptyElementFor(start);
+                    // jsoup special: update base the first time it is seen
+                    if (name.equals(&quot;base&quot;) &amp;&amp; el.hasAttr(&quot;href&quot;))
+                        tb.maybeSetBaseUri(el);
+                } else if (name.equals(&quot;meta&quot;)) {
+                    tb.insertEmptyElementFor(start);
+                } else if (name.equals(&quot;title&quot;)) {
+                    HandleTextState(start, tb, tb.tagFor(start).textState());
+                } else if (inSorted(name, InHeadRaw)) {
+                    HandleTextState(start, tb, tb.tagFor(start).textState());
+                } else if (name.equals(&quot;noscript&quot;)) {
+                    tb.startNoscript(start);
+                } else if (name.equals(&quot;script&quot;)) {
+                    // skips some script rules as won&#x27;t execute them
+                    HandleTextState(start, tb, TokeniserState.ScriptData);
+                } else if (name.equals(&quot;head&quot;)) {
+                    tb.error(this);
+                    return false;
+                } else if (name.equals(&quot;template&quot;)) {
+                    tb.insertElementFor(start);
+                    tb.insertMarkerToFormattingElements();
+                    tb.framesetOk(false);
+                    tb.transition(In</pre>
+</html>

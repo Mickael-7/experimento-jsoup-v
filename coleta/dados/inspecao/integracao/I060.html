@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I060</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I059.html>&larr; I059</a></nav>
+<h1>Conferência da integração: I060</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|TokenQueue.consumeCssEscapeSequenceInto@467|generico|r4</code><br><b>Método-alvo:</b> <code>TokenQueue.consumeCssEscapeSequenceInto(StringBuilder)</code><br><b>Decisão do script:</b> insegura / testes</p>
+<p class=aviso><b>Pergunta:</b> A integração está correta? Isto é, o método-alvo e os métodos novos na classe integrada reproduzem fielmente o código da resposta, sem perdas, duplicações ou trechos inseridos no lugar errado.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>4653</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>338 / 2048</td></tr><tr><td>Tokens do método original</td><td>281</td></tr></table>
+<h2>Detalhe da classificação</h2>
+<pre>{
+ &quot;resumo&quot;: [
+  &quot;2631&quot;,
+  &quot;46&quot;,
+  &quot;4&quot;,
+  &quot;0&quot;
+ ],
+ &quot;testes_falhos&quot;: [
+  &quot;ElementTest.cssEscapedAmp&quot;,
+  &quot;ElementTest.cssSelectorEscaped&quot;,
+  &quot;ElementTest.cssSelectorEscapedClass&quot;,
+  &quot;ElementTest.cssSelectorUnbalanced&quot;,
+  &quot;ElementTest.cssSelectorWithAsterisk&quot;,
+  &quot;ElementTest.cssSelectorWithBracket&quot;,
+  &quot;ElementTest.cssSelectorWithPipe&quot;,
+  &quot;SelectorTest.byEscapedId&quot;,
+  &quot;SelectorTest.hexDigitUnescape&quot;,
+  &quot;TokenQueueTest.consumeEscapedId&quot;,
+  &quot;TokenQueueTest.validIdentifierEscapeAcrossBufferBoundary&quot;,
+  &quot;WebDomQueryTest.attributesUseHostDefaultsAndLiteralOperands&quot;,
+  &quot;WebDomQueryTest.decodedQuotesAreNotStrippedAgain&quot;,
+  &quot;WebDomQueryTest.escapedAttributeNamesAndQuotedValuesRoundTrip&quot;,
+  &quot;WebDomQueryTest.extendedValuesWorkWithEachAttributeOperator&quot;,
+  &quot;WebDomQueryTest.literalOperandsSupportUnquotedValues&quot;,
+  &quot;WebDomQueryTest.publicAttributeEvaluatorsSerializeCssOperands&quot;,
+  &quot;WebDomQueryTest.selectClassWithSpace&quot;,
+  &quot;WebDomQueryTest.unquotedValuesUseOnlyTheFinalSeparateTokenAsAFlag&quot;,
+  &quot;org.jsoup.nodes.ElementTest.cssEscapedAmp&quot;,
+  &quot;org.jsoup.nodes.ElementTest.cssSelectorEscaped&quot;,
+  &quot;org.jsoup.nodes.ElementTest.cssSelectorEscapedClass&quot;,
+  &quot;org.jsoup.nodes.ElementTest.cssSelectorUnbalanced&quot;,
+  &quot;org.jsoup.nodes.ElementTest.cssSelectorWithAsterisk&quot;,
+  &quot;org.jsoup.nodes.ElementTest.cssSelectorWithBracket&quot;,
+  &quot;org.jsoup.nodes.ElementTest.cssSelectorWithPipe&quot;,
+  &quot;org.jsoup.parser.TokenQueueTest.consumeEscapedId&quot;,
+  &quot;org.jsoup.parser.TokenQueueTest.validIdentifierEscapeAcrossBufferBoundary&quot;,
+  &quot;org.jsoup.select.SelectorTest.byEscapedClass&quot;,
+  &quot;org.jsoup.select.SelectorTest.byEscapedId&quot;,
+  &quot;org.jsoup.select.SelectorTest.hexDigitUnescape&quot;,
+  &quot;org.jsoup.select.SelectorTest.parsedAttributeValuesRoundTrip&quot;,
+  &quot;org.jsoup.select.SelectorTest.qualifiedAttributeNamesUseTheSameLiteralAndRegexParsing&quot;,
+  &quot;org.jsoup.select.WebDomQueryTest.attributesUseHostDefaultsAndLiteralOperands&quot;,
+  &quot;org.jsoup.select.WebDomQueryTest.decodedQuotesAreNotStrippedAgain&quot;,
+  &quot;org.jsoup.select.WebDomQueryTest.escapedAttributeNamesAndQuotedValuesRoundTrip&quot;,
+  &quot;org.jsoup.select.WebDomQueryTest.extendedValuesWorkWithEachAttributeOperator&quot;,
+  &quot;org.jsoup.select.WebDomQueryTest.literalOperandsSupportUnquotedValues&quot;,
+  &quot;org.jsoup.select.WebDomQueryTest.publicAttributeEvaluatorsSerializeCssOperands&quot;,
+  &quot;org.jsoup.select.WebDomQueryTest.selectClassWithSpace&quot;,
+  &quot;org.jsoup.select.WebDomQueryTest.unquotedValuesUseOnlyTheFinalSeparateTokenAsAFlag&quot;
+ ]
+}</pre>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	integrado
+alvo	TokenQueue#consumeCssEscapeSequenceInto(StringBuilder)
+forma_resposta	membros
+candidatos	1
+metodos_novos	2
+membros_existentes_ignorados	0
+novo	consumeCssHexEscapeSequence()
+novo	parseHexCodePoint(String)
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>private void consumeCssEscapeSequenceInto(StringBuilder out) {
+    if (isEmpty()) {
+        appendEscaped(out, Replacement);
+        return;
+    }
+
+    char firstEscaped = consume();
+    if (!StringUtil.isHexDigit(firstEscaped)) {
+        appendEscaped(out, firstEscaped);
+    } else {
+        reader.unconsume(); // put back the first hex digit
+        String hexString = consumeCssHexEscapeSequence();
+        int codePoint = parseHexCodePoint(hexString);
+        if (isValidCodePoint(codePoint)) {
+            out.appendCodePoint(codePoint);
+        } else {
+            appendEscaped(out, Replacement);
+        }
+
+        if (!isEmpty()) {
+            char c = current();
+            if (c == &#x27;\r&#x27;) {
+                // Since there&#x27;s currently no input preprocessing, check for CRLF here.
+                // https://www.w3.org/TR/css-syntax-3/#input-preprocessing
+                advance();
+                if (!isEmpty() &amp;&amp; current() == &#x27;\n&#x27;) advance();
+            } else if (c == &#x27; &#x27; || c == &#x27;\t&#x27; || isNewline(c)) {
+                advance();
+            }
+        }
+    }
+}
+
+private String consumeCssHexEscapeSequence() {
+    StringBuilder out = StringUtil.borrowBuilder();
+    while (!isEmpty() &amp;&amp; StringUtil.isHexDigit(current())) {
+        out.append(consume());
+    }
+    return StringUtil.releaseBuilder(out);
+}
+
+private int parseHexCodePoint(String hexString) {
+    try {
+        return Integer.parseInt(hexString, 16);
+    } catch (NumberFormatException e) {
+        throw new IllegalArgumentException(&quot;Invalid escape sequence: &quot; + hexString, e);
+    }
+}</pre>
+<h2>Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+
+    <table class="diff" id="difflib_chg_to19__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to19__0"></td><td class="diff_header" id="from19_465">465</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to19_465">465</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_466">466</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_466">466</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_467">467</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;consumeCssEscapeSequenceInto(StringBuilder&nbsp;out)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to19_467">467</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;consumeCssEscapeSequenceInto(StringBuilder&nbsp;out)&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to19__1">n</a></td><td class="diff_header" id="from19_468">468</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isEmpty())&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to19__1">n</a></td><td class="diff_header" id="to19_468">468</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isEmpty())&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_469">469</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.append(Replacement);</span></td><td class="diff_next"></td><td class="diff_header" id="to19_469">469</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;appendEscaped(out,&nbsp;Replacement);</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to19__1"></td><td class="diff_header" id="from19_470">470</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;</td><td class="diff_next"></td><td class="diff_header" id="to19_470">470</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_471">471</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to19_471">471</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_472">472</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_472">472</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to19__2">n</a></td><td class="diff_header" id="from19_473">473</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;firstEscaped&nbsp;=&nbsp;consume();</td><td class="diff_next"><a href="#difflib_chg_to19__2">n</a></td><td class="diff_header" id="to19_473">473</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;firstEscaped&nbsp;=&nbsp;consume();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_474">474</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!StringUtil.isHexDigit(firstEscaped))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to19_474">474</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!StringUtil.isHexDigit(firstEscaped))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_475">475</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.append(firstEscaped);</span></td><td class="diff_next"></td><td class="diff_header" id="to19_475">475</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;appendEscaped(out,&nbsp;firstEscaped);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_476">476</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_477">477</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reader.unconsume();&nbsp;//&nbsp;put&nbsp;back&nbsp;the&nbsp;first&nbsp;hex&nbsp;digit</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_478">478</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;hexString&nbsp;=&nbsp;consumeCssHexEscapeSequence();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_479">479</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;codePoint&nbsp;=&nbsp;parseHexCodePoint(hexString);</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to19__2"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_480">480</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isValidCodePoint(codePoint))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_481">481</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.appendCodePoint(codePoint);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_476">476</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to19_482">482</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to19__3">n</a></td><td class="diff_header" id="from19_477">477</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reader.unconsume();&nbsp;//&nbsp;put&nbsp;back&nbsp;the&nbsp;first&nbsp;hex&nbsp;digit</span></td><td class="diff_next"><a href="#difflib_chg_to19__3">n</a></td><td class="diff_header" id="to19_483">483</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;appendEscaped(out,&nbsp;Replacement);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_478">478</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;hexString&nbsp;=&nbsp;reader.consumeMatching(StringUtil::isHexDigit,&nbsp;6);&nbsp;//&nbsp;consume&nbsp;up</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">&nbsp;to&nbsp;6&nbsp;hex&nbsp;digits</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_479">479</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;codePoint;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_480">480</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_481">481</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;codePoint&nbsp;=&nbsp;Integer.parseInt(hexString,&nbsp;16);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_482">482</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;catch&nbsp;(NumberFormatException&nbsp;e)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_483">483</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;new&nbsp;IllegalArgumentException("Invalid&nbsp;escape&nbsp;sequence:&nbsp;"&nbsp;+&nbsp;hexString,&nbsp;e);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_484">484</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to19_484">484</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_485">485</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isValidCodePoint(codePoint))&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_486">486</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.appendCodePoint(codePoint);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_487">487</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to19__3"></td><td class="diff_header" id="from19_488">488</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.append(Replacement);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_489">489</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_490">490</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_485">485</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to19__4">n</a></td><td class="diff_header" id="from19_491">491</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isEmpty())&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to19__4">n</a></td><td class="diff_header" id="to19_486">486</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isEmpty())&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_492">492</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;c&nbsp;=&nbsp;current();</td><td class="diff_next"></td><td class="diff_header" id="to19_487">487</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;c&nbsp;=&nbsp;current();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_493">493</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(c&nbsp;==&nbsp;'\r')&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to19_488">488</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(c&nbsp;==&nbsp;'\r')&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_494">494</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Since&nbsp;there's&nbsp;currently&nbsp;no&nbsp;input&nbsp;preprocessing,&nbsp;check&nbsp;for&nbsp;CRLF&nbsp;here.</td><td class="diff_next"></td><td class="diff_header" id="to19_489">489</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;Since&nbsp;there's&nbsp;currently&nbsp;no&nbsp;input&nbsp;preprocessing,&nbsp;check&nbsp;for&nbsp;CRLF&nbsp;here.</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_495">495</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;https://www.w3.org/TR/css-syntax-3/#input-preprocessing</td><td class="diff_next"></td><td class="diff_header" id="to19_490">490</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;https://www.w3.org/TR/css-syntax-3/#input-preprocessing</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_496">496</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;advance();</td><td class="diff_next"></td><td class="diff_header" id="to19_491">491</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;advance();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_497">497</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isEmpty()&nbsp;&amp;&amp;&nbsp;current()&nbsp;==&nbsp;'\n')&nbsp;advance();</td><td class="diff_next"></td><td class="diff_header" id="to19_492">492</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(!isEmpty()&nbsp;&amp;&amp;&nbsp;current()&nbsp;==&nbsp;'\n')&nbsp;advance();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_498">498</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;'&nbsp;'&nbsp;||&nbsp;c&nbsp;==&nbsp;'\t'&nbsp;||&nbsp;isNewline(c))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to19_493">493</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;if&nbsp;(c&nbsp;==&nbsp;'&nbsp;'&nbsp;||&nbsp;c&nbsp;==&nbsp;'\t'&nbsp;||&nbsp;isNewline(c))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_499">499</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;advance();</td><td class="diff_next"></td><td class="diff_header" id="to19_494">494</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;advance();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_500">500</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to19_495">495</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to19__4"></td><td class="diff_header" id="from19_501">501</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to19_496">496</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_502">502</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_503">503</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to19_497">497</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to19__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to19__top">t</a></td><td class="diff_header" id="to19_498">498</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_499">499</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_500">500</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;String&nbsp;consumeCssHexEscapeSequence()&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_501">501</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;StringBuilder&nbsp;out&nbsp;=&nbsp;StringUtil.borrowBuilder();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_502">502</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;while&nbsp;(!isEmpty()&nbsp;&amp;&amp;&nbsp;StringUtil.isHexDigit(current()))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_503">503</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;out.append(consume());</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_504">504</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_505">505</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;StringUtil.releaseBuilder(out);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_506">506</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_507">507</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_508">508</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;int&nbsp;parseHexCodePoint(String&nbsp;hexString)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_509">509</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;try&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_510">510</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;Integer.parseInt(hexString,&nbsp;16);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_511">511</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;catch&nbsp;(NumberFormatException&nbsp;e)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_512">512</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw&nbsp;new&nbsp;IllegalArgumentException("Invalid&nbsp;escape&nbsp;sequence:&nbsp;"&nbsp;+&nbsp;hexString,&nbsp;e);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_513">513</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_514">514</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_504">504</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_515">515</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_505">505</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;statics&nbsp;below&nbsp;specifically&nbsp;for&nbsp;CSS&nbsp;identifiers:</td><td class="diff_next"></td><td class="diff_header" id="to19_516">516</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;statics&nbsp;below&nbsp;specifically&nbsp;for&nbsp;CSS&nbsp;identifiers:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from19_506">506</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to19_517">517</td><td nowrap="nowrap"></td></tr>
+        </tbody>
+    </table>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+private void consumeCssEscapeSequenceInto(StringBuilder out) {
+    if (isEmpty()) {
+        appendEscaped(out, Replacement);
+        return;
+    }
+
+    char firstEscaped = consume();
+    if (!StringUtil.isHexDigit(firstEscaped)) {
+        appendEscaped(out, firstEscaped);
+    } else {
+        reader.unconsume(); // put back the first hex digit
+        String hexString = consumeCssHexEscapeSequence();
+        int codePoint = parseHexCodePoint(hexString);
+        if (isValidCodePoint(codePoint)) {
+            out.appendCodePoint(codePoint);
+        } else {
+            appendEscaped(out, Replacement);
+        }
+
+        if (!isEmpty()) {
+            char c = current();
+            if (c == &#x27;\r&#x27;) {
+                // Since there&#x27;s currently no input preprocessing, check for CRLF here.
+                // https://www.w3.org/TR/css-syntax-3/#input-preprocessing
+                advance();
+                if (!isEmpty() &amp;&amp; current() == &#x27;\n&#x27;) advance();
+            } else if (c == &#x27; &#x27; || c == &#x27;\t&#x27; || isNewline(c)) {
+                advance();
+            }
+        }
+    }
+}
+
+private String consumeCssHexEscapeSequence() {
+    StringBuilder out = StringUtil.borrowBuilder();
+    while (!isEmpty() &amp;&amp; StringUtil.isHexDigit(current())) {
+        out.append(consume());
+    }
+    return StringUtil.releaseBuilder(out);
+}
+
+private int parseHexCodePoint(String hexString) {
+    try {
+        return Integer.parseInt(hexString, 16);
+    } catch (NumberFormatException e) {
+        throw new IllegalArgumentException(&quot;Invalid escape sequence: &quot; + hexString, e);
+    }
+}
+```</pre>
+</html>

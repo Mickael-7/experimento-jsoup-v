@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S081: classe integrada completa (org/jsoup/select/LegacyQueryParser.java)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S081: classe integrada completa (org/jsoup/select/LegacyQueryParser.java)</h1><pre>  1  package org.jsoup.select;
+  2  
+  3  import org.jsoup.helper.Regex;
+  4  import org.jsoup.helper.Validate;
+  5  import org.jsoup.internal.CssMatching.AttributeOperator;
+  6  import org.jsoup.internal.CssMatching.CaseSensitivity;
+  7  import org.jsoup.internal.LegacyMatching;
+  8  import org.jsoup.parser.TokenQueue;
+  9  import org.jspecify.annotations.Nullable;
+ 10  
+ 11  import static org.jsoup.internal.Normalizer.asciiLowerCase;
+ 12  import static org.jsoup.internal.StringUtil.trimAsciiWhitespace;
+ 13  
+ 14  /**
+ 15   Parses attribute selectors in legacy query mode.
+ 16   Scheduled for removal with legacy mode in 1.26.1.
+ 17   */
+ 18  final class LegacyQueryParser {
+ 19      private static final String[] AttributeOperators;
+ 20      static {
+ 21          AttributeOperator[] operators = AttributeOperator.values();
+ 22          AttributeOperators = new String[operators.length];
+ 23          for (int i = 0; i &lt; operators.length; i++) AttributeOperators[i] = operators[i].symbol;
+ 24      }
+ 25  
+ 26      private LegacyQueryParser() {}
+ 27  
+ 28      /** Parses legacy attribute selectors, also accepting CSS case flags and {@code |=}. */
+ 29      static Evaluator attribute(TokenQueue tq, String query) {
+ 30          Evaluator css = tryCssAttribute(tq, query);
+ 31          if (css != null) return css;
+ 32          try (TokenQueue cq = new TokenQueue(tq.chompBalanced(&#x27;[&#x27;, &#x27;]&#x27;))) {
+ 33              return rawAttribute(cq, query);
+ 34          }
+ 35      }
+ 36  
+ 37      /** Tries CSS case flags or {@code |=}, leaving the query untouched if legacy parsing is needed. */
+ 38      private static @Nullable Evaluator tryCssAttribute(TokenQueue tq, String query) {
+ 39      String attribute;
+ 40      try {
+ 41          attribute = QueryParser.peekCssAttribute(query, tq.pos(), false);
+ 42      } catch (Selector.SelectorParseException e) {
+ 43          return null; // raw regexes may contain delimiters that aren&#x27;t balanced CSS
+ 44      }
+ 45  
+ 46      if (attribute == null) {
+ 47          return null;
+ 48      }
+ 49  
+ 50      try (TokenQueue probe = new TokenQueue(attribute)) {
+ 51          probe.consumeToAny(AttributeOperators);
+ 52          boolean dashPrefix = probe.matches(&quot;|=&quot;);
+ 53          if (probe.matches(&quot;~=&quot;) || !(dashPrefix || LegacyMatching.hasAttributeFlag(attribute))) {
+ 54              return null;
+ 55          }
+ 56  
+ 57          try (TokenQueue css = new TokenQueue(attribute)) {
+ 58              Evaluator eval = QueryParser.cssAttribute(css, false);
+ 59              if (dashPrefix || eval instanceof Evaluator.AttributeKeyPair &amp;&amp;
+ 60                  ((Evaluator.AttributeKeyPair) eval).flag != CaseSensitivity.Default) {
+ 61                  QueryParser.consumeAttribute(tq, attribute);
+ 62                  return eval;
+ 63              }
+ 64              // [attr= i] has no flag; preserve the leading space in its legacy value
+ 65          } catch (IllegalArgumentException e) {
+ 66              if (dashPrefix) {
+ 67                  throw e;
+ 68              }
+ 69              // a trailing i or s may be part of an unquoted legacy value
+ 70          }
+ 71      }
+ 72      return null;
+ 73  }
+ 74  
+ 75      /** Parses legacy attribute names and values without decoding CSS escapes. */
+ 76      private static Evaluator rawAttribute(TokenQueue cq, String query) {
+ 77          String key = cq.consumeToAny(AttributeOperators); // eq, not, start, end, contain, match, (no val)
+ 78          key = trimAsciiWhitespace(key);
+ 79          Validate.notEmpty(key);
+ 80          Validate.isFalse(asciiLowerCase(key).equals(&quot;abs:&quot;), &quot;Absolute attribute key must have a name&quot;);
+ 81          cq.consumeWhitespace();
+ 82          final Evaluator eval;
+ 83  
+ 84          if (cq.isEmpty()) {
+ 85              if (key.startsWith(&quot;^&quot;))
+ 86                  eval = new Evaluator.AttributeStarting(key.substring(1));
+ 87              else if (key.equals(&quot;*&quot;)) // any attribute
+ 88                  eval = new Evaluator.AttributeStarting(&quot;&quot;);
+ 89              else
+ 90                  eval = new Evaluator.Attribute(key);
+ 91          } else {
+ 92              if (cq.matchChomp(&#x27;=&#x27;))
+ 93                  eval = new Evaluator.AttributeWithValue(key, cq.remainder());
+ 94              else if (cq.matchChomp(&quot;!=&quot;))
+ 95                  eval = new Evaluator.AttributeWithValueNot(key, cq.remainder());
+ 96              else if (cq.matchChomp(&quot;^=&quot;))
+ 97                  eval = new Evaluator.AttributeWithValueStarting(key, cq.remainder());
+ 98              else if (cq.matchChomp(&quot;$=&quot;))
+ 99                  eval = new Evaluator.AttributeWithValueEnding(key, cq.remainder());
+100              else if (cq.matchChomp(&quot;*=&quot;))
+101                  eval = new Evaluator.AttributeWithValueContaining(key, cq.remainder());
+102              else if (cq.matchChomp(&quot;~=&quot;))
+103                  eval = new Evaluator.AttributeWithValueMatching(key, Regex.compile(cq.remainder()));
+104              else
+105                  throw new Selector.SelectorParseException(
+106                      &quot;Could not parse attribute query &#x27;%s&#x27;: unexpected token at &#x27;%s&#x27;&quot;, query, cq.remainder());
+107          }
+108          return eval;
+109      }
+110  }
+111  </pre></html>

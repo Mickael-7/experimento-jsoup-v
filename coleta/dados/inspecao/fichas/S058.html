@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S058</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S057.html>&larr; S057</a><a href=S059.html>S059 &rarr;</a></nav>
+<h1>Ficha S058</h1>
+<p><b>Método-alvo:</b> <code>HtmlTreeBuilder.readToken()</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/parser/HtmlTreeBuilder.java</code>, linhas 154 a 173 na linha de base (commit b85c4ab2)<br><a href=classes/S058_integrada.html>Classe integrada completa</a> · <a href=classes/S058_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    @Override
+    Token readToken() {
+        // the spec processes Data characters individually; return leading whitespace first
+        // so that the current insertion mode handles it, before following text takes another route
+        if (noscriptState == null &amp;&amp; useCurrentOrForeignInsert(tokeniser.charPending)) {
+            switch (state) {
+                case Initial:
+                case BeforeHtml:
+                case BeforeHead:
+                case InHead:
+                case AfterHead:
+                case InColumnGroup:
+                case AfterBody:
+                case AfterAfterBody:
+                case AfterAfterFrameset:
+                    return tokeniser.readWhitespace();
+            }
+        }
+        return tokeniser.read();
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    @Override
+Token readToken() {
+    if (noscriptState == null &amp;&amp; useCurrentOrForeignInsert(tokeniser.charPending)) {
+        switch (state) {
+            case Initial:
+            case BeforeHtml:
+            case BeforeHead:
+            case InHead:
+            case AfterHead:
+            case InColumnGroup:
+            case AfterBody:
+            case AfterAfterBody:
+            case AfterAfterFrameset:
+                return tokeniser.readWhitespace();
+        }
+    }
+    return tokeniser.read();
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to56__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to56__0"></td><td class="diff_header" id="from56_152">152</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Reads&nbsp;a&nbsp;token,&nbsp;separating&nbsp;leading&nbsp;whitespace&nbsp;in&nbsp;insertion&nbsp;modes&nbsp;that&nbsp;handle&nbsp;it&nbsp;separately.</td><td class="diff_next"></td><td class="diff_header" id="to56_152">152</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Reads&nbsp;a&nbsp;token,&nbsp;separating&nbsp;leading&nbsp;whitespace&nbsp;in&nbsp;insertion&nbsp;modes&nbsp;that&nbsp;handle&nbsp;it&nbsp;separately.</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_153">153</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to56_153">153</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_154">154</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td><td class="diff_next"></td><td class="diff_header" id="to56_154">154</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to56__top">t</a></td><td class="diff_header" id="from56_155">155</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>Token&nbsp;readToken()&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to56__top">t</a></td><td class="diff_header" id="to56_155">155</td><td nowrap="nowrap">Token&nbsp;readToken()&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_156">156</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;the&nbsp;spec&nbsp;processes&nbsp;Data&nbsp;characters&nbsp;individually;&nbsp;return&nbsp;leading&nbsp;whitespace&nbsp;first</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_157">157</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;so&nbsp;that&nbsp;the&nbsp;current&nbsp;insertion&nbsp;mode&nbsp;handles&nbsp;it,&nbsp;before&nbsp;following&nbsp;text&nbsp;takes&nbsp;another&nbsp;r</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">oute</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_158">158</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(noscriptState&nbsp;==&nbsp;null&nbsp;&amp;&amp;&nbsp;useCurrentOrForeignInsert(tokeniser.charPending))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to56_156">156</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(noscriptState&nbsp;==&nbsp;null&nbsp;&amp;&amp;&nbsp;useCurrentOrForeignInsert(tokeniser.charPending))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_159">159</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch&nbsp;(state)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to56_157">157</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;switch&nbsp;(state)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_160">160</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Initial:</td><td class="diff_next"></td><td class="diff_header" id="to56_158">158</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;Initial:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_161">161</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;BeforeHtml:</td><td class="diff_next"></td><td class="diff_header" id="to56_159">159</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;BeforeHtml:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_162">162</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;BeforeHead:</td><td class="diff_next"></td><td class="diff_header" id="to56_160">160</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;BeforeHead:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_163">163</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;InHead:</td><td class="diff_next"></td><td class="diff_header" id="to56_161">161</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;InHead:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_164">164</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;AfterHead:</td><td class="diff_next"></td><td class="diff_header" id="to56_162">162</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;AfterHead:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_165">165</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;InColumnGroup:</td><td class="diff_next"></td><td class="diff_header" id="to56_163">163</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;InColumnGroup:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_166">166</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;AfterBody:</td><td class="diff_next"></td><td class="diff_header" id="to56_164">164</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;AfterBody:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_167">167</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;AfterAfterBody:</td><td class="diff_next"></td><td class="diff_header" id="to56_165">165</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;AfterAfterBody:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_168">168</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;AfterAfterFrameset:</td><td class="diff_next"></td><td class="diff_header" id="to56_166">166</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;case&nbsp;AfterAfterFrameset:</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_169">169</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;tokeniser.readWhitespace();</td><td class="diff_next"></td><td class="diff_header" id="to56_167">167</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;tokeniser.readWhitespace();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_170">170</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to56_168">168</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_171">171</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to56_169">169</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_172">172</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;tokeniser.read();</td><td class="diff_next"></td><td class="diff_header" id="to56_170">170</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;tokeniser.read();</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_173">173</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to56_171">171</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_174">174</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to56_172">172</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_175">175</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td><td class="diff_next"></td><td class="diff_header" id="to56_173">173</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from56_176">176</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;protected&nbsp;boolean&nbsp;process(Token&nbsp;token)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to56_174">174</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;protected&nbsp;boolean&nbsp;process(Token&nbsp;token)&nbsp;{</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>12</td><td>12</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>4</td><td>4</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>14</td><td>14</td><td>+0</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>351</td><td>351</td><td>+0</td></tr>
+<tr><td>Complexidade cognitiva</td><td>308</td><td>308</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>749</td><td>749</td><td>+0</td></tr>
+<tr><td>Número de métodos</td><td>119</td><td>119</td><td>+0</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>10</td><td>10</td><td>+0</td></tr>
+</table>
+<p>Métodos criados: 0</p>
+</html>

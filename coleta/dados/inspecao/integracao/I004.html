@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I004</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I003.html>&larr; I003</a><a href=I005.html>I005 &rarr;</a></nav>
+<h1>Conferência da integração: I004</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|TokeniserState.DoctypeName.read@1252|generico|r3</code><br><b>Método-alvo:</b> <code>TokeniserState.DoctypeName.read(Tokeniser,CharacterReader)</code><br><b>Decisão do script:</b> insegura / integracao (erro_sintaxe)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>12555</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>1220 / 2048</td></tr><tr><td>Tokens do método original</td><td>192</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	falha	erro_sintaxe
+alvo	TokeniserState.DoctypeName#read(Tokeniser,CharacterReader)
+erro_sintaxe	[(line 1,col 20) Parse error. Found &quot;package&quot;, expected one of  &quot;;&quot; &quot;&lt;&quot; &quot;@&quot; &quot;abstract&quot; &quot;boolean&quot; &quot;byte&quot; &quot;char&quot; &quot;class&quot; &quot;default&quot; &quot;double&quot; &quot;enum&quot; &quot;exports&quot; &quot;final&quot; &quot;float&quot; &quot;int&quot; &quot;interface&quot; &quot;long&quot; &quot;module&quot; &quot;native&quot; &quot;non-sealed&quot; &quot;open&quot; &quot;opens&quot; &quot;permits&quot; &quot;private&quot; &quot;protected&quot; &quot;provides&quot; &quot;public&quot; &quot;record&quot; &quot;requires&quot; &quot;sealed&quot; &quot;short&quot; &quot;static&quot; &quot;strictfp&quot; &quot;synchronized&quot; &quot;to&quot; &quot;transient&quot; &quot;transitive&quot; &quot;uses&quot; &quot;void&quot; &quot;volatile&quot; &quot;when&quot; &quot;with&quot; &quot;yield&quot; &quot;{&quot; &quot;}&quot; &lt;IDENTIFIER&gt; Problem stacktrace :    com.github.javaparser.GeneratedJavaParser.generateParseException(GeneratedJavaParser.java:14486)   com.github.javaparser.GeneratedJavaParser.jj_consume_token(GeneratedJavaParser.java:14331)   com.github.javaparser.GeneratedJavaParser.ClassOrInterfaceBody(GeneratedJavaParser.java:1300)   com.github.javaparser.GeneratedJavaParser.ClassOrInterfaceDeclaration(GeneratedJavaParser.java:538)   com.github.javaparser.GeneratedJavaParser.CompilationUnit(GeneratedJavaParser.java:156)   com.github.javaparser.JavaParser.parse(JavaParser.java:125)   com.github.javaparser.JavaParser.parse(JavaParser.java:297)   refatool.Main.analisarResposta(Main.java:136)   refatool.Main.integrar0(Main.java:167)   refatool.Main.integrar(Main.java:143)   refatool.Main.main(Main.java:46)]
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>package org.jsoup.parser;
+
+import org.jsoup.internal.Normalizer;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.DocumentType;
+
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;
+
+/**
+ * States and transition activations for the Tokeniser.
+ */
+enum TokeniserState {
+    // ... (mantido o resto da enum)
+
+    // Novos métodos
+
+    private static void readCharRef(Tokeniser t, TokeniserState advance) {
+        int[] c = t.consumeCharacterReference(null, false, false);
+        if (c == null)
+            t.emit(&#x27;&amp;&#x27;);
+        else
+            t.emit(c);
+        t.transition(advance);
+    }
+
+    private static void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {
+        switch (r.current()) {
+            case &#x27;&lt;&#x27;:
+                t.advanceTransition(advance);
+                break;
+            case nullChar:
+                t.error(current);
+                r.advance();
+                t.emit(replacementChar);
+                break;
+            case eof:
+                t.emit(new Token.EOF());
+                break;
+            default:
+                String data = r.consumeRawData();
+                t.emit(data);
+                break;
+        }
+    }
+
+    private static void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {
+        if (r.matchesAsciiAlpha()) {
+            t.createTagPending(false);
+            t.transition(endTagNameState);
+        } else {
+            t.emit(&quot;&lt;/&quot;);
+            t.transition(textState);
+        }
+    }
+
+    private static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {
+        if (r.matchesAsciiAlpha()) {
+            String name = r.consumeLetterSequence();
+            t.tagPending.appendTagName(name);
+            return;
+        }
+
+        if (!r.isEmpty()) {
+            char c = r.current();
+            if (isCustomEndTagNameChar(c) &amp;&amp; t.isAppropriateEndTagPrefix(c)) {
+                r.advance();
+                t.tagPending.appendTagName(c);
+                return;
+            }
+        }
+
+        if (t.isAppropriateEndTagToken() &amp;&amp; !r.isEmpty()) {
+            switch (r.current()) {
+                case &#x27;\t&#x27;:
+                case &#x27;\n&#x27;:
+                case &#x27;\r&#x27;:
+                case &#x27;\f&#x27;:
+                case &#x27; &#x27;:
+                    r.advance();
+                    t.transition(BeforeAttributeName);
+                    return;
+                case &#x27;/&#x27;:
+                    r.advance();
+                    t.transition(SelfClosingStartTag);
+                    return;
+                case &#x27;&gt;&#x27;:
+                    r.advance();
+                    t.emitTagPending();
+                    t.transition(Data);
+                    return;
+            }
+        }
+
+        t.emit(&quot;&lt;/&quot;);
+        t.emit(t.tagPending.name());
+        t.transition(elseTransition); // reconsume the current character in the text state
+    }
+
+    private static boolean isCustomEndTagNameChar(char c) {
+        return c != &#x27;&lt;&#x27; &amp;&amp; c != &#x27;/&#x27; &amp;&amp; c != &#x27;&gt;&#x27; &amp;&amp; !StringUtil.isWhitespace(c);
+    }
+
+    private static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {
+        final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;
+        byte context = None;
+        TokenData subset = t.doctypePending.internalSubset;
+
+        while (true) {
+            char c = r.consume();
+            switch (c) {
+                case &#x27;\&#x27;&#x27;:
+                    subset.append(c);
+                    if (context == None) context = SingleQuote;
+                    else if (context == SingleQuote) context = None;
+                    break;
+                case &#x27;&quot;&#x27;:
+                    subset.append(c);
+                    if (context == None) context = DoubleQuote;
+                    else if (context == DoubleQuote) context = None;
+                    break;
+                case &#x27;&lt;&#x27;:
+                    subset.append(c);
+                    if (context == None) {
+                        if (r.matchConsume(&quot;!--&quot;)) {
+                            subset.append(&quot;!--&quot;);
+                            context = Comment;
+                        } else if (r.matchConsume(&quot;?&quot;)) {
+                            subset.append(&#x27;?&#x27;);
+                            context = ProcessingInstruction;
+                        }
+                    }
+                    break;
+                case &#x27;-&#x27;:
+                    subset.append(c);
+                    if (context == Comment &amp;&amp; r.matchConsume(&quot;-&gt;&quot;)) {
+                        subset.append(&quot;-&gt;&quot;);
+                        context = None;
+                    }
+                    break;
+                case &#x27;?&#x27;:
+                    subset.append(c);
+                    if (context == ProcessingInstruction &amp;&amp; r.matches(&#x27;&gt;&#x27;)) {
+                        r.advance();
+                        subset.append(&#x27;&gt;&#x27;);
+                        context = None;
+                    }
+                    break;
+                case &#x27;]&#x27;:
+                    if (context == None) {
+                        String ws = r.consumeMatching(StringUtil::isWhitespace);
+                        if (r.matches(&#x27;&gt;&#x27;)) {
+                            r.advance();
+                            t.emitDoctypePending();
+                            t.transition(Data);
+                            return;
+                        }
+                        subset.append(c);
+                        subset.append(ws);
+                        break;
+                    }
+                    subset.append(c);
+                    break;
+                case nullChar:
+                    t.error(current);
+                    subset.append(replacementChar);
+                    break;
+                case eof:
+                    t.eofError(current);
+                    t.emitDoctypePending();
+                    t.transition(Data);
+                    return;
+                default:
+                    subset.append(c);
+                    break;
+            }
+        }
+    }
+
+    // Método refatorado
+    void read(Tokeniser t, CharacterReader r) {
+        // ... (mantido o resto do método)
+    }
+}</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+package org.jsoup.parser;
+
+import org.jsoup.internal.Normalizer;
+import org.jsoup.internal.StringUtil;
+import org.jsoup.nodes.DocumentType;
+
+import static org.jsoup.internal.Normalizer.equalsIgnoreAsciiCase;
+import static org.jsoup.nodes.Document.OutputSettings.Syntax.xml;
+
+/**
+ * States and transition activations for the Tokeniser.
+ */
+enum TokeniserState {
+    // ... (mantido o resto da enum)
+
+    // Novos métodos
+
+    private static void readCharRef(Tokeniser t, TokeniserState advance) {
+        int[] c = t.consumeCharacterReference(null, false, false);
+        if (c == null)
+            t.emit(&#x27;&amp;&#x27;);
+        else
+            t.emit(c);
+        t.transition(advance);
+    }
+
+    private static void readRawData(Tokeniser t, CharacterReader r, TokeniserState current, TokeniserState advance) {
+        switch (r.current()) {
+            case &#x27;&lt;&#x27;:
+                t.advanceTransition(advance);
+                break;
+            case nullChar:
+                t.error(current);
+                r.advance();
+                t.emit(replacementChar);
+                break;
+            case eof:
+                t.emit(new Token.EOF());
+                break;
+            default:
+                String data = r.consumeRawData();
+                t.emit(data);
+                break;
+        }
+    }
+
+    private static void readEndTag(Tokeniser t, CharacterReader r, TokeniserState endTagNameState, TokeniserState textState) {
+        if (r.matchesAsciiAlpha()) {
+            t.createTagPending(false);
+            t.transition(endTagNameState);
+        } else {
+            t.emit(&quot;&lt;/&quot;);
+            t.transition(textState);
+        }
+    }
+
+    private static void handleDataEndTag(Tokeniser t, CharacterReader r, TokeniserState elseTransition) {
+        if (r.matchesAsciiAlpha()) {
+            String name = r.consumeLetterSequence();
+            t.tagPending.appendTagName(name);
+            return;
+        }
+
+        if (!r.isEmpty()) {
+            char c = r.current();
+            if (isCustomEndTagNameChar(c) &amp;&amp; t.isAppropriateEndTagPrefix(c)) {
+                r.advance();
+                t.tagPending.appendTagName(c);
+                return;
+            }
+        }
+
+        if (t.isAppropriateEndTagToken() &amp;&amp; !r.isEmpty()) {
+            switch (r.current()) {
+                case &#x27;\t&#x27;:
+                case &#x27;\n&#x27;:
+                case &#x27;\r&#x27;:
+                case &#x27;\f&#x27;:
+                case &#x27; &#x27;:
+                    r.advance();
+                    t.transition(BeforeAttributeName);
+                    return;
+                case &#x27;/&#x27;:
+                    r.advance();
+                    t.transition(SelfClosingStartTag);
+                    return;
+                case &#x27;&gt;&#x27;:
+                    r.advance();
+                    t.emitTagPending();
+                    t.transition(Data);
+                    return;
+            }
+        }
+
+        t.emit(&quot;&lt;/&quot;);
+        t.emit(t.tagPending.name());
+        t.transition(elseTransition); // reconsume the current character in the text state
+    }
+
+    private static boolean isCustomEndTagNameChar(char c) {
+        return c != &#x27;&lt;&#x27; &amp;&amp; c != &#x27;/&#x27; &amp;&amp; c != &#x27;&gt;&#x27; &amp;&amp; !StringUtil.isWhitespace(c);
+    }
+
+    private static void readDoctypeInternalSubset(Tokeniser t, CharacterReader r, TokeniserState current) {
+        final byte None = 0, SingleQuote = 1, DoubleQuote = 2, Comment = 3, ProcessingInstruction = 4;
+        byte context = None;
+        TokenData subset = t.doctypePending.internalSubset;
+
+        while (true) {
+            char c = r.consume();
+            switch (c) {
+                case &#x27;\&#x27;&#x27;:
+                    subset.append(c);
+                    if (context == None) context = SingleQuote;
+                    else if (context == SingleQuote) context = None;
+                    break;
+                case &#x27;&quot;&#x27;:
+                    subset.append(c);
+                    if (context == None) context = DoubleQuote;
+                    else if (context == DoubleQuote) context = None;
+                    break;
+                case &#x27;&lt;&#x27;:
+                    subset.append(c);
+                    if (context == None) {
+                        if (r.matchConsume(&quot;!--&quot;)) {
+                            subset.append(&quot;!--&quot;);
+                            context = Comment;
+                        } else if (r.matchConsume(&quot;?&quot;)) {
+                            subset.append(&#x27;?&#x27;);
+                            context = ProcessingInstruction;
+                        }
+                    }
+                    break;
+                case &#x27;-&#x27;:
+                    subset.append(c);
+                    if (context == Comment &amp;&amp; r.matchConsume(&quot;-&gt;&quot;)) {
+                        subset.append(&quot;-&gt;&quot;);
+                        context = None;
+                    }
+                    break;
+                case &#x27;?&#x27;:
+                    subset.append(c);
+                    if (context == ProcessingInstruction &amp;&amp; r.matches(&#x27;&gt;&#x27;)) {
+                        r.advance();
+                        subset.append(&#x27;&gt;&#x27;);
+                        context = None;
+                    }
+                    break;
+                case &#x27;]&#x27;:
+                    if (context == None) {
+                        String ws = r.consumeMatching(StringUtil::isWhitespace);
+                        if (r.matches(&#x27;&gt;&#x27;)) {
+                            r.advance();
+                            t.emitDoctypePending();
+                            t.transition(Data);
+                            return;
+                        }
+                        subset.append(c);
+                        subset.append(ws);
+                        break;
+                    }
+                    subset.append(c);
+                    break;
+                case nullChar:
+                    t.error(current);
+                    subset.append(replacementChar);
+                    break;
+                case eof:
+                    t.eofError(current);
+                    t.emitDoctypePending();
+                    t.transition(Data);
+                    return;
+                default:
+                    subset.append(c);
+                    break;
+            }
+        }
+    }
+
+    // Método refatorado
+    void read(Tokeniser t, CharacterReader r) {
+        // ... (mantido o resto do método)
+    }
+}
+```
+
+Note que os métodos `readCharRef`, `readRawData`, `readEndTag` e `handleDataEndTag` foram extraídos do método `read` da enum `TokeniserState`. Isso melhora a estrutura e a legibilidade do código, pois os métodos agora têm uma única responsabilidade e podem ser facilmente testados e mantidos. Além disso, os métodos `readDoctypeInternalSubset` e `isCustomEndTagNameChar` foram mantidos, pois eles são utilizados em outros lugares do código.</pre>
+</html>

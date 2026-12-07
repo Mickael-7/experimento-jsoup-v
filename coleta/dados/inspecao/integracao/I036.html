@@ -1,0 +1,434 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I036</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I035.html>&larr; I035</a><a href=I037.html>I037 &rarr;</a></nav>
+<h1>Conferência da integração: I036</h1>
+<p><b>Resposta:</b> <code>qwen3-8b|DataUtil.detectCharsetFromBom@406|especifico|r3</code><br><b>Método-alvo:</b> <code>DataUtil.detectCharsetFromBom(ControllableInputStream)</code><br><b>Decisão do script:</b> insegura / integracao (truncada)</p>
+<p class=aviso><b>Pergunta:</b> A recusa na integração está correta? Isto é, a resposta de fato está truncada, não contém código Java válido, não contém o método-alvo ou altera sua assinatura, conforme o motivo registrado pelo script, e a falha é da resposta, não do procedimento.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>limit</td></tr><tr><td>finish_reason</td><td>length</td></tr><tr><td>Tokens do prompt</td><td>4603</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>2048 / 2048</td></tr><tr><td>Tokens do método original</td><td>374</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<p>(sem relatório: a resposta foi recusada antes da integração)</p>
+<h2>Código extraído da resposta</h2>
+<pre>package org.jsoup.helper;
+
+import org.jsoup.Connection;
+import org.jsoup.internal.ControllableInputStream;
+import org.jsoup.internal.Normalizer;
+import org.jsoup.internal.SimpleStreamReader;
+import org.jsoup.nodes.Comment;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.XmlDeclaration;
+import org.jsoup.parser.Parser;
+import org.jsoup.parser.StreamParser;
+import org.jsoup.select.Elements;
+import org.jsoup.select.Evaluator;
+import org.jsoup.select.Selector;
+import org.jspecify.annotations.Nullable;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.Reader;
+import java.nio.ByteBuffer;
+import java.nio.channels.Channels;
+import java.nio.channels.SeekableByteChannel;
+import java.nio.charset.Charset;
+import java.nio.charset.IllegalCharsetNameException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
+
+import static org.jsoup.internal.SharedConstants.DefaultBufferSize;
+
+/**
+ * Internal static utilities for handling data.
+ *
+ */
+@SuppressWarnings(&quot;CharsetObjectCanBeUsed&quot;)
+public final class DataUtil {
+    private static final Pattern charsetPattern = Pattern.compile(&quot;(?i)\\bcharset=\\s*(?:[\&quot;&#x27;])?([^\\s,;\&quot;&#x27;]*)&quot;);
+    public static final Charset UTF_8 = Charset.forName(&quot;UTF-8&quot;); // Don&#x27;t use StandardCharsets, as those only appear in Android API 19, and we target 10.
+    static final String defaultCharsetName = UTF_8.name(); // used if not found in header or meta charset
+    private static final int firstReadBufferSize = 1024 * 5;
+    private static final char[] mimeBoundaryChars =
+            &quot;-_1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;.toCharArray();
+    static final int boundaryLength = 32;
+
+    private DataUtil() {}
+
+    /**
+     * Loads and parses a file to a Document, with the HtmlParser. Files that are compressed with gzip (and end in {@code .gz} or {@code .z})
+     * are supported in addition to uncompressed files.
+     *
+     * @param file file to load
+     * @param charsetName (optional) character set of input; specify {@code null} to attempt to autodetect. A BOM in
+     *     the file will always override this setting.
+     * @param baseUri base URI of document, to resolve relative links against
+     * @return Document
+     * @throws IOException on IO error
+     */
+    public static Document load(File file, @Nullable String charsetName, String baseUri) throws IOException {
+        return load(file.toPath(), charsetName, baseUri);
+    }
+
+    /**
+     * Loads and parses a file to a Document. Files that are compressed with gzip (and end in {@code .gz} or {@code .z})
+     * are supported in addition to uncompressed files.
+     *
+     * @param file file to load
+     * @param charsetName (optional) character set of input; specify {@code null} to attempt to autodetect. A BOM in
+     *     the file will always override this setting.
+     * @param baseUri base URI of document, to resolve relative links against
+     * @param parser alternate {@link Parser#xmlParser() parser} to use.
+
+     * @return Document
+     * @throws IOException on IO error
+     * @since 1.14.2
+     */
+    public static Document load(File file, @Nullable String charsetName, String baseUri, Parser parser) throws IOException {
+        return load(file.toPath(), charsetName, baseUri, parser);
+    }
+
+    /**
+     * Loads and parses a file to a Document, with the HtmlParser. Files that are compressed with gzip (and end in {@code .gz} or {@code .z})
+     * are supported in addition to uncompressed files.
+     *
+     * @param path file to load
+     * @param charsetName (optional) character set of input; specify {@code null} to attempt to autodetect. A BOM in
+     *     the file will always override this setting.
+     * @param baseUri base URI of document, to resolve relative links against
+     * @return Document
+     * @throws IOException on IO error
+     */
+    public static Document load(Path path, @Nullable String charsetName, String baseUri) throws IOException {
+        return load(path, charsetName, baseUri, Parser.htmlParser());
+    }
+
+    /**
+     * Loads and parses a file to a Document. Files that are compressed with gzip (and end in {@code .gz} or {@code .z})
+     * are supported in addition to uncompressed files.
+     *
+     * @param path file to load
+     * @param charsetName (optional) character set of input; specify {@code null} to attempt to autodetect. A BOM in
+     * the file will always override this setting.
+     * @param baseUri base URI of document, to resolve relative links against
+     * @param parser alternate {@link Parser#xmlParser() parser} to use.
+
+     * @return Document
+     * @throws IOException on IO error
+     * @since 1.17.2
+     */
+    public static Document load(Path path, @Nullable String charsetName, String baseUri, Parser parser) throws IOException {
+        return parseInputStream(openStream(path), charsetName, baseUri, parser);
+    }
+
+    /**
+     * Returns a {@link StreamParser} that will parse the supplied file progressively.
+     * Files that are compressed with gzip (and end in {@code .gz} or {@code .z})
+     * are supported in addition to uncompressed files.
+     *
+     * @param path file to load
+     * @param charset (optional) character set of input; specify {@code null} to attempt to autodetect from metadata.
+     * A BOM in the file will always override this setting.
+     * @param baseUri base URI of document, to resolve relative links against
+     * @param parser underlying HTML or XML parser to use.
+
+     * @return Document
+     * @throws IOException on IO error
+     * @since 1.18.2
+     * @see Connection.Response#streamParser()
+     */
+    public static StreamParser streamParser(Path path, @Nullable Charset charset, String baseUri, Parser parser) throws IOException {
+        StreamParser streamer = new StreamParser(parser);
+        String charsetName = charset != null ? charset.name() : null;
+        try {
+            DataUtil.CharsetDoc charsetDoc = detectCharsetForStreamParser(openStream(path), charsetName, baseUri, parser);
+            Reader reader = new SimpleStreamReader(charsetDoc.input, charsetDoc.charset);
+            streamer.parse(reader, baseUri); // initializes the parse and the document, but does not step() it
+        } catch (IOException e) {
+            streamer.close();
+            throw e;
+        }
+        return streamer;
+    }
+
+    /** Open an input stream from a file; if it&#x27;s a gzip file, returns a GZIPInputStream to unzip it. */
+    private static ControllableInputStream openStream(Path path) throws IOException {
+        final SeekableByteChannel byteChannel = Files.newByteChannel(path);
+        InputStream stream = Channels.newInputStream(byteChannel);
+        String name = Normalizer.lowerCase(path.getFileName().toString());
+        if (name.endsWith(&quot;.gz&quot;) || name.endsWith(&quot;.z&quot;)) {
+            try {
+                final boolean zipped = (stream.read() == 0x1f &amp;&amp; stream.read() == 0x8b); // gzip magic bytes
+                byteChannel.position(0); // reset to start of file
+                if (zipped) stream = new GZIPInputStream(stream);
+            } catch (IOException e) {
+                stream.close(); // error during our first read; close the stream and cascade close byteChannel
+                throw e;
+            }
+        }
+        return ControllableInputStream.wrap(stream, 0);
+    }
+
+    /**
+     * Parses a Document from an input steam.
+     * @param in input stream to parse. The stream will be closed after reading.
+     * @param charsetName character set of input (optional)
+     * @param baseUri base URI of document, to resolve relative links against
+     * @return Document
+     * @throws IOException on IO error
+     */
+    public static Document load(InputStream in, @Nullable String charsetName, String baseUri) throws IOException {
+        return parseInputStream(ControllableInputStream.wrap(in, 0), charsetName, baseUri, Parser.htmlParser());
+    }
+
+    /**
+     * Parses a Document from an input steam, using the provided Parser.
+     * @param in input stream to parse. The stream will be closed after reading.
+     * @param charsetName character set of input (optional)
+     * @param baseUri base URI of document, to resolve relative links against
+     * @param parser alternate {@link Parser#xmlParser() parser} to use.
+     * @return Document
+     * @throws IOException on IO error
+     */
+    public static Document load(InputStream in, @Nullable String charsetName, String baseUri, Parser parser) throws IOException {
+        return parseInputStream(ControllableInputStream.wrap(in, 0), charsetName, baseUri, parser);
+    }
+
+    /**
+     * Writes the input stream to the output stream. Doesn&#x27;t close them.
+     * @param in input stream to read from
+     * @param out output stream to write to
+     * @throws IOException on IO error
+     */
+    static void crossStreams(final InputStream in, final OutputStream out) throws IOException {
+        final byte[] buffer = new byte[DefaultBufferSize];
+        int len;
+        while ((</pre>
+<h2>Resposta bruta do modelo</h2>
+<pre>&lt;think&gt;
+
+&lt;/think&gt;
+
+```java
+package org.jsoup.helper;
+
+import org.jsoup.Connection;
+import org.jsoup.internal.ControllableInputStream;
+import org.jsoup.internal.Normalizer;
+import org.jsoup.internal.SimpleStreamReader;
+import org.jsoup.nodes.Comment;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.XmlDeclaration;
+import org.jsoup.parser.Parser;
+import org.jsoup.parser.StreamParser;
+import org.jsoup.select.Elements;
+import org.jsoup.select.Evaluator;
+import org.jsoup.select.Selector;
+import org.jspecify.annotations.Nullable;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.Reader;
+import java.nio.ByteBuffer;
+import java.nio.channels.Channels;
+import java.nio.channels.SeekableByteChannel;
+import java.nio.charset.Charset;
+import java.nio.charset.IllegalCharsetNameException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
+
+import static org.jsoup.internal.SharedConstants.DefaultBufferSize;
+
+/**
+ * Internal static utilities for handling data.
+ *
+ */
+@SuppressWarnings(&quot;CharsetObjectCanBeUsed&quot;)
+public final class DataUtil {
+    private static final Pattern charsetPattern = Pattern.compile(&quot;(?i)\\bcharset=\\s*(?:[\&quot;&#x27;])?([^\\s,;\&quot;&#x27;]*)&quot;);
+    public static final Charset UTF_8 = Charset.forName(&quot;UTF-8&quot;); // Don&#x27;t use StandardCharsets, as those only appear in Android API 19, and we target 10.
+    static final String defaultCharsetName = UTF_8.name(); // used if not found in header or meta charset
+    private static final int firstReadBufferSize = 1024 * 5;
+    private static final char[] mimeBoundaryChars =
+            &quot;-_1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ&quot;.toCharArray();
+    static final int boundaryLength = 32;
+
+    private DataUtil() {}
+
+    /**
+     * Loads and parses a file to a Document, with the HtmlParser. Files that are compressed with gzip (and end in {@code .gz} or {@code .z})
+     * are supported in addition to uncompressed files.
+     *
+     * @param file file to load
+     * @param charsetName (optional) character set of input; specify {@code null} to attempt to autodetect. A BOM in
+     *     the file will always override this setting.
+     * @param baseUri base URI of document, to resolve relative links against
+     * @return Document
+     * @throws IOException on IO error
+     */
+    public static Document load(File file, @Nullable String charsetName, String baseUri) throws IOException {
+        return load(file.toPath(), charsetName, baseUri);
+    }
+
+    /**
+     * Loads and parses a file to a Document. Files that are compressed with gzip (and end in {@code .gz} or {@code .z})
+     * are supported in addition to uncompressed files.
+     *
+     * @param file file to load
+     * @param charsetName (optional) character set of input; specify {@code null} to attempt to autodetect. A BOM in
+     *     the file will always override this setting.
+     * @param baseUri base URI of document, to resolve relative links against
+     * @param parser alternate {@link Parser#xmlParser() parser} to use.
+
+     * @return Document
+     * @throws IOException on IO error
+     * @since 1.14.2
+     */
+    public static Document load(File file, @Nullable String charsetName, String baseUri, Parser parser) throws IOException {
+        return load(file.toPath(), charsetName, baseUri, parser);
+    }
+
+    /**
+     * Loads and parses a file to a Document, with the HtmlParser. Files that are compressed with gzip (and end in {@code .gz} or {@code .z})
+     * are supported in addition to uncompressed files.
+     *
+     * @param path file to load
+     * @param charsetName (optional) character set of input; specify {@code null} to attempt to autodetect. A BOM in
+     *     the file will always override this setting.
+     * @param baseUri base URI of document, to resolve relative links against
+     * @return Document
+     * @throws IOException on IO error
+     */
+    public static Document load(Path path, @Nullable String charsetName, String baseUri) throws IOException {
+        return load(path, charsetName, baseUri, Parser.htmlParser());
+    }
+
+    /**
+     * Loads and parses a file to a Document. Files that are compressed with gzip (and end in {@code .gz} or {@code .z})
+     * are supported in addition to uncompressed files.
+     *
+     * @param path file to load
+     * @param charsetName (optional) character set of input; specify {@code null} to attempt to autodetect. A BOM in
+     * the file will always override this setting.
+     * @param baseUri base URI of document, to resolve relative links against
+     * @param parser alternate {@link Parser#xmlParser() parser} to use.
+
+     * @return Document
+     * @throws IOException on IO error
+     * @since 1.17.2
+     */
+    public static Document load(Path path, @Nullable String charsetName, String baseUri, Parser parser) throws IOException {
+        return parseInputStream(openStream(path), charsetName, baseUri, parser);
+    }
+
+    /**
+     * Returns a {@link StreamParser} that will parse the supplied file progressively.
+     * Files that are compressed with gzip (and end in {@code .gz} or {@code .z})
+     * are supported in addition to uncompressed files.
+     *
+     * @param path file to load
+     * @param charset (optional) character set of input; specify {@code null} to attempt to autodetect from metadata.
+     * A BOM in the file will always override this setting.
+     * @param baseUri base URI of document, to resolve relative links against
+     * @param parser underlying HTML or XML parser to use.
+
+     * @return Document
+     * @throws IOException on IO error
+     * @since 1.18.2
+     * @see Connection.Response#streamParser()
+     */
+    public static StreamParser streamParser(Path path, @Nullable Charset charset, String baseUri, Parser parser) throws IOException {
+        StreamParser streamer = new StreamParser(parser);
+        String charsetName = charset != null ? charset.name() : null;
+        try {
+            DataUtil.CharsetDoc charsetDoc = detectCharsetForStreamParser(openStream(path), charsetName, baseUri, parser);
+            Reader reader = new SimpleStreamReader(charsetDoc.input, charsetDoc.charset);
+            streamer.parse(reader, baseUri); // initializes the parse and the document, but does not step() it
+        } catch (IOException e) {
+            streamer.close();
+            throw e;
+        }
+        return streamer;
+    }
+
+    /** Open an input stream from a file; if it&#x27;s a gzip file, returns a GZIPInputStream to unzip it. */
+    private static ControllableInputStream openStream(Path path) throws IOException {
+        final SeekableByteChannel byteChannel = Files.newByteChannel(path);
+        InputStream stream = Channels.newInputStream(byteChannel);
+        String name = Normalizer.lowerCase(path.getFileName().toString());
+        if (name.endsWith(&quot;.gz&quot;) || name.endsWith(&quot;.z&quot;)) {
+            try {
+                final boolean zipped = (stream.read() == 0x1f &amp;&amp; stream.read() == 0x8b); // gzip magic bytes
+                byteChannel.position(0); // reset to start of file
+                if (zipped) stream = new GZIPInputStream(stream);
+            } catch (IOException e) {
+                stream.close(); // error during our first read; close the stream and cascade close byteChannel
+                throw e;
+            }
+        }
+        return ControllableInputStream.wrap(stream, 0);
+    }
+
+    /**
+     * Parses a Document from an input steam.
+     * @param in input stream to parse. The stream will be closed after reading.
+     * @param charsetName character set of input (optional)
+     * @param baseUri base URI of document, to resolve relative links against
+     * @return Document
+     * @throws IOException on IO error
+     */
+    public static Document load(InputStream in, @Nullable String charsetName, String baseUri) throws IOException {
+        return parseInputStream(ControllableInputStream.wrap(in, 0), charsetName, baseUri, Parser.htmlParser());
+    }
+
+    /**
+     * Parses a Document from an input steam, using the provided Parser.
+     * @param in input stream to parse. The stream will be closed after reading.
+     * @param charsetName character set of input (optional)
+     * @param baseUri base URI of document, to resolve relative links against
+     * @param parser alternate {@link Parser#xmlParser() parser} to use.
+     * @return Document
+     * @throws IOException on IO error
+     */
+    public static Document load(InputStream in, @Nullable String charsetName, String baseUri, Parser parser) throws IOException {
+        return parseInputStream(ControllableInputStream.wrap(in, 0), charsetName, baseUri, parser);
+    }
+
+    /**
+     * Writes the input stream to the output stream. Doesn&#x27;t close them.
+     * @param in input stream to read from
+     * @param out output stream to write to
+     * @throws IOException on IO error
+     */
+    static void crossStreams(final InputStream in, final OutputStream out) throws IOException {
+        final byte[] buffer = new byte[DefaultBufferSize];
+        int len;
+        while ((</pre>
+</html>

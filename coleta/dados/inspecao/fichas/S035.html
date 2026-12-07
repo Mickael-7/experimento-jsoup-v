@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S035</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=S034.html>&larr; S034</a><a href=S036.html>S036 &rarr;</a></nav>
+<h1>Ficha S035</h1>
+<p><b>Método-alvo:</b> <code>DocumentType.outerHtmlHead(QuietAppendable,Document.OutputSettings)</code><br><b>Arquivo:</b> <code>src/main/java/org/jsoup/nodes/DocumentType.java</code>, linhas 89 a 113 na linha de base (commit b85c4ab2)<br><a href=classes/S035_integrada.html>Classe integrada completa</a> · <a href=classes/S035_original.html>Classe original completa</a></p>
+<p class=aviso>A solução compilou e passou em toda a suíte de testes do jsoup. A ficha não identifica o modelo, o prompt nem a repetição.</p>
+<h2>1. Método original (linha de base)</h2>
+<pre>    @Override
+    void outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {
+        if (out.syntax() == Syntax.html &amp;&amp; !has(PublicId) &amp;&amp; !has(SystemId)) {
+            // looks like a html5 doctype, go lowercase for aesthetics
+            accum.append(&quot;&lt;!doctype&quot;);
+        } else {
+            accum.append(&quot;&lt;!DOCTYPE&quot;);
+        }
+        if (has(NameKey))
+            accum.append(&quot; &quot;).append(attr(NameKey));
+        if (has(PubSysKey))
+            accum.append(&quot; &quot;).append(attr(PubSysKey));
+        if (has(PublicId))
+            accum.append(&quot; \&quot;&quot;).append(attr(PublicId)).append(&#x27;&quot;&#x27;);
+        if (has(SystemId)) {
+            String systemId = attr(SystemId);
+            // system IDs can contain quotes; keep the value unchanged and use the other delimiter
+            // https://www.w3.org/TR/xml/#sec-external-ent
+            char quote = systemId.indexOf(&#x27;&quot;&#x27;) &gt;= 0 ? &#x27;\&#x27;&#x27; : &#x27;&quot;&#x27;;
+            accum.append(&#x27; &#x27;).append(quote).append(systemId).append(quote);
+        }
+        if (attributes().hasKey(InternalSubsetKey)) // only if via the xml parser; html parser will drop
+            accum.append(&quot; [&quot;).append(attr(InternalSubsetKey)).append(&#x27;]&#x27;);
+        accum.append(&#x27;&gt;&#x27;);
+    }</pre>
+<h2>2. Método refatorado e métodos novos, como ficaram na classe integrada</h2>
+<h3>Método-alvo refatorado</h3>
+<pre>    @Override
+void outerHtmlHead(QuietAppendable accum, Document.OutputSettings out) {
+    outerHtmlHeadDoctype(accum, out);
+    outerHtmlHeadName(accum, out);
+    outerHtmlHeadPubSys(accum, out);
+    outerHtmlHeadPublicId(accum, out);
+    outerHtmlHeadSystemId(accum, out);
+    outerHtmlHeadInternalSubset(accum, out);
+    accum.append(&#x27;&gt;&#x27;);
+}</pre>
+<h3>Método novo outerHtmlHeadDoctype(QuietAppendable,Document.OutputSettings)</h3>
+<pre>    private void outerHtmlHeadDoctype(QuietAppendable accum, Document.OutputSettings out) {
+    if (out.syntax() == Syntax.html &amp;&amp; !has(PublicId) &amp;&amp; !has(SystemId)) {
+        // looks like a html5 doctype, go lowercase for aesthetics
+        accum.append(&quot;&lt;!doctype&quot;);
+    } else {
+        accum.append(&quot;&lt;!DOCTYPE&quot;);
+    }
+}</pre>
+<h3>Método novo outerHtmlHeadName(QuietAppendable,Document.OutputSettings)</h3>
+<pre>    private void outerHtmlHeadName(QuietAppendable accum, Document.OutputSettings out) {
+    if (has(NameKey)) {
+        accum.append(&quot; &quot;).append(attr(NameKey));
+    }
+}</pre>
+<h3>Método novo outerHtmlHeadPubSys(QuietAppendable,Document.OutputSettings)</h3>
+<pre>    private void outerHtmlHeadPubSys(QuietAppendable accum, Document.OutputSettings out) {
+    if (has(PubSysKey)) {
+        accum.append(&quot; &quot;).append(attr(PubSysKey));
+    }
+}</pre>
+<h3>Método novo outerHtmlHeadPublicId(QuietAppendable,Document.OutputSettings)</h3>
+<pre>    private void outerHtmlHeadPublicId(QuietAppendable accum, Document.OutputSettings out) {
+    if (has(PublicId)) {
+        accum.append(&quot; \&quot;&quot;).append(attr(PublicId)).append(&#x27;&quot;&#x27;);
+    }
+}</pre>
+<h3>Método novo outerHtmlHeadSystemId(QuietAppendable,Document.OutputSettings)</h3>
+<pre>    private void outerHtmlHeadSystemId(QuietAppendable accum, Document.OutputSettings out) {
+    if (has(SystemId)) {
+        String systemId = attr(SystemId);
+        char quote = systemId.indexOf(&#x27;&quot;&#x27;) &gt;= 0 ? &#x27;\&#x27;&#x27; : &#x27;&quot;&#x27;;
+        accum.append(&#x27; &#x27;).append(quote).append(systemId).append(quote);
+    }
+}</pre>
+<h3>Método novo outerHtmlHeadInternalSubset(QuietAppendable,Document.OutputSettings)</h3>
+<pre>    private void outerHtmlHeadInternalSubset(QuietAppendable accum, Document.OutputSettings out) {
+    if (attributes().hasKey(InternalSubsetKey)) {
+        accum.append(&quot; [&quot;).append(attr(InternalSubsetKey)).append(&#x27;]&#x27;);
+    }
+}</pre>
+<h2>3. Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+<p>Vermelho: removido; verde: acrescentado; amarelo: linha alterada.</p>
+
+    <table class="diff" id="difflib_chg_to33__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original (linha de base)</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to33__0"></td><td class="diff_header" id="from33_87">87</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to33_87">87</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_88">88</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_88">88</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_89">89</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td><td class="diff_next"></td><td class="diff_header" id="to33_89">89</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to33__1">n</a></td><td class="diff_header" id="from33_90">90</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>void&nbsp;outerHtmlHead(QuietAppendable&nbsp;accum,&nbsp;Document.OutputSettings&nbsp;out)&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to33__1">n</a></td><td class="diff_header" id="to33_90">90</td><td nowrap="nowrap">void&nbsp;outerHtmlHead(QuietAppendable&nbsp;accum,&nbsp;Document.OutputSettings&nbsp;out)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_91">91</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;outerHtmlHeadDoctype(accum,&nbsp;out);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_92">92</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;outerHtmlHeadName(accum,&nbsp;out);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_93">93</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;outerHtmlHeadPubSys(accum,&nbsp;out);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_94">94</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;outerHtmlHeadPublicId(accum,&nbsp;out);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_95">95</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;outerHtmlHeadSystemId(accum,&nbsp;out);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_96">96</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;outerHtmlHeadInternalSubset(accum,&nbsp;out);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_97">97</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;accum.append('&gt;');</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_98">98</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_99">99</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_100">100</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;outerHtmlHeadDoctype(QuietAppendable&nbsp;accum,&nbsp;Document.OutputSettings&nbsp;out)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_91">91</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(out.syntax()&nbsp;==&nbsp;Syntax.html&nbsp;&amp;&amp;&nbsp;!has(PublicId)&nbsp;&amp;&amp;&nbsp;!has(SystemId))&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to33_101">101</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(out.syntax()&nbsp;==&nbsp;Syntax.html&nbsp;&amp;&amp;&nbsp;!has(PublicId)&nbsp;&amp;&amp;&nbsp;!has(SystemId))&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_92">92</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;looks&nbsp;like&nbsp;a&nbsp;html5&nbsp;doctype,&nbsp;go&nbsp;lowercase&nbsp;for&nbsp;aesthetics</td><td class="diff_next"></td><td class="diff_header" id="to33_102">102</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;looks&nbsp;like&nbsp;a&nbsp;html5&nbsp;doctype,&nbsp;go&nbsp;lowercase&nbsp;for&nbsp;aesthetics</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_93">93</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&lt;!doctype");</td><td class="diff_next"></td><td class="diff_header" id="to33_103">103</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&lt;!doctype");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_94">94</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to33_104">104</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}&nbsp;else&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_95">95</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&lt;!DOCTYPE");</td><td class="diff_next"></td><td class="diff_header" id="to33_105">105</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&lt;!DOCTYPE");</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_96">96</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_97">97</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(has(NameKey))</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_98">98</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&nbsp;").append(attr(NameKey));</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_99">99</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(has(PubSysKey))</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_100">100</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&nbsp;").append(attr(PubSysKey));</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_101">101</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(has(PublicId))</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_102">102</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&nbsp;\"").append(attr(PublicId)).append('"');</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_103">103</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(has(SystemId))&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_104">104</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;systemId&nbsp;=&nbsp;attr(SystemId);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_105">105</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;system&nbsp;IDs&nbsp;can&nbsp;contain&nbsp;quotes;&nbsp;keep&nbsp;the&nbsp;value&nbsp;unchanged&nbsp;and&nbsp;use&nbsp;the&nbsp;other&nbsp;delimi</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">ter</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_106">106</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;https://www.w3.org/TR/xml/#sec-external-ent</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_107">107</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;quote&nbsp;=&nbsp;systemId.indexOf('"')&nbsp;&gt;=&nbsp;0&nbsp;?&nbsp;'\''&nbsp;:&nbsp;'"';</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_108">108</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append('&nbsp;').append(quote).append(systemId).append(quote);</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_109">109</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_110">110</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(attributes().hasKey(InternalSubsetKey))&nbsp;//&nbsp;only&nbsp;if&nbsp;via&nbsp;the&nbsp;xml&nbsp;parser;&nbsp;html&nbsp;parser&nbsp;</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_sub">will&nbsp;drop</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to33__1"></td><td class="diff_header" id="from33_111">111</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&nbsp;[").append(attr(InternalSubsetKey)).append(']');</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_112">112</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append('&gt;');</span></td><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_113">113</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to33_106">106</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to33__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to33__top">t</a></td><td class="diff_header" id="to33_107">107</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_108">108</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_109">109</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;outerHtmlHeadName(QuietAppendable&nbsp;accum,&nbsp;Document.OutputSettings&nbsp;out)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_110">110</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(has(NameKey))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_111">111</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&nbsp;").append(attr(NameKey));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_112">112</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_113">113</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_114">114</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_115">115</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;outerHtmlHeadPubSys(QuietAppendable&nbsp;accum,&nbsp;Document.OutputSettings&nbsp;out)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_116">116</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(has(PubSysKey))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_117">117</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&nbsp;").append(attr(PubSysKey));</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_118">118</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_119">119</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_120">120</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_121">121</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;outerHtmlHeadPublicId(QuietAppendable&nbsp;accum,&nbsp;Document.OutputSettings&nbsp;out)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_122">122</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(has(PublicId))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_123">123</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&nbsp;\"").append(attr(PublicId)).append('"');</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_124">124</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_125">125</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_126">126</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_127">127</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;outerHtmlHeadSystemId(QuietAppendable&nbsp;accum,&nbsp;Document.OutputSettings&nbsp;out)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_128">128</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(has(SystemId))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_129">129</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;systemId&nbsp;=&nbsp;attr(SystemId);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_130">130</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;char&nbsp;quote&nbsp;=&nbsp;systemId.indexOf('"')&nbsp;&gt;=&nbsp;0&nbsp;?&nbsp;'\''&nbsp;:&nbsp;'"';</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_131">131</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append('&nbsp;').append(quote).append(systemId).append(quote);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_132">132</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_133">133</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_134">134</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_135">135</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;void&nbsp;outerHtmlHeadInternalSubset(QuietAppendable&nbsp;accum,&nbsp;Document.OutputSettings&nbsp;out</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap">&nbsp;</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap"><span class="diff_add">)&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_136">136</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(attributes().hasKey(InternalSubsetKey))&nbsp;{</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_137">137</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;accum.append("&nbsp;[").append(attr(InternalSubsetKey)).append(']');</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_138">138</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_139">139</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_114">114</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_140">140</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_115">115</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to33_141">141</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from33_116">116</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;boolean&nbsp;has(final&nbsp;String&nbsp;attribute)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to33_142">142</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;private&nbsp;boolean&nbsp;has(final&nbsp;String&nbsp;attribute)&nbsp;{</td></tr>
+        </tbody>
+    </table>
+<h2>4. Métricas do PMD antes e depois</h2>
+<table class=met><tr><th>Método-alvo</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>10</td><td>1</td><td>-9</td></tr>
+<tr><td>Complexidade cognitiva</td><td>10</td><td>0</td><td>-10</td></tr>
+<tr><td>NCSS</td><td>18</td><td>8</td><td>-10</td></tr>
+</table><table class=met><tr><th>Classe (soma de todos os métodos)</th><th>Antes</th><th>Depois</th><th>Variação</th></tr>
+<tr><td>Complexidade ciclomática</td><td>22</td><td>28</td><td>+6</td></tr>
+<tr><td>Complexidade cognitiva</td><td>13</td><td>13</td><td>+0</td></tr>
+<tr><td>NCSS</td><td>45</td><td>57</td><td>+12</td></tr>
+<tr><td>Número de métodos</td><td>10</td><td>16</td><td>+6</td></tr>
+<tr><td>Alertas de projeto do PMD</td><td>1</td><td>0</td><td>-1</td></tr>
+</table>
+<p>Métodos criados: 6</p>
+<table class=met><tr><th>Método criado</th><th>Ciclomática</th><th>Cognitiva</th><th>NCSS</th><th>Alertas do PMD</th></tr>
+<tr><td>outerHtmlHeadDoctype(QuietAppendable,Document.OutputSettings)</td><td>4</td><td>3</td><td>5</td><td>-</td></tr>
+<tr><td>outerHtmlHeadName(QuietAppendable,Document.OutputSettings)</td><td>2</td><td>1</td><td>3</td><td>-</td></tr>
+<tr><td>outerHtmlHeadPubSys(QuietAppendable,Document.OutputSettings)</td><td>2</td><td>1</td><td>3</td><td>-</td></tr>
+<tr><td>outerHtmlHeadPublicId(QuietAppendable,Document.OutputSettings)</td><td>2</td><td>1</td><td>3</td><td>-</td></tr>
+<tr><td>outerHtmlHeadSystemId(QuietAppendable,Document.OutputSettings)</td><td>3</td><td>3</td><td>5</td><td>-</td></tr>
+<tr><td>outerHtmlHeadInternalSubset(QuietAppendable,Document.OutputSettings)</td><td>2</td><td>1</td><td>3</td><td>-</td></tr>
+</table>
+</html>

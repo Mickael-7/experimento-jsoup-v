@@ -1,0 +1,83 @@
+== Alvos selecionados: 84
+  com alerta CyclomaticComplexity: 79
+  com alerta CognitiveComplexity: 50
+  com alerta NcssCount: 10
+  por número de alertas: {'1': 38, '2': 37, '3': 9}
+  complexidade ciclomática: mediana 12.5 (quartis 11 a 16.75; mín. 7, máx. 123)
+  complexidade cognitiva: mediana 16 (quartis 10 a 27.75; mín. 1, máx. 135)
+  NCSS: mediana 32 (quartis 22.25 a 44; mín. 9, máx. 315)
+  cobertura de linhas: mediana 0.99305 (quartis 0.905875 a 1; mín. 0.7188, máx. 1)
+  cobertura de ramos (84 alvos com ramos): mediana 0.93585 (quartis 0.84715 a 0.9718; mín. 0.6667, máx. 1)
+  alvos com cobertura de ramos < 70%: 1
+  alvos que restariam com cobertura de linhas >= 80%: 76
+  alvos que restariam com cobertura de linhas >= 90%: 65
+  alvos que restariam com cobertura de linhas >= 100%: 42
+  excluídos: 12; por cobertura: 11 (cobertura de linhas: [0.0, 0.517, 0.538, 0.545, 0.545, 0.551, 0.6, 0.6, 0.625, 0.633, 0.682]); só por contexto: ['Element.outerHtmlHead@1986']
+  arquivos com alvos: 32; maiores: [('org/jsoup/parser/HtmlTreeBuilderState.java', 16), ('org/jsoup/parser/TokeniserState.java', 13), ('org/jsoup/parser/HtmlTreeBuilder.java', 7), ('org/jsoup/select/QueryParser.java', 6)]
+  alvos em arquivos com alerta GodClass: 30 (em 12 dos 17 arquivos com GodClass)
+
+== Soluções aprovadas nos testes (bem-sucedidas e sem efeito)
+  (classificação final: 14 soluções reclassificadas pela inspeção excluídas)
+  llama3.1-8b	especifico	bem_sucedida	misto	1
+  llama3.1-8b	especifico	bem_sucedida	piora_classe	11
+  llama3.1-8b	especifico	bem_sucedida	total	11
+  llama3.1-8b	especifico	sem_efeito	novo_alerta_em_metodo_criado	6
+  llama3.1-8b	especifico	sem_efeito	piora_classe	20
+  llama3.1-8b	especifico	sem_efeito	total	22
+  llama3.1-8b	generico	bem_sucedida	misto	3
+  llama3.1-8b	generico	bem_sucedida	piora_classe	12
+  llama3.1-8b	generico	bem_sucedida	total	12
+  llama3.1-8b	generico	sem_efeito	novo_alerta_em_metodo_criado	8
+  llama3.1-8b	generico	sem_efeito	piora_classe	23
+  llama3.1-8b	generico	sem_efeito	total	41
+  qwen3-8b	especifico	bem_sucedida	misto	1
+  qwen3-8b	especifico	bem_sucedida	piora_classe	32
+  qwen3-8b	especifico	bem_sucedida	total	34
+  qwen3-8b	especifico	sem_efeito	novo_alerta_em_metodo_criado	23
+  qwen3-8b	especifico	sem_efeito	piora_classe	45
+  qwen3-8b	especifico	sem_efeito	total	57
+  qwen3-8b	generico	bem_sucedida	misto	5
+  qwen3-8b	generico	bem_sucedida	piora_classe	42
+  qwen3-8b	generico	bem_sucedida	total	48
+  qwen3-8b	generico	sem_efeito	novo_alerta_em_metodo_criado	9
+  qwen3-8b	generico	sem_efeito	piora_classe	28
+  qwen3-8b	generico	sem_efeito	total	123
+
+== Critério estrito: bem-sucedidas cujo método fica dentro de todos os limiares em alerta
+  llama3.1-8b	especifico	10
+  llama3.1-8b	generico	7
+  qwen3-8b	especifico	30
+  qwen3-8b	generico	39
+
+== Aprovadas cuja classe integrada é idêntica à original (sem comentários e espaços)
+  llama3.1-8b	especifico	1
+  llama3.1-8b	generico	11
+  qwen3-8b	especifico	4
+  qwen3-8b	generico	43
+
+== Falhas nos testes por tempo esgotado (30 min)
+  {('llama3.1-8b', 'especifico'): 4, ('llama3.1-8b', 'generico'): 5, ('qwen3-8b', 'especifico'): 4, ('qwen3-8b', 'generico'): 2}
+
+== Causas das falhas de integração (08_auditoria_integracao.py)
+  llama3.1-8b	especifico	assinatura_diferente_confirmada	9
+  llama3.1-8b	especifico	ausencia_confirmada	11
+  llama3.1-8b	especifico	escopo_excedido	19
+  llama3.1-8b	especifico	laco_repeticao	73
+  llama3.1-8b	especifico	mesma_aridade_conferir_tipos	1
+  llama3.1-8b	especifico	reescreveu_classe	59
+  llama3.1-8b	especifico	sintaxe_confirmada_javac	11
+  llama3.1-8b	generico	assinatura_diferente_confirmada	5
+  llama3.1-8b	generico	ausencia_confirmada	2
+  llama3.1-8b	generico	escopo_excedido	8
+  llama3.1-8b	generico	laco_repeticao	18
+  llama3.1-8b	generico	mesma_aridade_conferir_tipos	5
+  llama3.1-8b	generico	reescreveu_classe	27
+  llama3.1-8b	generico	sintaxe_confirmada_javac	35
+  qwen3-8b	especifico	assinatura_diferente_confirmada	1
+  qwen3-8b	especifico	laco_repeticao	149
+  qwen3-8b	especifico	reescreveu_classe	78
+  qwen3-8b	generico	ausencia_confirmada	1
+  qwen3-8b	generico	escopo_excedido	1
+  qwen3-8b	generico	laco_repeticao	105
+  qwen3-8b	generico	reescreveu_classe	24
+  qwen3-8b	generico	sintaxe_confirmada_javac	2

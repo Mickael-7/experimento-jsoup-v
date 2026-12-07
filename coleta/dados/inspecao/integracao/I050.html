@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>I050</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style>
+<nav><a href=index.html>Índice</a><a href=I049.html>&larr; I049</a><a href=I051.html>I051 &rarr;</a></nav>
+<h1>Conferência da integração: I050</h1>
+<p><b>Resposta:</b> <code>llama3.1-8b|Attributes.equals@605|generico|r3</code><br><b>Método-alvo:</b> <code>Attributes.equals(Object)</code><br><b>Decisão do script:</b> bem_sucedida</p>
+<p class=aviso><b>Pergunta:</b> A integração está correta? Isto é, o método-alvo e os métodos novos na classe integrada reproduzem fielmente o código da resposta, sem perdas, duplicações ou trechos inseridos no lugar errado.</p>
+<h2>Geração</h2><table class=met><tr><td>Motivo da parada (stop_type)</td><td>eos</td></tr><tr><td>finish_reason</td><td>stop</td></tr><tr><td>Tokens do prompt</td><td>5901</td></tr><tr><td>Tokens da resposta / limite (n_predict)</td><td>292 / 2048</td></tr><tr><td>Tokens do método original</td><td>208</td></tr></table>
+<h2>Relatório da integração (refatool)</h2>
+<pre>resultado	integrado
+alvo	Attributes#equals(Object)
+forma_resposta	membros
+candidatos	1
+metodos_novos	0
+membros_existentes_ignorados	0
+</pre>
+<h2>Código extraído da resposta</h2>
+<pre>@Override
+public boolean equals(@Nullable Object o) {
+    if (this == o) return true;
+    if (o == null || getClass() != o.getClass()) return false;
+
+    Attributes that = (Attributes) o;
+    if (size() != that.size()) return false;
+
+    Map&lt;String, String&gt; thisMap = new HashMap&lt;&gt;();
+    for (int i = 0; i &lt; size; i++) {
+        String key = keys[i];
+        assert key != null;
+        if (isInternalKey(key)) continue;
+
+        thisMap.put(key, vals[i] != null ? (String) vals[i] : &quot;&quot;);
+    }
+
+    Map&lt;String, String&gt; thatMap = new HashMap&lt;&gt;();
+    for (int i = 0; i &lt; that.size; i++) {
+        String key = that.keys[i];
+        assert key != null;
+        if (isInternalKey(key)) continue;
+
+        thatMap.put(key, that.vals[i] != null ? (String) that.vals[i] : &quot;&quot;);
+    }
+
+    return thisMap.equals(thatMap);
+}</pre>
+<h2>Diferenças entre a classe original e a integrada (só trechos alterados)</h2>
+
+    <table class="diff" id="difflib_chg_to9__top"
+           cellspacing="0" cellpadding="0" rules="groups" >
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <colgroup></colgroup> <colgroup></colgroup> <colgroup></colgroup>
+        <thead><tr><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe original</th><th class="diff_next"><br /></th><th colspan="2" class="diff_header">Classe integrada</th></tr></thead>
+        <tbody>
+            <tr><td class="diff_next" id="difflib_chg_to9__0"></td><td class="diff_header" id="from9_603">603</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@return&nbsp;if&nbsp;both&nbsp;sets&nbsp;of&nbsp;attributes&nbsp;have&nbsp;the&nbsp;same&nbsp;content</td><td class="diff_next"></td><td class="diff_header" id="to9_603">603</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;@return&nbsp;if&nbsp;both&nbsp;sets&nbsp;of&nbsp;attributes&nbsp;have&nbsp;the&nbsp;same&nbsp;content</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_604">604</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td><td class="diff_next"></td><td class="diff_header" id="to9_604">604</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;*/</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_605">605</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td><td class="diff_next"></td><td class="diff_header" id="to9_605">605</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;@Override</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to9__1">n</a></td><td class="diff_header" id="from9_606">606</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>public&nbsp;boolean&nbsp;equals(@Nullable&nbsp;Object&nbsp;o)&nbsp;{</td><td class="diff_next"><a href="#difflib_chg_to9__1">n</a></td><td class="diff_header" id="to9_606">606</td><td nowrap="nowrap">public&nbsp;boolean&nbsp;equals(@Nullable&nbsp;Object&nbsp;o)&nbsp;{</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to9__1"></td><td class="diff_header" id="from9_607">607</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(this&nbsp;==&nbsp;o)&nbsp;return&nbsp;true;</td><td class="diff_next"></td><td class="diff_header" id="to9_607">607</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(this&nbsp;==&nbsp;o)&nbsp;return&nbsp;true;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_608">608</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(o&nbsp;==&nbsp;null&nbsp;||&nbsp;getClass()&nbsp;!=&nbsp;o.getClass())&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to9_608">608</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(o&nbsp;==&nbsp;null&nbsp;||&nbsp;getClass()&nbsp;!=&nbsp;o.getClass())&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_609">609</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to9_609">609</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to9__2">n</a></td><td class="diff_header" id="from9_610">610</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;that&nbsp;=&nbsp;(Attributes)&nbsp;o;</td><td class="diff_next"><a href="#difflib_chg_to9__2">n</a></td><td class="diff_header" id="to9_610">610</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;Attributes&nbsp;that&nbsp;=&nbsp;(Attributes)&nbsp;o;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_611">611</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(size()&nbsp;!=&nbsp;that.size())&nbsp;return&nbsp;false;</td><td class="diff_next"></td><td class="diff_header" id="to9_611">611</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(size()&nbsp;!=&nbsp;that.size())&nbsp;return&nbsp;false;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to9_612">612</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to9_613">613</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Map&lt;String,&nbsp;String&gt;&nbsp;thisMap&nbsp;=&nbsp;new&nbsp;HashMap&lt;&gt;();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_612">612</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;size;&nbsp;i++)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to9_614">614</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;i&nbsp;=&nbsp;0;&nbsp;i&nbsp;&lt;&nbsp;size;&nbsp;i++)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_613">613</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;key&nbsp;=&nbsp;keys[i];</td><td class="diff_next"></td><td class="diff_header" id="to9_615">615</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;key&nbsp;=&nbsp;keys[i];</td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to9__2"></td><td class="diff_header" id="from9_614">614</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;key&nbsp;!=&nbsp;null;</td><td class="diff_next"></td><td class="diff_header" id="to9_616">616</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;key&nbsp;!=&nbsp;null;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_615">615</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isInternalKey(key))&nbsp;continue;</td><td class="diff_next"></td><td class="diff_header" id="to9_617">617</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isInternalKey(key))&nbsp;continue;</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_616">616</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to9_618">618</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to9__3">n</a></td><td class="diff_header" id="from9_617">617</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int&nbsp;here&nbsp;=&nbsp;0,&nbsp;there&nbsp;=&nbsp;0;</span></td><td class="diff_next"><a href="#difflib_chg_to9__3">n</a></td><td class="diff_header" id="to9_619">619</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;thisMap.put(key,&nbsp;vals[i]&nbsp;!=&nbsp;null&nbsp;?&nbsp;(String)&nbsp;vals[i]&nbsp;:&nbsp;"");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_618">618</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;j&nbsp;=&nbsp;0;&nbsp;j&nbsp;&lt;&nbsp;size;&nbsp;j++)&nbsp;{</span></td><td class="diff_next"></td><td class="diff_header" id="to9_620">620</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_619">619</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(key.equals(keys[j])&nbsp;&amp;&amp;&nbsp;Objects.equals(vals[i],&nbsp;vals[j]))&nbsp;here++;</span></td><td class="diff_next"></td><td class="diff_header" id="to9_621">621</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_620">620</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to9_622">622</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;Map&lt;String,&nbsp;String&gt;&nbsp;thatMap&nbsp;=&nbsp;new&nbsp;HashMap&lt;&gt;();</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_621">621</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;<span class="diff_chg">j</span>&nbsp;=&nbsp;0;&nbsp;<span class="diff_chg">j</span>&nbsp;&lt;&nbsp;that.size;&nbsp;<span class="diff_chg">j</span>++)&nbsp;{</td><td class="diff_next"></td><td class="diff_header" id="to9_623">623</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;(int&nbsp;<span class="diff_chg">i</span>&nbsp;=&nbsp;0;&nbsp;<span class="diff_chg">i</span>&nbsp;&lt;&nbsp;that.size;&nbsp;<span class="diff_chg">i</span>++)&nbsp;{</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_622">622</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(key.equals(that.keys[j])&nbsp;&amp;&amp;&nbsp;Objects.equals(vals[i],&nbsp;that.vals[j]))&nbsp;there++;</span></td><td class="diff_next"></td><td class="diff_header" id="to9_624">624</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;String&nbsp;key&nbsp;=&nbsp;that.keys[i];</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_623">623</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to9_625">625</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert&nbsp;key&nbsp;!=&nbsp;null;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_624">624</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(here&nbsp;!=&nbsp;there)&nbsp;return&nbsp;false;</span></td><td class="diff_next"></td><td class="diff_header" id="to9_626">626</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if&nbsp;(isInternalKey(key))&nbsp;continue;</span></td></tr>
+            <tr><td class="diff_next" id="difflib_chg_to9__3"></td><td class="diff_header" id="from9_625">625</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></td><td class="diff_next"></td><td class="diff_header" id="to9_627">627</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_626">626</td><td nowrap="nowrap"><span class="diff_sub">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;true;</span></td><td class="diff_next"></td><td class="diff_header" id="to9_628">628</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;thatMap.put(key,&nbsp;that.vals[i]&nbsp;!=&nbsp;null&nbsp;?&nbsp;(String)&nbsp;that.vals[i]&nbsp;:&nbsp;"");</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_627">627</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td><td class="diff_next"></td><td class="diff_header" id="to9_629">629</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;}</td></tr>
+            <tr><td class="diff_next"><a href="#difflib_chg_to9__top">t</a></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"><a href="#difflib_chg_to9__top">t</a></td><td class="diff_header" id="to9_630">630</td><td nowrap="nowrap"><span class="diff_add">&nbsp;</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to9_631">631</td><td nowrap="nowrap"><span class="diff_add">&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;thisMap.equals(thatMap);</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header"></td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to9_632">632</td><td nowrap="nowrap"><span class="diff_add">}</span></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_628">628</td><td nowrap="nowrap"></td><td class="diff_next"></td><td class="diff_header" id="to9_633">633</td><td nowrap="nowrap"></td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_629">629</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td><td class="diff_next"></td><td class="diff_header" id="to9_634">634</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;/**</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header" id="from9_630">630</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Calculates&nbsp;an&nbsp;order-independent&nbsp;hash&nbsp;code&nbsp;from&nbsp;attribute&nbsp;names&nbsp;and&nbsp;values,&nbsp;excluding&nbsp;inter</td><td class="diff_next"></td><td class="diff_header" id="to9_635">635</td><td nowrap="nowrap">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Calculates&nbsp;an&nbsp;order-independent&nbsp;hash&nbsp;code&nbsp;from&nbsp;attribute&nbsp;names&nbsp;and&nbsp;values,&nbsp;excluding&nbsp;inter</td></tr>
+            <tr><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">nal&nbsp;attributes.</td><td class="diff_next"></td><td class="diff_header">></td><td nowrap="nowrap">nal&nbsp;attributes.</td></tr>
+        </tbody>
+    </table>
+<h2>Resposta bruta do modelo</h2>
+<pre>```java
+@Override
+public boolean equals(@Nullable Object o) {
+    if (this == o) return true;
+    if (o == null || getClass() != o.getClass()) return false;
+
+    Attributes that = (Attributes) o;
+    if (size() != that.size()) return false;
+
+    Map&lt;String, String&gt; thisMap = new HashMap&lt;&gt;();
+    for (int i = 0; i &lt; size; i++) {
+        String key = keys[i];
+        assert key != null;
+        if (isInternalKey(key)) continue;
+
+        thisMap.put(key, vals[i] != null ? (String) vals[i] : &quot;&quot;);
+    }
+
+    Map&lt;String, String&gt; thatMap = new HashMap&lt;&gt;();
+    for (int i = 0; i &lt; that.size; i++) {
+        String key = that.keys[i];
+        assert key != null;
+        if (isInternalKey(key)) continue;
+
+        thatMap.put(key, that.vals[i] != null ? (String) that.vals[i] : &quot;&quot;);
+    }
+
+    return thisMap.equals(thatMap);
+}
+```
+
+Esse código foi refatorado para melhorar a qualidade do código e evitar possíveis problemas. Foi criado um mapa para armazenar as chaves e valores das atribuições e comparado os dois mapas. Isso é mais eficiente e fácil de entender do que comparar cada atribuição individualmente.</pre>
+</html>

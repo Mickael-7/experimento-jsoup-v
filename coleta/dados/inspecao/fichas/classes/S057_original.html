@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang=pt-BR><meta charset=utf-8><title>S057: classe original completa (org/jsoup/select/StructuralEvaluator.java, commit b85c4ab2)</title><style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:1.5em;max-width:1500px;color:#222}
+h1{font-size:1.4em} h2{font-size:1.15em;margin-top:1.6em;border-bottom:1px solid #ccc}
+pre{background:#f7f7f7;border:1px solid #ddd;padding:.6em;overflow-x:auto;font-size:12.5px;line-height:1.35}
+table.met{border-collapse:collapse;margin:.4em 0} table.met td,table.met th{border:1px solid #ccc;padding:3px 9px;text-align:right}
+table.met th{background:#eee} table.met td:first-child{text-align:left}
+.aviso{background:#fff6d5;border:1px solid #e0c060;padding:.5em .8em}
+table.diff{font-family:Consolas,monospace;font-size:12px;border-collapse:collapse;width:100%}
+table.diff td{padding:0 4px;vertical-align:top;white-space:pre-wrap;word-break:break-all}
+.diff_header{background:#e8e8e8;color:#666;text-align:right}
+td.diff_next{display:none} .diff_add{background:#c8f0c8} .diff_chg{background:#ffe9a8} .diff_sub{background:#f8c4c4}
+nav a{margin-right:1em}
+</style><h1>S057: classe original completa (org/jsoup/select/StructuralEvaluator.java, commit b85c4ab2)</h1><pre>  1  package org.jsoup.select;
+  2  
+  3  import org.jsoup.internal.StringUtil;
+  4  import org.jsoup.nodes.Element;
+  5  import org.jsoup.nodes.LeafNode;
+  6  import org.jsoup.nodes.Node;
+  7  import org.jspecify.annotations.Nullable;
+  8  
+  9  import java.util.ArrayList;
+ 10  import java.util.Map;
+ 11  import java.util.WeakHashMap;
+ 12  
+ 13  /**
+ 14   * Base structural evaluator.
+ 15   */
+ 16  abstract class StructuralEvaluator extends Evaluator {
+ 17      final Evaluator evaluator;
+ 18      boolean wantsNodes; // if the evaluator requested nodes, not just elements
+ 19  
+ 20      public StructuralEvaluator(Evaluator evaluator) {
+ 21          this.evaluator = evaluator;
+ 22          wantsNodes = evaluator.wantsNodes();
+ 23      }
+ 24  
+ 25      @Override
+ 26      boolean wantsNodes() {
+ 27          return wantsNodes;
+ 28      }
+ 29  
+ 30      // Memoize inner matches, to save repeated re-evaluations of parent, sibling etc.
+ 31      // root + element: Boolean matches. ThreadLocal in case the Evaluator is compiled then reused across multi threads
+ 32      final ThreadLocal&lt;Map&lt;Node, Map&lt;Node, Boolean&gt;&gt;&gt; threadMemo = ThreadLocal.withInitial(WeakHashMap::new);
+ 33  
+ 34      /** Memoizes inner matches for the current query or relative traversal. */
+ 35      boolean memoMatches(final Element root, final Node node, @Nullable Element anchor) {
+ 36          Map&lt;Node, Map&lt;Node, Boolean&gt;&gt; rootMemo = threadMemo.get();
+ 37          Map&lt;Node, Boolean&gt; memo = rootMemo.computeIfAbsent(root, r -&gt; new WeakHashMap&lt;&gt;());
+ 38          // avoid allocating a capturing function for every cached lookup
+ 39          Boolean matches = memo.get(node);
+ 40          if (matches == null) {
+ 41              matches = evaluator.matches(root, node, anchor);
+ 42              memo.put(node, matches);
+ 43          }
+ 44          return matches;
+ 45      }
+ 46  
+ 47      @Override protected void reset() {
+ 48          threadMemo.remove();
+ 49          evaluator.reset();
+ 50          super.reset();
+ 51      }
+ 52  
+ 53      @Override
+ 54      public boolean matches(Element root, Element element) {
+ 55          return evaluateMatch(root, element, null);
+ 56      }
+ 57  
+ 58      @Override
+ 59      boolean matches(Element root, LeafNode leafNode) {
+ 60          return evaluateMatch(root, leafNode, null);
+ 61      }
+ 62  
+ 63      @Override
+ 64      boolean matchesRelative(Element root, Node node, Element anchor) {
+ 65          return evaluateMatch(root, node, anchor);
+ 66      }
+ 67  
+ 68      abstract boolean evaluateMatch(Element root, Node node, @Nullable Element anchor);
+ 69  
+ 70      /**
+ 71       Anchors jsoup&#x27;s leading-combinator queries to their query context.
+ 72       */
+ 73      static class QueryRoot extends Evaluator {
+ 74          @Override
+ 75          public boolean matches(Element root, Element element) {
+ 76              return (web ? documentElementOrSelf(root) : root) == element;
+ 77          }
+ 78  
+ 79          @Override
+ 80          protected int cost() {
+ 81              return 1;
+ 82          }
+ 83  
+ 84          @Override
+ 85          public String toString() {
+ 86              return &quot;&gt;&quot;;
+ 87          }
+ 88      }
+ 89  
+ 90      /**
+ 91       Anchors only the relative selector being traversed, independently of nested query roots.
+ 92       */
+ 93      static class RelativeAnchor extends Evaluator {
+ 94          @Override public boolean matches(Element root, Element element) {
+ 95              return false;
+ 96          }
+ 97  
+ 98          @Override boolean matchesRelative(Element root, Node node, Element anchor) {
+ 99              return node == anchor;
+100          }
+101  
+102          @Override protected int cost() {
+103              return 1;
+104          }
+105  
+106          @Override public String toString() {
+107              return &quot;&gt;&quot;;
+108          }
+109      }
+110  
+111      /** Implements the :is(sub-query) pseudo-selector */
+112      static class Is extends StructuralEvaluator {
+113          public Is(Evaluator evaluator) {
+114              super(evaluator);
+115          }
+116  
+117          @Override
+118          boolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {
+119              return evaluator.matches(root, node);
+120          }
+121  
+122          @Override protected int cost() {
+123              return 2 + evaluator.cost();
+124          }
+125  
+126          @Override
+127          public String toString() {
+128              return String.format(&quot;:is(%s)&quot;, evaluator);
+129          }
+130      }
+131  
+132      static class Not extends StructuralEvaluator {
+133          public Not(Evaluator evaluator) {
+134              super(evaluator);
+135          }
+136  
+137          @Override
+138          boolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {
+139              return !memoMatches(root, node, null);
+140          }
+141  
+142          @Override protected int cost() {
+143              return 2 + evaluator.cost();
+144          }
+145  
+146          @Override
+147          public String toString() {
+148              return String.format(&quot;:not(%s)&quot;, evaluator);
+149          }
+150      }
+151  
+152      /**
+153       Any Ancestor (i.e., ascending parent chain.).
+154       */
+155      static class Ancestor extends StructuralEvaluator {
+156          public Ancestor(Evaluator evaluator) {
+157              super(evaluator);
+158          }
+159  
+160          @Override
+161          boolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {
+162              if (!web &amp;&amp; root == node)
+163                  return false;
+164  
+165              for (Node parent = node.parent(); parent != null; parent = parent.parent()) {
+166                  if (memoMatches(root, parent, anchor))
+167                      return true;
+168                  if (!web &amp;&amp; parent == root)
+169                      break;
+170              }
+171              return false;
+172          }
+173  
+174          @Override
+175          protected int cost() {
+176              return 8 * evaluator.cost(); // probably lower than has(), but still significant, depending on doc and el depth.
+177          }
+178  
+179          @Override
+180          public String toString() {
+181              return String.format(&quot;%s &quot;, evaluator);
+182          }
+183      }
+184  
+185      /**
+186       Holds a list of evaluators for one &gt; two &gt; three immediate parent matches, and the final direct evaluator under
+187       test. To match, these are effectively ANDed together, starting from the last, matching up to the first.
+188       */
+189      static class ImmediateParentRun extends StructuralEvaluator {
+190          final ArrayList&lt;Evaluator&gt; evaluators = new ArrayList&lt;&gt;();
+191          int cost = 2;
+192  
+193          public ImmediateParentRun(Evaluator evaluator) {
+194              super(evaluator);
+195              evaluators.add(evaluator);
+196              cost += evaluator.cost();
+197          }
+198  
+199          void add(Evaluator evaluator) {
+200              evaluators.add(evaluator);
+201              cost += evaluator.cost();
+202              wantsNodes |= evaluator.wantsNodes();
+203          }
+204  
+205          @Override boolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {
+206              if (!web &amp;&amp; node == root)
+207                  return false; // cannot match as the second eval (first parent test) would be above the root
+208  
+209              for (int i = evaluators.size() -1; i &gt;= 0; --i) {
+210                  if (node == null)
+211                      return false;
+212                  Evaluator eval = evaluators.get(i);
+213                  boolean matches = anchor != null &amp;&amp; node instanceof LeafNode ?
+214                      eval.matchesRelative(root, node, anchor) : eval.matches(root, node, anchor);
+215                  if (!matches)
+216                      return false;
+217                  if (i &gt; 0) {
+218                      if (anchor != null &amp;&amp; !web &amp;&amp; node == root) return false;
+219                      node = node.parent();
+220                  }
+221              }
+222              return true;
+223          }
+224  
+225          @Override protected int cost() {
+226              return cost;
+227          }
+228  
+229          @Override
+230          protected void reset() {
+231              threadMemo.remove();
+232              for (Evaluator evaluator : evaluators) {
+233                  evaluator.reset();
+234              }
+235          }
+236  
+237          @Override
+238          public String toString() {
+239              return StringUtil.join(evaluators, &quot; &gt; &quot;);
+240          }
+241      }
+242  
+243      static class PreviousSibling extends StructuralEvaluator {
+244          public PreviousSibling(Evaluator evaluator) {
+245              super(evaluator);
+246          }
+247  
+248          // matches any previous sibling, so can be same in Element only or wantsNodes context
+249          @Override boolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {
+250              if (!web &amp;&amp; root == node) return false;
+251  
+252              for (Node sib = node.firstSibling(); sib != null; sib = sib.nextSibling()) {
+253                  if (sib == node) break;
+254                  if (memoMatches(root, sib, anchor)) return true;
+255              }
+256  
+257              return false;
+258          }
+259  
+260          @Override protected int cost() {
+261              return 3 * evaluator.cost();
+262          }
+263  
+264          @Override
+265          public String toString() {
+266              return String.format(&quot;%s ~ &quot;, evaluator);
+267          }
+268      }
+269  
+270      static class ImmediatePreviousSibling extends StructuralEvaluator {
+271          public ImmediatePreviousSibling(Evaluator evaluator) {
+272              super(evaluator);
+273          }
+274  
+275          @Override boolean evaluateMatch(Element root, Node node, @Nullable Element anchor) {
+276              if (!web &amp;&amp; root == node) return false;
+277  
+278              Node prev = wantsNodes ? node.previousSibling() : node.previousElementSibling();
+279              return prev != null &amp;&amp; memoMatches(root, prev, anchor);
+280          }
+281  
+282          @Override protected int cost() {
+283              return 2 + evaluator.cost();
+284          }
+285  
+286          @Override
+287          public String toString() {
+288              return String.format(&quot;%s + &quot;, evaluator);
+289          }
+290      }
+291  }
+292  </pre></html>
